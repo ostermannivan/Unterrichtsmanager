@@ -4389,12 +4389,13 @@ class Board {
     if (e.button === 1 || this.space) mode = 'hand';
     const A = { id: e.pointerId, sx: e.clientX, sy: e.clientY, wx, wy, moved: false, ptype: e.pointerType, type: 'none' };
     const realHand = this.mode === 'hand' || e.button === 1 || this.space, ih = realHand ? null : this.instHit(wx, wy), penMode = mode === 'pen' || mode === 'marker';
-    if (ih && ih.part === 'rot') { A.type = 'inst-rot'; A.inst = ih.inst; A.a0 = Math.atan2(wy - ih.inst.y, wx - ih.inst.x); A.r0 = ih.inst.rot; }
+    if (ih && ih.part === 'close') this.toggleInst(ih.inst.type);
+    else if (ih && ih.part === 'rot') { A.type = 'inst-rot'; A.inst = ih.inst; A.a0 = Math.atan2(wy - ih.inst.y, wx - ih.inst.x); A.r0 = ih.inst.rot; }
     else if (ih && !(ih.part === 'edge' && penMode)) { A.type = 'inst-move'; A.inst = ih.inst; A.ix = ih.inst.x; A.iy = ih.inst.y; }
     else if (mode === 'hand') { A.type = 'pan'; A.tx = this.view.tx; A.ty = this.view.ty; }
     else if (penMode) {
       A.type = 'draw'; A.stroke = { pts: [[r1(wx), r1(wy)]], c: this.color, w: mode === 'marker' ? this.width * 6 : this.width }; if (mode === 'marker') A.stroke.hl = 1;
-      if (ih) { A.snap = ih.seg; A.stroke.pts = [this.snapPt(A.snap, wx, wy)]; }
+      if (ih) { A.snap = ih.seg; A.stroke.pts = [this.snapPt(A.snap, wx, wy)]; this.mq = sv('path', { d: `M${ih.seg.a}L${ih.seg.b}`, fill: 'none', stroke: '#F4B400', 'stroke-width': 4 / this.view.k, 'stroke-linecap': 'round', opacity: 0.9 }); this.renderSel(); }
       A.el = strokeEl(A.stroke); this.L.ink.append(A.el);
     } else if (mode === 'eraser') { A.type = 'erase'; A.changed = this.eraseAt(wx, wy); }
     else if (mode === 'laser') { A.type = 'laser'; this.laser.add(wx, wy); }
@@ -4466,7 +4467,7 @@ class Board {
     const A = this.action; if (!A || A.id !== e.pointerId) return;
     this.action = null;
     const now = Date.now();
-    if (A.type === 'draw') { A.el.remove(); if (A.snap && A.stroke.pts.length < 2) return; this.addStroke(A.stroke, !!A.snap); this.commit(); }
+    if (A.type === 'draw') { A.el.remove(); if (A.snap) { this.mq = null; this.renderSel(); } if (A.snap && A.stroke.pts.length < 2) return; this.addStroke(A.stroke, !!A.snap); this.commit(); }
     else if (A.type === 'laser') this.laser.end();
     else if (A.type === 'inst-move' || A.type === 'inst-rot') { /* Werkzeuge werden nicht im Bild gespeichert */ }
     else if (A.type === 'coverdraw') { this.mq = null; this.setMode('select'); if (A.rect && A.rect.w > 14 && A.rect.h > 14) { const o = { id: uid(), type: 'cover', x: r1(A.rect.x), y: r1(A.rect.y), w: r1(A.rect.w), h: r1(A.rect.h), open: false }; this.addObj(o); this.mount(o); this.setSel([o.id]); this.commit(); } else this.renderSel(); }
@@ -5399,13 +5400,14 @@ class Laser {
   }
 }
 function buildInst(type) {
+  const closeBtn = (x, y) => [sv('circle', { cx: x, cy: y, r: 16, fill: '#D8433B', stroke: '#FFFFFF', 'stroke-width': 2 }), sv('path', { d: `M${x - 6} ${y - 6}l12 12M${x + 6} ${y - 6}l-12 12`, fill: 'none', stroke: '#FFFFFF', 'stroke-width': 3, 'stroke-linecap': 'round' })];
   const g = sv('g', { 'font-family': BFONT, fill: '#12292B' }), ink = '#12292B', handle = (x, y) => [sv('circle', { cx: x, cy: y, r: 18, fill: '#F4B400', stroke: ink, 'stroke-width': 2 }), sv('path', { d: `M${x - 8} ${y + 2}a8 8 0 1 1 3 5.5M${x - 9} ${y + 9}l3.5-1.800-.500 4`, fill: 'none', stroke: ink, 'stroke-width': 2, 'stroke-linecap': 'round' })];
   if (type === 'lineal') {
     g.append(sv('rect', { x: -12, y: 0, width: 664, height: 76, rx: 6, fill: 'rgba(244,180,0,.3)', stroke: '#9A7400', 'stroke-width': 1.5 }));
     let d = ''; for (let i = 0; i <= 160; i++) d += `M${i * 4} 0v${i % 10 === 0 ? 18 : i % 5 === 0 ? 12 : 7}`;
     g.append(sv('path', { d, stroke: ink, 'stroke-width': 1, fill: 'none' }));
     for (let c = 0; c <= 16; c++) g.append(sv('text', { x: c * 40, y: 34, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, stroke: 'none' }, String(c)));
-    g.append(...handle(684, 38), sv('text', { class: 'inst-ang', x: 320, y: 62, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700 }, '0°'));
+    g.append(...handle(684, 38), ...closeBtn(-38, 38), sv('text', { class: 'inst-ang', x: 320, y: 62, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700 }, '0°'));
   } else {
     g.append(sv('path', { d: 'M-320 0H320L0-320z', fill: 'rgba(244,180,0,.24)', stroke: '#9A7400', 'stroke-width': 1.5 }));
     let d = ''; for (let i = -70; i <= 70; i++) d += `M${i * 4} 0v-${i % 10 === 0 ? 18 : i % 5 === 0 ? 12 : 7}`;
@@ -5413,7 +5415,7 @@ function buildInst(type) {
     g.append(sv('path', { d, stroke: ink, 'stroke-width': 1, fill: 'none' }), sv('path', { d: 'M0 0V-296', stroke: ink, 'stroke-width': 1, 'stroke-dasharray': '5 5', fill: 'none' }), sv('circle', { cx: 0, cy: 0, r: 4, fill: '#D8433B' }));
     for (let c = -7; c <= 7; c++) g.append(sv('text', { x: c * 40, y: -24, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600 }, String(Math.abs(c))));
     for (let a = 20; a <= 160; a += 10) g.append(sv('text', { x: r1(180 * Math.cos((a * Math.PI) / 180)), y: r1(-180 * Math.sin((a * Math.PI) / 180) + 4), 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600 }, String(a)));
-    g.append(...handle(0, -354), sv('text', { class: 'inst-ang', x: 0, y: -252, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700 }, '0°'));
+    g.append(...handle(0, -354), ...closeBtn(-352, -30), sv('text', { class: 'inst-ang', x: 0, y: -252, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700 }, '0°'));
   }
   return g;
 }
@@ -5435,24 +5437,19 @@ Object.assign(Board.prototype, {
     }
   },
   instHit(wx, wy) {
-    const tol = 16 / this.view.k, hr = 24 / Math.min(1, this.view.k);
+    /* Fangzone: außen großzügig, innen schmal, damit sich das Werkzeug in der Mitte weiter anfassen und verschieben lässt */
+    const k = this.view.k, out = 38 / k, inn = 22 / k, hr = 24 / Math.min(1, k);
     for (let i = this.insts.length - 1; i >= 0; i--) {
       const it = this.insts[i], c = Math.cos(it.rot), s = Math.sin(it.rot), dx = wx - it.x, dy = wy - it.y, lx = dx * c + dy * s, ly = -dx * s + dy * c;
       const W = (x, y) => [it.x + x * c - y * s, it.y + x * s + y * c], seg = (x1, y1, x2, y2) => ({ a: W(x1, y1), b: W(x2, y2) });
-      if (it.type === 'lineal') {
-        if (Math.hypot(lx - 684, ly - 38) < hr) return { inst: it, part: 'rot' };
-        if (lx >= -12 && lx <= 652) {
-          if (Math.abs(ly) <= tol) return { inst: it, part: 'edge', seg: seg(-12, 0, 652, 0) };
-          if (Math.abs(ly - 76) <= tol) return { inst: it, part: 'edge', seg: seg(-12, 76, 652, 76) };
-          if (ly > 0 && ly < 76) return { inst: it, part: 'body' };
-        }
-      } else {
-        if (Math.hypot(lx, ly + 354) < hr) return { inst: it, part: 'rot' };
-        if (Math.abs(ly) <= tol && Math.abs(lx) <= 330) return { inst: it, part: 'edge', seg: seg(-320, 0, 320, 0) };
-        if (distSeg(lx, ly, -320, 0, 0, -320) <= tol) return { inst: it, part: 'edge', seg: seg(-320, 0, 0, -320) };
-        if (distSeg(lx, ly, 320, 0, 0, -320) <= tol) return { inst: it, part: 'edge', seg: seg(320, 0, 0, -320) };
-        if (ly < 0 && ly > -320 && Math.abs(lx) < 320 + ly) return { inst: it, part: 'body' };
-      }
+      const lin = it.type === 'lineal', inside = lin ? lx >= -12 && lx <= 652 && ly > 0 && ly < 76 : ly < 0 && ly > -320 && Math.abs(lx) < 320 + ly;
+      if (Math.hypot(lx - (lin ? 684 : 0), ly - (lin ? 38 : -354)) < hr) return { inst: it, part: 'rot' };
+      if (Math.hypot(lx - (lin ? -38 : -352), ly - (lin ? 38 : -30)) < hr * 0.8) return { inst: it, part: 'close' };
+      const edges = lin ? [[-12, 0, 652, 0], [-12, 76, 652, 76]] : [[-320, 0, 320, 0], [-320, 0, 0, -320], [320, 0, 0, -320]];
+      let best = null;
+      for (const e of edges) { const d = distSeg(lx, ly, e[0], e[1], e[2], e[3]); if (d <= (inside ? inn : out) && (!best || d < best.d)) best = { d, e }; }
+      if (best) return { inst: it, part: 'edge', seg: seg(...best.e) };
+      if (inside) return { inst: it, part: 'body' };
     }
     return null;
   },
