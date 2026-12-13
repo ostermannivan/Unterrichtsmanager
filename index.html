@@ -5867,7 +5867,11 @@ function vaultGate(title) {
   const run = async () => { if (!pw.value) return; go.disabled = true; go.textContent = 'Einen Moment …'; err.textContent = ''; try { await Vault.unlock(pw.value); } catch (e) { err.textContent = e.message === 'passwort' ? 'Das Passwort stimmt nicht.' : 'Die Daten konnten nicht geöffnet werden.'; go.disabled = false; go.textContent = 'Entsperren'; pw.select(); } };
   go.onclick = run; pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
   box.append(h('div', { class: 'gate-card' }, icon('lock', 40), h('h2', title + ' ist gesperrt'),
-    h('p', { class: 'hint' }, S.settings.pwMode === 'an' ? 'Noten und Schülerdaten sind mit einem Passwort geschützt.' : 'Die Daten wurden vorher mit einem Passwort gesichert. Gib es einmal ein, danach öffnet sich das Notenbuch ohne Passwort.'), pw, go, err));
+    h('p', { class: 'hint' }, S.settings.pwMode === 'an' ? 'Noten und Schülerdaten sind mit einem Passwort geschützt.' : 'Die Daten wurden vorher mit einem Passwort gesichert. Gib es einmal ein, danach öffnet sich das Notenbuch ohne Passwort.'), pw, go, err,
+    h('button', { type: 'button', class: 'btn small', onclick: async () => {
+      if (!(await Dialog.confirm('Das gesperrte Notenbuch auf diesem Gerät löschen und ohne Passwort neu beginnen? Klassenlisten, Stundenplan und alles andere bleiben. Noten aus der Klassenmappe liest du danach einfach neu ein, nur selbst hier Eingetragenes ginge verloren.', 'Löschen und neu beginnen', true))) return;
+      await Vault.reset(); toast('Neu begonnen. Das Notenbuch öffnet sich jetzt ohne Passwort.');
+    } }, 'Passwort vergessen? Neu beginnen')));
   setTimeout(() => { if (pw.isConnected && !document.querySelector('.modal-back')) pw.focus(); }, 60);
   return box;
 }
