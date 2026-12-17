@@ -964,6 +964,172 @@ input.tu-mc-s:disabled{opacity:.4}
 @media (max-width:900px){.mp-side{width:240px}.tu-sl{grid-template-columns:72px minmax(0,1fr);gap:12px}.tu-sl::before{left:64px}.tu-sl-t b{font-size:1.15rem}.ts-tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 .tu-lside .btn{color:#14262A;background:rgba(255,255,255,.9);border-color:transparent}
 body.m-mappe.mp-light .mp-dim.now{color:#1F8A45}
+/* ---------- Runde 5 ---------- */
+/* Farbwahl */
+.cpick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cpick-sw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(0,0,0,.08);background:var(--c);padding:0}
+.cpick-sw.on{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--brand)}
+.cpick-own{position:relative;width:34px;height:34px;border-radius:50%;border:2px dashed var(--line);background:var(--c);display:grid;place-items:center;font-weight:800;color:var(--ink2);overflow:hidden;cursor:pointer}
+.cpick-own input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+/* Fächerfarben */
+.fach-chip{gap:7px}
+.fach-dot{width:12px;height:12px;border-radius:50%;background:var(--fc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);flex:none}
+.chip.fach-chip.on{background:var(--fc);border-color:var(--fc);color:#1d1d1f}
+.chip.fach-chip.on .fach-dot{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35)}
+span.fach-chip{display:inline-flex;align-items:center;gap:7px}
+.plan-c.set[style*="--fc"]{background:var(--fc);color:#1d1d1f}
+.plan-c.set[style*="--fc"] small{color:#3a3a3c}
+:root[data-theme="dark"] .plan-c.set[style*="--fc"]{background:color-mix(in srgb,var(--fc) 55%,var(--surface));color:var(--ink)}
+:root[data-theme="dark"] .plan-c.set[style*="--fc"] small{color:var(--ink2)}
+.lesson.has-fc{border-left:7px solid var(--fc)}
+.lesson.has-fc:not(.now){background:color-mix(in srgb,var(--fc) 30%,var(--surface))}
+/* Notenkategorien */
+.kat-head,.kat-row{display:grid;grid-template-columns:40px minmax(0,1fr) 78px auto 44px;gap:8px;align-items:center}
+.kat-head span{font-size:.78rem;font-weight:700;color:var(--ink2)}
+.kat-rows{display:flex;flex-direction:column;gap:8px}
+.kat-sw{width:36px;height:36px;border-radius:10px;border:2px solid rgba(0,0,0,.08);background:var(--c);padding:0}
+.kat-kurz{text-transform:uppercase;text-align:center;font-weight:800}
+.kat-sum{display:flex;flex-direction:column;gap:6px}
+.kat-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--soft)}
+.kat-bar i{display:block;height:100%}
+.kat-legend{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}
+.kat-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:99px;background:color-mix(in srgb,var(--kc) 45%,var(--surface));font-size:.85rem;font-weight:600;white-space:nowrap}
+.kat-chip b{background:var(--kc);color:#1d1d1f;border-radius:99px;padding:1px 7px;font-size:.75rem;letter-spacing:.03em}
+.kat-chip.good{color:var(--ok)}.kat-chip.bad{color:var(--bad)}
+.nb-grp{border-left:2px solid var(--surface);background:color-mix(in srgb,var(--kc) 55%,var(--surface));color:#1d1d1f!important}
+:root[data-theme="dark"] .nb-grp{background:color-mix(in srgb,var(--kc) 30%,var(--surface));color:var(--ink)!important}
+.nb-table thead tr:nth-child(2) th[style*="--kc"]{box-shadow:inset 0 3px 0 var(--kc)}
+.nb-kurz{display:inline-block;background:var(--kc,var(--soft));color:#1d1d1f;border-radius:6px;padding:0 5px;font-weight:800;letter-spacing:.03em}
+.nb-parts{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.nb-qopts{gap:10px}
+/* Sitzplan */
+.sp-seat{position:absolute;width:92px;height:70px;border-radius:10px;border:2px dashed color-mix(in srgb,var(--ink2) 45%,transparent);background:color-mix(in srgb,var(--mp-card,#fff) 45%,transparent)}
+.sp-room.show .sp-seat,.sp-room.print .sp-seat{border-style:solid;border-color:rgba(0,0,0,.12);background:rgba(255,255,255,.35)}
+.sp-seat.edit{border-style:solid;border-color:var(--brand);background:color-mix(in srgb,var(--brand) 18%,transparent);cursor:grab;touch-action:none;z-index:5}
+.sp-seat.edit.drag{z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.sp-room.editing .sp-card{opacity:.35;pointer-events:none}
+.sp-card b{color:var(--ci,#fff)}
+.sp-pin{position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;font-style:normal}
+.sp-info{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:0 4px}
+.sp-rbadge{border:0;border-radius:99px;padding:5px 12px;font-weight:700;font-size:.85rem;background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.sp-rbadge.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.sp-rlist{display:flex;flex-direction:column;gap:6px;max-height:38vh;overflow:auto}
+.sp-rule{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;border-radius:12px;background:var(--soft)}
+.sp-rule>span:nth-child(2){flex:1;font-weight:600}
+.sp-rdot{width:10px;height:10px;border-radius:50%;background:var(--ink2);flex:none}
+.sp-rule.ok .sp-rdot{background:var(--ok)}.sp-rule.bad .sp-rdot{background:var(--bad)}
+.sp-radd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:14px;border:1.5px dashed var(--line)}
+.sp-radd select{flex:1 1 160px}
+.sp-rmini{margin:0;padding-left:18px}
+.sp-lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sp-lopt{display:flex;flex-direction:column;gap:6px;align-items:stretch;border:2px solid var(--line);border-radius:14px;background:var(--surface);padding:8px;font-weight:700}
+.sp-lopt.on{border-color:var(--brand);background:var(--brand-soft)}
+.sp-lprev{position:relative;aspect-ratio:1000/680;border-radius:8px;background:var(--soft);overflow:hidden}
+.sp-lprev i{position:absolute;width:9.2%;height:10.3%;border-radius:2px;background:var(--brand);opacity:.75}
+.sp-plans{display:flex;flex-direction:column;gap:6px}
+.sp-plan{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--soft)}
+.sp-plan>span{flex:1}
+.sp-room.mini{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none}
+.wg-sp{position:relative;display:block;width:100%;border:0;padding:0;background:var(--mp-room);border-radius:14px;overflow:hidden;height:220px}
+/* Widgets der Übersicht */
+.wg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;align-items:start}
+.wg-list{display:flex;flex-direction:column;gap:4px}
+.wg-row{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border-radius:12px;background:var(--soft)}
+.wg-row .toggle{flex:1}
+.wg-row.off{opacity:.6}
+.wg-day{display:flex;flex-direction:column;padding:6px}
+.wg-les{display:grid;grid-template-columns:52px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:0;border-radius:12px;padding:8px 12px;margin:2px 0;background:color-mix(in srgb,var(--fc) 38%,var(--mp-card));color:var(--ink);border-left:6px solid var(--fc)}
+.wg-les .wg-t{grid-row:1 / 3;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:.85rem}
+.wg-les b{font-size:1rem}.wg-les span:not(.wg-t){grid-column:3;grid-row:1;font-weight:600}.wg-les small{grid-column:2;color:var(--ink2)}
+.wg-les.now{box-shadow:inset 0 0 0 2px var(--brand)}
+.wg-g{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--mp-card2);font-weight:800}
+.wg-g.bad{background:var(--bad-soft);color:var(--bad)}
+.wg-note{width:100%;min-height:110px;border:0;border-radius:0;background:transparent;resize:vertical;padding:14px 16px}
+/* Strichliste */
+.st-head{display:flex;flex-direction:column;gap:10px}
+.field.inline{flex-direction:row;align-items:center;gap:8px;flex:none}
+.st-list .st-row{display:grid;grid-template-columns:minmax(180px,1.2fr) minmax(120px,1fr) auto auto;gap:12px;align-items:center;padding:8px 12px;min-height:64px}
+.st-row+.st-row{border-top:1px solid var(--mp-card2)}
+.st-row.due{background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.st-name{display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left;color:var(--ink);padding:0;min-width:0}
+.st-name>span:not(.mp-ava){display:flex;flex-direction:column;min-width:0}
+.st-marks{border:0;background:none;padding:6px 0;text-align:left;min-height:40px}
+.tally{display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tg{position:relative;display:inline-flex;gap:4px;height:26px;align-items:stretch}
+.tg i{width:3px;border-radius:2px;background:var(--ink)}
+.tg s{position:absolute;left:-4px;right:-4px;top:50%;height:3px;border-radius:2px;background:var(--bad);transform:rotate(-24deg)}
+.tally.small .tg{height:18px;gap:3px}.tally.small .tg i{width:2.5px}
+.st-pm{display:flex;gap:6px}
+.st-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);font-size:1.5rem;font-weight:700;line-height:1;color:var(--ink)}
+.st-btn.plus{background:var(--brand);border-color:var(--brand);color:#fff}
+@media (max-width:760px){.st-list .st-row{grid-template-columns:1fr auto}.st-marks{grid-column:1 / -1;grid-row:2}.st-brief{grid-column:1}}
+/* Elternbrief */
+.brief-ta{min-height:220px;font:inherit;line-height:1.45;resize:vertical}
+.br-lims{display:flex;flex-wrap:wrap;gap:14px}
+.br-lims .field{flex:none}
+.br-kopf{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.br-logo{display:flex;align-items:center;gap:12px}
+.br-logo img{max-height:60px;max-width:200px}
+.br-n{font-size:1.05rem;padding-top:8px}
+/* Drucken: nur das Blatt */
+#printSheet{display:none}
+@media print{
+  :root,:root[data-theme="dark"]{color-scheme:light!important;background:#fff!important}
+  #printSheet{background:#fff}
+  @page{size:A4;margin:16mm 18mm}
+  body.printing.print-land{}
+  html,body{height:auto!important;overflow:visible!important;position:static!important;background:#fff!important;color:#000!important}
+  body.printing>*:not(#printSheet){display:none!important}
+  body.printing #printSheet{display:block!important;color:#000;font:11pt/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif}
+  #printSheet h1{font-size:16pt;margin:0 0 2mm}
+  #printSheet .ps-room{position:relative;width:180mm;height:122.4mm;overflow:hidden}
+  #printSheet .ps-room .sp-room{position:absolute;left:0;top:0;transform:scale(.68);transform-origin:0 0;background:#fff;border:1px solid #999;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printSheet .sp-card{box-shadow:none;border:1px solid #666;background:#fff}
+  #printSheet .sp-card b{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printSheet .sp-board{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.brief{color:#000;hyphens:auto;-webkit-hyphens:auto}
+.brief-kopf{display:grid;grid-template-columns:auto 1fr auto auto;gap:4mm;align-items:start;font-size:8.5pt;line-height:1.3;border-bottom:1px solid #000;padding-bottom:3mm;margin-bottom:8mm}
+.brief-kopf img{max-height:16mm;max-width:40mm}
+.bk-name b{display:block;font-size:13pt}
+.bk-mail{grid-column:3 / 5;text-align:right}
+.brief-ort{text-align:right;margin-bottom:4mm}
+.brief-klasse{font-weight:600;margin-bottom:2mm}
+.brief-titel{font-size:12.5pt;margin:2mm 0 5mm}
+.brief-p{text-align:justify;margin:0 0 3.5mm}
+.brief-gruss{margin-top:6mm}
+.brief-sig{margin:12mm 0 0;display:flex;flex-direction:column;width:70mm}
+.brief-sig i{border-top:1px solid #000}
+.brief-sig span{font-size:9pt}
+.brief-sig.two{flex-direction:row;gap:14mm;width:auto}
+.brief-sig.two>div{display:flex;flex-direction:column;width:70mm}
+.brief-cut{position:relative;border-top:1px dashed #000;margin:12mm 0 7mm}
+.brief-cut span{position:absolute;left:-1mm;top:-3.2mm;background:#fff;font-size:10pt}
+/* ---------- Farbwelten: Pastell, selbst wählbar ---------- */
+body.pal-salbei:not(.m-mappe){--bg:#F3F1EA;--surface:#FFFEFA;--soft:#E7ECE3;--line:#D9DFD3;--ink:#1F2A22;--ink2:#5E6B60;--brand:#4F7A5C;--brand-h:#446B50;--brand-d:#2F5239;--brand-soft:#DDEADF;--rail:#2F4A37;--float:#2F4A37;--sun-soft:#FBF0CF}
+:root[data-theme="dark"] body.pal-salbei:not(.m-mappe){--bg:#121713;--surface:#1B221D;--soft:#253028;--line:#33413A;--ink:#EEF2EC;--ink2:#9AA89E;--brand:#6E9F7B;--brand-h:#7FB08C;--brand-d:#BFE0C7;--brand-soft:#243A2B;--rail:#0C110D;--float:#2A3A2E}
+body.m-mappe.pal-salbei:not(.mp-light){--bg:#0F1410;--surface:#1B221D;--soft:#253028;--line:#33413A;--ink:#EEF2EC;--ink2:#9AA89E;--brand:#6E9F7B;--brand-h:#7FB08C;--brand-d:#BFE0C7;--brand-soft:#243A2B;--rail:#0F1410;--mp-blue:#9CCBA8;
+  --mp-bg:#0F1410;--mp-card:#1B221D;--mp-card2:#253028;--mp-hover:#313D34;--mp-hover2:#1F2722;--mp-sel:#2A4232;--mp-edge:#0F1410;--mp-tabon:#0F1410;--mp-dot:#46524A;--mp-room:#222B25;--mp-seat:#313D34;--mp-pop:#253028}
+body.m-mappe.mp-light.pal-salbei{--bg:#F3F1EA;--surface:#FFFEFA;--soft:#E7ECE3;--line:#D9DFD3;--ink:#1F2A22;--ink2:#5E6B60;--brand:#4F7A5C;--brand-h:#446B50;--brand-d:#2F5239;--brand-soft:#DDEADF;--rail:#F3F1EA;--mp-blue:#4F7A5C;
+  --mp-bg:#F3F1EA;--mp-card:#FFFEFA;--mp-card2:#EAEDE4;--mp-hover:#DDE3D6;--mp-hover2:#F5F6F0;--mp-sel:#DDEADF;--mp-edge:#D9DFD3;--mp-tabon:#E3EEE5;--mp-dot:#C5CEC0;--mp-room:#E6EAE0;--mp-seat:#FFFEFA;--mp-pop:#FFFEFA}
+body.pal-lavendel:not(.m-mappe){--bg:#F4F3FA;--surface:#FFFFFF;--soft:#E9E7F5;--line:#DAD7EC;--ink:#1F1D2B;--ink2:#635F78;--brand:#6A5FC1;--brand-h:#5B50B0;--brand-d:#463C93;--brand-soft:#E6E2F8;--rail:#3A3366;--float:#3A3366;--sun-soft:#FBF0CF}
+:root[data-theme="dark"] body.pal-lavendel:not(.m-mappe){--bg:#13121A;--surface:#1D1B27;--soft:#282536;--line:#37334A;--ink:#F0EEF8;--ink2:#A19DB8;--brand:#8B80DD;--brand-h:#9C92E8;--brand-d:#CCC6FA;--brand-soft:#2C2850;--rail:#0D0C13;--float:#2C2850}
+body.m-mappe.pal-lavendel:not(.mp-light){--bg:#100F16;--surface:#1D1B27;--soft:#282536;--line:#37334A;--ink:#F0EEF8;--ink2:#A19DB8;--brand:#8B80DD;--brand-h:#9C92E8;--brand-d:#CCC6FA;--brand-soft:#2C2850;--rail:#100F16;--mp-blue:#B3AAF5;
+  --mp-bg:#100F16;--mp-card:#1D1B27;--mp-card2:#282536;--mp-hover:#343046;--mp-hover2:#211F2C;--mp-sel:#2F2A52;--mp-edge:#100F16;--mp-tabon:#100F16;--mp-dot:#4A4660;--mp-room:#23212F;--mp-seat:#343046;--mp-pop:#282536}
+body.m-mappe.mp-light.pal-lavendel{--bg:#F4F3FA;--surface:#FFFFFF;--soft:#E9E7F5;--line:#DAD7EC;--ink:#1F1D2B;--ink2:#635F78;--brand:#6A5FC1;--brand-h:#5B50B0;--brand-d:#463C93;--brand-soft:#E6E2F8;--rail:#F4F3FA;--mp-blue:#6A5FC1;
+  --mp-bg:#F4F3FA;--mp-card:#FFFFFF;--mp-card2:#ECEAF6;--mp-hover:#DFDCEF;--mp-hover2:#F6F5FB;--mp-sel:#E6E2F8;--mp-edge:#DAD7EC;--mp-tabon:#EAE7FA;--mp-dot:#C9C5DE;--mp-room:#E8E6F2;--mp-seat:#FFFFFF;--mp-pop:#FFFFFF}
+body.pal-pfirsich:not(.m-mappe){--bg:#FAF4EE;--surface:#FFFFFF;--soft:#F3E8DE;--line:#E8D9CB;--ink:#2B201A;--ink2:#76655A;--brand:#B85A3C;--brand-h:#A54E32;--brand-d:#8A3F27;--brand-soft:#F7E1D6;--rail:#5A3426;--float:#5A3426;--sun-soft:#FBF0CF}
+:root[data-theme="dark"] body.pal-pfirsich:not(.m-mappe){--bg:#1A1411;--surface:#251D19;--soft:#312722;--line:#43352D;--ink:#F7EFE9;--ink2:#B5A296;--brand:#C9785A;--brand-h:#E08E6E;--brand-d:#F6C7B3;--brand-soft:#4A2C20;--rail:#120D0B;--float:#4A2C20}
+body.m-mappe.pal-pfirsich:not(.mp-light){--bg:#16110E;--surface:#251D19;--soft:#312722;--line:#43352D;--ink:#F7EFE9;--ink2:#B5A296;--brand:#C9785A;--brand-h:#E08E6E;--brand-d:#F6C7B3;--brand-soft:#4A2C20;--rail:#16110E;--mp-blue:#F0A88A;
+  --mp-bg:#16110E;--mp-card:#251D19;--mp-card2:#312722;--mp-hover:#3E322B;--mp-hover2:#2A211C;--mp-sel:#4A2C20;--mp-edge:#16110E;--mp-tabon:#16110E;--mp-dot:#5A4A40;--mp-room:#2B221D;--mp-seat:#3E322B;--mp-pop:#312722}
+body.m-mappe.mp-light.pal-pfirsich{--bg:#FAF4EE;--surface:#FFFFFF;--soft:#F3E8DE;--line:#E8D9CB;--ink:#2B201A;--ink2:#76655A;--brand:#B85A3C;--brand-h:#A54E32;--brand-d:#8A3F27;--brand-soft:#F7E1D6;--rail:#FAF4EE;--mp-blue:#B85A3C;
+  --mp-bg:#FAF4EE;--mp-card:#FFFFFF;--mp-card2:#F4EBE2;--mp-hover:#EBDDD0;--mp-hover2:#FBF7F2;--mp-sel:#F7E1D6;--mp-edge:#E8D9CB;--mp-tabon:#F8E7DC;--mp-dot:#D9C6B6;--mp-room:#F0E6DC;--mp-seat:#FFFFFF;--mp-pop:#FFFFFF}
+.pal-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pal-opt{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--surface);font-weight:700;text-align:left}
+.pal-opt.on{border-color:var(--brand)}
+.pal-opt .pal-sw{display:flex;gap:4px}.pal-opt .pal-sw i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+
+.mp-ric:has(.wg-g){width:46px}
 </style>
 </head>
 <body>
@@ -3797,6 +3963,7 @@ const Shell = {
     const t = mp ? S.settings.mappeTheme || 'dunkel' : S.settings.theme || 'hell'; let dark = t === 'dunkel';
     try { if (t === 'auto') dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { /* bleibt hell */ }
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'; document.body.classList.toggle('mp-light', mp && !dark);
+    ['salbei', 'lavendel', 'pfirsich'].forEach((p) => document.body.classList.toggle('pal-' + p, S.settings.palette === p));
     if (typeof Mode !== 'undefined') Mode.paintTheme(dark);
     bus.emit('theme');
   },
@@ -5387,7 +5554,7 @@ registerTool({
         const cell = S.plan.cells[d + '-' + i], isNow = li.cur && li.cur.i === i && d === li.day, a = hm(p.start), b = hm(p.end);
         const prog = isNow && a != null && b != null ? clamp(((now.getHours() * 60 + now.getMinutes() - a) / (b - a)) * 100, 0, 100) : 0;
         const filled = cell && (cell.fach || cell.klasse);
-        return h('button', { type: 'button', class: 'lesson' + (isNow ? ' now' : '') + (filled ? '' : ' free'), disabled: !filled, onclick: () => { const c = cell && cell.klasse && S.classes.find((x) => x.name.toLowerCase() === cell.klasse.toLowerCase()); if (c) { setClass(c.id); toast('Klasse ' + c.name + ' gewählt'); } } },
+        return h('button', { type: 'button', class: 'lesson' + (isNow ? ' now' : '') + (filled ? '' : ' free') + (filled && cell.fach ? ' has-fc' : ''), style: filled && cell.fach ? `--fc:${fachColor(cell.fach)}` : null, disabled: !filled, onclick: () => { const c = cell && cell.klasse && S.classes.find((x) => x.name.toLowerCase() === cell.klasse.toLowerCase()); if (c) { setClass(c.id); toast('Klasse ' + c.name + ' gewählt'); } } },
           h('span', { class: 'lesson-nr' }, p.label), h('span', { class: 'lesson-time' }, p.start, h('br'), p.end),
           h('span', { class: 'lesson-what' }, filled ? [h('b', cell.fach || ''), ' ', cell.klasse || '', cell.raum ? h('small', ' · ' + cell.raum) : null] : h('small', 'frei')),
           isNow ? h('span', { class: 'lesson-left' }, 'noch ' + li.cur.left + ' min') : null, isNow ? h('i', { class: 'lesson-prog', style: `width:${prog}%` }) : null);
@@ -5418,9 +5585,10 @@ registerTool({
     const editCell = async (d, i) => {
       const key = d + '-' + i, cell = S.plan.cells[key] || {};
       const fach = h('input', { class: 'inp', id: 'cFach', value: cell.fach || '', placeholder: 'z. B. Mathe', 'data-focus': '' }), kl = h('input', { class: 'inp', id: 'cKlasse', value: cell.klasse || '', placeholder: 'z. B. 8b', list: 'cKlassen' }), raum = h('input', { class: 'inp', id: 'cRaum', value: cell.raum || '', placeholder: 'optional' });
-      const r = await Dialog.open({ title: DAYS[d] + ', ' + S.plan.periods[i].label + '. Stunde', body: [h('label', { class: 'field' }, h('span', 'Fach'), fach), h('label', { class: 'field' }, h('span', 'Klasse'), kl), h('label', { class: 'field' }, h('span', 'Raum'), raum), h('datalist', { id: 'cKlassen' }, S.classes.map((c) => h('option', { value: c.name })))], buttons: [{ label: 'Leeren', value: 'clear', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }] });
+      let fc = cell.fach ? fachColor(cell.fach) : null, fcSet = false; const fcBox = h('div', { class: 'field' }, h('span', 'Farbe des Fachs'), colorPicker(fc || PASTELL[0], (v) => { fc = v; fcSet = true; }));
+      const r = await Dialog.open({ title: DAYS[d] + ', ' + S.plan.periods[i].label + '. Stunde', body: [h('label', { class: 'field' }, h('span', 'Fach'), fach), fcBox, h('label', { class: 'field' }, h('span', 'Klasse'), kl), h('label', { class: 'field' }, h('span', 'Raum'), raum), h('datalist', { id: 'cKlassen' }, S.classes.map((c) => h('option', { value: c.name })))], buttons: [{ label: 'Leeren', value: 'clear', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }] });
       if (r === 'clear') delete S.plan.cells[key];
-      else if (r === 'ok') { const v = { fach: fach.value.trim(), klasse: kl.value.trim(), raum: raum.value.trim() }; if (v.fach || v.klasse) { S.plan.cells[key] = v; if (v.klasse) ensureClass(v.klasse); } else delete S.plan.cells[key]; }
+      else if (r === 'ok') { const v = { fach: fach.value.trim(), klasse: kl.value.trim(), raum: raum.value.trim() }; if (v.fach || v.klasse) { S.plan.cells[key] = v; if (v.klasse) ensureClass(v.klasse); if (v.fach && fcSet) setFachColor(v.fach, fc); } else delete S.plan.cells[key]; }
       else return;
       save('plan'); draw(); Shell.tick();
     };
@@ -5440,15 +5608,15 @@ registerTool({
       const tbl = h('div', { class: 'plan', style: `--rows:${S.plan.periods.length}` }, h('div', { class: 'plan-h' }), DAYS.map((d) => h('div', { class: 'plan-h' }, d)));
       S.plan.periods.forEach((p, i) => {
         tbl.append(h('button', { type: 'button', class: 'plan-p', title: 'Zeiten ändern', onclick: () => editPeriod(i) }, h('b', p.label), h('small', p.start + '–' + p.end)));
-        for (let d = 0; d < 5; d++) { const c = S.plan.cells[d + '-' + i]; tbl.append(h('button', { type: 'button', class: 'plan-c' + (c ? ' set' : ''), 'aria-label': DAYS[d] + ' ' + p.label + '. Stunde', onclick: () => editCell(d, i) }, c ? [h('b', c.fach), h('span', c.klasse), c.raum ? h('small', c.raum) : null] : icon('plus', 16))); }
+        for (let d = 0; d < 5; d++) { const c = S.plan.cells[d + '-' + i]; tbl.append(h('button', { type: 'button', class: 'plan-c' + (c ? ' set' : ''), style: c && c.fach ? `--fc:${fachColor(c.fach)}` : null, 'aria-label': DAYS[d] + ' ' + p.label + '. Stunde', onclick: () => editCell(d, i) }, c ? [h('b', c.fach), h('span', c.klasse), c.raum ? h('small', c.raum) : null] : icon('plus', 16))); }
       });
       body.replaceChildren(h('section', { class: 'card' }, h('div', { class: 'row between wrap' }, h('h2', 'Stundenplan'), h('button', { type: 'button', class: 'btn small', onclick: () => { const l = S.plan.periods[S.plan.periods.length - 1], e = l ? hm(l.end) : 465; const f = (m) => pad2(Math.floor(m / 60) % 24) + ':' + pad2(m % 60); S.plan.periods.push({ label: String(S.plan.periods.length + 1), start: f(e + 5), end: f(e + 50) }); save('plan'); draw(); } }, icon('plus', 18), 'Stunde')),
-        h('p', { class: 'hint' }, 'Feld antippen, um Fach, Klasse und Raum einzutragen. Die Zeiten links lassen sich ebenfalls antippen und an die Klingelzeiten anpassen.'), tbl));
+        h('p', { class: 'hint' }, 'Feld antippen, um Fach, Klasse, Raum und die Farbe des Fachs einzutragen. Die Farbe gilt überall, auch im Notenbuch. Die Zeiten links lassen sich ebenfalls antippen und an die Klingelzeiten anpassen.'), tbl));
     };
     const draw = () => (tab === 'heute' ? drawHeute() : drawPlan());
     root.append(h('div', { class: 'page' }, h('div', { class: 'row between' }, tabs), body));
     bus.on('class', () => { if (tab === 'heute') draw(); }); bus.on('classes', draw); bus.on('lesson', draw); bus.on('org', () => { if (tab === 'heute' && !root.contains(document.activeElement)) draw(); }); bus.on('vault', () => { if (tab === 'heute') draw(); });
-    bus.on('notes', () => { if (tab === 'heute' && document.activeElement && document.activeElement.id !== 'notesTa') draw(); }); bus.on('data', draw);
+    bus.on('notes', () => { if (tab === 'heute' && document.activeElement && document.activeElement.id !== 'notesTa') draw(); }); bus.on('data', draw); bus.on('fachfarben', draw);
     let lastMin = -1; bus.on('tick', (now) => { if (tab === 'heute' && now.getMinutes() !== lastMin && root.isConnected && !root.contains(document.activeElement)) { lastMin = now.getMinutes(); draw(); } });
     draw();
   },
@@ -5577,7 +5745,7 @@ registerTool({
 });
 
 /* ---------- Archiv, Sicherung, Einstellungen ---------- */
-const BACKUP_KEYS = ['auftrag', 'auftrag.tpl', 'vote', 'qr.hist', 'timer.dur', 'ampel.y', 'ampel.r', 'ampel.sens', 'org', 'rituale', 'gross', 'wolke', 'sport', 'turniere', 'teams.last', 'szene.key', 'szene.goal', 'szene.tempo', 'mp.teams', 'tm.n', 'tu.sport'];
+const BACKUP_KEYS = ['auftrag', 'auftrag.tpl', 'vote', 'qr.hist', 'timer.dur', 'ampel.y', 'ampel.r', 'ampel.sens', 'org', 'rituale', 'gross', 'wolke', 'sport', 'turniere', 'teams.last', 'szene.key', 'szene.goal', 'szene.tempo', 'mp.teams', 'tm.n', 'tu.sport', 'mp.widgets', 'brief.cfg', 'brief.tpl', 'brief.kopf', 'brief.logo', 'striche.ui'];
 async function makeBackup() {
   const extra = {}; BACKUP_KEYS.forEach((k) => { const v = Store.get(k, undefined); if (v !== undefined) extra[k] = v; });
   for (const id of ['mindmap', 'tafel']) { const t = toolById[id]; if (t && t.board) await t.board.saveNow(); }
@@ -5655,6 +5823,7 @@ registerTool({
     root.append(h('div', { class: 'page' },
       h('section', { class: 'card' }, h('h2', 'Darstellung'),
           h('div', { class: 'setting' }, h('div', { class: 'row wrap' }, h('b', 'Design'), seg([['hell', 'Hell'], ['dunkel', 'Dunkel'], ['auto', 'Wie das Gerät']], S.settings.theme || 'hell', (v) => { S.settings.theme = v; save('settings'); Shell.applyTheme(); }))),
+          h('div', { class: 'setting' }, h('b', 'Farbwelt'), palPicker()),
           h('div', { class: 'setting' }, h('div', { class: 'row wrap' }, h('b', 'Design der Mappe'), seg([['dunkel', 'Dunkel'], ['hell', 'Hell'], ['auto', 'Wie das Gerät']], S.settings.mappeTheme || 'dunkel', (v) => { S.settings.mappeTheme = v; save('settings'); Shell.applyTheme(); }))),
           h('div', { class: 'setting' }, h('div', { class: 'row wrap' }, h('b', 'Werkzeugleiste'), h('button', { type: 'button', class: 'btn small', onclick: () => railDialog() }, icon('gear', 18), 'Reihenfolge anpassen')))),
       h('section', { class: 'card' }, h('h2', 'Im Unterricht'),
@@ -6122,7 +6291,7 @@ const b64e = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 
 const b64d = (str) => { const s = atob(str), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
 const Vault = {
   rec: null, key: null, data: null, loaded: false, saveT: 0, chain: Promise.resolve(), lastAct: Date.now(), hiddenAt: 0, ITER: 400000,
-  blank() { return { v: 1, classes: {}, entries: [], rem: [], mappe: {} }; },
+  blank() { return { v: 1, classes: {}, entries: [], rem: [], mappe: {}, briefe: [] }; },
   ok() { return !!(window.crypto && crypto.subtle && window.TextEncoder); },
   /* Standard: ohne Passwort, gespeichert nur auf diesem Gerät. Ein Passwort lässt sich in den Einstellungen zuschalten. */
   async load() {
@@ -6259,15 +6428,15 @@ function nbPeriod(kind) {
 const inP = (iso, P) => !!iso && iso >= P.a && iso < P.b;
 /* Durchschnitt einer Kategorie und Zeugnisnote nach Gewichtung; eine fehlende fachspezifische Note zählt zum Mündlichen */
 function nbCalc(C, F, sid, P) {
-  const out = {};
-  ['s', 'm', 'f'].forEach((k) => {
+  const K = nbKats(F, C), out = {};
+  K.forEach((k) => {
     let sw = 0, sg = 0;
-    C.bew.forEach((b) => { if (b.fid !== F.id || b.kat !== k || !inP(b.d, P)) return; const g = parseGrade(b.n[sid]); if (!g) return; const w = b.g > 0 ? b.g : 1; sw += g.v * w; sg += w; });
-    out[k] = sg ? sw / sg : null;
+    C.bew.forEach((b) => { if (b.fid !== F.id || b.kat !== k.id || !inP(b.d, P)) return; const g = parseGrade(b.n[sid]); if (!g) return; const w = b.g > 0 ? b.g : 1; sw += g.v * w; sg += w; });
+    out[k.id] = sg ? sw / sg : null;
   });
-  const w = Object.assign({}, F.w);
-  if (out.f == null && w.f) { w.m += w.f; w.f = 0; }
-  let tw = 0, ts = 0; ['s', 'm', 'f'].forEach((k) => { if (out[k] != null && w[k] > 0) { tw += w[k]; ts += out[k] * w[k]; } });
+  const w = {}; K.forEach((k) => { w[k.id] = k.w || 0; });
+  K.forEach((k) => { if (out[k.id] == null && w[k.id] && k.fb && w[k.fb] != null) { w[k.fb] += w[k.id]; w[k.id] = 0; } });
+  let tw = 0, ts = 0; K.forEach((k) => { if (out[k.id] != null && w[k.id] > 0) { tw += w[k.id]; ts += out[k.id] * w[k.id]; } });
   out.z = tw ? ts / tw : null;
   return out;
 }
@@ -6317,38 +6486,40 @@ registerTool({
       const name = await Dialog.prompt('Neues Fach für ' + c.name, '', { placeholder: 'z. B. Mathematik' });
       if (!name || !name.trim()) return null;
       const ex = C.faecher.find((F) => fold(F.name) === fold(name.trim())); if (ex) return ex.id;
-      const F = { id: uid(), name: name.trim(), w: Object.assign({}, NB_PRESET[nbPreset(name)]) }; C.faecher.push(F); Vault.save(); return F.id;
+      const F = { id: uid(), name: name.trim(), w: Object.assign({}, NB_PRESET[nbPreset(name)]) }; nbKats(F, C); C.faecher.push(F); Vault.save(); return F.id;
     };
     const fachSel = (c, C, onchange) => {
       let fid = st.fach[c.id]; if (!C.faecher.find((F) => F.id === fid)) fid = nbFachForLesson(C) || (C.faecher[0] && C.faecher[0].id) || null; st.fach[c.id] = fid;
-      return h('div', { class: 'chips nb-faecher' }, C.faecher.map((F) => h('button', { type: 'button', class: 'chip' + (F.id === fid ? ' on' : ''), onclick: () => { st.fach[c.id] = F.id; saveUi(); onchange(); } }, F.name)),
+      return h('div', { class: 'chips nb-faecher' }, C.faecher.map((F) => h('button', { type: 'button', class: 'chip fach-chip' + (F.id === fid ? ' on' : ''), style: `--fc:${fachColor(F.name)}`, onclick: () => { st.fach[c.id] = F.id; saveUi(); onchange(); } }, h('i', { class: 'fach-dot' }), F.name)),
         h('button', { type: 'button', class: 'chip dashed', onclick: async () => { const id = await addFach(c, C); if (id) { st.fach[c.id] = id; saveUi(); onchange(); } } }, '+ Fach'));
     };
     /* ----- Erfassen in der Stunde ----- */
     const viewErfassen = (c, C) => {
       const chips = fachSel(c, C, draw), fid = st.fach[c.id], F = C.faecher.find((x) => x.id === fid), P = nbPeriod('hj');
       const date = h('input', { class: 'inp small', type: 'date', id: 'nbDate', value: st.date, 'aria-label': 'Datum', onchange: (e) => { st.date = e.target.value || isoToday(); draw(); } });
-      const modes = seg([['ha', 'Hausaufgabe'], ['mat', 'Material'], ['fz', 'Fehlt'], ['vsp', 'Verspätet'], ['m', 'Mündliche Note']], st.mode, (v) => { st.mode = v; saveUi(); draw(); });
+      const modes = seg([['ha', 'Hausaufgabe'], ['mat', 'Material'], ['fz', 'Fehlt'], ['vsp', 'Verspätet'], ['m', 'Note']], st.mode, (v) => { st.mode = v; saveUi(); draw(); });
       const E = Vault.data.entries, mine = (sid, typ) => E.filter((e) => e.cid === c.id && e.sid === sid && e.typ === typ);
-      const mBew = F ? C.bew.find((b) => b.fid === F.id && b.kat === 'm' && b.d === st.date && b.quick) : null;
+      const qK = F ? nbKats(F, C) : [], qKat = F ? (qK.find((k) => k.id === st.qkat) ? st.qkat : nbOralKat(F, C)) : 'm', qG = st.qg || 1;
+      const mBew = F ? C.bew.find((b) => b.fid === F.id && b.kat === qKat && b.d === st.date && b.quick && (b.g || 1) === qG) : null;
       const tiles = c.students.map((s) => {
         let on = false, badge = '', sub = '';
-        if (st.mode === 'm') { const g = mBew && mBew.n[s.id]; on = !!g; badge = g || ''; const z = F ? nbCalc(C, F, s.id, P) : null; sub = z && z.m != null ? 'mündl. ' + fmtG(z.m) : ''; }
+        if (st.mode === 'm') { const g = mBew && mBew.n[s.id]; on = !!g; badge = g || ''; const z = F ? nbCalc(C, F, s.id, P) : null; sub = z && z[qKat] != null ? nbKat(F, qKat).kurz + ' Ø ' + fmtG(z[qKat]) : ''; }
         else { const all = mine(s.id, st.mode), today = all.filter((e) => e.d === st.date && (st.mode === 'fz' || st.mode === 'vsp' || !F || e.fach === F.name)); on = today.length > 0; const n = all.filter((e) => inP(e.d, P)).length; badge = n ? String(n) : ''; sub = n ? n + '× im Halbjahr' : ''; }
         return h('button', { type: 'button', class: 'nb-tile' + (on ? ' on' : '') + ' m-' + st.mode, 'aria-pressed': String(on), onclick: () => tap(s, on) }, h('b', s.name), sub ? h('small', sub) : null, badge ? h('span', { class: 'nb-badge' }, badge) : null);
       });
       const tap = async (s, on) => {
         if (st.mode !== 'fz' && st.mode !== 'vsp' && !F) { toast('Bitte zuerst ein Fach anlegen.'); return; }
         if (st.mode === 'm') {
-          let b = mBew; const g = await gradePicker('Mündliche Note für ' + s.name, b ? b.n[s.id] : '');
+          let b = mBew; const g = await gradePicker(nbKat(F, qKat).name + ' für ' + s.name + (qG !== 1 ? ' (' + gwLabel(qG) + ')' : ''), b ? b.n[s.id] : '');
           if (g == null) return;
-          if (!b) { if (!g) return; b = { id: uid(), fid: F.id, kat: 'm', d: st.date, t: 'Mündlich', g: 1, n: {}, quick: 1 }; C.bew.push(b); }
+          if (!b) { if (!g) return; b = { id: uid(), fid: F.id, kat: qKat, d: st.date, t: nbKat(F, qKat).name, g: qG, n: {}, quick: 1 }; C.bew.push(b); }
           if (g) b.n[s.id] = g; else delete b.n[s.id];
           if (!Object.keys(b.n).length) C.bew = C.bew.filter((x) => x !== b);
         } else if (on) {
           Vault.data.entries = E.filter((e) => !(e.cid === c.id && e.sid === s.id && e.typ === st.mode && e.d === st.date && (st.mode === 'fz' || st.mode === 'vsp' || !F || e.fach === F.name)));
         } else {
-          E.push({ id: uid(), cid: c.id, sid: s.id, typ: st.mode, d: st.date, fach: F ? F.name : '', text: '', st: st.mode === 'fz' ? 'offen' : undefined });
+          E.push({ id: uid(), cid: c.id, sid: s.id, typ: st.mode, d: st.date, fach: st.mode === 'vsp' ? '' : F ? F.name : '', text: '', st: st.mode === 'fz' ? 'offen' : undefined });
+          if (['ha', 'mat', 'vsp'].includes(st.mode)) setTimeout(() => Briefe.after(c, s, st.mode), 80);
         }
         Vault.save(); draw();
       };
@@ -6357,36 +6528,60 @@ registerTool({
       return h('div', { class: 'nb-erfassen' },
         h('div', { class: 'row wrap' }, date, chips),
         h('div', { class: 'row wrap' }, modes),
+        st.mode === 'm' && F ? h('div', { class: 'row wrap nb-qopts' }, seg(nbKats(F, C).map((k) => [k.id, k.kurz + ' ' + k.name]), qKat, (v) => { st.qkat = v; draw(); }), seg(NB_GW.map(([v, l]) => [String(v), '×' + l]), String(qG), (v) => { st.qg = parseFloat(v); draw(); })) : null,
         !F && st.mode !== 'fz' && st.mode !== 'vsp' ? h('p', { class: 'hint' }, 'Für Hausaufgaben, Material und Noten braucht die Klasse ein Fach: oben auf „+ Fach“ tippen.') : null,
         h('div', { class: 'nb-grid' }, tiles),
-        h('p', { class: 'hint' }, (sum ? 'Am ' + fmtD(st.date) + ': ' + sum + '. ' : '') + (st.mode === 'm' ? 'Antippen und Note wählen. Die Note landet in der Spalte „Mündlich“ dieses Tages.' : 'Antippen trägt ein, erneutes Antippen nimmt es zurück.')));
+        h('p', { class: 'hint' }, (sum ? 'Am ' + fmtD(st.date) + ': ' + sum + '. ' : '') + (st.mode === 'm' ? 'Antippen und Note wählen. Sie landet mit Datum, Kürzel und Gewicht in einer eigenen Spalte („' + (F ? nbKat(F, qKat).kurz : 'MÜ') + ' ' + fmtD(st.date) + (qG !== 1 ? ' ' + gwLabel(qG) : '') + '“).' : 'Antippen trägt ein, erneutes Antippen nimmt es zurück.')));
     };
     /* ----- Notentabelle ----- */
     const editFach = async (c, C, F) => {
       const name = h('input', { class: 'inp', id: 'nbFName', value: F.name });
-      const w = Object.assign({}, F.w), out = h('span', { class: 'hint' });
-      const upd = () => { const t = w.s + w.m + w.f; out.textContent = t === 100 ? '' : 'Zusammen ' + t + ' %, es wird anteilig gerechnet.'; };
-      const st_ = (k) => stepper(w[k], 0, 100, (v) => { w[k] = v; upd(); }, (v) => v + ' %');
-      const steppers = { s: st_('s'), m: st_('m'), f: st_('f') };
-      const presets = h('div', { class: 'chips' }, Object.keys(NB_PRESET).map((k) => h('button', { type: 'button', class: 'chip', onclick: () => { Object.assign(w, NB_PRESET[k]); ['s', 'm', 'f'].forEach((x) => steppers[x].set(w[x])); upd(); } }, NB_PRESET_LABEL[k])));
-      upd();
-      const r = await Dialog.open({ title: 'Fach bearbeiten', wide: true, body: [h('label', { class: 'field' }, h('span', 'Name'), name), h('div', { class: 'field' }, h('span', 'Gewichtung'), presets),
-        h('div', { class: 'nb-weights' }, ['s', 'm', 'f'].map((k) => h('div', { class: 'field' }, h('span', NB_KAT[k]), steppers[k]))), out,
-        h('p', { class: 'hint' }, 'Fehlt die fachspezifische Note, zählt ihr Anteil zum Mündlichen.')],
+      let farbe = fachColor(F.name);
+      const kats = nbKats(F, C).map((k) => Object.assign({}, k)), out = h('div', { class: 'kat-sum' }), rows = h('div', { class: 'kat-rows' });
+      const upd = () => {
+        const t = kats.reduce((a, k) => a + (k.w || 0), 0);
+        out.replaceChildren(h('div', { class: 'kat-bar' }, kats.map((k) => h('i', { style: `width:${t ? (k.w / t) * 100 : 0}%;background:${k.farbe}`, title: k.name }))), h('span', { class: 'hint' }, t === 100 ? 'Zusammen 100 %.' : 'Zusammen ' + t + ' %. Es wird anteilig gerechnet.'));
+      };
+      const drawRows = () => {
+        rows.replaceChildren(...kats.map((k, i) => {
+          const nm = h('input', { class: 'inp', value: k.name, 'aria-label': 'Name der Kategorie', oninput: (e) => { k.name = e.target.value; } });
+          const kz = h('input', { class: 'inp kat-kurz', value: k.kurz || '', maxlength: 4, 'aria-label': 'Kürzel', oninput: (e) => { k.kurz = e.target.value.toUpperCase(); e.target.value = k.kurz; } });
+          const sw = h('button', { type: 'button', class: 'kat-sw', style: `--c:${k.farbe}`, 'aria-label': 'Farbe für ' + k.name, onclick: async () => { let v = k.farbe; const ok = await Dialog.open({ title: 'Farbe für ' + (k.name || 'Kategorie'), body: colorPicker(v, (x) => { v = x; }, KAT_COLORS.concat(PASTELL.slice(0, 4))), buttons: [{ label: 'Abbrechen', value: false }, { label: 'Übernehmen', value: true, primary: true }] }); if (ok) { k.farbe = v; drawRows(); upd(); } } });
+          return h('div', { class: 'kat-row' }, sw, nm, kz, stepper(k.w || 0, 0, 100, (v) => { k.w = v; upd(); }, (v) => v + ' %'),
+            ibtn('trash', 'Kategorie entfernen', async () => { const n = C.bew.filter((b) => b.fid === F.id && b.kat === k.id).length; if (kats.length < 2) return toast('Mindestens eine Kategorie muss bleiben.'); if (n && !(await Dialog.confirm('In „' + k.name + '“ gibt es ' + n + ' Notenspalten. Sie wandern in „' + kats.find((x) => x !== k).name + '“.', 'Entfernen', true))) return; kats.splice(i, 1); drawRows(); upd(); }));
+        }));
+      };
+      const presets = h('div', { class: 'chips' }, KAT_PRESETS.map(([l, list]) => h('button', { type: 'button', class: 'chip', onclick: () => { list.forEach(([n, kz, w], i) => { if (kats[i]) Object.assign(kats[i], { name: n, kurz: kz, w }); else kats.push({ id: uid(), name: n, kurz: kz, farbe: KAT_COLORS[i % KAT_COLORS.length], w }); }); kats.slice(list.length).forEach((k) => { k.w = 0; }); drawRows(); upd(); } }, l)));
+      drawRows(); upd();
+      const r = await Dialog.open({ title: 'Fach bearbeiten', wide: true, body: [
+        h('label', { class: 'field' }, h('span', 'Name'), name),
+        h('div', { class: 'field' }, h('span', 'Farbe des Fachs (auch im Stundenplan)'), colorPicker(farbe, (v) => { farbe = v; })),
+        h('div', { class: 'field' }, h('span', 'Notenverteilung'), presets), h('div', { class: 'kat-head' }, h('span', 'Farbe'), h('span', 'Kategorie'), h('span', 'Kürzel'), h('span', 'Anteil'), h('span')), rows,
+        h('button', { type: 'button', class: 'btn small', onclick: () => { kats.push({ id: uid(), name: 'Neue Kategorie', kurz: '', farbe: KAT_COLORS[kats.length % KAT_COLORS.length], w: 0 }); drawRows(); upd(); } }, icon('plus', 18), 'Kategorie'), out,
+        h('p', { class: 'hint' }, 'Hat eine Kategorie noch keine Note, zählen die übrigen anteilig. Die fachspezifische Note geht dann ins Mündliche.')],
         buttons: [{ label: 'Fach löschen', value: 'del', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }] });
-      if (r === 'ok') { F.name = name.value.trim() || F.name; F.w = w; }
-      else if (r === 'del') { if (!(await Dialog.confirm('Das Fach „' + F.name + '“ mit allen Noten in ' + c.name + ' löschen?', 'Löschen', true))) return; C.faecher = C.faecher.filter((x) => x !== F); C.bew = C.bew.filter((b) => b.fid !== F.id); }
+      if (r === 'ok') {
+        const old = F.name; F.name = name.value.trim() || F.name;
+        kats.forEach((k) => { k.name = (k.name || '').trim() || 'Kategorie'; k.kurz = (k.kurz || '').trim() || k.name.slice(0, 2).toUpperCase(); });
+        const keep = new Set(kats.map((k) => k.id)); C.bew.forEach((b) => { if (b.fid === F.id && !keep.has(b.kat)) b.kat = kats[0].id; });
+        F.kats = kats; F.w = { s: 0, m: 0, f: 0 }; kats.forEach((k) => { if (k.id in F.w) F.w[k.id] = k.w; });
+        if (fachColor(F.name) !== farbe || old !== F.name) setFachColor(F.name, farbe);
+      } else if (r === 'del') { if (!(await Dialog.confirm('Das Fach „' + F.name + '“ mit allen Noten in ' + c.name + ' löschen?', 'Löschen', true))) return; C.faecher = C.faecher.filter((x) => x !== F); C.bew = C.bew.filter((b) => b.fid !== F.id); }
       else return;
       Vault.save(); draw();
     };
-    const editCol = async (F, C, b) => {
-      const isNew = !b; b = b || { id: uid(), fid: F.id, kat: 'm', d: isoToday(), t: '', g: 1, n: {} };
+    const editCol = async (F, C, b, katId) => {
+      const K = nbKats(F, C), isNew = !b; b = b || { id: uid(), fid: F.id, kat: katId || K[0].id, d: isoToday(), t: '', g: 1, n: {} };
       const t = h('input', { class: 'inp', id: 'nbCT', value: b.t, placeholder: 'z. B. Klassenarbeit 2', 'data-focus': '' }), d = h('input', { class: 'inp', type: 'date', id: 'nbCD', value: b.d });
       let kat = b.kat, g = b.g || 1;
-      const r = await Dialog.open({ title: isNew ? 'Neue Notenspalte' : 'Notenspalte bearbeiten', body: [h('label', { class: 'field' }, h('span', 'Bezeichnung'), t), h('div', { class: 'field' }, h('span', 'Art'), seg(Object.entries(NB_KAT), kat, (v) => { kat = v; })),
-        h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Datum'), d), h('div', { class: 'field' }, h('span', 'Zählt'), stepper(g, 1, 5, (v) => { g = v; }, (v) => v + '-fach')))],
+      const kz = h('input', { class: 'inp kat-kurz', id: 'nbCK', value: b.kurz || '', maxlength: 4, placeholder: nbKat(F, kat).kurz, 'aria-label': 'Kürzel' });
+      const r = await Dialog.open({ title: isNew ? 'Neue Notenspalte' : 'Notenspalte bearbeiten', body: [
+        h('label', { class: 'field' }, h('span', 'Bezeichnung'), t),
+        h('div', { class: 'field' }, h('span', 'Kategorie'), seg(K.map((k) => [k.id, k.name]), kat, (v) => { kat = v; kz.placeholder = nbKat(F, v).kurz; })),
+        h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Datum'), d), h('label', { class: 'field' }, h('span', 'Kürzel'), kz), h('div', { class: 'field' }, h('span', 'Gewicht dieser Note'), seg(NB_GW.map(([v, l]) => [String(v), '×' + l]), String(g), (v) => { g = parseFloat(v); }))),
+        h('p', { class: 'hint' }, 'Das Gewicht gilt innerhalb der Kategorie. ×2 zählt doppelt, ×½ halb.')],
         buttons: [isNew ? null : { label: 'Spalte löschen', value: 'del', danger: true }, { label: 'Abbrechen', value: null }, { label: isNew ? 'Anlegen' : 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
-      if (r === 'ok') { b.t = t.value.trim() || NB_KAT[kat]; b.kat = kat; b.d = d.value || isoToday(); b.g = g; delete b.quick; if (isNew) C.bew.push(b); }
+      if (r === 'ok') { b.kat = kat; b.t = t.value.trim() || nbKat(F, kat).name; b.kurz = kz.value.trim().toUpperCase() || undefined; b.d = d.value || isoToday(); b.g = g; delete b.quick; if (isNew) C.bew.push(b); }
       else if (r === 'del') { if (Object.keys(b.n).length && !(await Dialog.confirm('Die Spalte „' + b.t + '“ mit ' + Object.keys(b.n).length + ' Noten löschen?', 'Löschen', true))) return; C.bew = C.bew.filter((x) => x !== b); }
       else return;
       Vault.save(); draw();
@@ -6394,10 +6589,10 @@ registerTool({
     const viewNoten = (c, C) => {
       const chips = fachSel(c, C, draw), fid = st.fach[c.id], F = C.faecher.find((x) => x.id === fid), P = nbPeriod(st.per);
       if (!F) return h('div', { class: 'nb-noten' }, chips, h('section', { class: 'card' }, emptyState('grade', 'Noch kein Fach', 'Lege ein Fach an oder lies die KDB-Datei der Klassenmappe ein.')));
-      const cols = { s: [], m: [], f: [] };
-      C.bew.filter((b) => b.fid === F.id && inP(b.d, P)).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)).forEach((b) => cols[b.kat].push(b));
-      const kats = ['s', 'm', 'f'].filter((k) => cols[k].length || F.w[k] > 0);
-      const addCol = async (k) => { const t = await Dialog.prompt('Neue Spalte: ' + NB_KAT[k], '', { placeholder: k === 's' ? 'z. B. Klassenarbeit 2' : k === 'm' ? 'z. B. Mitarbeit Oktober' : 'z. B. Referat', ok: 'Anlegen' }); if (t == null) return; C.bew.push({ id: uid(), fid: F.id, kat: k, d: isoToday(), t: t.trim() || NB_KAT[k], g: 1, n: {} }); Vault.save(); draw(); };
+      const K = nbKats(F, C), cols = {}; K.forEach((k) => { cols[k.id] = []; });
+      C.bew.filter((b) => b.fid === F.id && inP(b.d, P)).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)).forEach((b) => (cols[b.kat] = cols[b.kat] || []).push(b));
+      const kats = K.filter((k) => cols[k.id].length || k.w > 0).map((k) => k.id);
+      const addCol = (k) => editCol(F, C, null, k);
       const touch = coarse();
       const cell = (b, s) => {
         const raw = b.n[s.id] || '', g = parseGrade(raw);
@@ -6407,16 +6602,19 @@ registerTool({
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const td = inp.closest('td'), tr = td.parentElement, i = [...tr.children].indexOf(td), next = e.key === 'ArrowUp' ? tr.previousElementSibling : tr.nextElementSibling; inp.blur(); setTimeout(() => { const t = next && next.children[i] && next.children[i].querySelector('input'); if (t) { t.focus(); t.select(); } }, 30); } });
         return h('td', inp);
       };
-      const hr1 = h('tr', h('th', { rowspan: 2, class: 'nb-sticky' }, 'Name'), kats.map((k) => h('th', { colspan: cols[k].length + 2, class: 'nb-grp k-' + k }, NB_KAT[k] + ' ' + (F.w[k] || 0) + ' %')), h('th', { rowspan: 2, class: 'nb-z' }, 'Zeugnis'));
-      const hr2 = h('tr', kats.map((k) => [cols[k].map((b) => h('th', h('button', { type: 'button', class: 'nb-colh', title: 'Spalte bearbeiten', onclick: () => editCol(F, C, b) }, h('small', (b.src === 'kdb' ? 'KM · ' : '') + fmtD(b.d) + (b.g > 1 ? ' · ' + b.g + 'x' : '')), h('span', b.t)))),
-        h('th', h('button', { type: 'button', class: 'nb-add', title: 'Neue Spalte: ' + NB_KAT[k], 'aria-label': 'Neue Spalte ' + NB_KAT[k], onclick: () => addCol(k) }, icon('plus', 16))),
-        h('th', { class: 'nb-avg' }, 'Ø')]));
+      const tw = K.reduce((a, k) => a + (k.w || 0), 0);
+      const hr1 = h('tr', h('th', { rowspan: 2, class: 'nb-sticky' }, 'Name'), kats.map((k) => { const kk = nbKat(F, k); return h('th', { colspan: cols[k].length + 2, class: 'nb-grp', style: `--kc:${kk.farbe}` }, kk.name + ' ' + (tw ? Math.round((kk.w / tw) * 100) : 0) + ' %'); }), h('th', { rowspan: 2, class: 'nb-z' }, 'Zeugnis'));
+      const hr2 = h('tr', kats.map((k) => { const kk = nbKat(F, k); return [cols[k].map((b) => h('th', { style: `--kc:${kk.farbe}` }, h('button', { type: 'button', class: 'nb-colh', title: 'Spalte bearbeiten', onclick: () => editCol(F, C, b) }, h('small', h('b', { class: 'nb-kurz' }, b.kurz || kk.kurz), ' ' + (b.src === 'kdb' ? 'KM · ' : '') + fmtD(b.d) + (b.g && b.g !== 1 ? ' · ' + gwLabel(b.g) : '')), h('span', b.t)))),
+        h('th', { style: `--kc:${kk.farbe}` }, h('button', { type: 'button', class: 'nb-add', title: 'Neue Spalte: ' + kk.name, 'aria-label': 'Neue Spalte ' + kk.name, onclick: () => addCol(k) }, icon('plus', 16))),
+        h('th', { class: 'nb-avg', style: `--kc:${kk.farbe}` }, 'Ø')]; }));
       const rows = c.students.map((s) => { const z = nbCalc(C, F, s.id, P); return h('tr', h('th', { class: 'nb-sticky', scope: 'row' }, s.name), kats.map((k) => [cols[k].map((b) => cell(b, s)), h('td'), h('td', { class: 'nb-avg ' + gradeTone(z[k]) }, fmtG(z[k]))]), h('td', { class: 'nb-z ' + gradeTone(z.z) }, fmtG(z.z))); });
       const avgOf = (vals) => { const v = vals.filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
       const foot = h('tr', h('th', { class: 'nb-sticky' }, 'Ø Klasse'), kats.map((k) => [cols[k].map((b) => h('td', fmtG(avgOf(c.students.map((s) => { const g = parseGrade(b.n[s.id]); return g ? g.v : null; }))))), h('td'), h('td', { class: 'nb-avg' }, fmtG(avgOf(c.students.map((s) => nbCalc(C, F, s.id, P)[k]))))]), h('td', { class: 'nb-z' }, fmtG(avgOf(c.students.map((s) => nbCalc(C, F, s.id, P).z)))));
-      return h('div', { class: 'nb-noten' }, h('div', { class: 'row between wrap' }, chips, h('button', { type: 'button', class: 'btn small', onclick: () => editFach(c, C, F) }, icon('gear', 18), 'Fach und Gewichtung')),
+      const legend = h('div', { class: 'kat-legend' }, h('div', { class: 'kat-bar' }, K.map((k) => h('i', { style: `width:${tw ? (k.w / tw) * 100 : 0}%;background:${k.farbe}` }))), h('div', { class: 'chips' }, K.map((k) => h('span', { class: 'kat-chip', style: `--kc:${k.farbe}` }, h('b', k.kurz), k.name + ' ' + (tw ? Math.round((k.w / tw) * 100) : 0) + ' %'))));
+      return h('div', { class: 'nb-noten' }, h('div', { class: 'row between wrap' }, chips, h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn small primary', onclick: () => addCol(null) }, icon('plus', 18), 'Neue Note'), h('button', { type: 'button', class: 'btn small', onclick: () => editFach(c, C, F) }, icon('gear', 18), 'Fach, Farbe und Gewichtung'))),
+        legend,
         h('div', { class: 'nb-table-wrap' }, h('table', { class: 'nb-table' }, h('thead', hr1, hr2), h('tbody', rows), h('tfoot', foot))),
-        h('p', { class: 'hint' }, (touch ? 'Feld antippen und Note wählen.' : 'Noten direkt eintippen, z. B. 2, 2-, 2+ oder 2,5; Enter springt zur nächsten Zeile.') + ' Spaltenkopf antippen zum Umbenennen oder Löschen. „KM“ kommt aus der Klassenmappe und wird beim nächsten Import überschrieben, solche Noten also besser dort ändern. Grün bis ' + fmtG(NB_GOOD) + ', rot ab ' + fmtG(NB_BAD) + '. ' + P.label + '.'));
+        h('p', { class: 'hint' }, (touch ? 'Feld antippen und Note wählen.' : 'Noten direkt eintippen, z. B. 2, 2-, 2+ oder 2,5; Enter springt zur nächsten Zeile.') + ' Spaltenkopf antippen, um Kürzel, Datum, Kategorie und Gewicht zu ändern. „KM“ kommt aus der Klassenmappe und wird beim nächsten Import überschrieben. Grün bis ' + fmtG(NB_GOOD) + ', rot ab ' + fmtG(NB_BAD) + '. ' + P.label + '.'));
     };
     /* ----- Schüleransicht ----- */
     const viewSchueler = (c, C) => {
@@ -6426,8 +6624,8 @@ registerTool({
         const bad = C.faecher.filter((F) => { const z = nbCalc(C, F, x.id, P).z; return z != null && z >= NB_BAD; }).length;
         return h('button', { type: 'button', class: 'nb-sitem' + (x.id === sid ? ' on' : ''), onclick: () => { st.sel[c.id] = x.id; saveUi(); draw(); } }, h('span', x.name), bad ? h('span', { class: 'nb-flag', title: bad + ' Fach/Fächer ab ' + fmtG(NB_BAD) }, String(bad)) : null);
       }));
-      const notenT = C.faecher.length ? h('table', { class: 'nb-mini' }, h('thead', h('tr', h('th', 'Fach'), h('th', 'Schr.'), h('th', 'Mündl.'), h('th', 'Fachsp.'), h('th', 'Zeugnis'))),
-        h('tbody', C.faecher.map((F) => { const z = nbCalc(C, F, sid, P); return h('tr', h('th', F.name), ['s', 'm', 'f'].map((k) => h('td', { class: gradeTone(z[k]) }, fmtG(z[k]) || '–')), h('td', { class: 'nb-z ' + gradeTone(z.z) }, fmtG(z.z) || '–')); }))) : h('p', { class: 'hint' }, 'Noch keine Fächer angelegt.');
+      const notenT = C.faecher.length ? h('table', { class: 'nb-mini' }, h('thead', h('tr', h('th', 'Fach'), h('th', 'Teilnoten'), h('th', 'Zeugnis'))),
+        h('tbody', C.faecher.map((F) => { const z = nbCalc(C, F, sid, P); return h('tr', h('th', h('span', { class: 'fach-chip', style: `--fc:${fachColor(F.name)}` }, h('i', { class: 'fach-dot' }), F.name)), h('td', { class: 'nb-parts' }, nbKats(F, C).map((k) => h('span', { class: 'kat-chip ' + gradeTone(z[k.id]), style: `--kc:${k.farbe}`, title: k.name }, h('b', k.kurz), fmtG(z[k.id]) || '–'))), h('td', { class: 'nb-z ' + gradeTone(z.z) }, fmtG(z.z) || '–')); }))) : h('p', { class: 'hint' }, 'Noch keine Fächer angelegt.');
       const inPer = E.filter((e) => inP(e.d, P)), cnt = (t) => inPer.filter((e) => e.typ === t).length, fz = inPer.filter((e) => e.typ === 'fz');
       const stat = h('div', { class: 'nb-stats' }, [['Hausaufgaben', cnt('ha')], ['Material', cnt('mat')], ['Fehlt', fz.length], ['Verspätet', cnt('vsp')]].map(([l, n]) => h('div', { class: 'nb-stat' + (n ? ' has' : '') }, h('b', String(n)), h('span', l))));
       const fzInfo = fz.length ? h('p', { class: 'hint' }, 'Davon entschuldigt ' + fz.filter((e) => e.st === 'e').length + ', unentschuldigt ' + fz.filter((e) => e.st === 'u').length + ', offen ' + fz.filter((e) => !e.st || e.st === 'offen').length + '.') : null;
@@ -6488,10 +6686,12 @@ async function remDialog(cid, sid) {
   const kl = h('select', { class: 'inp', id: 'remKl' }, S.classes.map((x) => h('option', { value: x.id }, x.name))); if (c) kl.value = c.id;
   const who = h('select', { class: 'inp', id: 'remWho' }), fill = () => { const cc = S.classes.find((x) => x.id === kl.value); who.replaceChildren(...(cc ? cc.students.map((s) => h('option', { value: s.id }, s.name)) : [])); if (sid) who.value = sid; };
   kl.onchange = () => { sid = null; fill(); }; fill();
-  const t = h('input', { class: 'inp', id: 'remText', placeholder: 'z. B. Eltern wegen Hausaufgaben anrufen', 'data-focus': '' }), d = h('input', { class: 'inp', type: 'date', id: 'remDate', value: isoToday() });
-  const ok = await Dialog.open({ title: 'Erinnerung zu einem Schüler', body: [h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Klasse'), kl), h('label', { class: 'field' }, h('span', 'Schüler'), who)), h('label', { class: 'field' }, h('span', 'Woran?'), t), h('label', { class: 'field' }, h('span', 'Wann?'), d)], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Speichern', value: true, primary: true }] });
+  const t = h('input', { class: 'inp', id: 'remText', placeholder: 'z. B. Eltern wegen Hausaufgaben anrufen', 'data-focus': '' }), d = h('input', { class: 'inp', type: 'date', id: 'remDate', value: isoToday() }), tm = h('input', { class: 'inp', type: 'time', id: 'remTime' });
+  let cal = Store.get('rem.cal', false); const calT = toggle('Zusätzlich im Kalender des iPads erinnern', cal, (v) => { cal = v; Store.set('rem.cal', v); }, 'remCal');
+  const ok = await Dialog.open({ title: 'Erinnerung zu einem Schüler', body: [h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Klasse'), kl), h('label', { class: 'field' }, h('span', 'Schüler'), who)), h('label', { class: 'field' }, h('span', 'Woran?'), t), h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Wann?'), d), h('label', { class: 'field' }, h('span', 'Uhrzeit (optional)'), tm)), calT], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Speichern', value: true, primary: true }] });
   if (!ok || !t.value.trim() || !who.value) return;
-  Vault.data.rem.push({ id: uid(), cid: kl.value, sid: who.value, d: d.value || '', t: t.value.trim(), done: 0 }); Vault.save(); bus.emit('org');
+  const rr = { id: uid(), cid: kl.value, sid: who.value, d: d.value || '', time: tm.value || '', t: t.value.trim(), done: 0 }; Vault.data.rem.push(rr); Vault.save(); bus.emit('org');
+  if (cal && rr.d) remToCal(rr);
 }
 
 /* ----- KDB-Datei der Klassenmappe (XML) ----- */
@@ -6575,7 +6775,8 @@ async function kdbDialog(P, fname) {
     let F = C.faecher.find((x) => fold(x.name) === fold(PF.name));
     if (!F) { F = { id: uid(), name: PF.name, w: Object.assign({}, NB_PRESET[nbPreset(PF.name)]) }; C.faecher.push(F); }
     const keyed = PF.kats.map((K) => ({ K, k: kdbKat(K.name) }));
-    if (keyed.length && keyed.every((x) => x.k) && keyed.reduce((a, x) => a + x.K.w, 0) > 0) { const w = { s: 0, m: 0, f: 0 }; keyed.forEach((x) => { w[x.k] += Math.round(x.K.w); }); F.w = w; }
+    if (keyed.length && keyed.every((x) => x.k) && keyed.reduce((a, x) => a + x.K.w, 0) > 0) { const w = { s: 0, m: 0, f: 0 }; keyed.forEach((x) => { w[x.k] += Math.round(x.K.w); }); F.w = w; if (Array.isArray(F.kats)) F.kats.forEach((k) => { if (k.id in w) k.w = w[k.id]; }); }
+    nbKats(F, C);
     keyed.forEach(({ K, k }) => K.bew.forEach((b) => {
       if (!b.d || b.d < A) return; const n = {};
       Object.entries(b.noten).forEach(([udid, v]) => { const sid = map[udid], g = gradeFromNum(v); if (sid && g) { n[sid] = g; nN++; } });
@@ -6617,6 +6818,8 @@ function orgUpcoming() {
   return { items: out, locked };
 }
 
+/* Im Kalender steht nur der Hinweis mit den Initialen, nicht der volle Name */
+function remToCal(r) { const c = S.classes.find((k) => k.id === r.cid), s = c && c.students.find((x) => x.id === r.sid); saveBlob(icsFor([{ id: r.id, t: r.t + (s ? ' (' + initials(s.name) + (c ? ', ' + c.name : '') + ')' : ''), d: r.d, time: r.time || '', rem: 0 }]), 'Erinnerung.ics'); }
 /* Kalenderdatei (.ics): öffnet sich auf dem iPad in der Kalender-App, die dann selbst erinnert */
 function icsFor(list) {
   const esc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, (m) => '\\' + m);
@@ -6702,7 +6905,7 @@ registerTool({
         const all = Vault.data.rem.slice(), open = all.filter((r) => !r.done).sort((a, b) => (a.d || '9') < (b.d || '9') ? -1 : 1), done = all.filter((r) => r.done).sort((a, b) => b.done - a.done);
         const row = (r) => { const c = S.classes.find((k) => k.id === r.cid), s = c && c.students.find((x) => x.id === r.sid), cb = h('input', { type: 'checkbox', id: 'sr' + r.id }); cb.checked = !!r.done; cb.onchange = () => { r.done = cb.checked ? Date.now() : 0; Vault.save(); draw(); bus.emit('org'); };
           const n = r.d ? dayDiff(r.d) : null;
-          return h('div', { class: 'org-row' + (r.done ? ' done' : '') + (n != null && n < 0 && !r.done ? ' late' : '') }, cb, h('label', { for: 'sr' + r.id }, h('b', s ? s.name : 'Schüler'), ' ' + r.t, c ? h('span', { class: 'tag' }, c.name) : null), r.d ? h('small', fmtLong(r.d) + (r.done ? '' : ' · ' + relDay(r.d))) : null, ibtn('x', 'Löschen', () => { Vault.data.rem = Vault.data.rem.filter((x) => x !== r); Vault.save(); draw(); bus.emit('org'); })); };
+          return h('div', { class: 'org-row' + (r.done ? ' done' : '') + (n != null && n < 0 && !r.done ? ' late' : '') }, cb, h('label', { for: 'sr' + r.id }, h('b', s ? s.name : 'Schüler'), ' ' + r.t, c ? h('span', { class: 'tag' }, c.name) : null), r.d ? h('small', fmtLong(r.d) + (r.time ? ', ' + r.time + ' Uhr' : '') + (r.done ? '' : ' · ' + relDay(r.d))) : null, r.src === 'brief' && !r.done && c && s ? h('button', { type: 'button', class: 'btn small primary', onclick: () => Briefe.letter(c, s, r.typ) }, 'Brief erstellen') : null, !r.done && r.d && r.d >= isoToday() ? ibtn('cal', 'Im Kalender erinnern', () => remToCal(r)) : null, ibtn('x', 'Löschen', () => { Vault.data.rem = Vault.data.rem.filter((x) => x !== r); Vault.save(); draw(); bus.emit('org'); })); };
         return h('section', { class: 'card' }, h('div', { class: 'row between' }, h('button', { type: 'button', class: 'btn primary', onclick: () => remDialog(S.currentClass, null).then(draw) }, icon('plus', 20), 'Erinnerung zu einem Schüler'), Vault.isEnc() ? h('button', { type: 'button', class: 'btn small', onclick: () => Vault.lock() }, icon('lock', 18), 'Sperren') : null),
           open.length ? h('div', { class: 'org-list' }, open.map(row)) : h('p', { class: 'hint' }, 'Keine offenen Erinnerungen.'),
           done.length ? h('details', { class: 'org-past' }, h('summary', 'Erledigt (' + done.length + ')'), done.map(row)) : null,
@@ -6875,7 +7078,7 @@ function teamsPublish(c, teams, kind) {
 }
 
 /* ---------- Mappe: Klassenübersicht im Stil einer Klassenmappe ---------- */
-const MP_TABS = [['uebersicht', 'Übersicht'], ['schueler', 'Schüler'], ['noten', 'Noten'], ['erinnern', 'Erinnern'], ['sitzplan', 'Sitzplan'], ['teams', 'Teams'], ['turniere', 'Turniere']];
+const MP_TABS = [['uebersicht', 'Übersicht'], ['schueler', 'Schüler'], ['noten', 'Noten'], ['striche', 'Strichliste'], ['erinnern', 'Erinnern'], ['sitzplan', 'Sitzplan'], ['teams', 'Teams'], ['turniere', 'Turniere']];
 const MP_EMBED = { noten: 'noten', erinnern: 'aufgaben' };
 const MP_TOOLS = { heute: 'Stundenplan und Notizen', klassen: 'Klassenlisten', archiv: 'Archiv und Sicherung', einst: 'Einstellungen', aufgaben: 'Aufgaben und Termine' };
 const Mappe = {
@@ -6904,6 +7107,7 @@ const Mappe = {
     bus.on('classes', () => this.drawSide());
     bus.on('class', () => { this.drawSide(); if (!this.extra && !MP_EMBED[this.tab] && this.tab !== 'turniere') this.drawMain(); });
     bus.on('vault', () => { if (!this.extra && ['uebersicht', 'schueler', 'sitzplan', 'teams'].includes(this.tab)) this.drawMain(); });
+    bus.on('briefe', () => { if (!this.extra && ['uebersicht', 'striche'].includes(this.tab)) this.drawMain(); });
     bus.on('org', () => { if (!this.extra && this.tab === 'uebersicht') this.drawMain(); });
     bus.on('lesson', () => this.drawSide());
     this.draw();
@@ -6969,7 +7173,7 @@ const Mappe = {
     const c = curClass();
     if (!c) { body.append(h('div', { class: 'mp-empty' }, h('div', { class: 'mp-book' }, icon('folder', 54)), h('h2', 'Bitte wähle links eine Klasse aus'))); return; }
     if (this.tab !== 'uebersicht' && !Vault.open()) { body.append(vaultGate('Die Mappe')); return; }
-    ({ uebersicht: mpUebersicht, schueler: mpSchueler, sitzplan: mpSitzplan, teams: mpTeams })[this.tab](body, c);
+    ({ uebersicht: mpUebersicht, schueler: mpSchueler, sitzplan: mpSitzplan, teams: mpTeams, striche: mpStriche })[this.tab](body, c);
   },
 };
 registerTool({
@@ -6992,24 +7196,6 @@ function mpTitle(c, extra) {
   return h('div', { class: 'mp-title' }, h('div', h('h1', c.name, dot), h('span', { class: 'mp-dim' }, 'Schuljahr ' + schoolYear().replace('/', '/20'))), extra || null);
 }
 
-function mpUebersicht(body, c) {
-  const kids = [mpTitle(c)];
-  const nl = Mappe.nextLesson(c), li = lessonInfo();
-  const curTxt = li.cur && li.cur.cell && fold(li.cur.cell.klasse || '') === fold(c.name) ? 'Jetzt: ' + li.cur.p.label + '. Stunde' + (li.cur.cell.fach ? ' ' + li.cur.cell.fach : '') + ', noch ' + li.cur.left + ' min' : null;
-  kids.push(mpCard('Aktueller Unterricht', [mpRow('users', curTxt || (nl ? 'Als Nächstes: ' + nl.txt : 'Kein Unterricht im Stundenplan'), curTxt ? 'Zur Tafel wechseln' : 'derzeit kein Unterricht', () => (curTxt ? Mode.set('unterricht') : Mappe.open('heute')))]));
-  const ab = ORG.abgaben.filter((x) => x.cid === c.id);
-  const open = ab.filter((x) => c.students.some((s) => !x.got[s.id]));
-  kids.push(mpCard('Offene Checklisten', open.length ? open.map((x) => { const got = c.students.filter((s) => x.got[s.id]).length; return mpRow('check', x.t, 'Stand: ' + got + ' erledigt | ' + (c.students.length - got) + ' offen' + (x.due ? ' · fällig ' + relDay(x.due) : ''), () => { Store.set('org.tab', 'abgaben'); Mappe.open('erinnern'); }); }) : [mpRow('check', 'Keine offenen Checklisten', 'Neue Checkliste unter »Erinnern«, Reiter »Abgaben«', () => { Store.set('org.tab', 'abgaben'); Mappe.open('erinnern'); })]));
-  if (Vault.open()) {
-    const rem = Vault.data.rem.filter((r) => r.cid === c.id && !r.done).sort((a, b) => String(a.d || '9').localeCompare(String(b.d || '9')));
-    kids.push(mpCard('Erinnerungen', rem.length ? rem.slice(0, 8).map((r) => { const s = c.students.find((x) => x.id === r.sid); return mpRow('bell', r.t, (s ? s.name : '') + (r.d ? ' · ' + relDay(r.d) : ''), () => { Store.set('org.tab', 'rem'); Mappe.open('erinnern'); }); }) : [mpRow('bell', 'Keine offenen Erinnerungen', 'Erinnerungen zu Schülern legst du unter »Erinnern« an', () => { Store.set('org.tab', 'rem'); Mappe.open('erinnern'); })]));
-    const P = nbPeriod('sj'), cnt = {};
-    Vault.data.entries.forEach((e) => { if (e.cid === c.id && e.typ === 'ha' && inP(e.d, P)) cnt[e.sid] = (cnt[e.sid] || 0) + 1; });
-    const top = c.students.filter((s) => cnt[s.id]).sort((a, b) => cnt[b.id] - cnt[a.id]).slice(0, 8);
-    if (top.length) kids.push(mpCard('Fehlende Hausaufgaben (Schuljahr)', top.map((s) => mpRow('home', s.name, cnt[s.id] + ' HA-Einträge im Zeitraum', () => mpOpenStudent(c, s)))));
-  } else kids.push(mpCard('Erinnerungen', [mpRow('lock', 'Das Notenbuch ist gesperrt', 'Zum Entsperren antippen', () => Mappe.open('noten'))]));
-  body.append(h('div', { class: 'mp-scroll' }, kids));
-}
 function mpOpenStudent(c, s) { const t = toolById.noten; Shell.ensure(t); if (t.openStudent) t.openStudent(c.id, s.id); Mappe.open('noten'); }
 
 /* Einschätzung als fünf Punkte zum Antippen */
@@ -7066,73 +7252,6 @@ async function mpGroupDialog(g) {
   if (g) { g.name = nm; g.students = [...studs, ...keep]; }
   else { g = { id: uid(), name: nm, kind: 'gruppe', students: studs }; S.classes.push(g); }
   save('classes'); bus.emit('classes'); setClass(g.id); Mappe.draw();
-}
-
-/* ---------- Sitzplan: Karten frei im Raum verschieben ---------- */
-const SP_W = 1000, SP_H = 680, SP_CW = 92, SP_CH = 70;
-function spLayout(kind, n) {
-  const out = [];
-  if (kind === 'reihen') { const cols = 8, gapX = 12, gx = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => 60 + k * (SP_CW + gapX) + (k >= 4 ? 40 : 0)); for (let r = 0; out.length < n; r++) for (let k = 0; k < cols && out.length < n; k++) out.push([gx[k], 120 + r * (SP_CH + 34)]); }
-  else if (kind === 'u') {
-    const top = [], left = [], right = []; for (let k = 0; k < 8; k++) top.push([130 + k * (SP_CW + 2), 120]);
-    for (let r = 1; r <= 6; r++) { left.push([130, 120 + r * (SP_CH + 4)]); right.push([130 + 7 * (SP_CW + 2), 120 + r * (SP_CH + 4)]); }
-    const inner = []; for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) inner.push([310 + k * (SP_CW + 2), 260 + r * (SP_CH + 4)]);
-    [...left.slice().reverse(), ...top, ...right, ...inner].slice(0, n).forEach((p) => out.push(p));
-  } else {
-    const per = 6, tables = Math.ceil(n / per);
-    for (let t = 0; t < tables; t++) { const cx = 90 + (t % 3) * 300, cy = 120 + Math.floor(t / 3) * 250; for (let k = 0; k < per && out.length < n; k++) out.push([cx + (k % 2) * (SP_CW + 2), cy + Math.floor(k / 2) * (SP_CH + 2)]); }
-  }
-  return out;
-}
-function mpSitzplan(body, c) {
-  const m = mpData(c.id), pos = m.sitz.pos;
-  Object.keys(pos).forEach((k) => { if (!c.students.find((s) => s.id === k)) delete pos[k]; });
-  const room = h('div', { class: 'sp-room' }), shelf = h('div', { class: 'sp-shelf' }), wrap = h('div', { class: 'sp-wrap' }, room);
-  const board = h('div', { class: 'sp-board' }, 'Tafel');
-  let scale = 1;
-  const fit = () => { const w = wrap.clientWidth - 2, hh = wrap.clientHeight - 2; if (!w || !hh) return; scale = Math.min(w / SP_W, hh / SP_H); room.style.transform = `scale(${scale})`; room.style.left = Math.max(0, (w - SP_W * scale) / 2) + 'px'; };
-  const card = (s) => {
-    const el = h('div', { class: 'sp-card', 'data-id': s.id, style: `--c:${avaColor(s.name)}` }, h('b', initials(s.name)), h('span', s.name));
-    el.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); const inRoom = !!pos[s.id];
-      const rr = room.getBoundingClientRect(), er = el.getBoundingClientRect();
-      const offX = (e.clientX - er.left) / (inRoom ? scale : 1), offY = (e.clientY - er.top) / (inRoom ? scale : 1);
-      const ghost = el; if (!inRoom) { room.append(ghost); ghost.style.position = 'absolute'; }
-      ghost.classList.add('drag'); try { ghost.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
-      let moved = false;
-      const mv = (ev) => { moved = true; const r2 = room.getBoundingClientRect(); const x = (ev.clientX - r2.left) / scale - offX, y = (ev.clientY - r2.top) / scale - offY; ghost.style.left = x + 'px'; ghost.style.top = y + 'px'; };
-      if (!inRoom) mv(e);
-      const up = (ev) => {
-        ghost.removeEventListener('pointermove', mv); ghost.removeEventListener('pointerup', up); ghost.removeEventListener('pointercancel', up); ghost.classList.remove('drag');
-        const sr = shelf.getBoundingClientRect();
-        if (ev.clientY > sr.top && ev.clientY < sr.bottom + 40 && ev.clientX > sr.left && ev.clientX < sr.right) delete pos[s.id];
-        else if (moved || !inRoom) { const r2 = room.getBoundingClientRect(); let x = (ev.clientX - r2.left) / scale - offX, y = (ev.clientY - r2.top) / scale - offY; x = clamp(Math.round(x / 10) * 10, 0, SP_W - SP_CW); y = clamp(Math.round(y / 10) * 10, 60, SP_H - SP_CH); pos[s.id] = [x, y]; }
-        Vault.save(); paint();
-      };
-      ghost.addEventListener('pointermove', mv); ghost.addEventListener('pointerup', up); ghost.addEventListener('pointercancel', up);
-    });
-    return el;
-  };
-  const paint = () => {
-    room.replaceChildren(board, ...c.students.filter((s) => pos[s.id]).map((s) => { const el = card(s); el.style.left = pos[s.id][0] + 'px'; el.style.top = pos[s.id][1] + 'px'; return el; }));
-    const rest = c.students.filter((s) => !pos[s.id]);
-    shelf.replaceChildren(h('span', { class: 'mp-dim' }, rest.length ? 'Noch ohne Platz (in den Raum ziehen):' : 'Alle haben einen Platz. Zum Entfernen eine Karte hierher ziehen.'), ...rest.map(card));
-  };
-  const arrange = async (kind) => {
-    if (Object.keys(pos).length && !(await Dialog.confirm('Alle Karten neu anordnen? Die bisherige Sitzordnung geht dabei verloren.', 'Anordnen'))) return;
-    const order = c.students.slice(); const P = spLayout(kind, order.length);
-    Object.keys(pos).forEach((k) => delete pos[k]); order.forEach((s, i) => { if (P[i]) pos[s.id] = P[i]; }); m.sitz.layout = kind; Vault.save(); paint();
-  };
-  const mix = () => { const ids = Object.keys(pos); if (ids.length < 2) return toast('Erst Karten in den Raum ziehen oder eine Anordnung wählen.'); const P = shuffled(ids.map((k) => pos[k])); ids.forEach((k, i) => (pos[k] = P[i])); Vault.save(); paint(); };
-  const tools = h('div', { class: 'row wrap sp-tools' },
-    h('button', { type: 'button', class: 'btn small', onclick: () => arrange('reihen') }, 'Reihen'),
-    h('button', { type: 'button', class: 'btn small', onclick: () => arrange('u') }, 'U-Form'),
-    h('button', { type: 'button', class: 'btn small', onclick: () => arrange('gruppen') }, 'Gruppentische'),
-    h('button', { type: 'button', class: 'btn small', onclick: mix }, icon('shuffle', 18), 'Plätze mischen'),
-    h('button', { type: 'button', class: 'btn small', onclick: async () => { if (await Dialog.confirm('Alle Karten aus dem Raum nehmen?', 'Leeren', true)) { Object.keys(pos).forEach((k) => delete pos[k]); Vault.save(); paint(); } } }, icon('trash', 18), 'Leeren'),
-    h('button', { type: 'button', class: 'btn small primary', onclick: () => { Store.set('sitz.show', c.id); Mode.set('unterricht', 'teams'); bus.emit('teams'); } }, icon('show', 18), 'An der Tafel zeigen'));
-  body.append(h('div', { class: 'mp-col' }, mpTitle(c, tools), wrap, shelf));
-  paint(); requestAnimationFrame(fit); new ResizeObserver(fit).observe(wrap);
 }
 
 /* ---------- Teams und Partner (mit Stärken, nur in der Mappe sichtbar) ---------- */
@@ -7641,7 +7760,7 @@ registerTool({
       if (sitz) {
         const cl = S.classes.find((x) => x.id === sitz) || c, m = cl && mpData(cl.id);
         if (!cl || !m || !Object.keys(m.sitz.pos).length) { body.replaceChildren(head, emptyState('seat', 'Noch kein Sitzplan', 'Den Sitzplan legst du in der Mappe unter »Sitzplan« an.')); return; }
-        const room = h('div', { class: 'sp-room show' }, h('div', { class: 'sp-board' }, 'Tafel'), cl.students.filter((s) => m.sitz.pos[s.id]).map((s) => h('div', { class: 'sp-card', style: `left:${m.sitz.pos[s.id][0]}px;top:${m.sitz.pos[s.id][1]}px;--c:${avaColor(s.name)}` }, h('b', initials(s.name)), h('span', s.name))));
+        const room = spRoomStatic(cl, m, 'sp-room show');
         const wrap = h('div', { class: 'sp-wrap big' }, room);
         body.replaceChildren(head, wrap);
         const fit = () => { const w = wrap.clientWidth, hh = wrap.clientHeight; if (!w) return; const k = Math.min(w / SP_W, hh / SP_H); room.style.transform = `scale(${k})`; room.style.left = Math.max(0, (w - SP_W * k) / 2) + 'px'; };
@@ -7798,6 +7917,628 @@ registerTool({
   onShow() { Szene.state = Ampel.state; Szene.drawHud(); Szene.start(); },
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Szene.ui && Szene.ui.stage.isConnected) Szene.start(); });
+
+/* ---------- Farben für Fächer und Notenkategorien ---------- */
+const PASTELL = ['#CFE3CF', '#F6DDB3', '#D3DDF2', '#F4CCCB', '#E2D5EE', '#CDE7F5', '#F7D3E3', '#FBE3C5', '#D2EEDF', '#E9E2C9', '#D9D3F7', '#F8D3C3'];
+function fachKey(name) { return fold(name).trim().replace(/\s+/g, ' '); }
+const FACH_STD = [[/^(mathe|ma\b)/, '#D3DDF2'], [/^(deutsch|de\b)/, '#F4CCCB'], [/^(englisch|en\b)/, '#F6DDB3'], [/^sport/, '#CFE3CF'], [/^(physik|ph\b|informatik)/, '#CDE7F5'], [/^(chemie|biologie|bio|naturwiss|nawi)/, '#D2EEDF'], [/^(kunst|textil)/, '#F7D3E3'], [/^musik/, '#E2D5EE'], [/^(religion|reli|werte|philo)/, '#E9E2C9'], [/^(geschichte|gesellschaft|gsw|erdkunde|politik|wirtschaft)/, '#FBE3C5'], [/^(franz|spanisch|niederl|latein)/, '#F8D3C3'], [/^(technik|ags|ag\b|hauswirt|gesundheit)/, '#D9D3F7']];
+function fachColor(name) {
+  const k = fachKey(name); if (!k) return null;
+  const m = S.settings.fachFarben || {}; if (m[k]) return m[k];
+  /* Neues Fach: passende Standardfarbe oder die am wenigsten benutzte Pastellfarbe, dann merken */
+  const std = FACH_STD.find(([re]) => re.test(k)), used = Object.values(m);
+  let col = std && !used.includes(std[1]) ? std[1] : null;
+  if (!col) { const cnt = (c) => used.filter((x) => x === c).length; col = (std ? [std[1]] : []).concat(PASTELL).reduce((a, c) => (cnt(c) < cnt(a) ? c : a), std ? std[1] : PASTELL[0]); }
+  S.settings.fachFarben = Object.assign({}, m, { [k]: col }); try { save('settings'); } catch (e) { /* egal */ }
+  return col;
+}
+function setFachColor(name, col) { const k = fachKey(name); if (!k) return; S.settings.fachFarben = Object.assign({}, S.settings.fachFarben, { [k]: col }); save('settings'); bus.emit('fachfarben'); }
+/* Farbwahl: Pastell-Felder plus freie Farbe */
+function colorPicker(cur, onpick, palette = PASTELL) {
+  const box = h('div', { class: 'cpick' });
+  const paint = (v) => {
+    const free = h('input', { type: 'color', class: 'cpick-free', value: /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#cccccc', 'aria-label': 'Eigene Farbe', title: 'Eigene Farbe' });
+    free.addEventListener('input', () => { onpick(free.value); });
+    free.addEventListener('change', () => { onpick(free.value); paint(free.value); });
+    box.replaceChildren(...palette.map((c) => h('button', { type: 'button', class: 'cpick-sw' + (String(v).toLowerCase() === c.toLowerCase() ? ' on' : ''), style: `--c:${c}`, 'aria-label': 'Farbe ' + c, onclick: () => { onpick(c); paint(c); } })), h('label', { class: 'cpick-own', style: `--c:${palette.some((c) => c.toLowerCase() === String(v).toLowerCase()) ? 'transparent' : v}` }, free, h('span', '+')));
+  };
+  paint(cur); return box;
+}
+
+/* Notenkategorien je Fach: Name, Kürzel, Farbe, Gewichtung. Ältere Daten (s, m, f) werden übernommen. */
+const KAT_COLORS = ['#BFD8C2', '#F2D7A7', '#C9D6EE', '#F4CCCB', '#E2D5EE', '#CDE7F5', '#F7D3E3', '#E9E2C9'];
+const KAT_DEF = { s: ['Schriftlich', 'KA'], m: ['Mündlich', 'MÜ'], f: ['Fachspezifisch', 'FS'] };
+const KAT_PRESETS = [
+  ['Hauptfach 60 / 40', [['Klassenarbeiten', 'KA', 60], ['Mündlich', 'MÜ', 40]]],
+  ['Nebenfach 40 / 50 / 10', [['Schriftlich', 'KA', 40], ['Mündlich', 'MÜ', 50], ['Fachspezifisch', 'FS', 10]]],
+  ['Sport 20 / 80', [['Theorie', 'TH', 20], ['Praxis', 'PR', 80]]],
+  ['Gleich verteilt 50 / 50', [['Schriftlich', 'KA', 50], ['Mündlich', 'MÜ', 50]]],
+];
+function nbKats(F, C) {
+  if (!Array.isArray(F.kats) || !F.kats.length) {
+    const w = F.w || { s: 50, m: 50, f: 0 }, used = new Set(C ? C.bew.filter((b) => b.fid === F.id).map((b) => b.kat) : []);
+    F.kats = ['s', 'm', 'f'].filter((k) => (w[k] || 0) > 0 || used.has(k)).map((k, i) => ({ id: k, name: KAT_DEF[k][0], kurz: KAT_DEF[k][1], farbe: KAT_COLORS[i], w: w[k] || 0, fb: k === 'f' ? 'm' : null }));
+    if (!F.kats.length) F.kats = [{ id: 'm', name: 'Mündlich', kurz: 'MÜ', farbe: KAT_COLORS[1], w: 100 }];
+  }
+  if (C) C.bew.forEach((b) => { if (b.fid === F.id && !F.kats.some((k) => k.id === b.kat)) { const d = KAT_DEF[b.kat]; F.kats.push({ id: b.kat, name: d ? d[0] : 'Weitere', kurz: d ? d[1] : 'WE', farbe: KAT_COLORS[F.kats.length % KAT_COLORS.length], w: 0 }); } });
+  return F.kats;
+}
+const nbKat = (F, id) => (F.kats || []).find((k) => k.id === id) || { id, name: (KAT_DEF[id] || ['Weitere'])[0], kurz: (KAT_DEF[id] || ['', 'WE'])[1], farbe: '#E5E5EA', w: 0 };
+function nbOralKat(F, C) { const K = nbKats(F, C); const k = K.find((x) => x.id === 'm') || K.find((x) => /münd|mitarbeit/i.test(x.name)) || K[K.length - 1]; return k.id; }
+/* Gewichtung einer einzelnen Note: ½ bis 3 */
+const NB_GW = [[0.5, '½'], [1, '1'], [1.5, '1½'], [2, '2'], [3, '3']];
+const gwLabel = (g) => { const x = NB_GW.find((p) => p[0] === g); return '×' + (x ? x[1] : String(g).replace('.', ',')); };
+
+/* ---------- Runde 5: Sitzplan mit Tischen, Farben, Regeln und Automatik ---------- */
+Object.assign(ICONS, {
+  print: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>',
+  pin: '<path d="M9 3.5h6l-1 6 3.5 3.5h-11L10 9.5z"/><path d="M12 13v7.5"/>',
+  rules: '<path d="M4 6.5h9M4 12h7M4 17.5h9"/><path d="M15.5 6l1.8 1.8L21 4M15.5 16.5l5 5M20.5 16.5l-5 5"/>',
+  magic: '<path d="M4 20 15 9M13 7l4 4"/><path d="M18 3v3M16.5 4.5h3M20 9v2M19 10h2M10 3v2M9 4h2"/>',
+  widgets: '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/>',
+  save: '<path d="M5 3.5h11l3.5 3.5v13.5H5z"/><path d="M8 3.5v5h7v-5M8 20.5v-6h8v6"/>',
+  palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.9.7-1.6 1.7-1.6H17a3.5 3.5 0 0 0 3.5-3.5c0-4.3-3.8-7.6-8.5-7.6z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.3" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7.8" r="1.2" fill="currentColor" stroke="none"/>',
+  letter: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
+  tally: '<path d="M6 4v16M10 4v16M14 4v16M18 4v16M3.5 16 20.5 8"/>',
+});
+
+const SP_W = 1000, SP_H = 680, SP_CW = 92, SP_CH = 70;
+const SP_LAYOUTS = [['einzel', 'Einzeltische'], ['paare', 'Zweiertische'], ['reihen', 'Reihen'], ['g4', 'Vierertische'], ['g6', 'Sechsertische'], ['u', 'U-Form'], ['kreis', 'Stuhlkreis']];
+const SP_RULES = { apart: 'sitzt nicht neben', together: 'sitzt neben', front: 'sitzt vorne', back: 'sitzt hinten', alone: 'sitzt allein' };
+const SP_TABLE = ['#CFE3CF', '#F6DDB3', '#D3DDF2', '#F4CCCB', '#E2D5EE', '#CDE7F5', '#F7D3E3', '#E9E2C9', '#D2EEDF'];
+
+/* Plätze für eine Tischform erzeugen (mindestens n Plätze) */
+function spLayout(kind, n) {
+  const out = [], W = SP_CW, H = SP_CH;
+  const center = (w) => Math.max(10, Math.round((SP_W - w) / 2));
+  if (kind === 'einzel') {
+    const cols = n > 30 ? 7 : 6, gap = cols === 7 ? 30 : 50, x0 = center(cols * W + (cols - 1) * gap), rows = Math.ceil(n / cols), dy = rows > 5 ? 92 : 104;
+    for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) out.push([x0 + k * (W + gap), 110 + r * dy]);
+  } else if (kind === 'paare') {
+    const pr = n > 30 ? 4 : 3, gap = pr === 4 ? 40 : 70, tw = 2 * W + 2, x0 = center(pr * tw + (pr - 1) * gap), rows = Math.ceil(n / (pr * 2)), dy = rows > 5 ? 92 : 104;
+    for (let r = 0; r < rows; r++) for (let k = 0; k < pr; k++) { out.push([x0 + k * (tw + gap), 110 + r * dy]); out.push([x0 + k * (tw + gap) + W + 2, 110 + r * dy]); }
+  } else if (kind === 'reihen') {
+    const cols = 8, gx = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => 60 + k * (W + 12) + (k >= 4 ? 40 : 0)), rows = Math.ceil(n / cols), dy = rows > 5 ? 92 : 104;
+    for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) out.push([gx[k], 110 + r * dy]);
+  } else if (kind === 'g4' || kind === 'g6') {
+    const per = kind === 'g4' ? 4 : 6, th = (per / 2) * (H + 2), tables = Math.ceil(n / per), cols = tables > 9 || (per === 6 && tables > 6) ? 4 : 3;
+    const gapX = cols === 4 ? 50 : 100, x0 = center(cols * (2 * W + 2) + (cols - 1) * gapX), rows = Math.ceil(tables / cols), gapY = Math.max(16, Math.min(60, (SP_H - 100 - rows * th) / Math.max(1, rows)));
+    for (let t = 0; t < tables; t++) { const cx = x0 + (t % cols) * (2 * W + 2 + gapX), cy = 100 + Math.floor(t / cols) * (th + gapY); for (let k = 0; k < per; k++) out.push([cx + (k % 2) * (W + 2), cy + Math.floor(k / 2) * (H + 2)]); }
+  } else if (kind === 'kreis') {
+    const m = Math.max(n, 8), cx = SP_W / 2 - W / 2, cy = 360 - H / 2;
+    for (let i = 0; i < m; i++) { const a = -Math.PI / 2 + Math.PI / m + (i / m) * Math.PI * 2; out.push([Math.round(cx + Math.cos(a) * 400), Math.round(cy + Math.sin(a) * 235)]); }
+  } else {
+    const top = [], left = [], right = []; for (let k = 0; k < 8; k++) top.push([130 + k * (W + 2), 110]);
+    for (let r = 1; r <= 6; r++) { left.push([130, 110 + r * (H + 4)]); right.push([130 + 7 * (W + 2), 110 + r * (H + 4)]); }
+    const inner = []; for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) inner.push([310 + k * (W + 2), 260 + r * (H + 4)]);
+    [...left.slice().reverse(), ...top, ...right, ...inner].slice(0, Math.max(n, 20)).forEach((p) => out.push(p));
+  }
+  return out.map(([x, y]) => [clamp(x, 0, SP_W - W), clamp(y, 56, SP_H - H)]);
+}
+/* Wer sitzt neben wem? Nebeneinander in einer Reihe oder am selben Gruppentisch */
+const spAdj = (a, b) => { const dx = Math.abs(a[0] - b[0]), dy = Math.abs(a[1] - b[1]); return (dy <= SP_CH * 0.6 && dx <= SP_CW + 24) || (dx <= SP_CW + 24 && dy <= SP_CH + 12); };
+const spNear = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 175;
+/* Rang von vorne (0) bis hinten (1) über alle Plätze */
+function spDepth(list) {
+  const ys = [...new Set(list.map((p) => Math.round(p[1] / 20) * 20))].sort((a, b) => a - b);
+  return (p) => (ys.length < 2 ? 0 : Math.max(0, ys.indexOf(Math.round(p[1] / 20) * 20)) / (ys.length - 1));
+}
+/* Tische = zusammenhängende Plätze, für die Farbe »nach Tisch« */
+function spClusters(points) {
+  const id = points.map((_, i) => i), find = (i) => (id[i] === i ? i : (id[i] = find(id[i])));
+  for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) if (spAdj(points[i], points[j])) id[find(i)] = find(j);
+  const map = {}, out = []; points.forEach((_, i) => { const r = find(i); if (!(r in map)) map[r] = Object.keys(map).length; out.push(map[r]); }); return out;
+}
+function spSitz(m) {
+  const z = m.sitz; z.pos = z.pos || {}; z.seats = z.seats || []; z.farben = z.farben || {}; z.pin = z.pin || {}; z.rules = z.rules || []; z.saved = z.saved || []; z.colorMode = z.colorMode || 'bunt';
+  return z;
+}
+/* Kartenfarbe je nach Einstellung */
+function spColors(c, m) {
+  const z = spSitz(m), placed = c.students.filter((s) => z.pos[s.id]), out = {};
+  const cl = z.colorMode === 'tisch' ? spClusters(placed.map((s) => z.pos[s.id])) : null;
+  c.students.forEach((s) => { out[s.id] = z.colorMode === 'schlicht' ? z.one || '#8E8E93' : avaColor(s.name); });
+  if (cl) placed.forEach((s, i) => { out[s.id] = SP_TABLE[cl[i] % SP_TABLE.length]; });
+  Object.keys(z.farben).forEach((k) => { if (z.farben[k]) out[k] = z.farben[k]; });
+  return out;
+}
+const spInk = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#fff'; const v = parseInt(m[1], 16), r = v >> 16, g = (v >> 8) & 255, b = v & 255; return 0.299 * r + 0.587 * g + 0.114 * b > 165 ? '#1d1d1f' : '#fff'; };
+function spCardEl(s, col) { return h('div', { class: 'sp-card', 'data-id': s.id, style: `--c:${col};--ci:${spInk(col)}` }, h('b', initials(s.name)), h('span', s.name)); }
+/* Nur Namen, Farben und Tische: so erscheint der Plan an der Tafel und beim Drucken */
+function spRoomStatic(c, m, cls) {
+  const z = spSitz(m), col = spColors(c, m);
+  return h('div', { class: cls || 'sp-room' }, h('div', { class: 'sp-board' }, 'Tafel'), z.seats.map((p) => h('i', { class: 'sp-seat', style: `left:${p[0]}px;top:${p[1]}px` })),
+    c.students.filter((s) => z.pos[s.id]).map((s) => { const el = spCardEl(s, col[s.id]); el.style.left = z.pos[s.id][0] + 'px'; el.style.top = z.pos[s.id][1] + 'px'; return el; }));
+}
+/* Regeln prüfen */
+function spRuleOk(r, pos, depth) {
+  const a = pos[r.a], b = r.b ? pos[r.b] : null; if (!a || (['apart', 'together'].includes(r.t) && !b)) return null;
+  if (r.t === 'apart') return !spAdj(a, b);
+  if (r.t === 'together') return spAdj(a, b);
+  if (r.t === 'front') return depth(a) <= 0.34;
+  if (r.t === 'back') return depth(a) >= 0.66;
+  if (r.t === 'alone') return !Object.keys(pos).some((k) => k !== r.a && spAdj(a, pos[k]));
+  return null;
+}
+/* Automatisch setzen: Regeln zuerst, sonst zufällig; festgehaltene Plätze bleiben */
+function spAuto(c, z) {
+  const ids = c.students.map((s) => s.id), pinned = ids.filter((k) => z.pin[k] && z.pos[k]), free = ids.filter((k) => !pinned.includes(k));
+  const pinPts = pinned.map((k) => z.pos[k]);
+  const seats = z.seats.filter((p) => !pinPts.some((q) => Math.abs(q[0] - p[0]) < 30 && Math.abs(q[1] - p[1]) < 30));
+  if (seats.length < free.length) return { err: 'Es gibt ' + seats.length + ' freie Plätze für ' + free.length + ' Kinder. Bitte eine Tischform wählen oder Plätze hinzufügen.' };
+  const depth = spDepth(z.seats.length ? z.seats : seats), rules = z.rules.filter((r) => ids.includes(r.a) && (!r.b || ids.includes(r.b)));
+  const W = { apart: 10, together: 8, front: 6, back: 6, alone: 6 };
+  const cost = (asg) => {
+    const pos = {}; pinned.forEach((k) => (pos[k] = z.pos[k])); free.forEach((k, i) => (pos[k] = seats[asg[i]]));
+    let x = 0;
+    rules.forEach((r) => {
+      const ok = spRuleOk(r, pos, depth); if (ok !== false) { if (ok && r.t === 'apart' && spNear(pos[r.a], pos[r.b])) x += 2; return; }
+      x += W[r.t];
+      if (r.t === 'together') x += Math.hypot(pos[r.a][0] - pos[r.b][0], pos[r.a][1] - pos[r.b][1]) / 200;
+      if (r.t === 'front') x += depth(pos[r.a]) * 4;
+      if (r.t === 'back') x += (1 - depth(pos[r.a])) * 4;
+    });
+    asg.forEach((si) => { x += depth(seats[si]) * 0.05; });
+    return x;
+  };
+  let best = null, bestC = Infinity;
+  for (let run = 0; run < 6; run++) {
+    const order = shuffled(seats.map((_, i) => i)), asg = order.slice(0, free.length), spare = order.slice(free.length);
+    if (!asg.length) { best = []; break; }
+    let cur = cost(asg), T = 3;
+    for (let it = 0; it < 4000; it++) {
+      const i = Math.floor(Math.random() * asg.length); let undo;
+      if (spare.length && Math.random() < 0.3) { const j = Math.floor(Math.random() * spare.length); [asg[i], spare[j]] = [spare[j], asg[i]]; undo = () => { [asg[i], spare[j]] = [spare[j], asg[i]]; }; }
+      else { const j = Math.floor(Math.random() * asg.length); [asg[i], asg[j]] = [asg[j], asg[i]]; undo = () => { [asg[i], asg[j]] = [asg[j], asg[i]]; }; }
+      const nc = cost(asg);
+      if (nc <= cur || Math.random() < Math.exp((cur - nc) / T)) cur = nc; else undo();
+      T *= 0.9988;
+    }
+    if (cur < bestC) { bestC = cur; best = asg.slice(); }
+  }
+  free.forEach((k, i) => { z.pos[k] = seats[best[i]].slice(); });
+  const bad = rules.filter((r) => spRuleOk(r, z.pos, depth) === false);
+  return { bad, n: rules.length };
+}
+const spRuleText = (c, r) => { const nm = (id) => { const s = c.students.find((x) => x.id === id); return s ? s.name : '?'; }; return nm(r.a) + ' ' + SP_RULES[r.t] + (r.b ? ' ' + nm(r.b) : ''); };
+
+async function spRulesDialog(c, m, preA) {
+  const z = spSitz(m), list = h('div', { class: 'sp-rlist' }), ids = new Set(c.students.map((s) => s.id));
+  z.rules = z.rules.filter((r) => ids.has(r.a) && (!r.b || ids.has(r.b)));
+  if (c.students.length < 1) return toast('Die Klasse hat noch keine Namen.');
+  const depth = spDepth(z.seats.length ? z.seats : Object.values(z.pos));
+  const opts = () => c.students.map((s) => h('option', { value: s.id }, s.name));
+  const a = h('select', { class: 'inp', id: 'spRA', 'aria-label': 'Wer' }, opts()), b = h('select', { class: 'inp', id: 'spRB', 'aria-label': 'Neben wem' }, opts());
+  if (preA) a.value = preA; if (c.students[1]) b.value = c.students[a.value === c.students[0].id ? 1 : 0].id;
+  let t = 'apart';
+  const typ = seg(Object.entries(SP_RULES).map(([k, l]) => [k, l.replace('sitzt ', '')]), t, (v) => { t = v; b.style.display = ['apart', 'together'].includes(v) ? '' : 'none'; });
+  const paint = () => list.replaceChildren(...(z.rules.length ? z.rules.map((r) => { const ok = spRuleOk(r, z.pos, depth); return h('div', { class: 'sp-rule' + (ok === false ? ' bad' : ok ? ' ok' : '') }, h('span', { class: 'sp-rdot' }), h('span', spRuleText(c, r)), ibtn('x', 'Regel löschen', () => { z.rules = z.rules.filter((x) => x !== r); Vault.save(); paint(); })); }) : [h('p', { class: 'hint' }, 'Noch keine Regeln. Zum Beispiel: Wer nicht nebeneinander sitzen soll, wer vorne sitzen soll oder wer allein besser arbeitet.')]));
+  const add = () => {
+    const pair = ['apart', 'together'].includes(t);
+    if (pair && a.value === b.value) return toast('Bitte zwei verschiedene Kinder wählen.');
+    const r = { id: uid(), t, a: a.value, b: pair ? b.value : null };
+    if (z.rules.some((x) => x.t === r.t && ((x.a === r.a && x.b === r.b) || (pair && x.a === r.b && x.b === r.a)))) return toast('Diese Regel gibt es schon.');
+    z.rules.push(r); Vault.save(); paint();
+  };
+  paint();
+  await Dialog.open({ title: 'Regeln für den Sitzplan', wide: true, body: [list, h('div', { class: 'sp-radd' }, a, typ, b, h('button', { type: 'button', class: 'btn primary', id: 'spRAdd', onclick: add }, icon('plus', 18), 'Regel hinzufügen')),
+    h('p', { class: 'hint' }, 'Grün: erfüllt, rot: im aktuellen Plan verletzt. »Automatisch setzen« sucht einen Plan, der möglichst alle Regeln erfüllt. Die Regeln stehen nur in deiner Mappe und erscheinen nie an der Tafel.')],
+  buttons: [{ label: 'Fertig', value: true, primary: true }] });
+}
+
+/* Drucken: ein eigenes Blatt, alles andere wird beim Drucken ausgeblendet */
+function printSheet(kids, landscape) {
+  const old = $('#printSheet'); if (old) old.remove();
+  const sheet = h('div', { id: 'printSheet', class: landscape ? 'land' : '', lang: 'de' }, kids);
+  document.body.append(sheet); document.body.classList.add('printing', landscape ? 'print-land' : 'print-port');
+  const done = () => { sheet.remove(); document.body.classList.remove('printing', 'print-land', 'print-port'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done); setTimeout(() => { try { window.print(); } catch (e) { toast('Drucken ist hier nicht möglich.'); done(); } }, 80);
+}
+function spPrint(c, m) { printSheet([h('h1', 'Sitzplan ' + c.name), h('p', 'Stand: ' + new Date().toLocaleDateString('de-DE')), h('div', { class: 'ps-room' }, spRoomStatic(c, m, 'sp-room print'))], true); }
+
+function mpSitzplan(body, c) {
+  const m = mpData(c.id); if (!m) { body.append(h('div', { class: 'mp-scroll' }, mpTitle(c), mpCard('Sitzplan', [mpRow('lock', 'Das Notenbuch ist gesperrt', 'Der Sitzplan liegt geschützt im Notenbuch. Zum Entsperren antippen', () => Mappe.open('noten'))]))); return; }
+  const z = spSitz(m), pos = z.pos;
+  Object.keys(pos).forEach((k) => { if (!c.students.find((s) => s.id === k)) delete pos[k]; });
+  let edit = false;
+  const room = h('div', { class: 'sp-room' }), shelf = h('div', { class: 'sp-shelf' }), wrap = h('div', { class: 'sp-wrap' }, room), info = h('div', { class: 'sp-info' });
+  let scale = 1;
+  const fit = () => { const w = wrap.clientWidth - 2, hh = wrap.clientHeight - 2; if (!w || !hh) return; scale = Math.min(w / SP_W, hh / SP_H); room.style.transform = `scale(${scale})`; room.style.left = Math.max(0, (w - SP_W * scale) / 2) + 'px'; };
+  const toRoom = (ev, offX, offY) => { const r2 = room.getBoundingClientRect(); return [(ev.clientX - r2.left) / scale - offX, (ev.clientY - r2.top) / scale - offY]; };
+  /* Ziehen mit Finger, Stift oder Maus; kurzes Antippen öffnet das Menü */
+  const dragger = (el, inRoom, onDrop, onTap) => {
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return; e.preventDefault();
+      const er = el.getBoundingClientRect(), offX = (e.clientX - er.left) / (inRoom ? scale : 1), offY = (e.clientY - er.top) / (inRoom ? scale : 1);
+      const sx = e.clientX, sy = e.clientY; let moved = false;
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
+      const mv = (ev) => {
+        if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+        if (!moved) { moved = true; el.classList.add('drag'); if (!inRoom) { room.append(el); el.style.position = 'absolute'; } }
+        const [x, y] = toRoom(ev, offX, offY); el.style.left = x + 'px'; el.style.top = y + 'px';
+      };
+      const up = (ev) => {
+        el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.classList.remove('drag');
+        if (!moved) { if (ev.type === 'pointerup' && onTap) onTap(); return; }
+        const sr = shelf.getBoundingClientRect(), onShelf = ev.clientY > sr.top - 10 && ev.clientY < sr.bottom + 40 && ev.clientX > sr.left && ev.clientX < sr.right;
+        const [x, y] = toRoom(ev, offX, offY); onDrop(onShelf ? null : [clamp(Math.round(x / 10) * 10, 0, SP_W - SP_CW), clamp(Math.round(y / 10) * 10, 56, SP_H - SP_CH)]);
+      };
+      el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    });
+  };
+  const snap = (p) => { let best = null, d = 48; z.seats.forEach((q) => { const dd = Math.hypot(q[0] - p[0], q[1] - p[1]); if (dd < d) { d = dd; best = q; } }); return best ? best.slice() : p; };
+  const same = (a, b) => a && b && Math.abs(a[0] - b[0]) < 6 && Math.abs(a[1] - b[1]) < 6;
+  const personMenu = async (s) => {
+    let col = z.farben[s.id] || spColors(c, m)[s.id], colSet = false;
+    const pin = toggle('Platz festhalten (bleibt beim automatischen Setzen)', !!z.pin[s.id], (v) => { if (v) z.pin[s.id] = 1; else delete z.pin[s.id]; }, 'spPin');
+    const rules = z.rules.filter((r) => r.a === s.id || r.b === s.id);
+    const r = await Dialog.open({ title: s.name, body: [h('div', { class: 'field' }, h('span', 'Kartenfarbe'), colorPicker(col, (v) => { col = v; colSet = true; }, AVA.concat(SP_TABLE.slice(0, 5)))), pos[s.id] ? pin : null,
+      rules.length ? h('div', { class: 'field' }, h('span', 'Regeln'), h('ul', { class: 'sp-rmini' }, rules.map((x) => h('li', spRuleText(c, x))))) : null],
+      buttons: [pos[s.id] ? { label: 'Aus dem Raum nehmen', value: 'out' } : null, z.farben[s.id] ? { label: 'Farbe zurücksetzen', value: 'reset' } : null, { label: 'Regel hinzufügen', value: 'rule' }, { label: 'Fertig', value: 'ok', primary: true }].filter(Boolean) });
+    if (r === 'out') { delete pos[s.id]; delete z.pin[s.id]; }
+    else if (r === 'reset') delete z.farben[s.id];
+    else if (colSet) z.farben[s.id] = col;
+    Vault.save(); paint();
+    if (r === 'rule') { await spRulesDialog(c, m, s.id); paint(); }
+  };
+  const toolsEl = h('div', { class: 'row wrap sp-tools' });
+  const paint = () => {
+    const col = spColors(c, m);
+    const seatEls = z.seats.map((p, i) => {
+      const el = h('i', { class: 'sp-seat' + (edit ? ' edit' : ''), style: `left:${p[0]}px;top:${p[1]}px` });
+      if (edit) dragger(el, true, (np) => { const old = z.seats[i]; if (np) { z.seats[i] = np; Object.keys(pos).forEach((k) => { if (same(pos[k], old)) pos[k] = np.slice(); }); } else z.seats.splice(i, 1); Vault.save(); paint(); }, async () => { if (await Dialog.confirm('Diesen Platz entfernen?', 'Entfernen', true)) { z.seats.splice(i, 1); Vault.save(); paint(); } });
+      return el;
+    });
+    const cards = c.students.filter((s) => pos[s.id]).map((s) => {
+      const el = spCardEl(s, col[s.id]); el.style.left = pos[s.id][0] + 'px'; el.style.top = pos[s.id][1] + 'px';
+      if (z.pin[s.id]) el.append(h('em', { class: 'sp-pin', title: 'Platz festgehalten' }, icon('pin', 13)));
+      if (!edit) dragger(el, true, (np) => { const from = pos[s.id]; if (!np) { delete pos[s.id]; delete z.pin[s.id]; } else { const p = snap(np), other = c.students.find((x) => x.id !== s.id && same(pos[x.id], p)); if (other) pos[other.id] = from; pos[s.id] = p; } Vault.save(); paint(); }, () => personMenu(s));
+      return el;
+    });
+    room.replaceChildren(h('div', { class: 'sp-board' }, 'Tafel'), ...seatEls, ...cards);
+    room.classList.toggle('editing', edit);
+    const rest = c.students.filter((s) => !pos[s.id]);
+    shelf.replaceChildren(h('span', { class: 'mp-dim' }, edit ? 'Tische bearbeiten: Plätze ziehen, antippen zum Entfernen. Wer auf einem Platz sitzt, wandert mit.' : rest.length ? 'Noch ohne Platz (in den Raum ziehen):' : 'Alle haben einen Platz. Zum Entfernen eine Karte hierher ziehen.'),
+      ...(edit ? [] : rest.map((s) => { const el = spCardEl(s, col[s.id]); dragger(el, false, (np) => { if (np) { const p = snap(np), other = c.students.find((x) => same(pos[x.id], p)); if (other) delete pos[other.id]; pos[s.id] = p; Vault.save(); } paint(); }, () => personMenu(s)); return el; })));
+    const depth = spDepth(z.seats.length ? z.seats : Object.values(pos)), bad = z.rules.filter((r) => spRuleOk(r, pos, depth) === false).length;
+    info.replaceChildren(h('span', { class: 'mp-dim' }, z.seats.length + ' Plätze · ' + Object.keys(pos).length + ' von ' + c.students.length + ' gesetzt · Karte antippen für Farbe, Regeln und Festhalten'), z.rules.length ? h('button', { type: 'button', class: 'sp-rbadge' + (bad ? ' bad' : ''), onclick: () => spRulesDialog(c, m).then(paint) }, bad ? bad + ' von ' + z.rules.length + ' Regeln verletzt' : 'Alle ' + z.rules.length + ' Regeln erfüllt') : null);
+    toolsEl.replaceChildren(...(edit ? editTools() : mainTools()));
+  };
+  const auto = async () => {
+    if (!c.students.length) return toast('Die Klasse hat noch keine Namen.');
+    if (!z.seats.length) { if (Object.keys(pos).length >= c.students.length) z.seats = Object.values(pos).map((p) => p.slice()); else { z.layout = z.layout || 'paare'; z.seats = spLayout(z.layout, c.students.length); } }
+    const res = spAuto(c, z); if (res.err) return toast(res.err);
+    Vault.save(); paint();
+    if (!res.n) toast('Zufällig gesetzt. Mit »Regeln« legst du fest, wer wo sitzen soll.');
+    else if (!res.bad.length) toast('Alle ' + res.n + ' Regeln sind erfüllt.');
+    else Dialog.open({ title: 'Nicht alle Regeln passen', body: [h('p', 'Mit diesen Tischen ließ sich nicht alles erfüllen:'), h('ul', res.bad.map((r) => h('li', spRuleText(c, r)))), h('p', { class: 'hint' }, 'Nochmal tippen probiert einen anderen Plan. Mehr Plätze oder eine andere Tischform helfen oft.')], buttons: [{ label: 'Okay', value: true, primary: true }] });
+  };
+  const layoutDialog = async () => {
+    let kind = z.layout || 'paare';
+    const r = await Dialog.open({ title: 'Tischform', wide: true, body: [h('div', { class: 'sp-lgrid' }, SP_LAYOUTS.map(([k, l]) => { const prev = h('div', { class: 'sp-lprev' }, spLayout(k, c.students.length || 24).map((p) => h('i', { style: `left:${(p[0] / SP_W) * 100}%;top:${(p[1] / SP_H) * 100}%` }))); return h('button', { type: 'button', class: 'sp-lopt' + (k === kind ? ' on' : ''), 'data-k': k, onclick: (e) => { kind = k; e.currentTarget.parentElement.querySelectorAll('.sp-lopt').forEach((x) => x.classList.toggle('on', x === e.currentTarget)); } }, prev, h('span', l)); })),
+      h('p', { class: 'hint' }, 'Legt die Plätze neu an. »Tische und setzen« verteilt danach alle automatisch und beachtet deine Regeln. Einzelne Plätze verschiebst du später unter »Tische bearbeiten«.')],
+    buttons: [{ label: 'Abbrechen', value: null }, { label: 'Nur Tische', value: 'seats' }, { label: 'Tische und setzen', value: 'all', primary: true }] });
+    if (!r) return;
+    z.layout = kind; z.seats = spLayout(kind, Math.max(c.students.length, 1));
+    if (r === 'all') { Object.keys(pos).forEach((k) => { if (!z.pin[k]) delete pos[k]; }); await auto(); } else { Vault.save(); paint(); }
+  };
+  const colorDialog = async () => {
+    let mode = z.colorMode, one = z.one || '#8E8E93';
+    const r = await Dialog.open({ title: 'Farben im Sitzplan', body: [seg([['bunt', 'Bunt je Kind'], ['tisch', 'Nach Tisch'], ['schlicht', 'Eine Farbe']], mode, (v) => { mode = v; }),
+      h('div', { class: 'field' }, h('span', 'Farbe bei »Eine Farbe«'), colorPicker(one, (v) => { one = v; }, ['#8E8E93', '#4F7A5C', '#6A5FC1', '#B85A3C', '#2F6FB5'].concat(PASTELL.slice(0, 6)))),
+      h('p', { class: 'hint' }, 'Eine einzelne Karte antippen, um ihr eine eigene Farbe zu geben, z. B. für Dienste oder Förderung. Eigene Farben gelten vor dieser Einstellung.')],
+    buttons: [Object.keys(z.farben).length ? { label: 'Eigene Farben löschen', value: 'clear', danger: true } : null, { label: 'Abbrechen', value: null }, { label: 'Übernehmen', value: 'ok', primary: true }].filter(Boolean) });
+    if (r === 'clear') z.farben = {}; else if (r === 'ok') { z.colorMode = mode; z.one = one; } else return;
+    Vault.save(); paint();
+  };
+  const plansDialog = async () => {
+    const list = h('div', { class: 'sp-plans' });
+    const pl = () => list.replaceChildren(...(z.saved.length ? z.saved.map((p) => h('div', { class: 'sp-plan' }, h('span', h('b', p.name), h('small', ' ' + new Date(p.at).toLocaleDateString('de-DE'))),
+      h('button', { type: 'button', class: 'btn small', onclick: (e) => { Object.keys(pos).forEach((k) => delete pos[k]); Object.assign(pos, JSON.parse(JSON.stringify(p.pos))); z.seats = JSON.parse(JSON.stringify(p.seats || [])); z.layout = p.layout; Vault.save(); paint(); toast('Plan „' + p.name + '“ geladen'); const mo = e.target.closest('.modal'); if (mo && mo._close) mo._close(true); } }, 'Laden'),
+      ibtn('trash', 'Plan löschen', () => { z.saved = z.saved.filter((x) => x !== p); Vault.save(); pl(); }))) : [h('p', { class: 'hint' }, 'Noch keine gespeicherten Pläne. Praktisch für verschiedene Räume, Arbeitsphasen oder Klassenarbeiten.')]));
+    pl();
+    await Dialog.open({ title: 'Gespeicherte Pläne', body: [list, h('button', { type: 'button', class: 'btn primary', onclick: async () => { const n = await Dialog.prompt('Name für diesen Plan', 'Plan ' + (z.saved.length + 1), { placeholder: 'z. B. Klassenarbeit, Fachraum' }); if (!n || !n.trim()) return; z.saved.push({ id: uid(), name: n.trim(), at: Date.now(), pos: JSON.parse(JSON.stringify(pos)), seats: JSON.parse(JSON.stringify(z.seats)), layout: z.layout }); Vault.save(); pl(); } }, icon('save', 18), 'Aktuellen Plan speichern'),
+      h('p', { class: 'hint' }, 'Laden ersetzt den aktuellen Plan. Speichere ihn vorher, wenn du ihn behalten willst.')],
+      buttons: [{ label: 'Schließen', value: true, primary: true }] });
+  };
+  const mainTools = () => [
+    h('button', { type: 'button', class: 'btn small', onclick: layoutDialog }, icon('seat', 18), 'Tischform'),
+    h('button', { type: 'button', class: 'btn small', onclick: () => spRulesDialog(c, m).then(paint) }, icon('rules', 18), 'Regeln' + (z.rules.length ? ' (' + z.rules.length + ')' : '')),
+    h('button', { type: 'button', class: 'btn small primary', id: 'spAuto', onclick: auto }, icon('magic', 18), 'Automatisch setzen'),
+    h('button', { type: 'button', class: 'btn small', onclick: colorDialog }, icon('palette', 18), 'Farben'),
+    h('button', { type: 'button', class: 'btn small', onclick: () => { edit = true; paint(); } }, icon('edit', 18), 'Tische bearbeiten'),
+    h('button', { type: 'button', class: 'btn small', onclick: plansDialog }, icon('save', 18), 'Pläne'),
+    h('button', { type: 'button', class: 'btn small', onclick: () => spPrint(c, m) }, icon('print', 18), 'Drucken'),
+    h('button', { type: 'button', class: 'btn small', onclick: async () => { if (await Dialog.confirm('Alle Karten aus dem Raum nehmen? Die Tische bleiben.', 'Leeren', true)) { Object.keys(pos).forEach((k) => delete pos[k]); z.pin = {}; Vault.save(); paint(); } } }, icon('trash', 18), 'Leeren'),
+    h('button', { type: 'button', class: 'btn small', onclick: () => { Store.set('sitz.show', c.id); Mode.set('unterricht', 'teams'); bus.emit('teams'); } }, icon('show', 18), 'An der Tafel zeigen')];
+  const addSeats = (pts) => { const ox = 40 + Math.floor(Math.random() * 8) * 30, oy = SP_H - SP_CH - 10; pts.forEach(([dx, dy]) => z.seats.push([clamp(ox + dx, 0, SP_W - SP_CW), clamp(oy - dy, 56, SP_H - SP_CH)])); Vault.save(); paint(); };
+  const editTools = () => [
+    h('button', { type: 'button', class: 'btn small', onclick: () => addSeats([[0, 0]]) }, icon('plus', 18), 'Einzelplatz'),
+    h('button', { type: 'button', class: 'btn small', onclick: () => addSeats([[0, 0], [SP_CW + 2, 0]]) }, icon('plus', 18), 'Zweiertisch'),
+    h('button', { type: 'button', class: 'btn small', onclick: () => addSeats([[0, SP_CH + 2], [SP_CW + 2, SP_CH + 2], [0, 0], [SP_CW + 2, 0]]) }, icon('plus', 18), 'Vierertisch'),
+    h('button', { type: 'button', class: 'btn small', onclick: async () => { if (await Dialog.confirm('Alle Tische entfernen? Die Karten bleiben, wo sie sind.', 'Entfernen', true)) { z.seats = []; Vault.save(); paint(); } } }, icon('trash', 18), 'Alle Tische weg'),
+    h('button', { type: 'button', class: 'btn small primary', onclick: () => { edit = false; paint(); } }, icon('check', 18), 'Fertig')];
+  body.append(h('div', { class: 'mp-col' }, mpTitle(c, toolsEl), info, wrap, shelf));
+  paint(); requestAnimationFrame(fit); new ResizeObserver(fit).observe(wrap);
+}
+
+/* ---------- Übersicht als Widgets, frei zusammenstellbar ---------- */
+const MP_WIDGETS = [
+  ['jetzt', 'Aktueller Unterricht'], ['heute', 'Mein Tag (Stundenplan)'], ['faellig', 'Heute fällig'], ['briefe', 'Elternbriefe fällig'], ['erinnerungen', 'Erinnerungen dieser Klasse'],
+  ['noten', 'Auffällige Noten'], ['striche', 'Strichliste'], ['checklisten', 'Offene Checklisten'], ['notiz', 'Notiz zur Klasse'], ['sitzplan', 'Sitzplan'],
+];
+const MP_WDEF = ['jetzt', 'heute', 'faellig', 'briefe', 'erinnerungen', 'noten', 'striche', 'checklisten', 'notiz'];
+function mpWidgetCfg() {
+  const st = Store.get('mp.widgets', null), known = MP_WIDGETS.map((w) => w[0]);
+  if (!Array.isArray(st)) return known.map((id) => ({ id, on: MP_WDEF.includes(id) }));
+  const out = st.filter((x) => known.includes(x.id)); known.forEach((id) => { if (!out.some((x) => x.id === id)) out.push({ id, on: false }); }); return out;
+}
+async function mpWidgetDialog() {
+  const cfg = mpWidgetCfg(), list = h('div', { class: 'wg-list' }), name = (id) => (MP_WIDGETS.find((w) => w[0] === id) || [id, id])[1];
+  const paint = () => list.replaceChildren(...cfg.map((w, i) => h('div', { class: 'wg-row' + (w.on ? '' : ' off') }, toggle(name(w.id), w.on, (v) => { w.on = v; paint(); }, 'wg' + w.id),
+    ibtn('up', 'Nach oben', () => { if (i) { [cfg[i - 1], cfg[i]] = [cfg[i], cfg[i - 1]]; paint(); } }), ibtn('down', 'Nach unten', () => { if (i < cfg.length - 1) { [cfg[i + 1], cfg[i]] = [cfg[i], cfg[i + 1]]; paint(); } }))));
+  paint();
+  const r = await Dialog.open({ title: 'Übersicht anpassen', body: [h('p', { class: 'hint' }, 'Wähle, welche Kacheln die Übersicht zeigt und in welcher Reihenfolge.'), list], buttons: [{ label: 'Standard', value: 'def' }, { label: 'Abbrechen', value: null }, { label: 'Übernehmen', value: 'ok', primary: true }] });
+  if (r === 'ok') Store.set('mp.widgets', cfg); else if (r === 'def') Store.set('mp.widgets', null); else return;
+  Mappe.drawMain();
+}
+function mpUebersicht(body, c) {
+  const W = {
+    jetzt() {
+      const nl = Mappe.nextLesson(c), li = lessonInfo();
+      const curTxt = li.cur && li.cur.cell && fold(li.cur.cell.klasse || '') === fold(c.name) ? 'Jetzt: ' + li.cur.p.label + '. Stunde' + (li.cur.cell.fach ? ' ' + li.cur.cell.fach : '') + ', noch ' + li.cur.left + ' min' : null;
+      return mpCard('Aktueller Unterricht', [mpRow('users', curTxt || (nl ? 'Als Nächstes: ' + nl.txt : 'Kein Unterricht im Stundenplan'), curTxt ? 'Zur Tafel wechseln' : 'derzeit kein Unterricht', () => (curTxt ? Mode.set('unterricht') : Mappe.open('heute')))]);
+    },
+    heute() {
+      const now = new Date(), li = lessonInfo(now); let d = li.day, t = 'heute';
+      if (d < 0 || d > 4) { d = 0; t = 'Montag'; }
+      const rows = S.plan.periods.map((p, i) => ({ p, i, cell: S.plan.cells[d + '-' + i] })).filter((x) => x.cell && (x.cell.fach || x.cell.klasse));
+      return mpCard('Mein Tag, ' + t, rows.length ? [h('div', { class: 'wg-day' }, rows.map(({ p, i, cell }) => h('button', { type: 'button', class: 'wg-les' + (li.cur && li.cur.i === i && d === li.day ? ' now' : ''), style: `--fc:${cell.fach ? fachColor(cell.fach) : 'var(--mp-hover)'}`, onclick: () => { const k = cell.klasse && S.classes.find((x) => fold(x.name) === fold(cell.klasse)); if (k) { setClass(k.id); Mappe.draw(); } } },
+        h('span', { class: 'wg-t' }, p.start), h('b', cell.fach || '–'), h('span', cell.klasse || ''), cell.raum ? h('small', cell.raum) : null)))] : [mpRow('heute', 'Kein Unterricht eingetragen', 'Stundenplan öffnen', () => Mappe.open('heute'))]);
+    },
+    faellig() {
+      const U = orgUpcoming(), hot = U.items.filter((x) => x.hot || x.d <= isoToday());
+      return mpCard('Heute fällig', hot.length ? hot.slice(0, 8).map((x) => mpRow(x.kind === 'Schüler' ? 'bell' : 'todo', x.t, x.kind + ' · ' + x.sub, () => { Store.set('org.tab', x.kind === 'Schüler' ? 'rem' : 'termine'); Mappe.open('erinnern'); })) : [mpRow('check', 'Für heute ist nichts fällig', U.locked ? 'Das Notenbuch ist gesperrt' : 'Neue Termine und Erinnerungen unter »Erinnern«', () => Mappe.open('erinnern'))]);
+    },
+    briefe() {
+      if (!Vault.open() || typeof Briefe === 'undefined') return null;
+      const due = Briefe.due().filter((x) => x.c.id === c.id || Briefe.cfg().alle);
+      if (!due.length) return null;
+      return mpCard('Elternbriefe fällig', due.slice(0, 8).map((x) => mpRow('letter', x.s.name, x.n + '× ' + BRIEF_TYP[x.typ].kurz + (x.c.id !== c.id ? ' · ' + x.c.name : '') + ' · Brief erstellen', () => Briefe.letter(x.c, x.s, x.typ, x.fach))));
+    },
+    erinnerungen() {
+      if (!Vault.open()) return mpCard('Erinnerungen', [mpRow('lock', 'Das Notenbuch ist gesperrt', 'Zum Entsperren antippen', () => Mappe.open('noten'))]);
+      const rem = Vault.data.rem.filter((r) => r.cid === c.id && !r.done).sort((a, b) => String(a.d || '9').localeCompare(String(b.d || '9')));
+      const neu = () => remDialog(c.id, null).then(() => Mappe.drawMain());
+      return mpCard('Erinnerungen', rem.length ? rem.slice(0, 8).map((r) => { const s = c.students.find((x) => x.id === r.sid); return mpRow('bell', r.t, (s ? s.name : '') + (r.d ? ' · ' + relDay(r.d) : '') + (r.time ? ', ' + r.time + ' Uhr' : ''), () => { Store.set('org.tab', 'rem'); Mappe.open('erinnern'); }); }) : [mpRow('bell', 'Keine offenen Erinnerungen', 'Neue Erinnerung anlegen', neu)],
+        h('button', { type: 'button', class: 'btn small', onclick: neu }, icon('plus', 16), 'Neu'));
+    },
+    noten() {
+      if (!Vault.open()) return null;
+      const C = Vault.cls(c.id), P = nbPeriod('hj'), out = [];
+      c.students.forEach((s) => C.faecher.forEach((F) => { const z = nbCalc(C, F, s.id, P).z; if (z != null && z >= NB_BAD - 0.5) out.push({ s, F, z }); }));
+      out.sort((a, b) => b.z - a.z);
+      return mpCard('Auffällige Noten · ' + P.label, out.length ? out.slice(0, 8).map((x) => mpRow(h('span', { class: 'wg-g ' + gradeTone(x.z) }, fmtG(x.z)), x.s.name, x.F.name + (x.z >= NB_BAD ? ' · gefährdet' : ' · knapp'), () => mpOpenStudent(c, x.s))) : [mpRow('check', 'Niemand steht bei ' + fmtG(NB_BAD - 0.5) + ' oder schlechter', 'nach den eingetragenen Noten', null)]);
+    },
+    striche() {
+      if (!Vault.open() || typeof Briefe === 'undefined') return null;
+      const P = nbPeriod('hj'), cnt = {};
+      Vault.data.entries.forEach((e) => { if (e.cid === c.id && e.typ === 'ha' && inP(e.d, P)) cnt[e.sid] = (cnt[e.sid] || 0) + 1; });
+      const top = c.students.filter((s) => cnt[s.id]).sort((a, b) => cnt[b.id] - cnt[a.id]).slice(0, 6);
+      return mpCard('Strichliste Hausaufgaben · ' + P.label, top.length ? top.map((s) => mpRow(h('span', { class: 'tally small' }, tallyMarks(cnt[s.id])), s.name, cnt[s.id] + '× fehlende Hausaufgaben', () => Mappe.open('striche'))) : [mpRow('check', 'Noch keine Striche', 'Zur Strichliste', () => Mappe.open('striche'))]);
+    },
+    checklisten() {
+      const open = ORG.abgaben.filter((x) => x.cid === c.id && c.students.some((s) => !x.got[s.id]));
+      const go = () => { Store.set('org.tab', 'abgaben'); Mappe.open('erinnern'); };
+      return mpCard('Offene Checklisten', open.length ? open.map((x) => { const got = c.students.filter((s) => x.got[s.id]).length; return mpRow('check', x.t, got + ' erledigt · ' + (c.students.length - got) + ' offen' + (x.due ? ' · fällig ' + relDay(x.due) : ''), go); }) : [mpRow('check', 'Keine offenen Checklisten', 'Abgaben, Zettel und Geld einsammeln', go)]);
+    },
+    notiz() {
+      const n = notesFor(c.id), ta = h('textarea', { class: 'inp wg-note', 'aria-label': 'Notiz zur Klasse', placeholder: 'Was ist bei ' + c.name + ' gerade wichtig?', oninput: () => { n.text = ta.value; save('notes'); } }); ta.value = n.text || '';
+      return mpCard('Notiz zur Klasse', [ta]);
+    },
+    sitzplan() {
+      const m = mpData(c.id); if (!m || !Object.keys(m.sitz.pos || {}).length) return mpCard('Sitzplan', [mpRow('seat', 'Noch kein Sitzplan', 'Jetzt anlegen', () => Mappe.open('sitzplan'))]);
+      const room = spRoomStatic(c, m, 'sp-room mini'), box = h('button', { type: 'button', class: 'wg-sp', onclick: () => Mappe.open('sitzplan'), 'aria-label': 'Sitzplan öffnen' }, room);
+      const fit = () => { const k = box.clientWidth / SP_W; if (!k) return; room.style.transform = `scale(${k})`; box.style.height = SP_H * k + 'px'; };
+      requestAnimationFrame(fit); new ResizeObserver(fit).observe(box);
+      return mpCard('Sitzplan', [box]);
+    },
+  };
+  const cards = mpWidgetCfg().filter((w) => w.on && W[w.id]).map((w) => { try { return W[w.id](); } catch (e) { console.warn(w.id, e); return null; } }).filter(Boolean);
+  const adj = h('button', { type: 'button', class: 'btn small', onclick: mpWidgetDialog }, icon('widgets', 18), 'Übersicht anpassen');
+  body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, adj), cards.length ? h('div', { class: 'wg-grid' }, cards) : h('p', { class: 'mp-dim' }, 'Keine Kacheln gewählt. Über »Übersicht anpassen« wieder einschalten.')));
+}
+
+/* ---------- Beim Öffnen der Mappe zeigen, was heute fällig ist (nie im Unterricht, wo die Klasse mitliest) ---------- */
+const Faellig = {
+  count() { try { return orgUpcoming().items.filter((x) => x.hot || x.d <= isoToday()).length + (Vault.open() && typeof Briefe !== 'undefined' ? Briefe.due().length : 0); } catch (e) { return 0; } },
+  check() {
+    const n = this.count();
+    try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) { /* egal */ }
+    if (!n || Mode.cur !== 'mappe' || Store.get('faellig.seen', '') === isoToday()) return;
+    Store.set('faellig.seen', isoToday());
+    toast(n === 1 ? 'Heute ist 1 Sache fällig. Siehe Übersicht.' : 'Heute sind ' + n + ' Sachen fällig. Siehe Übersicht.', 4000);
+  },
+};
+bus.on('vault', () => setTimeout(() => Faellig.check(), 400));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => Faellig.check(), 400); });
+setTimeout(() => Faellig.check(), 1500);
+
+/* ---------- Strichliste (Hausaufgaben, Material, Verspätung) und Elternbriefe aus der eigenen Vorlage ---------- */
+const BRIEF_TYP = {
+  ha: { kurz: 'Hausaufgaben', label: 'Hausaufgaben vergessen', titel: 'Zur Information über fehlende Hausaufgaben',
+    text: 'Sehr geehrte Erziehungsberechtigte,\n\nhiermit möchte ich Sie darüber informieren, dass {name} {imfach} die Hausaufgaben zum wiederholten Male nicht erledigt hat. Seit dem {seit} fehlten die Hausaufgaben {anzahl}-mal, und zwar am {daten}.\n\nRegelmäßig erledigte Hausaufgaben helfen dabei, den Unterrichtsstoff zu üben und zu festigen. Bitte sprechen Sie mit Ihrem Kind darüber und unterstützen Sie es dabei, die Hausaufgaben künftig zuverlässig zu erledigen.\n\nFür Rückfragen stehe ich Ihnen gern zur Verfügung.' },
+  mat: { kurz: 'Material', label: 'Material vergessen', titel: 'Zur Information über vergessenes Unterrichtsmaterial',
+    text: 'Sehr geehrte Erziehungsberechtigte,\n\nhiermit möchte ich Sie darüber informieren, dass {name} {imfach} das Unterrichtsmaterial zum wiederholten Male vergessen hat. Seit dem {seit} war das {anzahl}-mal der Fall, und zwar am {daten}.\n\nOhne Material kann Ihr Kind im Unterricht nur eingeschränkt mitarbeiten. Bitte achten Sie gemeinsam mit Ihrem Kind darauf, dass die Schultasche vollständig gepackt ist.\n\nFür Rückfragen stehe ich Ihnen gern zur Verfügung.' },
+  vsp: { kurz: 'Verspätungen', label: 'Verspätet', titel: 'Zur Information über wiederholte Verspätungen',
+    text: 'Sehr geehrte Erziehungsberechtigte,\n\nhiermit möchte ich Sie darüber informieren, dass {name} {imfach} wiederholt zu spät zum Unterricht erschienen ist. Seit dem {seit} kam das {anzahl}-mal vor, und zwar am {daten}.\n\nBitte sprechen Sie mit Ihrem Kind darüber, damit es künftig pünktlich zum Unterricht erscheint.\n\nFür Rückfragen stehe ich Ihnen gern zur Verfügung.' },
+};
+const BRIEF_KOPF = { schule: 'Oberschule Uelsen', web: 'www.oberschule-uelsen.de', adresse: 'Hardinger Weg 6\n49843 Uelsen', tel: 'Tel. +49 5942 9203-80\nFax +49 5942 9203-79', mail: 'sekretariat@oberschule-uelsen.de', ort: 'Uelsen' };
+
+/* Striche als Fünferbündel */
+function tallyMarks(n) {
+  const out = h('span', { class: 'tally', 'aria-label': n + ' Striche' });
+  for (let i = 0; i < Math.floor(n / 5); i++) out.append(h('span', { class: 'tg tg5' }, h('i'), h('i'), h('i'), h('i'), h('s')));
+  if (n % 5) out.append(h('span', { class: 'tg' }, ...Array.from({ length: n % 5 }, () => h('i'))));
+  return out;
+}
+
+const Briefe = {
+  cfg() { return Object.assign({ ha: 3, mat: 3, vsp: 3, proFach: true, lehrkraft: '' }, Store.get('brief.cfg', {})); },
+  tpl(typ) { return Object.assign({ titel: BRIEF_TYP[typ].titel, text: BRIEF_TYP[typ].text }, (Store.get('brief.tpl', {}) || {})[typ]); },
+  kopf() { return Object.assign({}, BRIEF_KOPF, Store.get('brief.kopf', {})); },
+  list() { if (!Vault.data.briefe) Vault.data.briefe = []; return Vault.data.briefe; },
+  /* Einträge, die noch in keinem Brief standen, im laufenden Halbjahr */
+  covered() { const set = new Set(); this.list().forEach((b) => (b.ids || []).forEach((i) => set.add(i))); return set; },
+  pending(cid, sid, typ, cov) {
+    const P = nbPeriod('hj'), seen = cov || this.covered();
+    return Vault.data.entries.filter((e) => e.cid === cid && e.sid === sid && e.typ === typ && inP(e.d, P) && !seen.has(e.id)).sort((a, b) => (a.d < b.d ? -1 : 1));
+  },
+  groups(cid, sid, typ, cov) {
+    const list = this.pending(cid, sid, typ, cov), g = {};
+    if (!this.cfg().proFach || typ === 'vsp') return list.length ? [{ fach: '', items: list }] : [];
+    list.forEach((e) => { const k = e.fach || ''; (g[k] = g[k] || []).push(e); });
+    return Object.keys(g).map((k) => ({ fach: k, items: g[k] }));
+  },
+  due() {
+    if (!Vault.open()) return [];
+    const cfg = this.cfg(), cov = this.covered(), out = [];
+    S.classes.forEach((c) => { if (c.kind === 'gruppe') return; c.students.forEach((s) => ['ha', 'mat', 'vsp'].forEach((typ) => { const lim = cfg[typ]; if (!(lim > 0)) return; this.groups(c.id, s.id, typ, cov).forEach((g) => { if (g.items.length >= lim) out.push({ c, s, typ, fach: g.fach, n: g.items.length, items: g.items }); }); })); });
+    return out;
+  },
+  /* Nach einem neuen Strich: Erinnerung anlegen und fragen, ob der Brief gleich erstellt werden soll */
+  async after(c, s, typ) {
+    if (!Vault.open() || !BRIEF_TYP[typ]) return;
+    const lim = this.cfg()[typ]; if (!(lim > 0)) return;
+    const hit = this.groups(c.id, s.id, typ).find((g) => g.items.length === lim); if (!hit) return;
+    if (!Vault.data.rem.some((r) => !r.done && r.src === 'brief' && r.sid === s.id && r.typ === typ)) { Vault.data.rem.push({ id: uid(), cid: c.id, sid: s.id, d: isoToday(), t: 'Elternbrief: ' + BRIEF_TYP[typ].kurz + ' (' + lim + '×' + (hit.fach ? ', ' + hit.fach : '') + ')', done: 0, src: 'brief', typ }); Vault.save(); bus.emit('org'); }
+    const r = await Dialog.open({ title: 'Elternbrief fällig', body: [h('p', s.name + ' hat jetzt ' + lim + '× „' + BRIEF_TYP[typ].label + '“' + (hit.fach ? ' in ' + hit.fach : '') + '.'), h('p', { class: 'hint' }, 'Eine Erinnerung steht unter »Erinnern« und in der Übersicht. Du kannst den Brief auch später erstellen.')],
+      buttons: [{ label: 'Später', value: false }, { label: 'Brief jetzt erstellen', value: true, primary: true }] });
+    if (r) this.letter(c, s, typ, hit.fach);
+  },
+  fill(str, v) { return String(str || '').replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)).replace(/(\d\.)\./g, '$1'); },
+  vars(c, s, typ, fach, items, datum) {
+    const dl = items.map((e) => fmtD(e.d)), daten = dl.length > 1 ? dl.slice(0, -1).join(', ') + ' und ' + dl[dl.length - 1] : dl[0] || '';
+    const vorname = String(s.name).trim().split(/\s+/)[0] || s.name, cfg = this.cfg();
+    return { name: s.name, vorname, klasse: c.name, fach: fach || '', imfach: fach ? 'im Fach ' + fach : 'in mehreren Fächern', anzahl: String(items.length), daten, seit: items[0] ? fmtD(items[0].d) + items[0].d.slice(0, 4) : '', datum: new Date(datum + 'T12:00:00').toLocaleDateString('de-DE'), lehrkraft: cfg.lehrkraft || '' };
+  },
+  sheet(c, s, typ, v, titel, text) {
+    const k = this.kopf(), logo = Store.get('brief.logo', null), lines = (t) => String(t || '').split('\n').map((x, i) => (i ? [h('br'), x] : x));
+    return h('div', { class: 'brief' },
+      h('header', { class: 'brief-kopf' }, logo ? h('img', { src: logo, alt: '' }) : null, h('div', { class: 'bk-name' }, h('b', k.schule), h('span', k.web)), h('div', { class: 'bk-adr' }, lines(k.adresse)), h('div', { class: 'bk-tel' }, lines(k.tel)), h('div', { class: 'bk-mail' }, k.mail)),
+      h('p', { class: 'brief-ort' }, (k.ort ? k.ort + ', ' : '') + v.datum),
+      h('p', { class: 'brief-klasse' }, 'Betrifft: ' + s.name + ', Klasse ' + c.name),
+      h('h2', { class: 'brief-titel' }, titel),
+      String(text || '').split(/\n\s*\n/).map((p) => h('p', { class: 'brief-p' }, lines(p))),
+      h('p', { class: 'brief-gruss' }, 'Mit freundlichen Grüßen'),
+      h('div', { class: 'brief-sig' }, h('i'), h('span', v.lehrkraft ? v.lehrkraft + ', Lehrkraft' : 'Unterschrift der Lehrkraft')),
+      h('div', { class: 'brief-cut' }, h('span', '✂')),
+      h('p', { class: 'brief-p' }, 'Hiermit bestätige ich, dass ich die o. g. Information vom ' + v.datum + ' über ' + s.name + ' (Klasse ' + c.name + ') zur Kenntnis genommen habe.'),
+      h('div', { class: 'brief-sig two' }, h('div', h('i'), h('span', 'Ort, Datum')), h('div', h('i'), h('span', 'Unterschrift Erziehungsberechtigte'))));
+  },
+  async letter(c, s, typ, fach) {
+    if (!Vault.open()) return toast('Bitte zuerst das Notenbuch entsperren.');
+    const groups = this.groups(c.id, s.id, typ); let g = groups.find((x) => x.fach === (fach || '')) || groups[0] || { fach: fach || '', items: [] };
+    const tpl = this.tpl(typ), datum = h('input', { class: 'inp', type: 'date', id: 'brDatum', value: isoToday() });
+    const fachIn = h('input', { class: 'inp', id: 'brFach', value: g.fach, placeholder: 'leer = mehrere Fächer' });
+    const titel = h('input', { class: 'inp', id: 'brTitel', value: tpl.titel }), text = h('textarea', { class: 'inp brief-ta', id: 'brText', rows: 12 });
+    const refill = () => { text.value = this.fill(tpl.text, this.vars(c, s, typ, fachIn.value.trim(), g.items, datum.value || isoToday())); };
+    refill(); datum.onchange = refill; fachIn.onchange = refill;
+    const r = await Dialog.open({ title: 'Elternbrief für ' + s.name, wide: true, body: [
+      h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Datum'), datum), h('label', { class: 'field' }, h('span', 'Fach'), fachIn), h('div', { class: 'field' }, h('span', BRIEF_TYP[typ].kurz), h('b', { class: 'br-n' }, g.items.length + '× seit dem letzten Brief'))),
+      h('label', { class: 'field' }, h('span', 'Überschrift'), titel), h('label', { class: 'field' }, h('span', 'Text (aus deiner Vorlage, hier frei änderbar)'), text),
+      h('p', { class: 'hint' }, 'Briefkopf, Unterschriftszeile und Abschnitt zur Kenntnisnahme kommen automatisch dazu. Die Vorlage selbst änderst du in der Strichliste unter »Vorlagen«.')],
+    buttons: [{ label: 'Abbrechen', value: null }, { label: 'Nur vermerken', value: 'mark' }, { label: 'Drucken und vermerken', value: 'print', primary: true }] });
+    if (!r) return;
+    const v = this.vars(c, s, typ, fachIn.value.trim(), g.items, datum.value || isoToday());
+    this.list().push({ id: uid(), cid: c.id, sid: s.id, typ, d: datum.value || isoToday(), fach: fachIn.value.trim(), n: g.items.length, ids: g.items.map((e) => e.id), titel: titel.value.trim() });
+    Vault.data.rem.forEach((x) => { if (!x.done && x.src === 'brief' && x.sid === s.id && x.typ === typ) x.done = Date.now(); });
+    Vault.save(); bus.emit('org'); bus.emit('briefe');
+    if (r === 'print') printSheet([this.sheet(c, s, typ, v, titel.value.trim(), text.value)], false);
+    else toast('Brief vermerkt. Die Striche zählen ab jetzt neu.');
+  },
+  async settings() {
+    const cfg = this.cfg(), tpls = Store.get('brief.tpl', {}) || {}, kopf = this.kopf();
+    let cur = 'ha';
+    const lim = {}; ['ha', 'mat', 'vsp'].forEach((t) => { lim[t] = stepper(cfg[t], 0, 20, (v) => { cfg[t] = v; }, (v) => (v ? 'ab ' + v + '×' : 'aus')); });
+    const tt = h('input', { class: 'inp', id: 'tplTitel' }), tx = h('textarea', { class: 'inp brief-ta', id: 'tplText', rows: 10 });
+    const load = () => { const t = Object.assign({ titel: BRIEF_TYP[cur].titel, text: BRIEF_TYP[cur].text }, tpls[cur]); tt.value = t.titel; tx.value = t.text; };
+    const keep = () => { tpls[cur] = { titel: tt.value, text: tx.value }; };
+    load();
+    const kf = {}; const kField = (k, l, multi) => { kf[k] = h(multi ? 'textarea' : 'input', { class: 'inp', rows: multi ? 2 : null, id: 'bk' + k }); kf[k].value = kopf[k] || ''; return h('label', { class: 'field' }, h('span', l), kf[k]); };
+    const lk = h('input', { class: 'inp', id: 'brLk', value: cfg.lehrkraft || '', placeholder: 'z. B. I. Ostermann' });
+    let logo = Store.get('brief.logo', null);
+    const logoIn = h('input', { type: 'file', accept: 'image/*', class: 'inp', id: 'brLogo' }), logoPrev = h('div', { class: 'br-logo' });
+    const paintLogo = () => logoPrev.replaceChildren(...(logo ? [h('img', { src: logo, alt: 'Logo' }), h('button', { type: 'button', class: 'btn small', onclick: () => { logo = null; paintLogo(); } }, 'Logo entfernen')] : [h('span', { class: 'hint' }, 'Kein Logo. Optional, z. B. das Schullogo aus deiner Word-Vorlage als Bild.')]));
+    logoIn.onchange = () => { const f = logoIn.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { const img = new Image(); img.onload = () => { const k = Math.min(1, 360 / img.width), cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); logo = cv.toDataURL('image/png'); paintLogo(); }; img.src = rd.result; }; rd.readAsDataURL(f); };
+    paintLogo();
+    const r = await Dialog.open({ title: 'Strichliste und Elternbriefe', wide: true, body: [
+      h('h3', 'Wann ist ein Brief fällig?'),
+      h('div', { class: 'br-lims' }, ['ha', 'mat', 'vsp'].map((t) => h('div', { class: 'field' }, h('span', BRIEF_TYP[t].label), lim[t]))),
+      toggle('Striche je Fach zählen (sonst über alle Fächer)', cfg.proFach, (v) => { cfg.proFach = v; }, 'brProFach'),
+      h('p', { class: 'hint' }, 'Gezählt wird im laufenden Halbjahr und immer ab dem letzten Brief. Du wirst erinnert, sobald die Zahl erreicht ist.'),
+      h('h3', 'Vorlagen'), seg([['ha', 'Hausaufgaben'], ['mat', 'Material'], ['vsp', 'Verspätung']], cur, (v) => { keep(); cur = v; load(); }),
+      h('label', { class: 'field' }, h('span', 'Überschrift'), tt), h('label', { class: 'field' }, h('span', 'Text'), tx),
+      h('p', { class: 'hint' }, 'Platzhalter: {name}, {vorname}, {klasse}, {imfach}, {fach}, {anzahl}, {daten}, {seit}, {datum}, {lehrkraft}. Leerzeile = neuer Absatz.'),
+      h('button', { type: 'button', class: 'btn small', onclick: () => { delete tpls[cur]; load(); } }, 'Diese Vorlage zurücksetzen'),
+      h('h3', 'Briefkopf'), h('div', { class: 'br-kopf' }, kField('schule', 'Schule'), kField('web', 'Webseite'), kField('adresse', 'Adresse', true), kField('tel', 'Telefon und Fax', true), kField('mail', 'E-Mail'), kField('ort', 'Ort für das Datum')),
+      h('label', { class: 'field' }, h('span', 'Logo'), logoIn), logoPrev, h('label', { class: 'field' }, h('span', 'Dein Name unter der Unterschrift'), lk)],
+    buttons: [{ label: 'Abbrechen', value: false }, { label: 'Speichern', value: true, primary: true }] });
+    if (!r) return;
+    keep(); cfg.lehrkraft = lk.value.trim();
+    Store.set('brief.cfg', cfg); Store.set('brief.tpl', tpls); const nk = {}; Object.keys(kf).forEach((k) => { nk[k] = kf[k].value; }); Store.set('brief.kopf', nk);
+    if (logo) Store.set('brief.logo', logo); else Store.set('brief.logo', null);
+    bus.emit('briefe'); toast('Gespeichert');
+  },
+};
+
+/* Reiter »Strichliste« in der Mappe */
+function mpStriche(body, c) {
+  if (!Vault.open()) { body.append(h('div', { class: 'mp-scroll' }, mpTitle(c), mpCard('Strichliste', [mpRow('lock', 'Das Notenbuch ist gesperrt', 'Zum Entsperren antippen', () => Mappe.open('noten'))]))); return; }
+  const ui = Object.assign({ typ: 'ha', fach: '*', per: 'hj', date: isoToday() }, Store.get('striche.ui', {})); if (!ui.date || ui.date < nbPeriod('sj').a) ui.date = isoToday();
+  const C = Vault.cls(c.id), cfg = Briefe.cfg(), P = nbPeriod(ui.per);
+  const faecher = [...new Set(C.faecher.map((F) => F.name).concat(Vault.data.entries.filter((e) => e.cid === c.id && e.fach).map((e) => e.fach)))];
+  const li = lessonInfo(), lessonFach = li.cur && li.cur.cell && fold(li.cur.cell.klasse || '') === fold(c.name) ? li.cur.cell.fach : '';
+  const addFach = ui.fach !== '*' ? ui.fach : faecher.find((f) => lessonFach && fold(f).startsWith(fold(lessonFach).slice(0, 3))) || lessonFach || faecher[0] || '';
+  const redo = () => { Store.set('striche.ui', ui); Mappe.drawMain(); };
+  const ents = (sid) => Vault.data.entries.filter((e) => e.cid === c.id && e.sid === sid && e.typ === ui.typ && inP(e.d, P) && (ui.fach === '*' || ui.typ === 'vsp' || (e.fach || '') === ui.fach)).sort((a, b) => (a.d < b.d ? -1 : 1));
+  const cov = Briefe.covered(), due = Briefe.due().filter((x) => x.c.id === c.id && x.typ === ui.typ);
+  const add = (s) => { Vault.data.entries.push({ id: uid(), cid: c.id, sid: s.id, typ: ui.typ, d: ui.date, fach: ui.typ === 'vsp' ? '' : addFach, text: '' }); Vault.save(); redo(); setTimeout(() => Briefe.after(c, s, ui.typ), 80); };
+  const sub = (s) => { const l = ents(s.id).filter((e) => !cov.has(e.id)); const e = l[l.length - 1]; if (!e) return toast('Kein offener Strich zum Entfernen.'); Vault.data.entries = Vault.data.entries.filter((x) => x !== e); Vault.save(); redo(); };
+  const hist = async (s) => {
+    const l = ents(s.id), br = Briefe.list().filter((b) => b.cid === c.id && b.sid === s.id && b.typ === ui.typ);
+    await Dialog.open({ title: s.name + ': ' + BRIEF_TYP[ui.typ].kurz, body: [l.length ? h('div', { class: 'org-list' }, l.map((e) => h('div', { class: 'org-row' + (cov.has(e.id) ? ' done' : '') }, h('span', fmtLong(e.d)), h('span', e.fach || ''), cov.has(e.id) ? h('small', 'im Brief') : null, ibtn('x', 'Strich löschen', (ev) => { Vault.data.entries = Vault.data.entries.filter((x) => x !== e); Vault.save(); ev.target.closest('.org-row').remove(); })))) : h('p', { class: 'hint' }, 'Keine Striche in diesem Zeitraum.'),
+      br.length ? [h('h3', 'Elternbriefe'), h('div', { class: 'org-list' }, br.map((b) => h('div', { class: 'org-row' }, h('span', fmtLong(b.d)), h('span', (b.fach || 'alle Fächer') + ' · ' + b.n + '×'), ibtn('x', 'Vermerk löschen (Striche zählen wieder)', (ev) => { Vault.data.briefe = Briefe.list().filter((x) => x !== b); Vault.save(); ev.target.closest('.org-row').remove(); }))))] : null],
+      buttons: [{ label: 'Schließen', value: true, primary: true }] });
+    redo();
+  };
+  const rows = c.students.map((s) => {
+    const l = ents(s.id), open = l.filter((e) => !cov.has(e.id)).length, d = due.find((x) => x.s.id === s.id && (ui.fach === '*' || x.fach === ui.fach || ui.typ === 'vsp'));
+    return h('div', { class: 'st-row' + (d ? ' due' : '') },
+      h('button', { type: 'button', class: 'st-name', onclick: () => hist(s) }, avatar(s.name), h('span', h('b', s.name), h('small', { class: 'mp-dim' }, l.length ? l.length + '× im Zeitraum' + (open !== l.length ? ' · ' + open + ' seit dem letzten Brief' : '') : 'keine Striche'))),
+      h('button', { type: 'button', class: 'st-marks', onclick: () => hist(s), 'aria-label': 'Verlauf von ' + s.name }, tallyMarks(l.length)),
+      d ? h('button', { type: 'button', class: 'btn small primary st-brief', onclick: () => Briefe.letter(c, s, ui.typ, d.fach) }, icon('letter', 16), 'Elternbrief') : h('span'),
+      h('div', { class: 'st-pm' }, h('button', { type: 'button', class: 'st-btn', 'aria-label': 'Strich entfernen bei ' + s.name, onclick: () => sub(s) }, '−'), h('button', { type: 'button', class: 'st-btn plus', 'aria-label': 'Strich für ' + s.name, onclick: () => add(s) }, '+')));
+  });
+  const lims = cfg[ui.typ];
+  const head = h('div', { class: 'st-head' },
+    seg([['ha', 'Hausaufgaben'], ['mat', 'Material'], ['vsp', 'Verspätet']], ui.typ, (v) => { ui.typ = v; redo(); }),
+    ui.typ !== 'vsp' ? h('div', { class: 'chips' }, [['*', 'Alle Fächer']].concat(faecher.map((f) => [f, f])).map(([v, l]) => h('button', { type: 'button', class: 'chip' + (v !== '*' ? ' fach-chip' : '') + (ui.fach === v ? ' on' : ''), style: v !== '*' ? `--fc:${fachColor(v)}` : null, onclick: () => { ui.fach = v; redo(); } }, v !== '*' ? h('i', { class: 'fach-dot' }) : null, l))) : null,
+    h('div', { class: 'row wrap' }, h('label', { class: 'field inline' }, h('span', 'Neue Striche am'), h('input', { class: 'inp small', type: 'date', id: 'stDate', value: ui.date, onchange: (e) => { ui.date = e.target.value || isoToday(); Store.set('striche.ui', ui); } })),
+      ui.typ !== 'vsp' ? h('span', { class: 'mp-dim' }, 'für ' + (addFach || 'kein Fach')) : null, seg([['hj', 'Halbjahr'], ['sj', 'Schuljahr']], ui.per, (v) => { ui.per = v; redo(); })));
+  const tools = h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn small', onclick: () => Briefe.settings().then(redo) }, icon('gear', 18), 'Vorlagen und Grenzen'));
+  body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, tools), head,
+    h('p', { class: 'mp-dim mp-note' }, (lims ? 'Ab ' + lims + ' Strichen seit dem letzten Brief erinnert die App an einen Elternbrief' + (cfg.proFach && ui.typ !== 'vsp' ? ' (je Fach)' : '') + '.' : 'Für diese Liste ist kein Elternbrief eingestellt.') + ' Name oder Striche antippen zeigt Daten und Briefe.'),
+    c.students.length ? h('div', { class: 'mp-list st-list' }, rows) : h('p', { class: 'mp-dim' }, 'Hier stehen noch keine Namen.')));
+}
+
+/* Farbwelt in den Einstellungen: Standard oder eine der drei Pastell-Richtungen */
+const PALETTES = [['', 'Standard', ['#0E5A61', '#EDF2F1', '#3A78D8']], ['salbei', 'Salbei und Creme', ['#4F7A5C', '#F3F1EA', '#DDEADF']], ['lavendel', 'Lavendel und Wolke', ['#6A5FC1', '#F4F3FA', '#E6E2F8']], ['pfirsich', 'Pfirsich und Sand', ['#B85A3C', '#FAF4EE', '#F7E1D6']]];
+function palPicker() {
+  const box = h('div', { class: 'pal-pick' });
+  const paint = () => box.replaceChildren(...PALETTES.map(([k, l, cols]) => h('button', { type: 'button', class: 'pal-opt' + ((S.settings.palette || '') === k ? ' on' : ''), 'aria-pressed': String((S.settings.palette || '') === k), onclick: () => { S.settings.palette = k; save('settings'); Shell.applyTheme(); paint(); } }, h('span', { class: 'pal-sw' }, cols.map((c) => h('i', { style: `background:${c}` }))), l)));
+  paint(); return box;
+}
 
 /* ---------- Start ---------- */
 (function init() {
