@@ -1230,6 +1230,41 @@ body.m-mappe #top .seg.mode-sw button.on{background:var(--mp-tabon);color:var(--
 .mp-tab-more{position:sticky;right:0;background:var(--mp-card);box-shadow:-10px 0 10px -4px var(--mp-card)}
 .mp-tab-more.on{background:var(--mp-tabon)}
 @media (max-width:1000px){.mp-tab{padding:8px 11px;font-size:.96rem}}
+
+/* ---------- v16: Lautstärke-Regler ---------- */
+.ampel2{gap:clamp(14px,3cqw,36px)}
+.ag-box{flex:0 1 380px;min-width:240px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.amp-gauge{width:100%;height:auto;overflow:visible;touch-action:none}
+.ag-track{fill:none;stroke:var(--soft);stroke-width:26}
+.ag-zone{fill:none;stroke-width:22;opacity:.42;transition:opacity .3s}
+.ag-g{stroke:var(--ok)} .ag-y{stroke:var(--warn)} .ag-r{stroke:var(--bad)}
+.amp-gauge[data-s=g] .ag-g,.amp-gauge[data-s=y] .ag-y,.amp-gauge[data-s=r] .ag-r{opacity:1}
+.ag-ticks line{stroke:var(--ink2);stroke-width:1.6;stroke-linecap:round;opacity:.45}
+.ag-needle{transition:transform .12s linear}
+.ag-needle path{fill:var(--ink);opacity:.35}
+.ag-needle circle{fill:var(--ink);opacity:.35}
+.amp-gauge.live .ag-needle path,.amp-gauge.live .ag-needle circle{opacity:1}
+.ag-handle{cursor:grab;outline:none}
+.ag-handle.drag{cursor:grabbing}
+.ag-handle .ag-hit{fill:transparent;stroke:none}
+.ag-handle circle:last-child{fill:#fff;stroke-width:4;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.ag-hy circle:last-child{stroke:var(--warn)} .ag-hr circle:last-child{stroke:var(--bad)}
+.ag-handle:focus-visible circle:last-child,.ag-handle.drag circle:last-child{stroke-width:6}
+.ag-form{font-weight:800;font-size:1.15rem;margin-top:-4px;text-align:center}
+.ag-scale{width:86%;display:flex;justify-content:space-between;font-size:.85rem;color:var(--ink2)}
+.ag-sec{display:flex;flex-direction:column;gap:8px}
+.ag-forms .chip{display:inline-flex;align-items:center;gap:5px}
+.ag-fine{border-top:1px solid var(--line);padding-top:8px}
+.ag-fine summary{cursor:pointer;font-weight:700;color:var(--ink2);padding:4px 0}
+.ag-fine[open]{display:flex;flex-direction:column;gap:12px}
+.ampel2 .ampel-light{height:min(52cqh,480px);min-height:260px}
+.af-list{display:flex;flex-direction:column;gap:8px}
+.af-row{display:flex;align-items:center;gap:10px}
+.af-row .inp{flex:1}
+.af-th{display:inline-flex;align-items:center;gap:5px;font-size:.88rem;color:var(--ink2);white-space:nowrap}
+.af-th i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.af-y{background:var(--warn)} .af-r{background:var(--bad);margin-left:6px}
+@container (max-width:760px){.ampel2{flex-wrap:wrap;align-content:center}.ag-box{flex-basis:100%;max-width:420px}.ampel2 .ampel-light{height:min(30cqh,260px)}.ampel2 .ampel-side{flex-basis:100%;max-width:none}}
 </style>
 </head>
 <body>
@@ -4041,7 +4076,7 @@ const Shell = {
     this.refresh();
   },
   /* Leiste nach Einsatzhäufigkeit: das Wichtigste oben, Selteneres aufklappbar unter »Mehr«. Die Reihenfolge lässt sich anpassen. */
-  RAIL_DEFAULT: { main: ['tafel', 'timer', 'ampel', 'szene', 'praes', 'auftrag', 'mindmap', 'zufall', 'teams', 'rituale'], more: ['turnier', 'sport', 'qr', 'vote'] },
+  RAIL_DEFAULT: { main: ['tafel', 'timer', 'ampel', 'szene', 'praes', 'auftrag', 'mindmap', 'zufall', 'rituale'], more: ['teams', 'turnier', 'sport', 'qr', 'vote'] },
   railCfg() {
     const st = Store.get('rail', null), d = this.RAIL_DEFAULT, ok = (a) => (Array.isArray(a) ? a.filter((id, i) => toolById[id] && id !== 'einst' && !Mode.MAPPE.includes(id) && a.indexOf(id) === i) : []);
     const cfg = st ? { main: ok(st.main), more: ok(st.more).filter((id) => !st.main.includes(id)) } : { main: ok(d.main), more: ok(d.more) };
@@ -5845,7 +5880,7 @@ registerTool({
 });
 
 /* ---------- Archiv, Sicherung, Einstellungen ---------- */
-const BACKUP_KEYS = ['auftrag', 'auftrag.tpl', 'vote', 'qr.hist', 'timer.dur', 'ampel.y', 'ampel.r', 'ampel.sens', 'org', 'rituale', 'gross', 'wolke', 'sport', 'turniere', 'teams.last', 'szene.key', 'szene.goal', 'szene.tempo', 'mp.teams', 'tm.n', 'tu.sport', 'mp.widgets', 'brief.cfg2', 'brief.tpl2', 'brief.kopf2', 'brief.logo2', 'brief.std', 'brief.stufen', 'brief.art', 'striche.ui'];
+const BACKUP_KEYS = ['auftrag', 'auftrag.tpl', 'vote', 'qr.hist', 'timer.dur', 'ampel.y', 'ampel.r', 'ampel.sens', 'org', 'rituale', 'gross', 'wolke', 'sport', 'turniere', 'teams.last', 'szene.key', 'szene.goal', 'szene.tempo', 'mp.teams', 'tm.n', 'tu.sport', 'mp.widgets', 'brief.cfg2', 'brief.tpl2', 'brief.kopf2', 'brief.logo2', 'brief.std', 'brief.stufen', 'brief.art', 'striche.ui', 'ampel.formen', 'ampel.form'];
 async function makeBackup() {
   const extra = {}; BACKUP_KEYS.forEach((k) => { const v = Store.get(k, undefined); if (v !== undefined) extra[k] = v; });
   for (const id of ['mindmap', 'tafel']) { const t = toolById[id]; if (t && t.board) await t.board.saveNow(); }
@@ -7269,7 +7304,7 @@ const Mappe = {
     }
     const tMore = MP_TABS.filter(([v]) => MP_MORE.includes(v)), tCur = tMore.find(([v]) => v === this.tab);
     const tabs = h('div', { class: 'mp-tabs', role: 'tablist' }, MP_TABS.filter(([v]) => !MP_MORE.includes(v)).map(([v, l]) => h('button', { type: 'button', class: 'mp-tab' + (this.tab === v ? ' on' : ''), onclick: () => { this.open(v); } }, l)),
-      h('button', { type: 'button', class: 'mp-tab mp-tab-more' + (tCur ? ' on' : ''), title: 'Mehr: Teams und Turniere', 'aria-label': 'Mehr: Teams und Turniere', onclick: (e) => this.tabMenu(e.currentTarget, tMore) }, tCur ? h('span', tCur[1]) : null, icon('more', 20)));
+      h('button', { type: 'button', class: 'mp-tab mp-tab-more' + (tCur ? ' on' : ''), title: 'Mehr: Teams und Turniere', 'aria-label': 'Mehr: Teams und Turniere', onclick: (e) => this.tabMenu(e.currentTarget, tMore) }, icon('more', 20)));
     const body = h('div', { class: 'mp-body' });
     main.replaceChildren(h('div', { class: 'mp-head' }, tabs), body);
     if (MP_EMBED[this.tab]) { body.classList.add('mp-embed'); this.embed(body, MP_EMBED[this.tab]); return; }
@@ -8821,9 +8856,7 @@ Shell.setMore = function (open) {
     this.moreBtn.classList.toggle('has', false);
     this.moreBtn.classList.toggle('on', !!inMore);
     const lab = this.moreBtn.querySelector('span');
-    if (lab) lab.textContent = inMore ? (inMore.short || inMore.name) : 'Mehr';
-    const ic = this.moreBtn.querySelector('.ic');
-    if (ic) ic.replaceWith(icon(inMore ? inMore.icon : 'more', 19));
+    if (lab) lab.textContent = 'Mehr';
     this.moreBtn.append(this.moreBtn.querySelector('.rail-caret') || h('span', { class: 'rail-caret', 'aria-hidden': 'true' }, '▾'));
   };
 })();
@@ -8842,6 +8875,162 @@ Mappe.tabMenu = function (anchor, list) {
   pop.style.left = Math.max(8, Math.min(r.right - pop.offsetWidth, window.innerWidth - pop.offsetWidth - 8)) + 'px'; pop.style.top = r.bottom + 8 + 'px';
   setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
 };
+
+/* ---------- v16: Lautstärke-Regler (Tacho von Grün über Gelb nach Rot) und Arbeitsformen ---------- */
+const AMP_FORMEN_STD = [
+  { id: 'still', name: 'Stillarbeit', y: 28, r: 42 },
+  { id: 'einzel', name: 'Einzelarbeit', y: 38, r: 54 },
+  { id: 'partner', name: 'Partnerarbeit', y: 52, r: 68 },
+  { id: 'gruppe', name: 'Gruppenarbeit', y: 60, r: 78 },
+];
+const AmpForm = {
+  list: Store.get('ampel.formen', null) || AMP_FORMEN_STD.map((f) => Object.assign({}, f)),
+  cur: Store.get('ampel.form', null),
+  save() { Store.set('ampel.formen', this.list); Store.set('ampel.form', this.cur); },
+  get() { return this.list.find((f) => f.id === this.cur) || null; },
+  pick(id) {
+    const f = this.list.find((x) => x.id === id); if (!f) return;
+    this.cur = id; this.save(); AmpGauge.setTh(f.y, f.r, false);
+  },
+  /* Wer die Grenzen verschiebt, ändert die gewählte Arbeitsform gleich mit */
+  sync() { const f = this.get(); if (f) { f.y = Ampel.yTh; f.r = Ampel.rTh; this.save(); } },
+  async manage() {
+    const rows = h('div', { class: 'af-list' });
+    const draw = () => rows.replaceChildren(...this.list.map((f) => h('div', { class: 'af-row' },
+      h('input', { class: 'inp', value: f.name, 'aria-label': 'Name der Arbeitsform', oninput: (e) => { f.name = e.target.value || f.name; } }),
+      h('span', { class: 'af-th' }, h('i', { class: 'af-y' }), 'ab ' + f.y, h('i', { class: 'af-r' }), 'ab ' + f.r),
+      h('button', { type: 'button', class: 'ibtn', title: 'Löschen', 'aria-label': 'Löschen', onclick: () => { this.list = this.list.filter((x) => x !== f); if (this.cur === f.id) this.cur = null; draw(); } }, icon('trash', 18)))));
+    draw();
+    const ok = await Dialog.open({ title: 'Arbeitsformen', body: [h('p', { class: 'hint' }, 'Die Grenzen für Gelb und Rot stellst du direkt am Regler ein, während die Arbeitsform gewählt ist.'), rows,
+      h('div', { class: 'row wrap' },
+        h('button', { type: 'button', class: 'btn small', onclick: () => { this.list.push({ id: 'f' + Date.now().toString(36), name: 'Neue Arbeitsform', y: Ampel.yTh, r: Ampel.rTh }); draw(); } }, icon('plus', 18), 'Neue Arbeitsform'),
+        h('button', { type: 'button', class: 'btn small', onclick: () => { this.list = AMP_FORMEN_STD.map((f) => Object.assign({}, f)); this.cur = null; draw(); } }, icon('reset', 18), 'Vorgaben wiederherstellen'))],
+      buttons: [{ label: 'Fertig', value: true, primary: true }] });
+    this.save(); AmpGauge.drawForms(); void ok;
+  },
+};
+
+const AmpGauge = {
+  ui: null,
+  CX: 120, CY: 120, R: 96,
+  pt(v, r = this.R) { const a = Math.PI * (1 - v / 100); return [this.CX + r * Math.cos(a), this.CY - r * Math.sin(a)]; },
+  arc(a, b, r = this.R) { const [x1, y1] = this.pt(a, r), [x2, y2] = this.pt(b, r); return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`; },
+  build() {
+    const NS = sv;
+    const svg = NS('svg', { viewBox: '0 0 240 150', class: 'amp-gauge', role: 'img', 'aria-label': 'Lautstärke-Regler' });
+    const track = NS('path', { d: this.arc(0, 100), class: 'ag-track' });
+    const zg = NS('path', { class: 'ag-zone ag-g' }), zy = NS('path', { class: 'ag-zone ag-y' }), zr = NS('path', { class: 'ag-zone ag-r' });
+    const ticks = NS('g', { class: 'ag-ticks' });
+    for (let v = 0; v <= 100; v += 10) { const [x1, y1] = this.pt(v, this.R - 20), [x2, y2] = this.pt(v, this.R - (v % 50 ? 26 : 30)); ticks.append(NS('line', { x1, y1, x2, y2 })); }
+    const needle = NS('g', { class: 'ag-needle' }, NS('path', { d: `M${this.CX - 4} ${this.CY} L${this.CX} ${this.CY - this.R + 12} L${this.CX + 4} ${this.CY} Z` }), NS('circle', { cx: this.CX, cy: this.CY, r: 9 }));
+    const hy = NS('g', { class: 'ag-handle ag-hy', tabindex: '0', role: 'slider', 'aria-label': 'Gelb ab' }, NS('circle', { r: 13, class: 'ag-hit' }), NS('circle', { r: 8.5 }));
+    const hr = NS('g', { class: 'ag-handle ag-hr', tabindex: '0', role: 'slider', 'aria-label': 'Rot ab' }, NS('circle', { r: 13, class: 'ag-hit' }), NS('circle', { r: 8.5 }));
+    svg.append(track, zg, zy, zr, ticks, needle, hy, hr);
+    const drag = (g, which) => {
+      g.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); g.setPointerCapture(e.pointerId); g.classList.add('drag');
+        const mv = (ev) => {
+          const b = svg.getBoundingClientRect(), sx = 240 / b.width, x = (ev.clientX - b.left) * sx - this.CX, y = this.CY - (ev.clientY - b.top) * sx;
+          let a = Math.atan2(Math.max(y, 0), x); const v = Math.round(clamp(100 * (1 - a / Math.PI), 3, 98));
+          if (which === 'y') this.setTh(Math.min(v, Ampel.rTh - 4), Ampel.rTh, true); else this.setTh(Ampel.yTh, Math.max(v, Ampel.yTh + 4), true);
+        };
+        const up = () => { g.classList.remove('drag'); g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); };
+        g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+      });
+      g.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0; if (!d) return; e.preventDefault();
+        if (which === 'y') this.setTh(clamp(Ampel.yTh + d, 3, Ampel.rTh - 4), Ampel.rTh, true); else this.setTh(Ampel.yTh, clamp(Ampel.rTh + d, Ampel.yTh + 4, 98), true);
+      });
+    };
+    drag(hy, 'y'); drag(hr, 'r');
+    return { svg, zg, zy, zr, needle, hy, hr };
+  },
+  setTh(y, r, fromUser) {
+    Ampel.yTh = Math.round(y); Ampel.rTh = Math.round(r);
+    Store.set('ampel.y', Ampel.yTh); Store.set('ampel.r', Ampel.rTh);
+    if (fromUser) AmpForm.sync();
+    const u = Ampel.ui;
+    if (u && u.inY) { u.inY.value = Ampel.yTh; u.outY.textContent = Ampel.yTh; u.inR.value = Ampel.rTh; u.outR.textContent = Ampel.rTh; }
+    Ampel.draw(); this.drawForms();
+  },
+  draw() {
+    const g = this.ui; if (!g) return;
+    g.zg.setAttribute('d', this.arc(0, Ampel.yTh)); g.zy.setAttribute('d', this.arc(Ampel.yTh, Ampel.rTh)); g.zr.setAttribute('d', this.arc(Ampel.rTh, 100));
+    const [xy, yy] = this.pt(Ampel.yTh), [xr, yr] = this.pt(Ampel.rTh);
+    g.hy.setAttribute('transform', `translate(${xy.toFixed(1)} ${yy.toFixed(1)})`); g.hr.setAttribute('transform', `translate(${xr.toFixed(1)} ${yr.toFixed(1)})`);
+    g.hy.setAttribute('aria-valuenow', Ampel.yTh); g.hr.setAttribute('aria-valuenow', Ampel.rTh);
+    g.svg.dataset.s = Ampel.state;
+    this.drawNeedle();
+  },
+  drawNeedle() {
+    const g = this.ui; if (!g) return;
+    const v = Ampel.on ? Ampel.level : 0;
+    g.needle.setAttribute('transform', `rotate(${(-90 + 1.8 * v).toFixed(2)} ${this.CX} ${this.CY})`);
+    g.svg.classList.toggle('live', Ampel.on);
+  },
+  drawForms() {
+    const u = Ampel.ui; if (!u || !u.forms) return;
+    const f = AmpForm.get();
+    u.forms.replaceChildren(...AmpForm.list.map((x) => h('button', { type: 'button', class: 'chip' + (x.id === AmpForm.cur ? ' on' : ''), onclick: () => AmpForm.pick(x.id) }, x.name)),
+      h('button', { type: 'button', class: 'chip dashed', title: 'Arbeitsformen bearbeiten', onclick: () => AmpForm.manage() }, icon('edit', 16), 'Bearbeiten'));
+    if (u.formName) u.formName.textContent = f ? f.name : 'Eigene Grenzen';
+  },
+};
+
+(() => {
+  const d0 = Ampel.draw, l0 = Ampel.drawLevel;
+  Ampel.draw = function () { d0.call(this); AmpGauge.draw(); };
+  Ampel.drawLevel = function () { l0.call(this); AmpGauge.drawNeedle(); };
+  /* Gewählte Arbeitsform beim Start übernehmen */
+  const f = AmpForm.get(); if (f) { Ampel.yTh = f.y; Ampel.rTh = f.r; }
+})();
+
+toolById.ampel.create = function (root) {
+  const lamp = (s, label) => h('button', { type: 'button', class: 'lamp lamp-' + s, title: label + ' von Hand schalten', onclick: () => { if (Ampel.on) return toast('Bei eingeschaltetem Mikrofon schaltet die Ampel selbst.'); Ampel.setState(s); } });
+  const light = h('div', { class: 'ampel-light' }, lamp('r', 'Rot'), lamp('y', 'Gelb'), lamp('g', 'Grün'));
+  const g = AmpGauge.build(); AmpGauge.ui = g;
+  const formName = h('div', { class: 'ag-form' });
+  const gaugeBox = h('div', { class: 'ag-box' }, g.svg, formName, h('div', { class: 'ag-scale' }, h('span', 'leise'), h('span', 'laut')));
+  const mic = h('button', { type: 'button', class: 'btn big', onclick: () => (Ampel.on ? Ampel.stop() : Ampel.start()) });
+  const range = (label, id, val, on) => {
+    const out = h('output', String(val));
+    const inp = h('input', { type: 'range', min: 3, max: 98, step: 1, id });
+    inp.value = val; inp.addEventListener('input', () => { out.textContent = inp.value; on(+inp.value); });
+    return [h('label', { class: 'range', for: id }, h('span', label), inp, out), inp, out];
+  };
+  const [rSens] = range('Empfindlichkeit', 'ampSens', Ampel.sens, (v) => { Ampel.sens = v; Store.set('ampel.sens', v); });
+  const [rY, inY, outY] = range('Gelb ab', 'ampY', Ampel.yTh, (v) => AmpGauge.setTh(Math.min(v, Ampel.rTh - 4), Ampel.rTh, true));
+  const [rR, inR, outR] = range('Rot ab', 'ampR', Ampel.rTh, (v) => AmpGauge.setTh(Ampel.yTh, Math.max(v, Ampel.yTh + 4), true));
+  const count = h('b', { class: 'ampel-count' }, '0×');
+  const word = h('div', { class: 'ampel-word' });
+  const forms = h('div', { class: 'chips ag-forms' });
+  const fine = h('details', { class: 'ag-fine' }, h('summary', 'Feineinstellung'), rSens, rY, rR,
+    toggle('Ton bei Rot', Ampel.sound, (v) => { Ampel.sound = v; Store.set('ampel.sound', v); if (v) Snd.ding(); }, 'ampSound'));
+  const side = h('div', { class: 'ampel-side' }, word, mic,
+    h('div', { class: 'ag-sec' }, h('b', 'Arbeitsform'), forms),
+    h('p', { class: 'hint' }, 'Gelb und Rot lassen sich direkt am Regler verschieben. Die Grenzen merkt sich die gewählte Arbeitsform.'),
+    fine,
+    h('div', { class: 'row between' }, h('span', 'Rot in dieser Stunde: ', count), h('button', { type: 'button', class: 'btn small', onclick: () => { Ampel.redCount = 0; Ampel.draw(); } }, 'Auf null')),
+    h('button', { type: 'button', class: 'btn', onclick: () => Shell.show('szene') }, icon('scene', 20), 'Als Tier-Szene zeigen'));
+  const chart = h('canvas', { class: 'log-chart', role: 'img', 'aria-label': 'Verlauf der Lautstärke' }), logInfo = h('span', { class: 'hint' }), logChips = h('div', { class: 'chips' });
+  const logPanel = h('section', { class: 'card ampel-log' }, h('div', { class: 'row between wrap' }, h('div', { class: 'row wrap' }, h('h2', 'Lärmverlauf'), logInfo), h('div', { class: 'row' },
+    h('button', { type: 'button', class: 'btn small', onclick: () => { Ampel.log = []; Ampel.redCount = 0; Ampel.draw(); } }, icon('reset', 18), 'Neu beginnen'),
+    h('button', { type: 'button', class: 'btn small', onclick: () => { const c = curClass(); if (!Ampel.log.length) return toast('Es ist noch nichts aufgezeichnet.'); if (!c) return toast('Bitte oben zuerst eine Klasse wählen.'); const n = notesFor(c.id); const f = AmpForm.get(); n.text = (n.text ? n.text.replace(/\s+$/, '') + '\n' : '') + fmtDate(Date.now()) + ' ' + (f ? f.name + ', ' : '') + Ampel.logText(); save('notes'); bus.emit('notes'); toast('Der Verlauf steht in den Notizen der ' + c.name + '.'); } }, icon('check', 18), 'In Notizen festhalten'))), chart, logChips);
+  root.append(h('div', { class: 'ampel-wrap' }, h('div', { class: 'ampel ampel2' }, light, gaugeBox, side), logPanel));
+  /* fill, my und mr bleiben unsichtbar: der Regler ersetzt den alten Pegelbalken */
+  Ampel.ui = { light, fill: h('div'), my: h('div'), mr: h('div'), mic, count, word, chart, logInfo, logChips, forms, formName, inY, outY, inR, outR };
+  new ResizeObserver(() => Ampel.drawLog()).observe(chart);
+  AmpGauge.drawForms();
+  Ampel.draw();
+};
+
+/* Einmalig: Teams aus einer selbst sortierten Leiste ins Menü »Mehr« verschieben */
+(() => {
+  if (Store.get('rail.v16', false)) return;
+  const st = Store.get('rail', null);
+  if (st && Array.isArray(st.main) && st.main.includes('teams')) { st.main = st.main.filter((x) => x !== 'teams'); st.more = ['teams'].concat((st.more || []).filter((x) => x !== 'teams')); Store.set('rail', st); }
+  Store.set('rail.v16', true);
+})();
 
 /* ---------- Start ---------- */
 (function init() {
