@@ -1265,6 +1265,44 @@ body.m-mappe #top .seg.mode-sw button.on{background:var(--mp-tabon);color:var(--
 .af-th i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .af-y{background:var(--warn)} .af-r{background:var(--bad);margin-left:6px}
 @container (max-width:760px){.ampel2{flex-wrap:wrap;align-content:center}.ag-box{flex-basis:100%;max-width:420px}.ampel2 .ampel-light{height:min(30cqh,260px)}.ampel2 .ampel-side{flex-basis:100%;max-width:none}}
+
+/* ---------- v18: lebendigere Tiere in der Leise-Szene ---------- */
+.sz-a{--d:1}
+.sz-a.flip{--d:-1}
+.sz-a i{transform-origin:50% 88%}
+.sz-a.k-ground::after{content:"";position:absolute;left:50%;top:86%;width:62%;height:11%;border-radius:50%;background:rgba(0,0,0,.2);translate:-50% 0;z-index:-1;filter:blur(1.5px)}
+.sz-a.k-ground i{animation:szBreath 2.8s ease-in-out infinite}
+.sz-a.k-ground.walk i,.sz-a.k-ground.flip.walk i{animation:szGait .46s ease-in-out infinite}
+.sz-a.k-ground.walk::after{animation:szShadow .46s ease-in-out infinite}
+.sz-a.k-ground.flee i,.sz-a.k-ground.flee.flip i{animation:szGait .2s linear infinite}
+.sz-a.k-flap i{animation:szHover 2.6s ease-in-out infinite,szFlap .5s ease-in-out infinite}
+.sz-a.k-flap.walk i,.sz-a.k-flap.flip.walk i{animation:szSoar 1.3s ease-in-out infinite,szFlap .2s ease-in-out infinite}
+.sz-a.k-flap.flee i,.sz-a.k-flap.flee.flip i{animation:szSoar .6s ease-in-out infinite,szFlap .1s linear infinite}
+.sz-a.k-swim i{animation:szSwim 2.4s ease-in-out infinite}
+.sz-a.k-swim.walk i,.sz-a.k-swim.flip.walk i{animation:szSwim .9s ease-in-out infinite}
+.sz-a.k-swim.flee i,.sz-a.k-swim.flee.flip i{animation:szSwim .35s linear infinite}
+.sz-a.k-float i{animation:szFloat 3.4s ease-in-out infinite}
+.sz-a.k-float.walk i,.sz-a.k-float.flip.walk i{animation:szFloat 1.4s ease-in-out infinite}
+.sz-a.k-float.flee i,.sz-a.k-float.flee.flip i{animation:szFloat .5s linear infinite}
+.sz-a.nervous i,.sz-a.nervous.flip i{animation:szShake .22s linear infinite}
+.sz-a.a-hop i{animation:szHop .7s cubic-bezier(.3,.7,.4,1) 1 !important}
+.sz-a.a-peck i{animation:szPeck .9s ease-in-out 1 !important}
+.sz-a.a-spin i{animation:szSpin 1.2s ease-in-out 1 !important}
+.sz-a.a-cheer i{animation:szHop .6s ease-in-out 4 !important;animation-delay:var(--cd,0s) !important}
+.sz-a.nervous::before{content:"!";position:absolute;left:50%;top:-30%;translate:-50% 0;width:1.35em;height:1.35em;border-radius:50%;background:#fff;color:#D8433B;font:900 .3em/1.35em system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25);animation:szBang .5s ease-in-out infinite alternate}
+@keyframes szBreath{0%,100%{scale:1 1}50%{scale:1.03 .96}}
+@keyframes szGait{0%,50%,100%{translate:0 0;rotate:0deg;scale:1.08 .92}12%,62%{scale:1 1}25%{translate:0 -16%;rotate:-7deg;scale:.95 1.06}75%{translate:0 -16%;rotate:7deg;scale:.95 1.06}}
+@keyframes szShadow{0%,50%,100%{scale:1;opacity:1}25%,75%{scale:.62;opacity:.55}}
+@keyframes szFlap{0%,100%{scale:1 1}50%{scale:1.04 .7}}
+@keyframes szHover{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -22%;rotate:3deg}}
+@keyframes szSoar{0%,100%{translate:0 -18%;rotate:-6deg}50%{translate:0 18%;rotate:6deg}}
+@keyframes szSwim{0%,100%{translate:0 0;rotate:-7deg;scale:1 1}25%{scale:.95 1.04}50%{translate:0 -14%;rotate:7deg;scale:1 1}75%{scale:.95 1.04}}
+@keyframes szFloat{0%,100%{translate:0 0;rotate:-8deg}50%{translate:0 -16%;rotate:8deg}}
+@keyframes szHop{0%{translate:0 0;scale:1.12 .88}30%{translate:0 -40%;scale:.92 1.1}60%{translate:0 0;scale:1.14 .86}80%{scale:.97 1.03}100%{translate:0 0;scale:1 1}}
+@keyframes szPeck{0%,100%{rotate:0deg}30%,70%{rotate:calc(var(--d) * -22deg)}50%{rotate:calc(var(--d) * -14deg)}}
+@keyframes szSpin{0%{rotate:0deg}100%{rotate:360deg}}
+@keyframes szBang{from{scale:1}to{scale:1.25}}
+@media (prefers-reduced-motion:reduce){.sz-a i,.sz-a::after{animation-duration:6s !important}}
 </style>
 </head>
 <body>
@@ -9044,6 +9082,49 @@ toolById.ampel.create = function (root) {
     if (a && a.id === 'szene') document.querySelectorAll('.rail-btn[data-tool="ampel"]').forEach((b) => b.classList.add('on'));
   };
 })();
+
+
+/* v18: Tiere bewegen sich lebendiger (Laufen mit Hüpfen, Flügelschlag, Schwimmen) und machen zwischendurch etwas */
+const SZ_FLAP = ['🦉', '🕊️', '🐦', '🦋', '🐝', '🦜', '🦇', '🐞'];
+(() => {
+  const spawn0 = Szene.spawn, loop0 = Szene.loop, cel0 = Szene.celebrate;
+  const kind = (a, txt) => (!a.fly ? 'k-ground' : SZ_FLAP.includes(txt) ? 'k-flap' : Szene.key === 'meer' || (Szene.key === 'auto' && szeneAuto() === 'meer') || ['🐠', '🐟', '🐡', '🐬', '🐳', '🦈'].includes(txt) ? 'k-swim' : 'k-float');
+  Szene.spawn = function () {
+    const n = this.animals.length; spawn0.call(this);
+    if (this.animals.length > n) { const a = this.animals[this.animals.length - 1]; a.kind = kind(a, a.el.textContent); a.el.classList.add(a.kind); a.busyUntil = performance.now() + 3800; }
+  };
+  const act = (a, cls, ms) => { a.el.classList.add(cls); a.busyUntil = performance.now() + ms + 200; setTimeout(() => a.el.classList.remove(cls), ms); };
+  const wander = (a) => {
+    const dx = (4 + Math.random() * 12) * (Math.random() < 0.5 ? -1 : 1);
+    const nx = clamp(a.x + dx, 6, 94), dist = Math.abs(nx - a.x); if (dist < 2) return;
+    let ny = a.y; if (a.fly) ny = clamp(a.y + (Math.random() - 0.5) * 14, 6, 40);
+    const t = Math.max(1.1, dist * (a.fly ? 0.12 : 0.2));
+    a.el.classList.toggle('flip', nx > a.x);
+    a.el.style.transition = `left ${t}s ease-in-out, top ${t}s ease-in-out`;
+    a.el.classList.add('walk'); a.el.style.left = nx + '%'; a.el.style.top = ny + '%';
+    a.x = nx; a.y = ny; a.busyUntil = performance.now() + t * 1000 + 300;
+    setTimeout(() => { a.el.classList.remove('walk'); a.el.style.transition = ''; }, t * 1000);
+  };
+  Szene.idleT = 0;
+  Szene.loop = function () {
+    loop0.call(this);
+    if (!this.raf || this.state !== 'g' || !this.animals.length) return;
+    const now = performance.now(); if (!this.idleNext) this.idleNext = now + 1500;
+    if (now < this.idleNext) return;
+    this.idleNext = now + 900 + Math.random() * 2200 / Math.max(1, Math.sqrt(this.animals.length) / 2);
+    const free = this.animals.filter((a) => !(a.busyUntil > now) && !a.el.classList.contains('flee')); if (!free.length) return;
+    const a = free[Math.floor(Math.random() * free.length)], r = Math.random();
+    if (a.kind === 'k-ground') { if (r < 0.35) wander(a); else if (r < 0.6) act(a, 'a-hop', 700); else if (r < 0.8) act(a, 'a-peck', 900); else { a.el.classList.toggle('flip'); a.busyUntil = now + 1200; } }
+    else if (a.kind === 'k-float') { if (r < 0.6) wander(a); else act(a, 'a-spin', 1200); }
+    else { if (r < 0.75) wander(a); else { a.el.classList.toggle('flip'); a.busyUntil = now + 1000; } }
+  };
+  Szene.celebrate = function () {
+    cel0.call(this);
+    this.animals.forEach((a, i) => { a.el.style.setProperty('--cd', (i * 0.08).toFixed(2) + 's'); act(a, 'a-cheer', 2400 + i * 80); });
+  };
+})();
+
+(() => { const f0 = Szene.flee; Szene.flee = function () { this.animals.forEach((a) => { a.el.style.transition = ''; a.el.classList.remove('walk', 'a-hop', 'a-peck', 'a-spin'); }); f0.call(this); }; })();
 
 /* ---------- Start ---------- */
 (function init() {
