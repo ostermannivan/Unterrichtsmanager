@@ -637,24 +637,28 @@ td.bad,td.good{font-weight:800}
 .seg.mode-sw{flex:none}
 .seg.mode-sw button{font-weight:700;min-width:96px}
 /* ---------- Mappe: dunkel, ruhig, wie eine Klassenmappe ---------- */
-body.m-mappe{--bg:#000;--surface:#1C1C1E;--soft:#2C2C2E;--line:#38383A;--ink:#F5F5F7;--ink2:#8E8E93;--brand:#3A78D8;--brand-h:#4C8AEA;--brand-d:#9CC3FF;--brand-soft:#1B2C45;--rail:#000;--float:#2C2C2E;--sun-soft:#3C3416;--bad-soft:#47201E;--mp-blue:#7DAEF5;--shadow:none}
+body.m-mappe{--bg:#000;--surface:#1C1C1E;--soft:#2C2C2E;--line:#38383A;--ink:#F5F5F7;--ink2:#8E8E93;--brand:#3A78D8;--brand-h:#4C8AEA;--brand-d:#9CC3FF;--brand-soft:#1B2C45;--rail:#000;--float:#2C2C2E;--sun-soft:#3C3416;--bad-soft:#47201E;--mp-blue:#7DAEF5;--shadow:none;
+  --mp-bg:#000;--mp-card:#1C1C1E;--mp-card2:#2C2C2E;--mp-hover:#3A3A3C;--mp-hover2:#242426;--mp-sel:#26364E;--mp-edge:#000;--mp-tabon:#000;--mp-dot:#48484A;--mp-room:#2A2A2D;--mp-seat:#3A3A3C;--mp-seat-ink:#EDEDF0;--mp-pop:#2C2C2E;--mp-pshadow:0 12px 40px rgba(0,0,0,.6);--mp-champ:linear-gradient(135deg,#5A4512,#2A2310)}
+/* Mappe hell: dieselbe Ordnung, helle Flächen wie in iPadOS */
+body.m-mappe.mp-light{--bg:#F2F2F7;--surface:#FFFFFF;--soft:#E5E5EA;--line:#D1D1D6;--ink:#1C1C1E;--ink2:#6C6C70;--brand:#2F6FD0;--brand-h:#2560BC;--brand-d:#1D4F9E;--brand-soft:#DCE8FB;--rail:#F2F2F7;--float:#3A3A3C;--sun-soft:#FFF3C4;--bad-soft:#FDE2E0;--mp-blue:#2F6FD0;--shadow:0 1px 3px rgba(0,0,0,.08);
+  --mp-bg:#F2F2F7;--mp-card:#FFFFFF;--mp-card2:#E9E9EE;--mp-hover:#DCDCE1;--mp-hover2:#F4F4F7;--mp-sel:#DCE8FB;--mp-edge:#D1D1D6;--mp-tabon:#E5EDFA;--mp-dot:#C7C7CC;--mp-room:#E4E6EA;--mp-seat:#FFFFFF;--mp-seat-ink:#1C1C1E;--mp-pop:#FFFFFF;--mp-pshadow:0 12px 40px rgba(0,0,0,.18);--mp-champ:linear-gradient(135deg,#FFE7A3,#FFF5D6)}
 body.m-mappe #rail,body.m-mappe #classSel,body.m-mappe #btnSplit,body.m-mappe #lessonChip,body.m-mappe #toolTitle{display:none}
 body.m-mappe #main{border-radius:0}
-body.m-mappe #top{background:#000;border-bottom:1px solid #1C1C1E}
-body.m-mappe #top .seg.mode-sw{background:#1C1C1E}
+body.m-mappe #top{background:var(--mp-bg);border-bottom:1px solid var(--mp-card)}
+body.m-mappe #top .seg.mode-sw{background:var(--mp-card)}
 body.m-mappe .pane{padding:0}
 .tool-mappe{height:100%}
-.mp{display:flex;height:100%;min-height:0;background:#000;color:var(--ink)}
-.mp-side{flex:none;width:300px;background:#1C1C1E;display:flex;flex-direction:column;min-height:0;border-right:1px solid #000}
+.mp{display:flex;height:100%;min-height:0;background:var(--mp-bg);color:var(--ink)}
+.mp-side{flex:none;width:300px;background:var(--mp-card);display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--mp-edge)}
 .mp-side-top{display:flex;align-items:center;gap:12px;padding:12px 14px 6px}
 .mp-side-title{font-weight:700;font-size:1.05rem}
-.mp-round{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:#2C2C2E;color:var(--ink);display:grid;place-items:center}
-.mp-round:hover{background:#3A3A3C}
+.mp-round{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--mp-card2);color:var(--ink);display:grid;place-items:center}
+.mp-round:hover{background:var(--mp-hover)}
 .mp-sec{padding:10px 18px 4px;color:var(--ink2);font-size:1.05rem}
 .mp-classes{flex:1;overflow-y:auto;padding:0 8px 8px}
 .mp-cls{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;text-align:left;padding:10px 10px;border-radius:12px;color:var(--ink)}
-.mp-cls+.mp-cls{border-top:1px solid #2C2C2E;border-radius:0 0 12px 12px}
-.mp-cls.on{background:#26364E;border-radius:12px;border-top-color:transparent}
+.mp-cls+.mp-cls{border-top:1px solid var(--mp-card2);border-radius:0 0 12px 12px}
+.mp-cls.on{background:var(--mp-sel);border-radius:12px;border-top-color:transparent}
 .mp-cls.on+.mp-cls{border-top-color:transparent}
 .mp-cls-t{display:flex;flex-direction:column;min-width:0;line-height:1.3}
 .mp-cls-t b{font-size:1.1rem}
@@ -664,18 +668,18 @@ body.m-mappe .pane{padding:0}
 .mp-folder{flex:none;width:40px;height:30px;border-radius:5px;background:var(--c);position:relative;margin-top:4px}
 .mp-folder::before{content:"";position:absolute;left:0;top:-5px;width:17px;height:8px;border-radius:4px 4px 0 0;background:var(--c)}
 .mp-folder::after{content:"";position:absolute;left:0;right:0;top:5px;height:2px;background:rgba(0,0,0,.18)}
-.mp-foot{display:flex;justify-content:space-around;gap:4px;padding:8px;margin:8px;border-radius:999px;background:#2C2C2E}
+.mp-foot{display:flex;justify-content:space-around;gap:4px;padding:8px;margin:8px;border-radius:999px;background:var(--mp-card2)}
 .mp-foot-btn{border:0;background:none;color:var(--ink);width:44px;height:40px;border-radius:999px;display:grid;place-items:center}
-.mp-foot-btn:hover,.mp-foot-btn.on{background:#3A3A3C}
+.mp-foot-btn:hover,.mp-foot-btn.on{background:var(--mp-hover)}
 .mp-main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
 .mp-head{flex:none;display:flex;align-items:center;gap:12px;padding:10px 16px;justify-content:center;position:relative}
 .mp-head-t{font-size:1.2rem}
 .mp-head .mp-round{position:absolute;left:16px}
 .mp-head:has(.mp-round){justify-content:center}
-.mp-tabs{display:flex;gap:2px;padding:4px;border-radius:999px;background:#1C1C1E;border:1px solid #2C2C2E;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.mp-tabs{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--mp-card);border:1px solid var(--mp-card2);overflow-x:auto;scrollbar-width:none;max-width:100%}
 .mp-tabs::-webkit-scrollbar{display:none}
 .mp-tab{border:0;background:none;color:var(--ink);padding:8px 16px;border-radius:999px;font-size:1.02rem;white-space:nowrap}
-.mp-tab.on{background:#000;color:var(--mp-blue);font-weight:700}
+.mp-tab.on{background:var(--mp-tabon);color:var(--mp-blue);font-weight:700}
 .mp-body{flex:1;min-height:0;display:flex;flex-direction:column}
 .mp-embed{flex:1;min-height:0;overflow:auto;padding:0 16px 16px}
 .mp-embed>.tool{height:auto;min-height:100%}
@@ -687,78 +691,105 @@ body.m-mappe .pane{padding:0}
 .mp-book{width:150px;height:150px;border-radius:26px;background:linear-gradient(#2B4D80,#0C2E6B);display:grid;place-items:center;color:#C9D3E3}
 .mp-title{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .mp-title h1{font-size:2.3rem;line-height:1.1;display:flex;align-items:center;gap:12px}
-.mp-cdot{width:22px;height:22px;border-radius:50%;border:2px solid #000;outline:2px solid #3A3A3C;background:var(--c)}
+.mp-cdot{width:22px;height:22px;border-radius:50%;border:2px solid var(--mp-bg);outline:2px solid var(--mp-hover);background:var(--c)}
 .mp-colors{display:flex;flex-wrap:wrap;gap:12px}
 .mp-cpick{width:46px;height:46px;border-radius:12px;border:0;background:var(--c)}
 .mp-group{display:flex;flex-direction:column;gap:8px}
 .mp-gt{color:var(--ink);font-size:1.15rem;padding:0 10px}
-.mp-list{background:#1C1C1E;border-radius:16px;overflow:hidden}
+.mp-list{background:var(--mp-card);border-radius:16px;overflow:hidden}
 .mp-row{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:10px 16px;min-height:60px}
-.mp-row+.mp-row{border-top:1px solid #2C2C2E}
-button.mp-row:hover{background:#242426}
+.mp-row+.mp-row{border-top:1px solid var(--mp-card2)}
+button.mp-row:hover{background:var(--mp-hover2)}
 .mp-ric{flex:none;width:30px;display:grid;place-items:center;color:var(--ink);font-weight:700}
 .mp-rt{display:flex;flex-direction:column;flex:1;min-width:0}
 .mp-rt b{font-weight:600;font-size:1.05rem}
-.mp-chev{color:#5A5A5E;flex:none}
+.mp-chev{color:var(--ink2);flex:none}
 .mp-note{padding:0 4px}
 .mp-wide{grid-column:1/-1}
 .mp-ava{flex:none;width:var(--s,46px);height:var(--s,46px);border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:600;font-size:calc(var(--s,46px)*.4);letter-spacing:.02em}
 .mp-srow{display:flex;align-items:center;gap:18px;padding:8px 16px;flex-wrap:wrap}
-.mp-srow+.mp-srow{border-top:1px solid #2C2C2E}
+.mp-srow+.mp-srow{border-top:1px solid var(--mp-card2)}
 .mp-sname{display:flex;align-items:center;gap:14px;border:0;background:none;color:var(--ink);text-align:left;flex:1;min-width:220px;padding:4px 0}
 .mp-sname>span:last-child{display:flex;flex-direction:column}
 .mp-sname b{font-size:1.1rem;font-weight:600}
 .mp-st{display:flex;align-items:center;gap:8px}
 .mp-stl{color:var(--ink2);font-size:.9rem;width:70px;text-align:right}
 .mp-dots{display:flex;gap:4px}
-.mp-dot{width:26px;height:26px;border-radius:50%;border:2px solid #48484A;background:none;padding:0}
+.mp-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--mp-dot);background:none;padding:0}
 .mp-dot.on{background:var(--mp-blue);border-color:var(--mp-blue)}
-.mp-pop{position:fixed;z-index:60;display:flex;flex-direction:column;min-width:290px;padding:6px;border-radius:16px;background:#2C2C2E;box-shadow:0 12px 40px rgba(0,0,0,.6)}
-.mp-pop-item{display:flex;align-items:center;gap:12px;border:0;background:none;color:#F5F5F7;padding:12px 12px;border-radius:10px;text-align:left;font-size:1.02rem}
-.mp-pop-item:hover{background:#3A3A3C}
+.mp-pop{position:fixed;z-index:60;display:flex;flex-direction:column;min-width:290px;padding:6px;border-radius:16px;background:var(--mp-pop);box-shadow:var(--mp-pshadow)}
+.mp-pop-item{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);padding:12px 12px;border-radius:10px;text-align:left;font-size:1.02rem}
+.mp-pop-item:hover{background:var(--mp-hover)}
 /* Teams in der Mappe */
-.mp-tctl{background:#1C1C1E;border-radius:16px;padding:14px 16px;gap:12px}
-.mp-teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.mp-team{border-radius:16px;background:#1C1C1E;border-top:8px solid var(--c);padding:10px 12px;cursor:pointer}
-.mp-team-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:2px 4px 6px}
-.mp-team-h b{font-size:1.1rem}
-.mp-team-h span{color:var(--ink2);font-size:.85rem}
-.mp-team ul{list-style:none;margin:0;padding:0}
-.mp-team li{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:9px}
-.mp-team li:hover{background:#2C2C2E}
-.mp-team li.pick{background:var(--c);color:var(--ink)}
-.mp-stv{color:var(--mp-blue);letter-spacing:-1px;font-size:.7rem}
+.mp-tctl{display:flex;flex-direction:column;align-items:flex-start;padding:14px 16px;gap:14px}
+.mp-teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.mp-team{border-radius:18px;background:var(--mp-card);overflow:hidden;cursor:pointer;box-shadow:var(--shadow)}
+.mp-team-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;background:var(--c);color:var(--tink)}
+.mp-team-h b{font-size:1.2rem}
+.mp-team-h span{min-width:28px;height:28px;border-radius:999px;background:rgba(255,255,255,.28);display:grid;place-items:center;font-weight:700}
+.mp-team ul{list-style:none;margin:0;padding:6px}
+.mp-team li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;font-size:1.05rem}
+.mp-team li:hover{background:var(--mp-card2)}
+.mp-team li.pick{background:var(--c);color:var(--tink)}
+/* Anwesenheit wie bei Teamshake */
+.ts-box{display:flex;flex-direction:column;gap:12px;padding:14px}
+.ts-counts{display:flex;flex-wrap:wrap;gap:8px}
+.ts-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:var(--mp-card2);font-weight:600;font-size:.95rem}
+.ts-pill i{width:10px;height:10px;border-radius:50%;background:#34C759}
+.ts-pill.fehlt i{background:#8E8E93}.ts-pill.raus i{background:#FF9F0A}
+.ts-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.ts-tile{position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;border:2px solid transparent;background:var(--mp-card2);color:var(--ink);text-align:left;transition:opacity .15s,border-color .15s}
+.ts-tn{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.ts-tn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-tn small{color:#34C759;font-weight:600}
+.ts-tile.fehlt{opacity:.45}.ts-tile.fehlt .mp-ava{filter:grayscale(1)}.ts-tile.fehlt b{text-decoration:line-through}.ts-tile.fehlt small{color:var(--ink2)}
+.ts-tile.raus{border-color:#FF9F0A}.ts-tile.raus small{color:#FF9F0A}
+.ts-badge{position:absolute;right:8px;top:6px;font-size:1rem}
+.ts-hint{margin:0}
+.ts-info{color:var(--mp-blue);font-weight:600}
+.ts-go{min-width:240px}
+/* Gruppen aus mehreren Klassen */
+.mp-gico{flex:none;width:40px;height:34px;border-radius:10px;background:var(--c);color:#1C1C1E;display:grid;place-items:center}
+.mp-sec.row{display:flex;padding-top:16px}
+.mp-addg{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--mp-blue);font-weight:600;font-size:.95rem;padding:4px 6px;border-radius:8px}
+.mp-addg:hover{background:var(--mp-card2)}
+.mp-gnote{padding:2px 10px 10px;margin:0}
+.mp-gpick{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}
+.mp-gcls{border:1px solid var(--line);border-radius:14px;padding:4px 12px}
+.mp-gcls summary{display:flex;align-items:center;gap:12px;padding:8px 0;cursor:pointer}
+.mp-gcls summary .btn{margin-left:auto}
+.mp-gcls .chips{padding:4px 0 12px}
 /* Sitzplan */
-.sp-wrap{flex:1;min-height:260px;position:relative;overflow:hidden;border-radius:16px;background:#1C1C1E}
+.sp-wrap{flex:1;min-height:260px;position:relative;overflow:hidden;border-radius:16px;background:var(--mp-card)}
 .sp-wrap.big{background:transparent}
-.sp-room{position:absolute;top:0;width:1000px;height:680px;transform-origin:0 0;background:#2A2A2D;border-radius:18px}
+.sp-room{position:absolute;top:0;width:1000px;height:680px;transform-origin:0 0;background:var(--mp-room);border-radius:18px}
 .sp-room.show{background:#6F8B6E;box-shadow:inset 0 0 0 10px rgba(0,0,0,.08)}
 .tool-teams .sp-room.show{background:var(--surface);box-shadow:var(--shadow)}
 .sp-board{position:absolute;left:300px;top:14px;width:400px;height:30px;border-radius:8px;background:#0F3F35;color:#E7F3EE;display:grid;place-items:center;font-weight:700;letter-spacing:.1em;font-size:14px}
-.sp-card{position:absolute;width:92px;height:70px;border-radius:10px;background:#3A3A3C;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;touch-action:none;cursor:grab;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.sp-card{position:absolute;width:92px;height:70px;border-radius:10px;background:var(--mp-seat);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;touch-action:none;cursor:grab;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .sp-card b{width:100%;text-align:center;background:var(--c);color:#fff;font-size:22px;line-height:36px}
-.sp-card span{font-size:11.5px;line-height:1.15;text-align:center;padding:3px 4px;color:#EDEDF0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sp-card span{font-size:11.5px;line-height:1.15;text-align:center;padding:3px 4px;color:var(--mp-seat-ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .tool-teams .sp-card{cursor:default;background:#fff}
 .tool-teams .sp-card span{color:#12292B}
 .sp-card.drag{z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.6);cursor:grabbing}
-.sp-shelf{flex:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:86px;padding:10px;border-radius:16px;background:#1C1C1E;border:2px dashed #3A3A3C}
+.sp-shelf{flex:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:86px;padding:10px;border-radius:16px;background:var(--mp-card);border:2px dashed var(--mp-hover)}
 .sp-shelf .sp-card{position:relative;left:auto!important;top:auto!important}
 .sp-tools{gap:8px}
 /* Turniere */
 .tu-nav{display:flex;justify-content:center}
 .tu-cards,.tu-tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.tu-card{display:flex;flex-direction:column;border-radius:16px;background:#1C1C1E;overflow:hidden;border:0;color:var(--ink)}
+.tu-card{display:flex;flex-direction:column;border-radius:16px;background:var(--mp-card);overflow:hidden;border:0;color:var(--ink)}
 .tu-card-main{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 14px 12px;border:0;background:none;color:var(--ink);text-align:center}
 .tu-card-main b{font-size:1.15rem}
 .tu-emoji{font-size:44px;line-height:1.1}
 .tu-mini-ch{font-weight:700}
-.tu-card-act{display:flex;justify-content:space-around;border-top:1px solid #2C2C2E;padding:4px}
-.tu-add{align-items:center;justify-content:center;gap:8px;min-height:180px;border:2px dashed #3A3A3C;background:none;color:var(--ink2)}
-.tu-tcard{display:flex;flex-direction:column;gap:10px;border-radius:16px;background:#1C1C1E;padding:14px;border-top:6px solid var(--c)}
+.tu-card-act{display:flex;justify-content:space-around;border-top:1px solid var(--mp-card2);padding:4px}
+.tu-add{align-items:center;justify-content:center;gap:8px;min-height:180px;border:2px dashed var(--mp-hover);background:none;color:var(--ink2)}
+.tu-tcard{display:flex;flex-direction:column;gap:10px;border-radius:16px;background:var(--mp-card);padding:14px;border-top:6px solid var(--c)}
 .tu-shield{width:34px;height:40px;background:var(--c);clip-path:polygon(50% 0,100% 14%,92% 66%,50% 100%,8% 66%,0 14%);flex:none;border:0}
 .tu-swatches{display:flex;flex-wrap:wrap;gap:6px}
-.tu-sw{width:28px;height:28px;border-radius:50%;border:2px solid #000;background:var(--c);outline:2px solid transparent}
-.tu-sw.on{outline-color:#fff}
+.tu-sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--mp-bg);background:var(--c);outline:2px solid transparent}
+.tu-sw.on{outline-color:var(--ink)}
 .tu-chip{display:inline-flex;align-items:center;gap:7px;padding:3px 12px 3px 4px;border-radius:999px;background:var(--c);color:var(--ink);font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tu-chip i{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.35);flex:none}
 .tu-chip.ghost{background:transparent;border:1.5px dashed var(--line);color:var(--ink2);font-weight:500;padding:3px 12px}
@@ -767,31 +798,78 @@ button.mp-row:hover{background:#242426}
 .tu-dhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .tu-dt{display:flex;flex-direction:column;margin-right:auto}
 .tu-dt b{font-size:1.3rem}
-.tu-form{display:flex;flex-direction:column;gap:16px;background:#1C1C1E;border-radius:16px;padding:16px 18px;max-width:900px}
+.tu-form{display:flex;flex-direction:column;gap:16px;background:var(--mp-card);border-radius:16px;padding:16px 18px;max-width:900px}
 .tu-f{display:flex;flex-direction:column;gap:6px}
 .tu-f>span{font-weight:700}
 .tu-sports{display:flex;flex-wrap:wrap;gap:6px}
-.tu-sp{width:48px;height:48px;font-size:26px;border-radius:12px;border:2px solid transparent;background:#2C2C2E}
+.tu-sp{width:48px;height:48px;font-size:26px;border-radius:12px;border:2px solid transparent;background:var(--mp-card2,var(--soft))}
 .tu-sp.on{border-color:var(--mp-blue,var(--brand))}
 .tu-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .tu-pick-b{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:2px solid transparent;background:var(--surface);color:var(--ink);text-align:left}
 .tu-pick-b b{flex:1}
 .tu-pick-b small{color:var(--ink2)}
 .tu-pick-b.on{border-color:var(--c)}
-.tu-plan{display:flex;flex-direction:column;gap:10px}
-.tu-slot{display:flex;flex-direction:column;border-radius:14px;background:var(--surface);overflow:hidden}
-.tu-m{display:grid;grid-template-columns:70px 130px minmax(0,1fr) 62px 10px 62px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 14px}
-.tu-m+.tu-m{border-top:1px solid var(--line)}
-.tu-side{display:flex;min-width:0}
-.tu-side.a{justify-content:flex-end}
-.tu-mt{display:flex;flex-direction:column;font-weight:700;font-variant-numeric:tabular-nums}
-.tu-mt small{font-weight:400;color:var(--ink2)}
-.tu-mlabel{color:var(--ink2);font-size:.9rem}
-.tu-num{width:62px;text-align:center;font-weight:700;font-size:1.1rem;padding:6px 4px}
-.tu-sc{text-align:center;font-size:1.2rem}
-.tu-tie{display:flex;align-items:center;gap:6px;color:var(--ink2);font-size:.9rem;grid-column:1/-1;justify-content:center}
-.tu-m.big{grid-template-columns:90px 160px minmax(0,1fr) 80px 14px 80px minmax(0,1fr) auto auto;padding:14px 18px;font-size:1.2rem}
-.tu-m.big .tu-num{width:80px;font-size:1.6rem}
+.tu-plan{display:flex;flex-direction:column;gap:0;position:relative}
+.tu-sl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;position:relative;padding-bottom:16px}
+.tu-sl::before{content:"";position:absolute;left:96px;top:10px;bottom:-6px;width:2px;background:var(--line)}
+.tu-sl:last-child::before{display:none}
+.tu-sl-t{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-right:18px;position:relative;font-variant-numeric:tabular-nums}
+.tu-sl-t::after{content:"";position:absolute;right:-9px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--surface);border:3px solid var(--line);box-sizing:border-box}
+.tu-sl-t b{font-size:1.45rem;line-height:1.1}
+.tu-sl-t small{color:var(--ink2);font-size:.85rem}
+.tu-sl-tag{margin-top:4px;padding:2px 8px;border-radius:999px;background:var(--brand);color:#fff;font-size:.72rem;font-weight:700;white-space:nowrap}
+.tu-sl-ok{color:var(--ok)}
+.tu-sl.now .tu-sl-t::after{border-color:var(--brand);background:var(--brand);box-shadow:0 0 0 5px color-mix(in srgb,var(--brand) 25%,transparent)}
+.tu-sl.done .tu-sl-t::after{border-color:var(--ok);background:var(--ok)}
+.tu-sl.done .tu-sl-t b{color:var(--ink2)}
+.tu-sl-b{display:flex;flex-direction:column;gap:8px;min-width:0}
+.tu-sl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(250px,calc((100% - (var(--f,2) - 1) * 10px) / var(--f,2))),1fr));gap:10px}
+.tu-sl-rest{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--ink2);font-size:.85rem}
+.tu-sl-rest .tu-chip{font-size:.8rem;padding:1px 10px 1px 3px;opacity:.75}
+.tu-sl-rest .tu-chip i{width:12px;height:12px}
+.tu-mc{display:flex;flex-direction:column;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--line)}
+.tu-sl.now .tu-mc{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand),var(--shadow)}
+.tu-mc-h{display:flex;align-items:center;gap:8px;padding:8px 10px 4px 14px;color:var(--ink2);font-size:.82rem;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+.tu-mc-f{margin-left:auto;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--ink);text-transform:none;letter-spacing:0}
+.tu-mc-h>span:first-child:last-child,.tu-mc-h>span:first-child+button{margin-right:auto}
+.tu-mc-live{width:30px;height:30px;border-radius:50%;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none}
+.tu-mc-live:hover{filter:brightness(1.1)}
+.tu-mc-f+.tu-mc-live{margin-left:0}
+.tu-mc-r{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 0;min-height:48px}
+.tu-mc-r+.tu-mc-r{border-top:1px solid var(--line)}
+.tu-mc-r:last-of-type{padding-bottom:10px}
+.tu-mc-bar{align-self:stretch;width:7px;border-radius:0 6px 6px 0;background:var(--c,var(--line));flex:none}
+.tu-mc-r.tbd .tu-mc-bar{background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px)}
+.tu-mc-n{flex:1;min-width:0;font-weight:600;font-size:1.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tu-mc-r.tbd .tu-mc-n{color:var(--ink2);font-weight:500;font-style:italic}
+.tu-mc-r.win .tu-mc-n{font-weight:800}
+.tu-mc-r.lose .tu-mc-n,.tu-mc-r.lose .tu-mc-s{opacity:.5}
+.tu-mc-adv{font-size:.75rem;font-weight:700;color:var(--ok)}
+.tu-mc-s{width:58px;height:42px;flex:none;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);text-align:center;font:inherit;font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums;display:grid;place-items:center;padding:0;-moz-appearance:textfield;appearance:textfield}
+.tu-mc-s::-webkit-inner-spin-button,.tu-mc-s::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input.tu-mc-s:focus{outline:none;border-color:var(--brand);background:var(--surface);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}
+input.tu-mc-s:disabled{opacity:.4}
+.tu-mc-r.win .tu-mc-s{background:var(--c);border-color:var(--c);color:#fff}
+.tu-mc-r.win[style*="#F5C518"] .tu-mc-s,.tu-mc-r.win[style*="#F2F2F2"] .tu-mc-s{color:#1C1C1E}
+.tu-mc.wait{opacity:.8}
+.tu-tie{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--ink2);font-size:.9rem;padding:4px 12px 12px;justify-content:center}
+.tu-sl.big{grid-template-columns:130px minmax(0,1fr)}
+.tu-sl.big::before{left:122px}
+.tu-sl.big .tu-sl-t b{font-size:2rem}
+.tu-sl.big .tu-sl-g{grid-template-columns:repeat(auto-fill,minmax(max(330px,calc((100% - (var(--f,2) - 1) * 14px) / var(--f,2))),1fr));gap:14px}
+.tu-mc.big .tu-mc-h{font-size:1rem;padding:10px 12px 4px 18px}
+.tu-mc.big .tu-mc-r{min-height:64px}
+.tu-mc.big .tu-mc-n{font-size:1.6rem}
+.tu-mc.big .tu-mc-s{width:78px;height:56px;font-size:2rem}
+.tu-mc.big .tu-mc-bar{width:10px}
+.tu-prog{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+.tu-prog-t{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline}
+.tu-prog-bar{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}
+.tu-prog-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--ok))}
+.tu-qs-teams{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.modal .tu-f{margin-bottom:12px}
+.modal .tu-f .stepper{align-self:flex-start}
+.tu-mc-s::placeholder{color:var(--ink2);opacity:.6}
 .tu-tw{overflow-x:auto;border-radius:14px;background:var(--surface)}
 .tu-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .tu-table th{text-align:left;color:var(--ink2);font-weight:600;font-size:.85rem;padding:10px 10px}
@@ -810,7 +888,7 @@ button.mp-row:hover{background:#242426}
 .tu-bl:not(.win){opacity:.85}
 .tu-bracket.big .tu-bcol{min-width:300px}
 .tu-stats{display:flex;flex-direction:column;gap:14px}
-.tu-champ{display:flex;align-items:center;gap:16px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#5A4512,#2A2310);font-size:2.4rem}
+.tu-champ{display:flex;align-items:center;gap:16px;padding:16px;border-radius:16px;background:var(--mp-champ,linear-gradient(135deg,#FFE7A3,#FFF5D6));font-size:2.4rem}
 .tu-champ>div{display:flex;flex-direction:column;gap:6px;font-size:1rem}
 .tu-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tu-kpis>div{display:flex;flex-direction:column;padding:14px;border-radius:14px;background:var(--surface)}
@@ -883,8 +961,9 @@ button.mp-row:hover{background:#242426}
 .sz-win b{font-size:clamp(2rem,6vmin,4rem)}
 .sz-win.out{opacity:0}
 @keyframes szPop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
-@media (max-width:900px){.mp-side{width:240px}.tu-m{grid-template-columns:60px minmax(0,1fr) 54px 8px 54px minmax(0,1fr);}.tu-m .tu-mlabel{display:none}}
+@media (max-width:900px){.mp-side{width:240px}.tu-sl{grid-template-columns:72px minmax(0,1fr);gap:12px}.tu-sl::before{left:64px}.tu-sl-t b{font-size:1.15rem}.ts-tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 .tu-lside .btn{color:#14262A;background:rgba(255,255,255,.9);border-color:transparent}
+body.m-mappe.mp-light .mp-dim.now{color:#1F8A45}
 </style>
 </head>
 <body>
@@ -3714,9 +3793,12 @@ const Shell = {
   },
   setRail(order) { const i = order.indexOf('|'); Store.set('rail', { main: order.slice(0, i < 0 ? order.length : i), more: i < 0 ? [] : order.slice(i + 1) }); this.buildRail(); },
   applyTheme() {
-    const t = S.settings.theme || 'hell'; let dark = t === 'dunkel' || (typeof Mode !== 'undefined' && Mode.cur === 'mappe');
+    const mp = typeof Mode !== 'undefined' && Mode.cur === 'mappe';
+    const t = mp ? S.settings.mappeTheme || 'dunkel' : S.settings.theme || 'hell'; let dark = t === 'dunkel';
     try { if (t === 'auto') dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { /* bleibt hell */ }
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'; bus.emit('theme');
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'; document.body.classList.toggle('mp-light', mp && !dark);
+    if (typeof Mode !== 'undefined') Mode.paintTheme(dark);
+    bus.emit('theme');
   },
   setMore(open) { this.moreBox.hidden = !open; Store.set('moreOpen', open); this.refresh(); if (open) this.moreBox.scrollIntoView({ block: 'nearest' }); },
   setActive(i) { if (!this.split) i = 0; if (i !== this.active) { this.active = i; this.refresh(); } },
@@ -4208,7 +4290,7 @@ registerTool({
             const cur = new Set(Z.absentIds());
             const chips = h('div', { class: 'chips' }, c.students.map((s) => { const b = h('button', { type: 'button', class: 'chip' + (cur.has(s.id) ? ' off' : ' on') }, s.name); b.onclick = () => { if (cur.has(s.id)) cur.delete(s.id); else cur.add(s.id); b.className = 'chip' + (cur.has(s.id) ? ' off' : ' on'); }; return b; }));
             await Dialog.open({ title: 'Wer ist heute da?', body: [h('p', { class: 'hint' }, 'Fehlende antippen. Die Auswahl gilt für heute.'), chips], wide: true, buttons: [{ label: 'Fertig', value: true, primary: true }] });
-            Z.absent[c.id] = { date: Z.today(), ids: [...cur] }; Store.set('absent', Z.absent); Z.drawn = []; drawSrc(); draw();
+            Z.setDay(c.id, cur, Z.outOf(c.id).filter((x) => !cur.has(x))); drawSrc(); draw();
           } }, 'Anwesenheit'));
       } else {
         src.replaceChildren(h('span', c ? 'Die Klasse ' + c.name + ' hat noch keine Namen. Gezogen werden Nummern 1 bis' : 'Ohne Klassenliste: Nummern 1 bis'),
@@ -4234,17 +4316,15 @@ registerTool({
       gruppen() {
         let mode = Store.get('zufall.gmode', 'size'), val = Store.get('zufall.gval', 4);
         const grid = h('div', { class: 'zuf-groups' });
-        let fair = Store.get('zufall.fair', false);
         const roll = () => {
-          const ppl = presentPeople(curClass() && curClass().students.length ? curClass() : null, Store.get('tm.kind', 'al') === 'sp' ? 'sp' : 'al'), g = clamp(mode === 'size' ? Math.ceil(ppl.length / val) : val, 1, ppl.length || 1);
-          const groups = makeTeams(ppl, g, { balance: fair && Vault.open() }).map((t) => t.map((p) => p.name));
+          const pf = teamPrefs(), ppl = presentPeople(curClass() && curClass().students.length ? curClass() : null, pf.kind), g = clamp(mode === 'size' ? Math.ceil(ppl.length / val) : val, 1, ppl.length || 1);
+          const groups = makeTeams(ppl, g, { balance: pf.balance && Vault.open() }).map((t) => t.map((p) => p.name));
           grid.replaceChildren(...groups.map((gr, i) => h('div', { class: 'zuf-group', style: `--i:${i}` }, h('h3', (val === 2 && mode === 'size' ? 'Paar ' : 'Gruppe ') + (i + 1)), h('ul', gr.map((n) => h('li', n))))));
         };
         const st = stepper(val, 2, 12, (v) => { val = v; Store.set('zufall.gval', v); });
         body.replaceChildren(h('div', { class: 'row center' }, seg([['size', 'Gruppengröße'], ['count', 'Anzahl Gruppen']], mode, (v) => { mode = v; Store.set('zufall.gmode', v); }), st,
-          toggle('Fair verteilen', fair, (v) => { fair = v; Store.set('zufall.fair', v); }, 'zufFair'),
           h('button', { type: 'button', class: 'btn primary big', onclick: roll }, icon('shuffle', 24), 'Auslosen')), grid);
-        grid.append(h('p', { class: 'hint' }, 'Auslosen verteilt alle Anwesenden zufällig. Mit »Fair verteilen« achtet die App auf die Stärken aus der Mappe, ohne sie zu zeigen.'));
+        grid.append(h('p', { class: 'hint' }, 'Auslosen verteilt alle Anwesenden zufällig. Erneutes Tippen mischt neu.'));
       },
       wuerfel() {
         let n = Store.get('zufall.dice', 1);
@@ -5497,7 +5577,7 @@ registerTool({
 });
 
 /* ---------- Archiv, Sicherung, Einstellungen ---------- */
-const BACKUP_KEYS = ['auftrag', 'auftrag.tpl', 'vote', 'qr.hist', 'timer.dur', 'ampel.y', 'ampel.r', 'ampel.sens', 'org', 'rituale', 'gross', 'wolke', 'sport', 'turniere', 'teams.last', 'szene.key', 'szene.goal', 'szene.tempo', 'mp.teams', 'tm.kind', 'tm.n'];
+const BACKUP_KEYS = ['auftrag', 'auftrag.tpl', 'vote', 'qr.hist', 'timer.dur', 'ampel.y', 'ampel.r', 'ampel.sens', 'org', 'rituale', 'gross', 'wolke', 'sport', 'turniere', 'teams.last', 'szene.key', 'szene.goal', 'szene.tempo', 'mp.teams', 'tm.n', 'tu.sport'];
 async function makeBackup() {
   const extra = {}; BACKUP_KEYS.forEach((k) => { const v = Store.get(k, undefined); if (v !== undefined) extra[k] = v; });
   for (const id of ['mindmap', 'tafel']) { const t = toolById[id]; if (t && t.board) await t.board.saveNow(); }
@@ -5508,7 +5588,7 @@ async function applyBackup(b) {
   if (!b || b.app !== 'unterrichtsmanager') throw new Error('format');
   if (Array.isArray(b.classes)) {
     /* Klassen nach Namen zusammenführen, damit ein Stundenplan-Import keine Namenslisten überschreibt */
-    for (const c of b.classes) { const ex = S.classes.find((x) => x.id === c.id || x.name.toLowerCase() === String(c.name).toLowerCase()); if (!ex) S.classes.push({ id: c.id || uid(), name: c.name, students: c.students || [], dienste: c.dienste, farbe: c.farbe }); else { if ((c.students || []).length) ex.students = c.students; if (c.dienste) ex.dienste = c.dienste; if (c.farbe) ex.farbe = c.farbe; } }
+    for (const c of b.classes) { const ex = S.classes.find((x) => x.id === c.id || x.name.toLowerCase() === String(c.name).toLowerCase()); if (!ex) S.classes.push({ id: c.id || uid(), name: c.name, students: c.students || [], dienste: c.dienste, farbe: c.farbe, kind: c.kind }); else { if ((c.students || []).length) ex.students = c.students; if (c.dienste) ex.dienste = c.dienste; if (c.farbe) ex.farbe = c.farbe; if (c.kind) ex.kind = c.kind; } }
     S.classes.sort((a, b2) => a.name.localeCompare(b2.name, 'de', { numeric: true })); save('classes');
   }
   if (b.plan && Array.isArray(b.plan.periods)) { S.plan = { periods: b.plan.periods, cells: b.plan.cells || {} }; save('plan'); for (const k in S.plan.cells) ensureClass(S.plan.cells[k].klasse); }
@@ -5575,6 +5655,7 @@ registerTool({
     root.append(h('div', { class: 'page' },
       h('section', { class: 'card' }, h('h2', 'Darstellung'),
           h('div', { class: 'setting' }, h('div', { class: 'row wrap' }, h('b', 'Design'), seg([['hell', 'Hell'], ['dunkel', 'Dunkel'], ['auto', 'Wie das Gerät']], S.settings.theme || 'hell', (v) => { S.settings.theme = v; save('settings'); Shell.applyTheme(); }))),
+          h('div', { class: 'setting' }, h('div', { class: 'row wrap' }, h('b', 'Design der Mappe'), seg([['dunkel', 'Dunkel'], ['hell', 'Hell'], ['auto', 'Wie das Gerät']], S.settings.mappeTheme || 'dunkel', (v) => { S.settings.mappeTheme = v; save('settings'); Shell.applyTheme(); }))),
           h('div', { class: 'setting' }, h('div', { class: 'row wrap' }, h('b', 'Werkzeugleiste'), h('button', { type: 'button', class: 'btn small', onclick: () => railDialog() }, icon('gear', 18), 'Reihenfolge anpassen')))),
       h('section', { class: 'card' }, h('h2', 'Im Unterricht'),
           st('Klasse nach Stundenplan wählen', 'autoClass', 'Zu Beginn jeder Stunde wechselt die App auf die Klasse aus dem Stundenplan.'),
@@ -6647,6 +6728,9 @@ Object.assign(ICONS, {
   users: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>',
   star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
+  moon: '<path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/>',
+  group: '<circle cx="12" cy="7" r="2.6"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/><path d="M7.5 20c0-3 2-5 4.5-5s4.5 2 4.5 5M1.5 19c0-2.4 1.6-4 4-4M22.5 19c0-2.4-1.6-4-4-4"/>',
 });
 
 const Mode = {
@@ -6658,7 +6742,21 @@ const Mode = {
     this.sw = seg([['mappe', 'Mappe'], ['unterricht', 'Unterricht']], this.cur, (v) => this.set(v));
     this.sw.classList.add('mode-sw'); this.sw.title = 'Mappe: nur für dich. Unterricht: das, was die Klasse sehen darf.';
     $('#top').prepend(this.sw);
+    this.themeBtn = h('button', { type: 'button', class: 'ibtn', id: 'btnTheme', onclick: () => this.toggleTheme() });
+    $('#btnSound').before(this.themeBtn);
     this.applyBody();
+  },
+  /* Hell oder dunkel: Mappe und Unterricht merken sich ihr Design getrennt */
+  isDark() { return document.documentElement.dataset.theme === 'dark'; },
+  toggleTheme() {
+    const v = this.isDark() ? 'hell' : 'dunkel';
+    if (this.cur === 'mappe') S.settings.mappeTheme = v; else S.settings.theme = v;
+    save('settings'); Shell.applyTheme();
+  },
+  paintTheme(dark) {
+    if (!this.themeBtn) return;
+    const l = dark ? 'Helles Design' : 'Dunkles Design';
+    this.themeBtn.replaceChildren(icon(dark ? 'sun' : 'moon', 22)); this.themeBtn.title = l; this.themeBtn.setAttribute('aria-label', l);
   },
   applyBody() {
     document.body.classList.toggle('m-mappe', this.cur === 'mappe');
@@ -6715,18 +6813,27 @@ function mpData(cid) {
   const m = d.mappe[cid]; m.st = m.st || {}; m.sitz = m.sitz || { pos: {} }; m.sitz.pos = m.sitz.pos || {};
   return m;
 }
-function strengthOf(cid, sid, kind) { const m = mpData(cid); const v = m && m.st[sid] && m.st[sid][kind]; return v >= 1 && v <= 5 ? v : 3; }
-function hasStrength(cid, kind) { const m = mpData(cid); return !!m && Object.values(m.st).some((x) => x && x[kind]); }
+/* In einer Gruppe (z. B. Sportgruppe aus mehreren Klassen) gilt die Einschätzung aus der Herkunftsklasse */
+function stRef(cid, sid) {
+  const c = S.classes.find((x) => x.id === cid), s = c && c.students.find((x) => x.id === sid);
+  if (s && Array.isArray(s.from)) { const oc = S.classes.find((x) => x.id === s.from[0]); if (oc && oc.students.some((x) => x.id === s.from[1])) return s.from; }
+  return [cid, sid];
+}
+function stGet(cid, sid, kind) { const [c2, s2] = stRef(cid, sid), m = mpData(c2), v = m && m.st[s2] && m.st[s2][kind]; return v >= 1 && v <= 5 ? v : 0; }
+function stSet(cid, sid, kind, v) { const [c2, s2] = stRef(cid, sid), m = mpData(c2); if (!m) return; m.st[s2] = m.st[s2] || {}; if (v) m.st[s2][kind] = v; else delete m.st[s2][kind]; Vault.save(); }
+function strengthOf(cid, sid, kind) { return stGet(cid, sid, kind) || 3; }
+function hasStrength(c, kind) { return !!c && Vault.open() && c.students.some((s) => stGet(c.id, s.id, kind)); }
 
 /* Teams bilden. Mit Stärken: abwechselnd verteilen (1-2-3-3-2-1 …), dann so lange tauschen, bis die Summen möglichst gleich sind. */
 function makeTeams(people, g, opts = {}) {
   g = clamp(g, 1, Math.max(1, people.length));
   const teams = Array.from({ length: g }, () => []);
   if (!opts.balance) { shuffled(people).forEach((p, i) => teams[i % g].push(p)); return teams; }
+  const mix = (ts) => shuffled(ts.map((t) => shuffled(t)));
   const list = shuffled(people).map((p) => ({ p, k: p.st + (Math.random() - 0.5) * 0.6 })).sort((a, b) => b.k - a.k).map((x) => x.p);
   if (opts.pairs === 'aehnlich' && g === Math.ceil(people.length / 2)) {
     list.forEach((p, i) => teams[Math.floor(i / 2)].push(p));
-    return shuffled(teams);
+    return mix(teams);
   }
   list.forEach((p, i) => { const r = Math.floor(i / g), j = i % g; teams[r % 2 ? g - 1 - j : j].push(p); });
   const sum = (t) => t.reduce((a, p) => a + p.st, 0);
@@ -6742,14 +6849,24 @@ function makeTeams(people, g, opts = {}) {
     if (!best) break;
     const t = teams[best.a][best.i]; teams[best.a][best.i] = teams[best.b][best.j]; teams[best.b][best.j] = t;
   }
-  return shuffled(teams);
+  /* Reihenfolge in jedem Team mischen: Wer zuerst steht, sagt nichts über die Stärke */
+  return mix(teams);
 }
-/* Anwesende der aktuellen Klasse mit Stärke */
+/* Anwesenheit für heute: »fehlt« (ids) und »kann nicht mitmachen« (out, z. B. verletzt oder krank) */
+Object.assign(Zufall, {
+  dayOf(cid) { const a = this.absent[cid]; return a && a.date === this.today() ? a : null; },
+  absentOf(cid) { const a = this.dayOf(cid); return a ? a.ids || [] : []; },
+  outOf(cid) { const a = this.dayOf(cid); return a ? a.out || [] : []; },
+  setDay(cid, ids, out) { this.absent[cid] = { date: this.today(), ids: [...ids], out: [...out] }; Store.set('absent', this.absent); this.drawn = []; bus.emit('absent'); },
+});
+/* Wer spielt heute mit? Ohne Fehlende und ohne alle, die nicht mitmachen können. Die Stärke bleibt intern. */
 function presentPeople(c, kind) {
   if (!c) return Zufall.pool().map((n) => ({ name: n, st: 3 }));
-  const ab = Zufall.absentIds();
-  return c.students.filter((s) => !ab.includes(s.id)).map((s) => ({ id: s.id, name: s.name, st: strengthOf(c.id, s.id, kind) }));
+  const ab = Zufall.absentOf(c.id), out = Zufall.outOf(c.id);
+  return c.students.filter((s) => !ab.includes(s.id) && !out.includes(s.id)).map((s) => ({ id: s.id, name: s.name, st: strengthOf(c.id, s.id, kind) }));
 }
+/* Ausgleich nach Stärke: eine Einstellung aus der Mappe, die auch für Tafel und Zufall gilt */
+const teamPrefs = () => Object.assign({ kind: 'sp', balance: true }, Store.get('mp.teams', {}));
 /* Die zuletzt gebildeten Teams: im Unterricht groß anzeigen */
 function teamsPublish(c, teams, kind) {
   const out = teams.map((t, i) => ({ name: 'Team ' + BAND[i % BAND.length][1], color: BAND[i % BAND.length][0], members: t.map((p) => p.name) }));
@@ -6764,6 +6881,7 @@ const MP_TOOLS = { heute: 'Stundenplan und Notizen', klassen: 'Klassenlisten', a
 const Mappe = {
   tab: Store.get('mappe.tab', 'uebersicht'), extra: null, root: null, ui: null, embedded: null,
   open(id) {
+    this.showSt = null;
     if (MP_TABS.some((t) => t[0] === id)) { this.tab = id; this.extra = null; }
     else if (id === 'noten') { this.tab = 'noten'; this.extra = null; }
     else if (id === 'aufgaben') { this.tab = 'erinnern'; this.extra = null; }
@@ -6818,15 +6936,22 @@ const Mappe = {
     const side = this.ui && this.ui.side; if (!side) return;
     const cur = curClass();
     const menuBtn = h('button', { type: 'button', class: 'mp-round', title: 'Menü', 'aria-label': 'Menü', onclick: (e) => this.menu(e.currentTarget) }, icon('menu', 22));
-    const list = h('div', { class: 'mp-classes' }, S.classes.length ? S.classes.map((c, i) => {
-      const nl = this.nextLesson(c);
+    const item = (c) => {
+      const nl = this.nextLesson(c), i = S.classes.indexOf(c), grp = c.kind === 'gruppe';
       return h('button', { type: 'button', class: 'mp-cls' + (cur && cur.id === c.id ? ' on' : ''), onclick: () => { setClass(c.id); if (this.extra) { this.extra = null; this.drawMain(); } } },
-        h('span', { class: 'mp-folder', style: `--c:${classColor(c, i)}` }), h('span', { class: 'mp-cls-t' }, h('b', c.name), h('span', { class: 'mp-blue' }, 'SJ ' + schoolYear() + ' | Schüler:innen: ' + c.students.length), h('span', { class: 'mp-dim' + (nl && nl.now ? ' now' : '') }, nl ? nl.txt : 'kein Unterricht im Stundenplan')));
-    }) : h('p', { class: 'mp-dim pad' }, 'Noch keine Klassen. Über das Menü lassen sich Klassen anlegen oder aus der Klassenmappe einlesen.'));
+        grp ? h('span', { class: 'mp-gico', style: `--c:${classColor(c, i)}` }, icon('group', 22)) : h('span', { class: 'mp-folder', style: `--c:${classColor(c, i)}` }),
+        h('span', { class: 'mp-cls-t' }, h('b', c.name), h('span', { class: 'mp-blue' }, (grp ? 'Gruppe' : 'SJ ' + schoolYear()) + ' | Schüler:innen: ' + c.students.length), h('span', { class: 'mp-dim' + (nl && nl.now ? ' now' : '') }, nl ? nl.txt : grp ? mpGroupFrom(c) : 'kein Unterricht im Stundenplan')));
+    };
+    const klassen = S.classes.filter((c) => c.kind !== 'gruppe'), gruppen = S.classes.filter((c) => c.kind === 'gruppe');
+    const list = h('div', { class: 'mp-classes' },
+      klassen.length ? klassen.map(item) : h('p', { class: 'mp-dim pad' }, 'Noch keine Klassen. Über das Menü lassen sich Klassen anlegen oder aus der Klassenmappe einlesen.'),
+      h('div', { class: 'mp-sec row between' }, h('span', 'Gruppen'), h('button', { type: 'button', class: 'mp-addg', onclick: () => mpGroupDialog(null) }, icon('plus', 18), 'Gruppe')),
+      gruppen.length ? gruppen.map(item) : h('p', { class: 'mp-dim mp-gnote' }, 'Zum Beispiel eine Sportgruppe aus mehreren Klassen.'));
     const foot = h('div', { class: 'mp-foot' },
       [['heute', 'heute', 'Stundenplan'], ['aufgaben', 'todo', 'Aufgaben'], ['klassen', 'klassen', 'Klassenlisten'], ['archiv', 'archiv', 'Sicherung'], ['einst', 'gear', 'Einstellungen']].map(([id, ic, l]) =>
         h('button', { type: 'button', class: 'mp-foot-btn' + (this.extra === id ? ' on' : ''), title: l, 'aria-label': l, onclick: () => this.open(id) }, icon(ic, 22))));
     side.replaceChildren(h('div', { class: 'mp-side-top' }, menuBtn, h('span', { class: 'mp-side-title' }, 'Meine Klassen')), h('div', { class: 'mp-sec' }, 'Aktive Klassen'), list, foot);
+    const on = list.querySelector('.mp-cls.on'); if (on) on.scrollIntoView({ block: 'nearest' });
   },
   drawMain() {
     const main = this.ui && this.ui.main; if (!main) return;
@@ -6887,23 +7012,60 @@ function mpUebersicht(body, c) {
 }
 function mpOpenStudent(c, s) { const t = toolById.noten; Shell.ensure(t); if (t.openStudent) t.openStudent(c.id, s.id); Mappe.open('noten'); }
 
-/* Stärke als fünf Punkte zum Antippen */
+/* Einschätzung als fünf Punkte zum Antippen */
 function dots(v, onset, label) {
   const el = h('span', { class: 'mp-dots', role: 'radiogroup', 'aria-label': label });
   const paint = (x) => el.replaceChildren(...[1, 2, 3, 4, 5].map((k) => h('button', { type: 'button', class: 'mp-dot' + (k <= x ? ' on' : ''), title: label + ': ' + k + ' von 5', 'aria-label': label + ' ' + k, onclick: (e) => { e.stopPropagation(); const nv = k === x ? 0 : k; onset(nv); paint(nv || 0); } })));
   paint(v || 0); return el;
 }
-const ST_HINT = '1 = eher schwach, 5 = sehr stark. Leer zählt als mittel (3). Nur in der Mappe sichtbar, nie an der Tafel.';
+const ST_HINT = '1 = eher schwach, 5 = sehr stark. Leer zählt als mittel. Die Werte bleiben in der Mappe: Sie erscheinen nirgends an der Tafel, auch nicht als Reihenfolge in den Teams.';
 function mpSchueler(body, c) {
-  const m = mpData(c.id);
-  const set = (sid, k, v) => { m.st[sid] = m.st[sid] || {}; if (v) m.st[sid][k] = v; else delete m.st[sid][k]; Vault.save(); };
+  const showSt = Mappe.showSt === c.id, grp = c.kind === 'gruppe';
   const rows = c.students.map((s, i) => h('div', { class: 'mp-srow' },
-    h('button', { type: 'button', class: 'mp-sname', onclick: () => mpOpenStudent(c, s), title: 'Im Notenbuch öffnen' }, avatar(s.name), h('span', h('b', (i + 1) + '. ' + s.name), h('span', { class: 'mp-dim' }, 'Noten, Notizen und Einträge ansehen'))),
-    h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Sport'), dots(m.st[s.id] && m.st[s.id].sp, (v) => set(s.id, 'sp', v), 'Stärke Sport')),
-    h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Allgemein'), dots(m.st[s.id] && m.st[s.id].al, (v) => set(s.id, 'al', v), 'Stärke allgemein'))));
-  body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, h('button', { type: 'button', class: 'btn small', onclick: () => Mappe.open('klassen') }, icon('edit', 18), 'Namen bearbeiten')),
-    h('p', { class: 'mp-dim mp-note' }, 'Stärke für faire Teams: ' + ST_HINT),
-    c.students.length ? h('div', { class: 'mp-list' }, rows) : h('p', { class: 'mp-dim' }, 'Diese Klasse hat noch keine Namen.')));
+    h('button', { type: 'button', class: 'mp-sname', onclick: () => mpOpenStudent(c, s), title: 'Im Notenbuch öffnen' }, avatar(s.name), h('span', h('b', (i + 1) + '. ' + s.name), h('span', { class: 'mp-dim' }, grp && s.from ? mpFromName(s) : 'Noten, Notizen und Einträge ansehen'))),
+    showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Sport'), dots(stGet(c.id, s.id, 'sp'), (v) => stSet(c.id, s.id, 'sp', v), 'Einschätzung Sport')) : null,
+    showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Allgemein'), dots(stGet(c.id, s.id, 'al'), (v) => stSet(c.id, s.id, 'al', v), 'Einschätzung allgemein')) : null));
+  const stBtn = h('button', { type: 'button', class: 'btn small' + (showSt ? ' primary' : ''), onclick: () => { Mappe.showSt = showSt ? null : c.id; Mappe.drawMain(); } }, icon(showSt ? 'check' : 'eye', 18), showSt ? 'Fertig' : 'Einschätzungen');
+  const edit = grp ? h('button', { type: 'button', class: 'btn small', onclick: () => mpGroupDialog(c) }, icon('edit', 18), 'Gruppe bearbeiten') : h('button', { type: 'button', class: 'btn small', onclick: () => Mappe.open('klassen') }, icon('edit', 18), 'Namen bearbeiten');
+  body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, h('div', { class: 'row wrap' }, stBtn, edit)),
+    showSt ? h('p', { class: 'mp-dim mp-note' }, 'Einschätzung für ausgeglichene Teams. ' + ST_HINT + (grp ? ' In einer Gruppe gelten die Werte aus der Herkunftsklasse.' : '')) : null,
+    c.students.length ? h('div', { class: 'mp-list' }, rows) : h('p', { class: 'mp-dim' }, 'Hier stehen noch keine Namen.')));
+}
+
+/* ---------- Gruppen aus mehreren Klassen (z. B. Sport) ---------- */
+function mpFromName(s) { const oc = s.from && S.classes.find((x) => x.id === s.from[0]); return oc ? 'aus ' + oc.name : ''; }
+function mpGroupFrom(c) { const n = [...new Set(c.students.map((s) => s.from && S.classes.find((x) => x.id === s.from[0])).filter(Boolean).map((x) => x.name))]; return n.length ? 'aus ' + n.join(', ') : 'eigene Namensliste'; }
+async function mpGroupDialog(g) {
+  const src = S.classes.filter((c) => c.kind !== 'gruppe' && c.students.length);
+  if (!src.length) return toast('Zuerst eine Klasse mit Namen anlegen.');
+  const key = (cid, sid) => cid + '|' + sid, picked = new Set();
+  if (g) g.students.forEach((s) => { if (s.from) picked.add(key(s.from[0], s.from[1])); });
+  const name = h('input', { class: 'inp', value: g ? g.name : '', placeholder: 'z. B. Sport 9 Jungen', 'aria-label': 'Name der Gruppe' });
+  const cnt = h('b');
+  const upd = () => { cnt.textContent = picked.size + ' ausgewählt'; };
+  const box = h('div', { class: 'mp-gpick' }, src.map((c) => {
+    const chips = c.students.map((s) => { const k = key(c.id, s.id), b = h('button', { type: 'button', class: 'chip' + (picked.has(k) ? ' on' : '') }, s.name); b.onclick = () => { if (picked.has(k)) picked.delete(k); else picked.add(k); b.classList.toggle('on', picked.has(k)); upd(); }; return b; });
+    const all = h('button', { type: 'button', class: 'btn small', onclick: () => { const every = c.students.every((s) => picked.has(key(c.id, s.id))); c.students.forEach((s, i) => { const k = key(c.id, s.id); if (every) picked.delete(k); else picked.add(k); chips[i].classList.toggle('on', !every); }); upd(); } }, 'alle');
+    return h('details', { class: 'mp-gcls', open: g ? c.students.some((s) => picked.has(key(c.id, s.id))) : src.length < 3 }, h('summary', h('b', c.name), h('span', { class: 'mp-dim' }, c.students.length + ' Namen'), all), h('div', { class: 'chips' }, chips));
+  }));
+  upd();
+  const buttons = [{ label: 'Abbrechen', value: false }, { label: g ? 'Speichern' : 'Gruppe anlegen', value: true, primary: true }];
+  if (g) buttons.unshift({ label: 'Gruppe löschen', value: 'del', danger: true });
+  const ok = await Dialog.open({ title: g ? 'Gruppe bearbeiten' : 'Neue Gruppe', wide: true, body: [h('div', { class: 'tu-f' }, h('span', 'Name'), name), h('div', { class: 'row between' }, h('span', { class: 'mp-dim' }, 'Namen aus den Klassen antippen.'), cnt), box], buttons });
+  if (ok === 'del') {
+    if (!(await Dialog.confirm('Die Gruppe »' + g.name + '« löschen? Die Klassen und ihre Noten bleiben erhalten.', 'Löschen', true))) return;
+    S.classes = S.classes.filter((x) => x !== g); save('classes'); if (S.currentClass === g.id) setClass(S.classes[0] ? S.classes[0].id : null); bus.emit('classes'); Mappe.draw(); return;
+  }
+  if (!ok) return;
+  if (!picked.size && !(g && g.students.some((s) => !s.from))) return toast('Keine Namen ausgewählt.');
+  const keep = g ? g.students.filter((s) => !s.from) : [], old = {};
+  if (g) g.students.forEach((s) => { if (s.from) old[key(s.from[0], s.from[1])] = s; });
+  const studs = [];
+  src.forEach((c) => c.students.forEach((s) => { const k = key(c.id, s.id); if (!picked.has(k)) return; const o = old[k]; studs.push(o ? Object.assign(o, { name: s.name }) : { id: uid(), name: s.name, from: [c.id, s.id] }); }));
+  const nm = name.value.trim() || 'Gruppe ' + (S.classes.filter((x) => x.kind === 'gruppe').length + 1);
+  if (g) { g.name = nm; g.students = [...studs, ...keep]; }
+  else { g = { id: uid(), name: nm, kind: 'gruppe', students: studs }; S.classes.push(g); }
+  save('classes'); bus.emit('classes'); setClass(g.id); Mappe.draw();
 }
 
 /* ---------- Sitzplan: Karten frei im Raum verschieben ---------- */
@@ -6974,47 +7136,82 @@ function mpSitzplan(body, c) {
 }
 
 /* ---------- Teams und Partner (mit Stärken, nur in der Mappe sichtbar) ---------- */
+/* ---------- Teams: Wer ist da? Wie viele Teams? Dann Farben verteilen (wie bei Teamshake) ---------- */
 function mpTeams(body, c) {
   const st = Object.assign({ kind: 'sp', mode: 'count', n: 4, balance: true, pairs: 'gemischt' }, Store.get('mp.teams', {}));
   const saveSt = () => Store.set('mp.teams', st);
-  const res = h('div', { class: 'mp-teams' });
-  let teams = null, pick = null;
-  const ab = Zufall.absentIds();
-  const show = () => {
-    if (!teams) { res.replaceChildren(h('p', { class: 'mp-dim mp-wide' }, 'Noch keine Teams. Einstellungen wählen und »Teams bilden« antippen.')); return; }
-    const sum = (t) => t.reduce((a, p) => a + p.st, 0);
-    res.replaceChildren(...teams.map((t, i) => {
-      const b = BAND[i % BAND.length];
-      return h('div', { class: 'mp-team', style: `--c:${b[2]};--ink:${bandInk(b[0])}`, onclick: () => { if (pick && pick.t !== i) { teams[pick.t].splice(pick.i, 1); teams[i].push(pick.p); pick = null; show(); } } },
-        h('div', { class: 'mp-team-h' }, h('b', 'Team ' + b[1]), h('span', t.length + ' · Stärke Ø ' + (t.length ? (sum(t) / t.length).toFixed(1).replace('.', ',') : '–'))),
-        h('ul', t.map((p, j) => h('li', { class: pick && pick.p === p ? 'pick' : '', onclick: (e) => { e.stopPropagation(); if (pick && pick.p === p) pick = null; else if (pick && pick.t !== i) { const q = teams[pick.t][pick.i]; teams[pick.t][pick.i] = p; teams[i][j] = q; pick = null; } else pick = { t: i, i: j, p }; show(); } }, h('span', p.name), h('span', { class: 'mp-stv' }, '●'.repeat(Math.round(p.st)))))));
-    }), h('p', { class: 'mp-dim mp-wide' }, 'Tauschen: einen Namen antippen, dann einen Namen im anderen Team (oder das Team selbst, um nur zu verschieben).'));
+  const byId = (id) => c.students.find((s) => s.id === id);
+  let res = Store.get('mp.teams.res', null);
+  if (!res || res.cid !== c.id || res.day !== Zufall.today()) res = null;
+  let teams = res ? res.teams.map((t) => t.map(byId).filter(Boolean).map((s) => ({ id: s.id, name: s.name }))) : null, pick = null;
+  const keep = () => Store.set('mp.teams.res', teams ? { cid: c.id, day: Zufall.today(), teams: teams.map((t) => t.map((p) => p.id)) } : null);
+  const ab = new Set(Zufall.absentOf(c.id)), out = new Set(Zufall.outOf(c.id));
+  const saveDay = () => Zufall.setDay(c.id, ab, out);
+  const stateOf = (id) => (ab.has(id) ? 'fehlt' : out.has(id) ? 'raus' : 'da');
+
+  /* 1. Anwesenheit */
+  const counts = h('div', { class: 'ts-counts' });
+  const paintCounts = () => counts.replaceChildren(
+    h('span', { class: 'ts-pill da' }, h('i'), (c.students.length - ab.size - out.size) + ' dabei'),
+    h('span', { class: 'ts-pill fehlt' }, h('i'), ab.size + (ab.size === 1 ? ' fehlt' : ' fehlen')),
+    h('span', { class: 'ts-pill raus' }, h('i'), out.size + (out.size === 1 ? ' kann nicht mitmachen' : ' können nicht mitmachen')));
+  const tile = (s) => {
+    const b = h('button', { type: 'button', class: 'ts-tile' });
+    const paint = () => { const z = stateOf(s.id); b.className = 'ts-tile ' + z; b.replaceChildren(avatar(s.name, 40), h('span', { class: 'ts-tn' }, h('b', s.name), h('small', z === 'fehlt' ? 'fehlt' : z === 'raus' ? 'macht nicht mit' : 'dabei')), ...(z === 'raus' ? [h('span', { class: 'ts-badge' }, '🩹')] : [])); };
+    b.onclick = () => { const z = stateOf(s.id); if (z === 'da') ab.add(s.id); else if (z === 'fehlt') { ab.delete(s.id); out.add(s.id); } else out.delete(s.id); paint(); paintCounts(); paintInfo(); saveDay(); };
+    paint(); return b;
   };
-  const n = stepper(st.n, 2, 16, (v) => { st.n = v; saveSt(); }, (v) => (st.mode === 'size' ? v + ' je Team' : v + ' Teams'));
-  const modeSeg = seg([['count', 'Anzahl Teams'], ['size', 'Teamgröße'], ['pairs', 'Partner']], st.mode, (v) => { st.mode = v; saveSt(); n.hidden = v === 'pairs'; pairSeg.hidden = v !== 'pairs'; n.set(st.n); n.querySelector('output').textContent = v === 'size' ? st.n + ' je Team' : st.n + ' Teams'; });
+  const tiles = h('div', { class: 'ts-tiles' }, c.students.map(tile));
+  const attend = h('section', { class: 'mp-group' },
+    h('div', { class: 'row between wrap' }, h('h3', { class: 'mp-gt' }, 'Wer ist heute dabei?'), h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: () => { ab.clear(); out.clear(); saveDay(); Mappe.drawMain(); } }, icon('check', 18), 'Alle da'))),
+    h('div', { class: 'mp-list ts-box' }, counts, tiles, h('p', { class: 'mp-dim ts-hint' }, 'Antippen wechselt: dabei → fehlt → kann nicht mitmachen (zum Beispiel verletzt oder krank). Gilt für heute.')));
+  paintCounts();
+
+  /* 2. Einteilung */
+  const info = h('span', { class: 'ts-info' });
+  const nPlay = () => c.students.length - ab.size - out.size;
+  const groupsFor = (n) => (st.mode === 'pairs' ? Math.floor(n / 2) || 1 : st.mode === 'size' ? Math.max(1, Math.round(n / st.n)) : st.n);
+  const paintInfo = () => { const n = nPlay(), g = Math.min(groupsFor(n), Math.max(1, n)), lo = Math.floor(n / g), hi = Math.ceil(n / g); info.textContent = n < 2 ? 'Zu wenige Mitspieler' : g + (st.mode === 'pairs' ? (g === 1 ? ' Paar' : ' Paare') : g === 1 ? ' Team' : ' Teams') + ' mit ' + (lo === hi ? lo : lo + ' bis ' + hi) + ' Personen'; };
+  const n = stepper(st.n, 2, 16, (v) => { st.n = v; saveSt(); paintInfo(); }, (v) => (st.mode === 'size' ? v + ' pro Team' : v + ' Teams'));
+  const modeSeg = seg([['count', 'Anzahl Teams'], ['size', 'Teamgröße'], ['pairs', 'Partner']], st.mode, (v) => { st.mode = v; saveSt(); n.hidden = v === 'pairs'; pairSeg.hidden = v !== 'pairs'; n.set(st.n); n.querySelector('output').textContent = v === 'size' ? st.n + ' pro Team' : st.n + ' Teams'; paintInfo(); });
   const pairSeg = seg([['gemischt', 'stark mit schwach'], ['aehnlich', 'ähnlich stark']], st.pairs, (v) => { st.pairs = v; saveSt(); }); pairSeg.hidden = st.mode !== 'pairs'; n.hidden = st.mode === 'pairs';
+  paintInfo();
   const build = () => {
-    const ppl = presentPeople(c, st.kind === 'sp' ? 'sp' : 'al'); if (ppl.length < 2) return toast('Es braucht mindestens zwei anwesende Namen.');
-    const g = st.mode === 'pairs' ? Math.ceil(ppl.length / 2) : st.mode === 'size' ? Math.ceil(ppl.length / st.n) : st.n;
-    teams = makeTeams(ppl, g, { balance: st.balance, pairs: st.mode === 'pairs' ? st.pairs : null }); pick = null; show();
-    if (st.balance && !hasStrength(c.id, st.kind === 'sp' ? 'sp' : 'al')) toast('Noch keine Stärken eingetragen: Unter »Schüler« lassen sie sich setzen.', 4200);
+    const ppl = presentPeople(c, st.kind); if (ppl.length < 2) return toast('Es braucht mindestens zwei, die mitspielen.');
+    const g = st.mode === 'pairs' ? Math.ceil(ppl.length / 2) : st.mode === 'size' ? Math.max(1, Math.round(ppl.length / st.n)) : st.n;
+    teams = makeTeams(ppl, g, { balance: st.balance && Vault.open(), pairs: st.mode === 'pairs' ? st.pairs : null }).map((t) => t.map((p) => ({ id: p.id, name: p.name })));
+    pick = null; keep(); show(); resBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (st.balance && !hasStrength(c, st.kind)) toast('Noch keine Einschätzungen eingetragen: unter »Schüler« → »Einschätzungen«.', 4200);
   };
-  const ctr = h('section', { class: 'mp-group mp-tctl' },
-    h('div', { class: 'row wrap' }, seg([['sp', 'Sport'], ['al', 'Allgemeine Fächer']], st.kind, (v) => { st.kind = v; saveSt(); }), toggle('Nach Stärke ausgleichen', st.balance, (v) => { st.balance = v; saveSt(); }, 'mpBal')),
-    h('div', { class: 'row wrap' }, modeSeg, n, pairSeg),
-    h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn primary', onclick: build }, icon('shuffle', 20), 'Teams bilden'),
-      h('button', { type: 'button', class: 'btn', onclick: () => { if (!teams) return toast('Erst Teams bilden.'); const pub = teams.map((t) => t); teamsPublish(c, pub, st.kind); Store.set('sitz.show', null); Mode.set('unterricht', 'teams'); } }, icon('show', 20), 'An der Tafel zeigen'),
-      h('button', { type: 'button', class: 'btn', onclick: () => { if (!teams) return toast('Erst Teams bilden.'); const ids = tuTeamsFromGroups(teams.map((t) => t.map((p) => p.name)), c.name); toast(ids.length + ' Teams stehen jetzt unter »Turniere« bereit.'); } }, icon('trophy', 20), 'Für ein Turnier übernehmen'),
-      h('span', { class: 'mp-dim' }, (c.students.length - ab.length) + ' von ' + c.students.length + ' anwesend'),
-      h('button', { type: 'button', class: 'btn small', onclick: async () => {
-        const cur = new Set(Zufall.absentIds());
-        const chips = h('div', { class: 'chips' }, c.students.map((s) => { const b = h('button', { type: 'button', class: 'chip' + (cur.has(s.id) ? ' off' : ' on') }, s.name); b.onclick = () => { if (cur.has(s.id)) cur.delete(s.id); else cur.add(s.id); b.className = 'chip' + (cur.has(s.id) ? ' off' : ' on'); }; return b; }));
-        await Dialog.open({ title: 'Wer ist heute da?', body: [h('p', { class: 'hint' }, 'Fehlende antippen. Die Auswahl gilt für heute.'), chips], wide: true, buttons: [{ label: 'Fertig', value: true, primary: true }] });
-        Zufall.absent[c.id] = { date: Zufall.today(), ids: [...cur] }; Store.set('absent', Zufall.absent); Mappe.drawMain();
-      } }, 'Anwesenheit')),
-    h('p', { class: 'mp-dim' }, 'Die Stärken setzt du unter »Schüler«. ' + ST_HINT));
-  body.append(h('div', { class: 'mp-scroll' }, mpTitle(c), ctr, res));
+  const ctr = h('section', { class: 'mp-group' }, h('h3', { class: 'mp-gt' }, 'Einteilung'),
+    h('div', { class: 'mp-list mp-tctl' },
+      h('div', { class: 'row wrap' }, modeSeg, n, pairSeg, info),
+      h('div', { class: 'row wrap' }, toggle('Ausgewogen', st.balance, (v) => { st.balance = v; saveSt(); }, 'mpBal'), h('span', { class: 'mp-dim' }, 'nach Einschätzung'), seg([['sp', 'Sport'], ['al', 'Allgemein']], st.kind, (v) => { st.kind = v; saveSt(); })),
+      h('button', { type: 'button', class: 'btn primary big ts-go', onclick: build }, icon('shuffle', 24), teams ? 'Neu mischen' : 'Teams bilden'),
+      h('p', { class: 'mp-dim' }, 'Die Einschätzungen wirken nur im Hintergrund. Teams an der Tafel und beim Auslosen nutzen dieselbe Einstellung, zeigen aber nie Werte.')));
+
+  /* 3. Ergebnis */
+  const resBox = h('section', { class: 'mp-group' });
+  const show = () => {
+    if (!teams) { resBox.replaceChildren(); return; }
+    const outNames = c.students.filter((s) => out.has(s.id)).map((s) => s.name);
+    const grid = h('div', { class: 'mp-teams' }, teams.map((t, i) => {
+      const b = BAND[i % BAND.length];
+      return h('div', { class: 'mp-team', style: `--c:${b[2]};--tink:${bandInk(b[0])}`, onclick: () => { if (pick && pick.t !== i) { teams[pick.t].splice(pick.i, 1); teams[i].push(pick.p); pick = null; keep(); show(); } } },
+        h('div', { class: 'mp-team-h' }, h('b', 'Team ' + b[1]), h('span', String(t.length))),
+        h('ul', t.map((p, j) => h('li', { class: pick && pick.p === p ? 'pick' : '', onclick: (e) => { e.stopPropagation(); if (pick && pick.p === p) pick = null; else if (pick && pick.t !== i) { const q = teams[pick.t][pick.i]; teams[pick.t][pick.i] = p; teams[i][j] = q; pick = null; keep(); } else pick = { t: i, i: j, p }; show(); } }, avatar(p.name, 30), h('span', p.name)))));
+    }));
+    resBox.replaceChildren(h('div', { class: 'row between wrap' }, h('h3', { class: 'mp-gt' }, 'Teams'), h('div', { class: 'row wrap' },
+      h('button', { type: 'button', class: 'btn', onclick: build }, icon('shuffle', 20), 'Neu mischen'),
+      h('button', { type: 'button', class: 'btn', onclick: () => { teamsPublish(c, teams, st.kind); Store.set('sitz.show', null); Mode.set('unterricht', 'teams'); } }, icon('show', 20), 'An der Tafel zeigen'),
+      h('button', { type: 'button', class: 'btn primary', onclick: () => tuQuickStart(c, teams.map((t) => t.map((p) => p.name))) }, icon('trophy', 20), 'Turnier starten'))),
+      grid,
+      h('p', { class: 'mp-dim mp-note' }, 'Tauschen: einen Namen antippen, dann einen Namen im anderen Team. Oder das andere Team antippen, um nur zu verschieben.'),
+      outNames.length ? h('p', { class: 'mp-dim mp-note' }, '🩹 Machen heute nicht mit: ' + outNames.join(', ')) : null);
+  };
   show();
+  body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, c.kind === 'gruppe' ? h('button', { type: 'button', class: 'btn small', onclick: () => mpGroupDialog(c) }, icon('edit', 18), 'Gruppe bearbeiten') : null),
+    c.students.length ? [attend, ctr, resBox] : h('p', { class: 'mp-dim' }, 'Hier stehen noch keine Namen.')));
 }
 
 /* ---------- Turniere: Teams mit Farben, Liga, K.-o. und Gruppenphase, Zeitplan, Ergebnisse, Tabelle ---------- */
@@ -7160,28 +7357,56 @@ function tuTableView(T, ids, ms, big) {
   return h('div', { class: 'tu-tw' }, h('table', { class: 'tu-table' + (big ? ' big' : '') }, h('thead', h('tr', ['', 'Team', 'Sp.', 'S', 'U', 'N', 'Tore', 'Diff.', 'Pkt.'].map((x) => h('th', x)))),
     h('tbody', rows.map((r, i) => h('tr', h('td', String(i + 1)), h('td', tuChip(r.id, big)), h('td', String(r.sp)), h('td', String(r.s)), h('td', String(r.u)), h('td', String(r.n)), h('td', r.tp + ':' + r.tm), h('td', (r.tp - r.tm > 0 ? '+' : '') + (r.tp - r.tm)), h('td', h('b', String(r.p))))))));
 }
-function tuMatchRow(T, m, opts = {}) {
-  const a = tuWho(T, m.a), b = tuWho(T, m.b), ready = a && b;
-  const side = (id, src) => (id ? tuChip(id, opts.big) : h('span', { class: 'tu-chip ghost' + (opts.big ? ' big' : '') }, tuSrcLabel(T, src)));
-  const num = (k) => {
-    if (!opts.edit) return h('b', { class: 'tu-sc' }, m[k] == null ? '–' : String(m[k]));
-    const i = h('input', { class: 'inp tu-num', type: 'number', min: 0, inputmode: 'numeric', 'aria-label': 'Tore', value: m[k] == null ? '' : m[k], disabled: !ready });
-    i.addEventListener('change', () => { m[k] = i.value === '' ? null : Math.max(0, parseInt(i.value, 10) || 0); if (m.sa !== m.sb) m.win = null; tuSave(); if (opts.onchange) opts.onchange(); });
+/* Ein Spiel als Karte: oben Runde und Feld, darunter beide Teams mit Farbstreifen und Ergebnis */
+function tuStageLabel(m) { return m.stage === 'ko' ? m.label : (m.stage === 'grp' ? 'Gruppe ' + GL[m.g] + ' · ' : '') + (m.no ? 'Spiel ' + m.no : 'Runde ' + m.r); }
+function tuMatchCard(T, m, opts = {}) {
+  const a = tuWho(T, m.a), b = tuWho(T, m.b), ready = a && b, o = tuOutcome(T, m), done = m.sa != null && m.sb != null;
+  const redraw = () => { if (opts.onchange) opts.onchange(); };
+  const score = (k) => {
+    if (!opts.edit) return h('b', { class: 'tu-mc-s' }, m[k] == null ? '–' : String(m[k]));
+    const i = h('input', { class: 'tu-mc-s', type: 'text', inputmode: 'numeric', pattern: '[0-9]*', autocomplete: 'off', 'aria-label': 'Ergebnis', placeholder: '–', value: m[k] == null ? '' : m[k], disabled: !ready });
+    i.addEventListener('focus', () => i.select());
+    i.addEventListener('change', () => { m[k] = i.value === '' ? null : Math.max(0, parseInt(i.value, 10) || 0); if (m.sa !== m.sb) m.win = null; tuSave(); if ((m.sa == null) === (m.sb == null)) redraw(); });
     return i;
   };
-  const tie = m.stage === 'ko' && ready && m.sa != null && m.sa === m.sb;
-  return h('div', { class: 'tu-m' + (opts.big ? ' big' : '') },
-    h('span', { class: 'tu-mt' }, m.slot != null ? tuTime(T, m.slot) : '', h('small', (T.orte && T.orte[m.field]) || '')),
-    h('span', { class: 'tu-mlabel' }, m.stage === 'grp' ? 'Gruppe ' + GL[m.g] : m.stage === 'ko' ? m.label : 'Runde ' + m.r),
-    h('span', { class: 'tu-side a' }, side(a, m.a)), num('sa'), h('span', ':'), num('sb'), h('span', { class: 'tu-side b' }, side(b, m.b)),
-    tie && opts.edit ? h('span', { class: 'tu-tie' }, 'Weiter:', h('button', { type: 'button', class: 'btn small' + (m.win === 'a' ? ' primary' : ''), onclick: () => { m.win = 'a'; tuSave(); if (opts.onchange) opts.onchange(); } }, (tuTeam(a) || {}).name || 'A'), h('button', { type: 'button', class: 'btn small' + (m.win === 'b' ? ' primary' : ''), onclick: () => { m.win = 'b'; tuSave(); if (opts.onchange) opts.onchange(); } }, (tuTeam(b) || {}).name || 'B')) : null,
-    opts.live && ready ? h('button', { type: 'button', class: 'btn small', onclick: () => tuLive(T, m, opts.onchange) }, icon('sport', 18), 'Live') : null);
+  const row = (id, src, k, side) => {
+    const t = id ? tuTeam(id) : null, win = o && o.w && o.w === id, lose = o && o.l && o.l === id && !o.bye;
+    return h('div', { class: 'tu-mc-r' + (win ? ' win' : '') + (lose ? ' lose' : '') + (t ? '' : ' tbd'), style: t ? `--c:${bandHex(t.color)}` : '' },
+      h('i', { class: 'tu-mc-bar' }), h('span', { class: 'tu-mc-n' }, t ? t.name : tuSrcLabel(T, src)), win && m.stage === 'ko' && m.sa === m.sb ? h('span', { class: 'tu-mc-adv' }, 'weiter') : null, score(k));
+  };
+  const tie = m.stage === 'ko' && ready && done && m.sa === m.sb;
+  const ort = T.orte && T.orte[m.field];
+  return h('div', { class: 'tu-mc' + (done ? ' done' : '') + (opts.big ? ' big' : '') + (ready ? '' : ' wait') },
+    h('div', { class: 'tu-mc-h' }, h('span', tuStageLabel(m)), ort ? h('span', { class: 'tu-mc-f' }, ort) : null,
+      opts.live && ready ? h('button', { type: 'button', class: 'tu-mc-live', title: 'Live zählen mit Uhr', 'aria-label': 'Live zählen', onclick: () => tuLive(T, m, opts.onchange) }, icon('play', 16)) : null),
+    row(a, m.a, 'sa'), row(b, m.b, 'sb'),
+    tie && opts.edit ? h('div', { class: 'tu-tie' }, 'Unentschieden. Wer kommt weiter?', h('button', { type: 'button', class: 'btn small' + (m.win === 'a' ? ' primary' : ''), onclick: () => { m.win = 'a'; tuSave(); redraw(); } }, (tuTeam(a) || {}).name || 'A'), h('button', { type: 'button', class: 'btn small' + (m.win === 'b' ? ' primary' : ''), onclick: () => { m.win = 'b'; tuSave(); redraw(); } }, (tuTeam(b) || {}).name || 'B')) : null);
 }
+const tuMatchRow = tuMatchCard;
+const tuEnd = (T, s) => { const a = hm(T.start) == null ? 480 : hm(T.start), t = a + s * (T.dur + T.pause) + T.dur; return pad2(Math.floor(t / 60) % 24) + ':' + pad2(t % 60); };
+/* Zeitplan: Zeitleiste links, rechts die Spiele dieses Zeitfensters. Das nächste offene Zeitfenster ist hervorgehoben. */
 function tuPlan(T, opts = {}) {
   const ms = T.matches.filter((m) => m.slot != null).sort((a, b) => a.slot - b.slot || a.field - b.field);
-  if (opts.next) { const open = ms.filter((m) => m.sa == null || m.sb == null); return open.slice(0, opts.next).map((m) => tuMatchRow(T, m, opts)); }
+  ms.forEach((m, i) => { m.no = i + 1; });
   const by = {}; ms.forEach((m) => (by[m.slot] = by[m.slot] || []).push(m));
-  return Object.keys(by).map((s) => h('div', { class: 'tu-slot' }, by[s].map((m) => tuMatchRow(T, m, opts))));
+  let slots = Object.keys(by).map(Number).sort((x, y) => x - y);
+  const isDone = (s) => by[s].every((m) => m.sa != null && m.sb != null);
+  const nextSlot = slots.find((s) => !isDone(s));
+  if (opts.next) slots = slots.filter((s) => !isDone(s)).slice(0, opts.next);
+  const playing = (s) => new Set(by[s].flatMap((m) => [tuWho(T, m.a), tuWho(T, m.b)]).filter(Boolean));
+  return slots.map((s) => {
+    const now = s === nextSlot, dn = isDone(s);
+    const pre = by[s].every((m) => m.stage !== 'ko'), pl = playing(s), rest = pre ? T.teams.filter((id) => tuTeam(id) && !pl.has(id)) : [];
+    return h('section', { class: 'tu-sl' + (now ? ' now' : '') + (dn ? ' done' : '') + (opts.big ? ' big' : '') },
+      h('div', { class: 'tu-sl-t' }, h('b', tuTime(T, s)), h('small', 'bis ' + tuEnd(T, s)), now ? h('span', { class: 'tu-sl-tag' }, 'als Nächstes') : dn ? h('span', { class: 'tu-sl-ok' }, icon('check', 16)) : null),
+      h('div', { class: 'tu-sl-b' }, h('div', { class: 'tu-sl-g', style: `--f:${Math.max(1, (T.orte || []).length)}` }, by[s].map((m) => tuMatchCard(T, m, opts))),
+        rest.length ? h('div', { class: 'tu-sl-rest' }, h('span', 'Pause:'), rest.map((id) => tuChip(id))) : null));
+  });
+}
+function tuProgress(T) {
+  const all = T.matches.filter((m) => !tuIsBye(m)), d = all.filter((m) => m.sa != null && m.sb != null).length;
+  const last = Math.max(0, ...T.matches.filter((m) => m.slot != null).map((m) => m.slot));
+  return h('div', { class: 'tu-prog' }, h('div', { class: 'tu-prog-t' }, h('b', d + ' von ' + all.length + ' Spielen'), h('span', { class: 'mp-dim' }, tuTime(T, 0) + ' bis ca. ' + tuEnd(T, last) + ' · ' + (T.orte || []).length + (T.orte.length === 1 ? ' Spielfeld' : ' Spielfelder'))), h('div', { class: 'tu-prog-bar' }, h('i', { style: `width:${all.length ? Math.round((d / all.length) * 100) : 0}%` })));
 }
 function tuBracket(T, big) {
   const ko = T.matches.filter((m) => m.stage === 'ko'); if (!ko.length) return null;
@@ -7232,12 +7457,43 @@ function tuLive(T, m, after) {
   const iv = setInterval(() => { if (!run) return; const r = Math.max(0, (endAt - Date.now()) / 1000); clockEl.textContent = fmt(r); if (r <= 0) { run = false; rem = 0; Snd.play('gong'); paintGo(); } }, 250);
   go.onclick = () => { Snd.unlock(); if (run) { rem = Math.max(0, (endAt - Date.now()) / 1000); run = false; } else { if (rem <= 0) rem = T.dur * 60; endAt = Date.now() + rem * 1000; run = true; } paintGo(); };
   paintGo();
-  Dialog.open({ title: (m.label || (m.stage === 'grp' ? 'Gruppe ' + GL[m.g] : 'Runde ' + m.r)) + ((T.orte && T.orte[m.field]) ? ' · ' + T.orte[m.field] : ''), wide: true,
+  Dialog.open({ title: tuStageLabel(m) + ((T.orte && T.orte[m.field]) ? ' · ' + T.orte[m.field] : ''), wide: true,
     body: h('div', { class: 'tu-live' }, side(a, scA, (d) => { sa = Math.max(0, sa + d); upd(); }), h('div', { class: 'tu-lmid' }, clockEl, go), side(b, scB, (d) => { sb = Math.max(0, sb + d); upd(); })),
     buttons: [{ label: 'Abbrechen', value: false }, { label: 'Ergebnis eintragen', value: true, primary: true }] }).then((ok) => {
     clearInterval(iv); if (!ok) return; m.sa = sa; m.sb = sb; if (sa !== sb) m.win = null; tuSave(); if (after) after();
     if (m.stage === 'ko' && sa === sb) toast('Unentschieden im K.-o.-Spiel: Bitte im Spielplan auswählen, wer weiterkommt.', 4200);
   });
+}
+
+/* Turnier direkt aus einer Einteilung starten: Modus, Felder, Spieldauer wählen, fertig */
+async function tuQuickStart(c, groups) {
+  if (groups.length < 2) return toast('Für ein Turnier braucht es mindestens zwei Teams.');
+  const k = groups.length;
+  let typ = k <= 5 ? 'liga' : 'gruppen', F = clamp(Math.floor(k / 2), 1, Math.max(1, TU.orte.length)), dur = Store.get('tu.dur', 8), pause = Store.get('tu.pause', 2), legs = 1, sport = Store.get('tu.sport', '⚽');
+  const est = h('p', { class: 'hint' });
+  const calc = () => { const n = typ === 'liga' ? (k * (k - 1) / 2) * legs : typ === 'ko' ? k - 1 : null; est.textContent = n != null ? n + ' Spiele, auf ' + F + (F === 1 ? ' Feld' : ' Feldern') + ' etwa ' + Math.ceil(n / F) * (dur + pause) + ' Minuten.' : 'Gruppenphase mit anschließendem K.-o.-System, auf ' + F + (F === 1 ? ' Feld.' : ' Feldern.'); };
+  const sp = h('div', { class: 'tu-sports' }, TU_SPORT.map((e) => { const b = h('button', { type: 'button', class: 'tu-sp' + (sport === e ? ' on' : '') }, e); b.onclick = () => { sport = e; sp.querySelectorAll('.tu-sp').forEach((x) => x.classList.toggle('on', x === b)); }; return b; }));
+  const legsRow = h('div', { class: 'tu-f' }, h('span', 'Begegnungen'), stepper(legs, 1, 3, (v) => { legs = v; calc(); }, (v) => (v === 1 ? 'einmal' : v + '-mal')));
+  const modeSeg = seg([['liga', 'Jeder gegen jeden'], ['ko', 'K.-o.'], ['gruppen', 'Gruppen + K.-o.']], typ, (v) => { typ = v; legsRow.hidden = v === 'ko'; calc(); });
+  legsRow.hidden = typ === 'ko'; calc();
+  const ok = await Dialog.open({ title: 'Turnier mit ' + k + ' Teams', wide: true, body: [
+    h('div', { class: 'tu-qs-teams' }, groups.map((g, i) => h('span', { class: 'tu-chip', style: `--c:${BAND[i % BAND.length][2]};--ink:${bandInk(BAND[i % BAND.length][0])}` }, h('i'), 'Team ' + BAND[i % BAND.length][1]))),
+    h('div', { class: 'tu-f' }, h('span', 'Sportart'), sp),
+    h('div', { class: 'tu-f' }, h('span', 'Modus'), modeSeg), legsRow,
+    h('div', { class: 'row wrap' }, h('div', { class: 'tu-f' }, h('span', 'Spielfelder'), stepper(F, 1, 8, (v) => { F = v; calc(); }, (v) => v + (v === 1 ? ' Feld' : ' Felder'))),
+      h('div', { class: 'tu-f' }, h('span', 'Spieldauer'), stepper(dur, 1, 45, (v) => { dur = v; calc(); }, (v) => v + ' min')),
+      h('div', { class: 'tu-f' }, h('span', 'Wechselpause'), stepper(pause, 0, 15, (v) => { pause = v; calc(); }, (v) => v + ' min'))),
+    est], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Los geht’s', value: true, primary: true }] });
+  if (!ok) return;
+  Store.set('tu.dur', dur); Store.set('tu.pause', pause); Store.set('tu.sport', sport);
+  while (TU.orte.length < F) TU.orte.push('Feld ' + (TU.orte.length + 1));
+  const ids = tuTeamsFromGroups(groups, c ? c.name : '');
+  const d = new Date(), start = Math.ceil((d.getHours() * 60 + d.getMinutes() + 1) / 5) * 5;
+  const T = Object.assign(Turnier.blank(), { name: (c ? c.name + ' · ' : '') + d.getDate() + '.' + (d.getMonth() + 1) + '.', sport, typ, teams: ids, legs, dur, pause, orte: TU.orte.slice(0, F), start: pad2(Math.floor(start / 60) % 24) + ':' + pad2(start % 60), third: k >= 4, groups: k >= 12 ? 4 : 2, adv: 2 });
+  tuGenerate(T); TU.list.push(T); TU.cur = T.id; tuSave();
+  Turnier.view = 'turnier'; Turnier.sub = 'plan'; Store.set('tu.view', 'turnier');
+  Mappe.open('turniere');
+  toast('Turnier angelegt. Ergebnisse direkt im Zeitplan eintragen oder »Live« antippen.', 4200);
 }
 
 const Turnier = {
@@ -7328,16 +7584,16 @@ const Turnier = {
   },
   async fromClass(T, draw) {
     const c = curClass(); if (!c || !c.students.length) return toast('Bitte links zuerst eine Klasse mit Namen wählen.');
-    let n = 4, kind = 'sp', bal = true;
-    const ok = await Dialog.open({ title: 'Teams aus ' + c.name, body: [h('div', { class: 'row wrap' }, h('span', 'Anzahl Teams'), stepper(n, 2, 12, (v) => { n = v; })), h('div', { class: 'row wrap' }, seg([['sp', 'Sport'], ['al', 'Allgemein']], kind, (v) => { kind = v; }), toggle('Nach Stärke ausgleichen', bal, (v) => { bal = v; }, 'tuFcBal')), h('p', { class: 'hint' }, 'Es spielen alle, die heute als anwesend markiert sind. Die Farben folgen den Parteibändern: Rot, Gelb, Blau, Grün, dann Pink und Lila.')], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Teams bilden', value: true, primary: true }] });
+    let n = 4; const pf = teamPrefs();
+    const ok = await Dialog.open({ title: 'Teams aus ' + c.name, body: [h('div', { class: 'row wrap' }, h('span', 'Anzahl Teams'), stepper(n, 2, 12, (v) => { n = v; })), h('p', { class: 'hint' }, 'Es spielen alle, die heute dabei sind (Anwesenheit unter »Teams«). ' + (pf.balance ? 'Ausgewogen nach der Einschätzung ' + (pf.kind === 'sp' ? 'Sport' : 'Allgemein') + '. ' : '') + 'Die Farben folgen den Parteibändern: Rot, Gelb, Blau, Grün, dann Pink und Lila.')], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Teams bilden', value: true, primary: true }] });
     if (!ok) return;
-    const groups = makeTeams(presentPeople(c, kind), n, { balance: bal && Vault.open() });
+    const groups = makeTeams(presentPeople(c, pf.kind), n, { balance: pf.balance && Vault.open() });
     const ids = tuTeamsFromGroups(groups.map((g) => g.map((p) => p.name)), c.name);
     ids.forEach((id) => { if (!T.teams.includes(id)) T.teams.push(id); }); tuSave(); draw();
   },
   d_plan(body, T, draw) {
     if (!T.matches.length) { body.append(emptyState('cal', 'Noch kein Spielplan', 'Teams auswählen und unter »Details« den Zeitplan erstellen.', h('button', { type: 'button', class: 'btn primary', onclick: () => this.regen(T, draw) }, 'Zeitplan erstellen'))); return; }
-    body.append(h('div', { class: 'tu-plan' }, tuPlan(T, { edit: true, live: true, onchange: draw })));
+    body.append(tuProgress(T), h('div', { class: 'tu-plan' }, tuPlan(T, { edit: true, live: true, onchange: draw })));
   },
   d_tabelle(body, T, draw) { body.append(...(T.matches.length ? tuStandings(T, false) : [h('p', { class: 'mp-dim' }, 'Noch kein Spielplan.')])); },
   d_stat(body, T) { body.append(tuStats(T)); },
@@ -7360,8 +7616,8 @@ registerTool({
       const champ = tuChampion(T);
       const top = champ ? h('div', { class: 'tu-board-champ' }, '🏆 ', tuChip(champ, true), ' gewinnt!') : null;
       if (tab === 'tabelle') body.replaceChildren(top || '', ...tuStandings(T, true));
-      else if (tab === 'naechste') { const rows = tuPlan(T, { next: Math.max(2, T.orte.length * 2), big: true, edit: true, live: true, onchange: draw }); body.replaceChildren(top || '', rows.length ? h('div', { class: 'tu-plan' }, rows) : h('p', { class: 'tu-big-hint' }, 'Alle Spiele sind gespielt.')); }
-      else body.replaceChildren(h('div', { class: 'tu-plan' }, tuPlan(T, { big: true, edit: true, live: true, onchange: draw })));
+      else if (tab === 'naechste') { const rows = tuPlan(T, { next: 2, big: true, edit: true, live: true, onchange: draw }); body.replaceChildren(top || '', rows.length ? h('div', { class: 'tu-plan' }, rows) : h('p', { class: 'tu-big-hint' }, 'Alle Spiele sind gespielt.')); }
+      else { body.replaceChildren(tuProgress(T), h('div', { class: 'tu-plan' }, tuPlan(T, { big: true, edit: true, live: true, onchange: draw }))); }
     };
     root.append(h('div', { class: 'tu-board' }, head, body));
     bus.on('turniere', () => { if (!root.contains(document.activeElement)) draw(); });
@@ -7370,18 +7626,18 @@ registerTool({
   onShow() { if (this.draw) this.draw(); },
 });
 
-/* ---------- Unterricht: Teams und Sitzplan groß zeigen (ohne Stärken) ---------- */
+/* ---------- Unterricht: Teams und Sitzplan groß zeigen. Hier erscheinen nur Namen und Farben. ---------- */
 registerTool({
   id: 'teams', name: 'Teams und Sitzplan', short: 'Teams', icon: 'team', group: 'fuehrung',
   create(root) {
     const body = h('div', { class: 'tm-body' });
-    let kind = Store.get('tm.kind', 'sp'), n = Store.get('tm.n', 4);
+    let n = Store.get('tm.n', 4);
     const draw = () => {
       const sitz = Store.get('sitz.show', null), c = curClass();
       const head = h('div', { class: 'row between wrap tm-head' },
         seg([['teams', 'Teams'], ['sitz', 'Sitzplan']], sitz ? 'sitz' : 'teams', (v) => { Store.set('sitz.show', v === 'sitz' ? (c ? c.id : null) : null); draw(); }),
-        !sitz ? h('div', { class: 'row wrap' }, seg([['sp', 'Sport'], ['al', 'Unterricht']], kind, (v) => { kind = v; Store.set('tm.kind', v); }), stepper(n, 2, 12, (v) => { n = v; Store.set('tm.n', v); }, (v) => v + ' Teams'),
-          h('button', { type: 'button', class: 'btn primary', onclick: () => { const ppl = presentPeople(c, kind); if (ppl.length < 2) return toast('Bitte oben eine Klasse mit Namen wählen.'); teamsPublish(c, makeTeams(ppl, n, { balance: Vault.open() }), kind); draw(); } }, icon('shuffle', 20), 'Faire Teams bilden')) : null);
+        !sitz ? h('div', { class: 'row wrap' }, stepper(n, 2, 12, (v) => { n = v; Store.set('tm.n', v); }, (v) => v + ' Teams'),
+          h('button', { type: 'button', class: 'btn primary', onclick: () => { const pf = teamPrefs(), ppl = presentPeople(c, pf.kind); if (ppl.length < 2) return toast('Bitte oben eine Klasse mit Namen wählen.'); teamsPublish(c, makeTeams(ppl, n, { balance: pf.balance && Vault.open() }), pf.kind); draw(); } }, icon('shuffle', 20), 'Teams bilden')) : null);
       if (sitz) {
         const cl = S.classes.find((x) => x.id === sitz) || c, m = cl && mpData(cl.id);
         if (!cl || !m || !Object.keys(m.sitz.pos).length) { body.replaceChildren(head, emptyState('seat', 'Noch kein Sitzplan', 'Den Sitzplan legst du in der Mappe unter »Sitzplan« an.')); return; }
@@ -7392,7 +7648,7 @@ registerTool({
         requestAnimationFrame(fit); new ResizeObserver(fit).observe(wrap); return;
       }
       const last = Store.get('teams.last', null);
-      if (!last || !last.teams.length) { body.replaceChildren(head, emptyState('team', 'Noch keine Teams', 'Hier oben faire Teams bilden oder in der Mappe unter »Teams« einteilen und an die Tafel schicken.')); return; }
+      if (!last || !last.teams.length) { body.replaceChildren(head, emptyState('team', 'Noch keine Teams', 'Hier oben Teams bilden oder in der Mappe unter »Teams« einteilen und an die Tafel schicken.')); return; }
       body.replaceChildren(head, h('div', { class: 'tm-grid', style: `--n:${last.teams.length}` }, last.teams.map((t) => h('div', { class: 'tm-team', style: `--c:${bandHex(t.color)};--ink:${bandInk(t.color)}` }, h('h2', t.name), h('ul', t.members.map((x) => h('li', x)))))));
     };
     root.append(body);
