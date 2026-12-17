@@ -1176,6 +1176,60 @@ body.m-mappe.mp-light.pal-pfirsich{--bg:#FAF4EE;--surface:#FFFFFF;--soft:#F3E8DE
   body.printing.print-rot #printSheet .hb-sheet{position:absolute;left:0;top:0;transform-origin:0 0;transform:rotate(90deg) translateY(-210mm)}
   .hb-sheet,.hb-bars i,.hb-box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ---------- v15: Kopfleiste über die ganze Breite, Werkzeuge waagerecht darunter ---------- */
+#app{flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);background:var(--surface)}
+body.m-mappe #app{background:var(--mp-bg)}
+#main{flex:1;min-height:0;border-radius:0;overflow:hidden}
+#top{flex:none;height:58px;gap:12px;padding:0 14px 0 16px;border-bottom:0}
+#top .seg.mode-sw{padding:3px;border-radius:13px}
+#top .seg.mode-sw button{min-height:40px;min-width:112px;font-size:16px;border-radius:10px;color:var(--ink2)}
+body:not(.m-mappe) #top .seg.mode-sw button.on{background:var(--brand);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16)}
+body:not(.m-mappe) #toolTitle{display:none}
+body:not(.m-mappe) #top{background:var(--surface)}
+
+/* Werkzeugleiste: kleiner, heller, deutlich als Unterpunkt des Unterrichts erkennbar */
+#rail{width:auto;height:52px;flex:none;flex-direction:row;align-items:center;gap:2px;padding:0 14px 0 16px;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+.rail-tools{display:flex;align-items:center;gap:2px;min-width:0;overflow:hidden;flex:0 1 auto}
+.rail-btn{flex:none;flex-direction:row;gap:7px;height:38px;padding:0 12px;border-radius:10px;font-size:14.5px;font-weight:600;letter-spacing:0;line-height:1;color:var(--ink2);white-space:nowrap}
+.rail-btn:hover{background:var(--soft);color:var(--ink)}
+.rail-btn.on{background:var(--surface);color:var(--brand-d);box-shadow:inset 0 0 0 1.5px var(--brand),0 1px 3px rgba(0,0,0,.08)}
+:root[data-theme="dark"] .rail-btn.on{background:var(--brand-soft)}
+.rail-btn.on2{background:var(--soft);color:var(--ink)}
+.rail-btn.on2::after{right:4px;top:4px}
+.rail-btn .ic{flex:none}
+.rail-more-btn{margin-left:2px}
+.rail-more-btn.open{background:var(--soft);color:var(--ink)}
+.rail-more-btn.open .ic{transform:none}
+.rail-more-btn.has::after{display:none}
+.rail-caret{font-size:11px;opacity:.7;margin-left:-2px}
+.rail-fill{flex:1;min-width:8px;min-height:0}
+.rail-einst span{display:none}
+.rail-einst{padding:0 10px}
+.rail-sep{display:none}
+
+/* Menü »Mehr« klappt unter dem Knopf auf */
+.rail-more{position:fixed;z-index:60;display:flex;flex-direction:column;gap:2px;width:240px;max-height:min(70vh,560px);overflow-y:auto;padding:6px;margin:0;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.18)}
+.rail-more[hidden]{display:none}
+.rail-more .rail-btn{width:100%;justify-content:flex-start;height:42px;font-size:15px;color:var(--ink)}
+.rail-more .rail-btn.on{box-shadow:none;background:var(--brand-soft);color:var(--brand-d)}
+.rail-pop-sep{height:1px;margin:4px 8px;background:var(--line)}
+
+@media (max-width:700px){#rail{width:auto;padding:0 8px}#top{padding-left:10px;gap:8px}#top .seg.mode-sw button{min-width:88px}}
+
+/* Unten kein zusätzlicher Rand mehr: nur der Abstand zum Home-Balken bleibt */
+.mp-foot{margin:8px 8px max(8px,calc(env(safe-area-inset-bottom) - 8px))}
+.mp-scroll{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+
+/* Mappe: Knopf ⋯ für Teams und Turniere */
+.mp-tab-more{display:inline-flex;align-items:center;gap:6px;padding:8px 14px}
+.mp-tab-more .ic{flex:none}
+.mp-pop-item.on{color:var(--mp-blue);font-weight:700}
+body.m-mappe #top{border-bottom:0;box-shadow:inset 0 -1px 0 var(--mp-card)}
+body.m-mappe #top .seg.mode-sw button.on{background:var(--mp-tabon);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mp-tab-more{position:sticky;right:0;background:var(--mp-card);box-shadow:-10px 0 10px -4px var(--mp-card)}
+.mp-tab-more.on{background:var(--mp-tabon)}
+@media (max-width:1000px){.mp-tab{padding:8px 11px;font-size:.96rem}}
 </style>
 </head>
 <body>
@@ -7213,7 +7267,9 @@ const Mappe = {
       main.replaceChildren(h('div', { class: 'mp-head' }, h('button', { type: 'button', class: 'mp-round', title: 'Zurück zur Klasse', 'aria-label': 'Zurück', onclick: () => { this.extra = null; this.draw(); } }, icon('back', 22)), h('h2', { class: 'mp-head-t' }, MP_TOOLS[this.extra] || '')), box);
       this.embed(box, this.extra); return;
     }
-    const tabs = h('div', { class: 'mp-tabs', role: 'tablist' }, MP_TABS.map(([v, l]) => h('button', { type: 'button', class: 'mp-tab' + (this.tab === v ? ' on' : ''), onclick: () => { this.open(v); } }, l)));
+    const tMore = MP_TABS.filter(([v]) => MP_MORE.includes(v)), tCur = tMore.find(([v]) => v === this.tab);
+    const tabs = h('div', { class: 'mp-tabs', role: 'tablist' }, MP_TABS.filter(([v]) => !MP_MORE.includes(v)).map(([v, l]) => h('button', { type: 'button', class: 'mp-tab' + (this.tab === v ? ' on' : ''), onclick: () => { this.open(v); } }, l)),
+      h('button', { type: 'button', class: 'mp-tab mp-tab-more' + (tCur ? ' on' : ''), title: 'Mehr: Teams und Turniere', 'aria-label': 'Mehr: Teams und Turniere', onclick: (e) => this.tabMenu(e.currentTarget, tMore) }, tCur ? h('span', tCur[1]) : null, icon('more', 20)));
     const body = h('div', { class: 'mp-body' });
     main.replaceChildren(h('div', { class: 'mp-head' }, tabs), body);
     if (MP_EMBED[this.tab]) { body.classList.add('mp-embed'); this.embed(body, MP_EMBED[this.tab]); return; }
@@ -8685,6 +8741,107 @@ async function mpAddClass() {
   else if (r === 'file') await csvImport(target, fin);
   else if (r === 'paste') { const rows = parseCSV(ta.value); if (!rows.length) return toast('Es wurde kein Text eingefügt.'); await csvImport(target, fin, { name: 'eingefügte Liste', rows }); }
 }
+
+/* ---------- v15: Kopfleiste oben über die ganze Breite, Werkzeuge als waagerechte Leiste darunter ---------- */
+(() => {
+  const app = $('#app'), top = $('#top'), rail = $('#rail');
+  if (app && top && rail) { app.prepend(top); top.after(rail); }
+})();
+
+Shell.buildRail = function () {
+  const rail = $('#rail'), cfg = this.railCfg();
+  const btn = (id, cls) => {
+    const t = toolById[id];
+    return h('button', { class: 'rail-btn' + (cls ? ' ' + cls : ''), 'data-tool': t.id, type: 'button', title: t.name, onclick: () => { this.closeMore(); this.show(t.id); } }, icon(t.icon, 19), h('span', t.short || t.name));
+  };
+  this.cfgMain = cfg.main; this.cfgMore = cfg.more;
+  this.moreIds = cfg.more.slice();
+  this.mainBtns = cfg.main.map((id) => btn(id));
+  if (this.moreBox) this.moreBox.remove();
+  this.moreBox = h('div', { class: 'pop rail-more', id: 'railMore', hidden: true });
+  this.moreBtn = h('button', { class: 'rail-btn rail-more-btn', type: 'button', title: 'Weitere Werkzeuge', 'aria-controls': 'railMore', 'aria-expanded': 'false', onclick: () => this.setMore(this.moreBox.hidden) }, icon('more', 19), h('span', 'Mehr'));
+  this.railTools = h('div', { class: 'rail-tools' }, this.mainBtns);
+  this.einstBtn = btn('einst', 'rail-einst');
+  rail.replaceChildren(this.railTools, this.moreBtn, h('div', { class: 'rail-fill' }), this.einstBtn);
+  document.body.append(this.moreBox);
+  this.btnFn = btn;
+  this.fitRail();
+  if (!this.railRO && window.ResizeObserver) { this.railRO = new ResizeObserver(() => this.fitRail()); this.railRO.observe(rail); }
+  if (this.panes.length && this.panes[0].tool) this.refresh();
+};
+
+/* Was nicht in die Leiste passt, wandert ins Menü »Mehr« */
+Shell.fitRail = function () {
+  const rail = $('#rail'); if (!rail || !this.mainBtns) return;
+  const W = rail.clientWidth; if (!W) return;
+  this.mainBtns.forEach((b) => { b.hidden = false; });
+  const cs = getComputedStyle(rail), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  const reserve = 128 + this.einstBtn.offsetWidth + 12;
+  const avail = W - pad - reserve;
+  let used = 0; const over = [];
+  this.mainBtns.forEach((b, i) => {
+    used += b.offsetWidth + 2;
+    if (used > avail) { b.hidden = true; over.push(this.cfgMain[i]); }
+  });
+  this.overIds = over;
+  this.moreIds = over.concat(this.cfgMore);
+  const items = [];
+  over.forEach((id) => items.push(this.btnFn(id, 'rail-pop-btn')));
+  if (over.length && this.cfgMore.length) items.push(h('div', { class: 'rail-pop-sep' }));
+  this.cfgMore.forEach((id) => items.push(this.btnFn(id, 'rail-pop-btn')));
+  this.moreBox.replaceChildren(...items);
+  this.moreBtn.hidden = !items.length;
+  if (this.panes.length && this.panes[0].tool) this.refresh();
+};
+
+Shell.closeMore = function () { if (this.moreBox && !this.moreBox.hidden) this.setMore(false); };
+Shell.setMore = function (open) {
+  this.moreBox.hidden = !open;
+  if (open) {
+    const r = this.moreBtn.getBoundingClientRect();
+    this.moreBox.style.top = Math.round(r.bottom + 6) + 'px';
+    const left = Math.min(Math.round(r.left), window.innerWidth - 250);
+    this.moreBox.style.left = Math.max(8, left) + 'px';
+    if (!this._moreOut) {
+      this._moreOut = (e) => { if (!this.moreBox.hidden && !this.moreBox.contains(e.target) && !this.moreBtn.contains(e.target)) this.setMore(false); };
+      document.addEventListener('pointerdown', this._moreOut, true);
+    }
+  }
+  this.refresh();
+};
+
+/* Steht das aktive Werkzeug im Menü »Mehr«, zeigt der Knopf seinen Namen */
+(() => {
+  const orig = Shell.refresh;
+  Shell.refresh = function () {
+    orig.call(this);
+    if (!this.moreBtn) return;
+    const a = this.panes[this.active] && this.panes[this.active].tool;
+    const inMore = a && this.moreIds.includes(a.id) ? a : null;
+    this.moreBtn.classList.toggle('has', false);
+    this.moreBtn.classList.toggle('on', !!inMore);
+    const lab = this.moreBtn.querySelector('span');
+    if (lab) lab.textContent = inMore ? (inMore.short || inMore.name) : 'Mehr';
+    const ic = this.moreBtn.querySelector('.ic');
+    if (ic) ic.replaceWith(icon(inMore ? inMore.icon : 'more', 19));
+    this.moreBtn.append(this.moreBtn.querySelector('.rail-caret') || h('span', { class: 'rail-caret', 'aria-hidden': 'true' }, '▾'));
+  };
+})();
+
+/* Beim Wechsel in den Unterricht die Leiste neu einpassen (in der Mappe ist sie ausgeblendet) */
+bus.on('theme', () => requestAnimationFrame(() => Shell.fitRail && Shell.fitRail()));
+
+/* Mappe: Teams und Turniere wandern ins Menü ⋯ */
+const MP_MORE = ['teams', 'turniere'];
+Mappe.tabMenu = function (anchor, list) {
+  const pop = h('div', { class: 'pop mp-pop' }, list.map(([v, l]) => h('button', { type: 'button', class: 'mp-pop-item' + (this.tab === v ? ' on' : ''), onclick: () => { close(); this.open(v); } }, icon(v === 'teams' ? 'team' : 'trophy', 20), l)));
+  const close = () => { pop.remove(); document.removeEventListener('pointerdown', out, true); };
+  const out = (e) => { if (!pop.contains(e.target) && !anchor.contains(e.target)) close(); };
+  document.body.append(pop);
+  const r = anchor.getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(r.right - pop.offsetWidth, window.innerWidth - pop.offsetWidth - 8)) + 'px'; pop.style.top = r.bottom + 8 + 'px';
+  setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
+};
 
 /* ---------- Start ---------- */
 (function init() {
