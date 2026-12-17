@@ -632,6 +632,259 @@ td.bad,td.good{font-weight:800}
 @media (max-width:700px){#rail{width:62px}#toolTitle{display:none}#top{padding-left:10px;gap:8px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+
+/* ---------- Umschalter Mappe / Unterricht ---------- */
+.seg.mode-sw{flex:none}
+.seg.mode-sw button{font-weight:700;min-width:96px}
+/* ---------- Mappe: dunkel, ruhig, wie eine Klassenmappe ---------- */
+body.m-mappe{--bg:#000;--surface:#1C1C1E;--soft:#2C2C2E;--line:#38383A;--ink:#F5F5F7;--ink2:#8E8E93;--brand:#3A78D8;--brand-h:#4C8AEA;--brand-d:#9CC3FF;--brand-soft:#1B2C45;--rail:#000;--float:#2C2C2E;--sun-soft:#3C3416;--bad-soft:#47201E;--mp-blue:#7DAEF5;--shadow:none}
+body.m-mappe #rail,body.m-mappe #classSel,body.m-mappe #btnSplit,body.m-mappe #lessonChip,body.m-mappe #toolTitle{display:none}
+body.m-mappe #main{border-radius:0}
+body.m-mappe #top{background:#000;border-bottom:1px solid #1C1C1E}
+body.m-mappe #top .seg.mode-sw{background:#1C1C1E}
+body.m-mappe .pane{padding:0}
+.tool-mappe{height:100%}
+.mp{display:flex;height:100%;min-height:0;background:#000;color:var(--ink)}
+.mp-side{flex:none;width:300px;background:#1C1C1E;display:flex;flex-direction:column;min-height:0;border-right:1px solid #000}
+.mp-side-top{display:flex;align-items:center;gap:12px;padding:12px 14px 6px}
+.mp-side-title{font-weight:700;font-size:1.05rem}
+.mp-round{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:#2C2C2E;color:var(--ink);display:grid;place-items:center}
+.mp-round:hover{background:#3A3A3C}
+.mp-sec{padding:10px 18px 4px;color:var(--ink2);font-size:1.05rem}
+.mp-classes{flex:1;overflow-y:auto;padding:0 8px 8px}
+.mp-cls{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;text-align:left;padding:10px 10px;border-radius:12px;color:var(--ink)}
+.mp-cls+.mp-cls{border-top:1px solid #2C2C2E;border-radius:0 0 12px 12px}
+.mp-cls.on{background:#26364E;border-radius:12px;border-top-color:transparent}
+.mp-cls.on+.mp-cls{border-top-color:transparent}
+.mp-cls-t{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.mp-cls-t b{font-size:1.1rem}
+.mp-blue{color:var(--mp-blue);font-size:.9rem}
+.mp-dim{color:var(--ink2);font-size:.9rem}
+.mp-dim.now{color:#5FD37D;font-weight:700}
+.mp-folder{flex:none;width:40px;height:30px;border-radius:5px;background:var(--c);position:relative;margin-top:4px}
+.mp-folder::before{content:"";position:absolute;left:0;top:-5px;width:17px;height:8px;border-radius:4px 4px 0 0;background:var(--c)}
+.mp-folder::after{content:"";position:absolute;left:0;right:0;top:5px;height:2px;background:rgba(0,0,0,.18)}
+.mp-foot{display:flex;justify-content:space-around;gap:4px;padding:8px;margin:8px;border-radius:999px;background:#2C2C2E}
+.mp-foot-btn{border:0;background:none;color:var(--ink);width:44px;height:40px;border-radius:999px;display:grid;place-items:center}
+.mp-foot-btn:hover,.mp-foot-btn.on{background:#3A3A3C}
+.mp-main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.mp-head{flex:none;display:flex;align-items:center;gap:12px;padding:10px 16px;justify-content:center;position:relative}
+.mp-head-t{font-size:1.2rem}
+.mp-head .mp-round{position:absolute;left:16px}
+.mp-head:has(.mp-round){justify-content:center}
+.mp-tabs{display:flex;gap:2px;padding:4px;border-radius:999px;background:#1C1C1E;border:1px solid #2C2C2E;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.mp-tabs::-webkit-scrollbar{display:none}
+.mp-tab{border:0;background:none;color:var(--ink);padding:8px 16px;border-radius:999px;font-size:1.02rem;white-space:nowrap}
+.mp-tab.on{background:#000;color:var(--mp-blue);font-weight:700}
+.mp-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.mp-embed{flex:1;min-height:0;overflow:auto;padding:0 16px 16px}
+.mp-embed>.tool{height:auto;min-height:100%}
+.mp-scroll{flex:1;min-height:0;overflow-y:auto;padding:4px 22px 28px;display:flex;flex-direction:column;gap:18px}
+.mp-col{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:4px 22px 16px}
+.mp-col>.mp-scroll{padding:0 0 20px}
+.mp-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+.mp-empty h2{font-size:1.6rem}
+.mp-book{width:150px;height:150px;border-radius:26px;background:linear-gradient(#2B4D80,#0C2E6B);display:grid;place-items:center;color:#C9D3E3}
+.mp-title{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mp-title h1{font-size:2.3rem;line-height:1.1;display:flex;align-items:center;gap:12px}
+.mp-cdot{width:22px;height:22px;border-radius:50%;border:2px solid #000;outline:2px solid #3A3A3C;background:var(--c)}
+.mp-colors{display:flex;flex-wrap:wrap;gap:12px}
+.mp-cpick{width:46px;height:46px;border-radius:12px;border:0;background:var(--c)}
+.mp-group{display:flex;flex-direction:column;gap:8px}
+.mp-gt{color:var(--ink);font-size:1.15rem;padding:0 10px}
+.mp-list{background:#1C1C1E;border-radius:16px;overflow:hidden}
+.mp-row{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:10px 16px;min-height:60px}
+.mp-row+.mp-row{border-top:1px solid #2C2C2E}
+button.mp-row:hover{background:#242426}
+.mp-ric{flex:none;width:30px;display:grid;place-items:center;color:var(--ink);font-weight:700}
+.mp-rt{display:flex;flex-direction:column;flex:1;min-width:0}
+.mp-rt b{font-weight:600;font-size:1.05rem}
+.mp-chev{color:#5A5A5E;flex:none}
+.mp-note{padding:0 4px}
+.mp-wide{grid-column:1/-1}
+.mp-ava{flex:none;width:var(--s,46px);height:var(--s,46px);border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:600;font-size:calc(var(--s,46px)*.4);letter-spacing:.02em}
+.mp-srow{display:flex;align-items:center;gap:18px;padding:8px 16px;flex-wrap:wrap}
+.mp-srow+.mp-srow{border-top:1px solid #2C2C2E}
+.mp-sname{display:flex;align-items:center;gap:14px;border:0;background:none;color:var(--ink);text-align:left;flex:1;min-width:220px;padding:4px 0}
+.mp-sname>span:last-child{display:flex;flex-direction:column}
+.mp-sname b{font-size:1.1rem;font-weight:600}
+.mp-st{display:flex;align-items:center;gap:8px}
+.mp-stl{color:var(--ink2);font-size:.9rem;width:70px;text-align:right}
+.mp-dots{display:flex;gap:4px}
+.mp-dot{width:26px;height:26px;border-radius:50%;border:2px solid #48484A;background:none;padding:0}
+.mp-dot.on{background:var(--mp-blue);border-color:var(--mp-blue)}
+.mp-pop{position:fixed;z-index:60;display:flex;flex-direction:column;min-width:290px;padding:6px;border-radius:16px;background:#2C2C2E;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.mp-pop-item{display:flex;align-items:center;gap:12px;border:0;background:none;color:#F5F5F7;padding:12px 12px;border-radius:10px;text-align:left;font-size:1.02rem}
+.mp-pop-item:hover{background:#3A3A3C}
+/* Teams in der Mappe */
+.mp-tctl{background:#1C1C1E;border-radius:16px;padding:14px 16px;gap:12px}
+.mp-teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.mp-team{border-radius:16px;background:#1C1C1E;border-top:8px solid var(--c);padding:10px 12px;cursor:pointer}
+.mp-team-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:2px 4px 6px}
+.mp-team-h b{font-size:1.1rem}
+.mp-team-h span{color:var(--ink2);font-size:.85rem}
+.mp-team ul{list-style:none;margin:0;padding:0}
+.mp-team li{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:9px}
+.mp-team li:hover{background:#2C2C2E}
+.mp-team li.pick{background:var(--c);color:var(--ink)}
+.mp-stv{color:var(--mp-blue);letter-spacing:-1px;font-size:.7rem}
+/* Sitzplan */
+.sp-wrap{flex:1;min-height:260px;position:relative;overflow:hidden;border-radius:16px;background:#1C1C1E}
+.sp-wrap.big{background:transparent}
+.sp-room{position:absolute;top:0;width:1000px;height:680px;transform-origin:0 0;background:#2A2A2D;border-radius:18px}
+.sp-room.show{background:#6F8B6E;box-shadow:inset 0 0 0 10px rgba(0,0,0,.08)}
+.tool-teams .sp-room.show{background:var(--surface);box-shadow:var(--shadow)}
+.sp-board{position:absolute;left:300px;top:14px;width:400px;height:30px;border-radius:8px;background:#0F3F35;color:#E7F3EE;display:grid;place-items:center;font-weight:700;letter-spacing:.1em;font-size:14px}
+.sp-card{position:absolute;width:92px;height:70px;border-radius:10px;background:#3A3A3C;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;touch-action:none;cursor:grab;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.sp-card b{width:100%;text-align:center;background:var(--c);color:#fff;font-size:22px;line-height:36px}
+.sp-card span{font-size:11.5px;line-height:1.15;text-align:center;padding:3px 4px;color:#EDEDF0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tool-teams .sp-card{cursor:default;background:#fff}
+.tool-teams .sp-card span{color:#12292B}
+.sp-card.drag{z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.6);cursor:grabbing}
+.sp-shelf{flex:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:86px;padding:10px;border-radius:16px;background:#1C1C1E;border:2px dashed #3A3A3C}
+.sp-shelf .sp-card{position:relative;left:auto!important;top:auto!important}
+.sp-tools{gap:8px}
+/* Turniere */
+.tu-nav{display:flex;justify-content:center}
+.tu-cards,.tu-tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.tu-card{display:flex;flex-direction:column;border-radius:16px;background:#1C1C1E;overflow:hidden;border:0;color:var(--ink)}
+.tu-card-main{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 14px 12px;border:0;background:none;color:var(--ink);text-align:center}
+.tu-card-main b{font-size:1.15rem}
+.tu-emoji{font-size:44px;line-height:1.1}
+.tu-mini-ch{font-weight:700}
+.tu-card-act{display:flex;justify-content:space-around;border-top:1px solid #2C2C2E;padding:4px}
+.tu-add{align-items:center;justify-content:center;gap:8px;min-height:180px;border:2px dashed #3A3A3C;background:none;color:var(--ink2)}
+.tu-tcard{display:flex;flex-direction:column;gap:10px;border-radius:16px;background:#1C1C1E;padding:14px;border-top:6px solid var(--c)}
+.tu-shield{width:34px;height:40px;background:var(--c);clip-path:polygon(50% 0,100% 14%,92% 66%,50% 100%,8% 66%,0 14%);flex:none;border:0}
+.tu-swatches{display:flex;flex-wrap:wrap;gap:6px}
+.tu-sw{width:28px;height:28px;border-radius:50%;border:2px solid #000;background:var(--c);outline:2px solid transparent}
+.tu-sw.on{outline-color:#fff}
+.tu-chip{display:inline-flex;align-items:center;gap:7px;padding:3px 12px 3px 4px;border-radius:999px;background:var(--c);color:var(--ink);font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tu-chip i{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.35);flex:none}
+.tu-chip.ghost{background:transparent;border:1.5px dashed var(--line);color:var(--ink2);font-weight:500;padding:3px 12px}
+.tu-chip.big{font-size:1.35rem;padding:6px 18px 6px 8px}
+.tu-chip.big i{width:24px;height:24px}
+.tu-dhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tu-dt{display:flex;flex-direction:column;margin-right:auto}
+.tu-dt b{font-size:1.3rem}
+.tu-form{display:flex;flex-direction:column;gap:16px;background:#1C1C1E;border-radius:16px;padding:16px 18px;max-width:900px}
+.tu-f{display:flex;flex-direction:column;gap:6px}
+.tu-f>span{font-weight:700}
+.tu-sports{display:flex;flex-wrap:wrap;gap:6px}
+.tu-sp{width:48px;height:48px;font-size:26px;border-radius:12px;border:2px solid transparent;background:#2C2C2E}
+.tu-sp.on{border-color:var(--mp-blue,var(--brand))}
+.tu-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tu-pick-b{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:2px solid transparent;background:var(--surface);color:var(--ink);text-align:left}
+.tu-pick-b b{flex:1}
+.tu-pick-b small{color:var(--ink2)}
+.tu-pick-b.on{border-color:var(--c)}
+.tu-plan{display:flex;flex-direction:column;gap:10px}
+.tu-slot{display:flex;flex-direction:column;border-radius:14px;background:var(--surface);overflow:hidden}
+.tu-m{display:grid;grid-template-columns:70px 130px minmax(0,1fr) 62px 10px 62px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 14px}
+.tu-m+.tu-m{border-top:1px solid var(--line)}
+.tu-side{display:flex;min-width:0}
+.tu-side.a{justify-content:flex-end}
+.tu-mt{display:flex;flex-direction:column;font-weight:700;font-variant-numeric:tabular-nums}
+.tu-mt small{font-weight:400;color:var(--ink2)}
+.tu-mlabel{color:var(--ink2);font-size:.9rem}
+.tu-num{width:62px;text-align:center;font-weight:700;font-size:1.1rem;padding:6px 4px}
+.tu-sc{text-align:center;font-size:1.2rem}
+.tu-tie{display:flex;align-items:center;gap:6px;color:var(--ink2);font-size:.9rem;grid-column:1/-1;justify-content:center}
+.tu-m.big{grid-template-columns:90px 160px minmax(0,1fr) 80px 14px 80px minmax(0,1fr) auto auto;padding:14px 18px;font-size:1.2rem}
+.tu-m.big .tu-num{width:80px;font-size:1.6rem}
+.tu-tw{overflow-x:auto;border-radius:14px;background:var(--surface)}
+.tu-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tu-table th{text-align:left;color:var(--ink2);font-weight:600;font-size:.85rem;padding:10px 10px}
+.tu-table td{padding:8px 10px;border-top:1px solid var(--line)}
+.tu-table.big{font-size:1.4rem}
+.tu-table.big td{padding:12px 14px}
+.tu-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+.tu-gbox{display:flex;flex-direction:column;gap:8px}
+.tu-bracket{display:flex;gap:18px;overflow-x:auto;padding:8px 2px}
+.tu-bcol{display:flex;flex-direction:column;justify-content:space-around;gap:14px;min-width:220px}
+.tu-bcol h3{text-align:center}
+.tu-bm{border-radius:12px;background:var(--surface);overflow:hidden;box-shadow:var(--shadow)}
+.tu-bl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px}
+.tu-bl+.tu-bl{border-top:1px solid var(--line)}
+.tu-bl.win b{color:var(--ok)}
+.tu-bl:not(.win){opacity:.85}
+.tu-bracket.big .tu-bcol{min-width:300px}
+.tu-stats{display:flex;flex-direction:column;gap:14px}
+.tu-champ{display:flex;align-items:center;gap:16px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#5A4512,#2A2310);font-size:2.4rem}
+.tu-champ>div{display:flex;flex-direction:column;gap:6px;font-size:1rem}
+.tu-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tu-kpis>div{display:flex;flex-direction:column;padding:14px;border-radius:14px;background:var(--surface)}
+.tu-kpis b{font-size:1.8rem}
+.tu-kpis span{color:var(--ink2)}
+.tu-bests{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.tu-stat{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:14px;border-radius:14px;background:var(--surface)}
+.tu-live{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center}
+.tu-lside{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;border-radius:18px;background:var(--c);color:var(--ink)}
+.tu-lname{font-size:1.5rem;font-weight:800}
+.tu-lbtn{border:0;background:rgba(255,255,255,.18);color:inherit;border-radius:18px;width:100%;padding:6px 0}
+.tu-lsc{font-size:7rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.tu-lmid{display:flex;flex-direction:column;align-items:center;gap:12px}
+.tu-lclock{font-size:3rem;font-weight:800;font-variant-numeric:tabular-nums}
+.tu-board{display:flex;flex-direction:column;gap:14px;padding:16px;height:100%;overflow:auto}
+.tu-board-head select{max-width:360px;font-weight:700;font-size:1.1rem}
+.tu-board-body{display:flex;flex-direction:column;gap:16px}
+.tu-board-champ{display:flex;align-items:center;justify-content:center;gap:12px;font-size:2rem;font-weight:800;padding:12px;border-radius:18px;background:var(--sun-soft)}
+.tu-big-hint{font-size:1.4rem;text-align:center;color:var(--ink2);padding:30px}
+/* Teams im Unterricht */
+.tool-teams{height:100%}
+.tm-body{display:flex;flex-direction:column;gap:14px;padding:16px;height:100%;min-height:0}
+.tm-grid{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;align-content:start;overflow:auto}
+.tm-team{border-radius:22px;background:var(--surface);overflow:hidden;box-shadow:var(--shadow)}
+.tm-team h2{background:var(--c);color:var(--ink);padding:14px 18px;font-size:1.6rem}
+.tm-team ul{list-style:none;margin:0;padding:10px 18px 16px;font-size:1.45rem;line-height:1.55}
+.tool-teams .tm-team h2{color:var(--ink)}
+/* Leise-Szene */
+.tool-szene{height:100%}
+.sz{position:relative;height:100%;overflow:hidden;border-radius:0;background:#000}
+.sz-stage{position:absolute;inset:0;background:linear-gradient(var(--sky1),var(--sky2) 45%,var(--sky3) 62%);overflow:hidden}
+.sz-sun{position:absolute;right:13%;top:12%;width:11vmin;height:11vmin;border-radius:50%;background:#FFE27A;box-shadow:0 0 60px 20px rgba(255,226,122,.45)}
+.sz-sun.moon{background:#FFF6D6;box-shadow:0 0 50px 12px rgba(255,246,214,.35)}
+.sz-land{position:absolute;inset:0;width:100%;height:100%}
+.sz-decor span{position:absolute;transform:translateX(-50%);line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18));pointer-events:none}
+.sz-parts{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sz-animals{position:absolute;inset:0}
+.sz-a{position:absolute;transform:translate(-50%,-50%);line-height:1;transition:left 3.4s cubic-bezier(.3,.6,.3,1),top 3.4s ease;filter:drop-shadow(0 6px 5px rgba(0,0,0,.25))}
+.sz-a i{display:inline-block;font-style:normal;animation:szIdle 3.2s ease-in-out infinite}
+.sz-a.flip i{transform:scaleX(-1)}
+.sz-a.walk i{animation:szWalk .42s ease-in-out infinite}
+.sz-a.flip.walk i{animation-name:szWalkF}
+.sz-a.fly i{animation:szFly 2.4s ease-in-out infinite}
+.sz-a.nervous i{animation:szShake .25s linear infinite}
+.sz-a.flee{transition:left .9s cubic-bezier(.5,0,.9,.4),top .9s ease-in}
+.sz-a.flee i{animation:szWalk .18s linear infinite}
+.sz-a.flee.flip i{animation-name:szWalkF}
+@keyframes szIdle{0%,100%{translate:0 0}50%{translate:0 -4%}}
+@keyframes szWalk{0%,100%{translate:0 0;rotate:-4deg}50%{translate:0 -10%;rotate:4deg}}
+@keyframes szWalkF{0%,100%{translate:0 0;rotate:4deg;transform:scaleX(-1)}50%{translate:0 -10%;rotate:-4deg;transform:scaleX(-1)}}
+@keyframes szFly{0%,100%{translate:0 0}50%{translate:0 -18%}}
+@keyframes szShake{0%,100%{translate:-3% 0}50%{translate:3% 0}}
+.sz-hud{position:absolute;left:50%;top:16px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 26px;border-radius:22px;background:rgba(255,255,255,.82);color:#14262A;box-shadow:0 8px 30px rgba(0,0,0,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:min(90%,760px);text-align:center}
+.sz-hud[data-s="y"]{background:rgba(255,236,170,.92)}
+.sz-hud[data-s="r"]{background:rgba(255,196,190,.95)}
+.sz-msg{font-size:clamp(1.1rem,2.6vmin,2rem);font-weight:800}
+.sz-goal{display:flex;align-items:center;gap:12px;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.sz-bar{width:200px;height:12px;border-radius:999px;background:rgba(0,0,0,.12);overflow:hidden}
+.sz-bar i{display:block;height:100%;width:0;background:#2E9E5B;border-radius:999px;transition:width .6s}
+.sz-foot{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;opacity:.5;transition:opacity .3s}
+.sz-foot:hover,.sz-foot:focus-within{opacity:1}
+.sz-btn{display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.85);color:#14262A;font-weight:700}
+.sz-btn.on{background:#2E9E5B;color:#fff}
+.sz-lvl{flex:1;min-width:80px;max-width:260px;height:10px;border-radius:999px;background:rgba(255,255,255,.5);overflow:hidden}
+.sz-lvl i{display:block;height:100%;width:0;background:#fff}
+.sz-manual{display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(255,255,255,.6)}
+.sz-st{border:0;border-radius:999px;padding:6px 12px;font-weight:700;color:#fff}
+.sz-g{background:#2E9E5B}.sz-y{background:#E0A10C}.sz-r{background:#D8433B}
+.sz-win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 44px;border-radius:28px;background:rgba(255,255,255,.92);color:#14262A;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:szPop .5s cubic-bezier(.2,1.6,.4,1);transition:opacity .8s}
+.sz-win b{font-size:clamp(2rem,6vmin,4rem)}
+.sz-win.out{opacity:0}
+@keyframes szPop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+@media (max-width:900px){.mp-side{width:240px}.tu-m{grid-template-columns:60px minmax(0,1fr) 54px 8px 54px minmax(0,1fr);}.tu-m .tu-mlabel{display:none}}
+.tu-lside .btn{color:#14262A;background:rgba(255,255,255,.9);border-color:transparent}
 </style>
 </head>
 <body>
@@ -3400,9 +3653,14 @@ const Shell = {
     bus.on('class', () => this.fillClasses());
     this.fillClasses();
     $('#lessonChip').onclick = () => this.show('heute');
-    const last = Store.get('lastTools', ['heute', null]);
-    this.show(toolById[last[0]] ? last[0] : 'heute', 0);
-    if (Store.get('split', false)) this.toggleSplit(true, last[1]);
+    Mode.init();
+    if (Mode.cur === 'mappe') { Mode.busy = true; this.show('mappe', 0); Mode.busy = false; }
+    else {
+      const last = Store.get('lastTools', [Store.get('lastU', 'tafel'), null]);
+      let first = toolById[last[0]] && !Mode.MAPPE.includes(last[0]) ? last[0] : Store.get('lastU', 'tafel'); if (!toolById[first] || Mode.MAPPE.includes(first)) first = 'tafel';
+      this.show(first, 0);
+      if (Store.get('split', false)) this.toggleSplit(true, last[1] && !Mode.MAPPE.includes(last[1]) ? last[1] : null);
+    }
     this.tick(); setInterval(() => this.tick(), 1000);
     this.applyWake();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.applyWake(); });
@@ -3420,6 +3678,7 @@ const Shell = {
   },
   show(id, p = this.active) {
     const tool = toolById[id]; if (!tool) return;
+    if (Mode.route(id)) return;
     if (!this.split) p = 0;
     const pane = this.panes[p], other = this.panes[1 - p], prev = pane.tool;
     if (prev === tool) return;
@@ -3437,11 +3696,11 @@ const Shell = {
     this.refresh();
   },
   /* Leiste nach Einsatzhäufigkeit: das Wichtigste oben, Selteneres aufklappbar unter »Mehr«. Die Reihenfolge lässt sich anpassen. */
-  RAIL_DEFAULT: { main: ['heute', 'noten', 'timer', 'tafel', 'praes', 'auftrag', 'ampel', 'mindmap', 'rituale', 'aufgaben', 'klassen', 'archiv'], more: ['zufall', 'qr', 'vote', 'sport'] },
+  RAIL_DEFAULT: { main: ['tafel', 'timer', 'ampel', 'szene', 'praes', 'auftrag', 'mindmap', 'zufall', 'teams', 'rituale'], more: ['turnier', 'sport', 'qr', 'vote'] },
   railCfg() {
-    const st = Store.get('rail', null), d = this.RAIL_DEFAULT, ok = (a) => (Array.isArray(a) ? a.filter((id, i) => toolById[id] && id !== 'einst' && a.indexOf(id) === i) : []);
+    const st = Store.get('rail', null), d = this.RAIL_DEFAULT, ok = (a) => (Array.isArray(a) ? a.filter((id, i) => toolById[id] && id !== 'einst' && !Mode.MAPPE.includes(id) && a.indexOf(id) === i) : []);
     const cfg = st ? { main: ok(st.main), more: ok(st.more).filter((id) => !st.main.includes(id)) } : { main: ok(d.main), more: ok(d.more) };
-    Tools.forEach((t) => { if (t.id !== 'einst' && !cfg.main.includes(t.id) && !cfg.more.includes(t.id)) (d.more.includes(t.id) ? cfg.more : cfg.main).push(t.id); });
+    Tools.forEach((t) => { if (t.id !== 'einst' && !Mode.MAPPE.includes(t.id) && !cfg.main.includes(t.id) && !cfg.more.includes(t.id)) (d.more.includes(t.id) ? cfg.more : cfg.main).push(t.id); });
     return cfg;
   },
   buildRail() {
@@ -3455,7 +3714,7 @@ const Shell = {
   },
   setRail(order) { const i = order.indexOf('|'); Store.set('rail', { main: order.slice(0, i < 0 ? order.length : i), more: i < 0 ? [] : order.slice(i + 1) }); this.buildRail(); },
   applyTheme() {
-    const t = S.settings.theme || 'hell'; let dark = t === 'dunkel';
+    const t = S.settings.theme || 'hell'; let dark = t === 'dunkel' || (typeof Mode !== 'undefined' && Mode.cur === 'mappe');
     try { if (t === 'auto') dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { /* bleibt hell */ }
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'; bus.emit('theme');
   },
@@ -3464,6 +3723,7 @@ const Shell = {
   isActive(tool) { return this.panes[this.active].tool === tool; },
   isShown(tool) { return this.panes[0].tool === tool || (this.split && this.panes[1].tool === tool); },
   toggleSplit(on = !this.split, toolId) {
+    if (on && Mode.cur === 'mappe') return;
     this.split = on; Store.set('split', on);
     $('#paneB').hidden = !on; $('#divider').hidden = !on;
     $('#btnSplit').classList.toggle('on', on);
@@ -3492,6 +3752,8 @@ const Shell = {
     this.panes.forEach((p, i) => p.el.classList.toggle('active', this.split && i === this.active));
     $('#toolTitle').textContent = a ? a.name : '';
     Store.set('lastTools', [this.panes[0].tool && this.panes[0].tool.id, this.panes[1].tool && this.panes[1].tool.id]);
+    if (Mode.cur === 'unterricht' && this.panes[0].tool && !Mode.MAPPE.includes(this.panes[0].tool.id)) { Store.set('lastU', this.panes[0].tool.id); Store.set('lastU2', this.split && this.panes[1].tool ? this.panes[1].tool.id : null); }
+    if (Mode.cur === 'mappe') $('#toolTitle').textContent = 'Mappe';
   },
   tick() {
     const now = new Date();
@@ -3823,7 +4085,8 @@ registerTool({
       range('Rot ab', 'ampR', Ampel.rTh, (v) => { Ampel.rTh = v; Store.set('ampel.r', v); Ampel.draw(); }),
       toggle('Ton bei Rot', Ampel.sound, (v) => { Ampel.sound = v; Store.set('ampel.sound', v); if (v) Snd.ding(); }, 'ampSound'),
       h('div', { class: 'row between' }, h('span', 'Rot in dieser Stunde: ', count), h('button', { type: 'button', class: 'btn small', onclick: () => { Ampel.redCount = 0; Ampel.draw(); } }, 'Auf null')),
-      h('p', { class: 'hint' }, 'Ohne Mikrofon: Lampe antippen und die Ampel von Hand schalten.'));
+      h('p', { class: 'hint' }, 'Ohne Mikrofon: Lampe antippen und die Ampel von Hand schalten.'),
+      h('button', { type: 'button', class: 'btn', onclick: () => Shell.show('szene') }, icon('scene', 20), 'Als Tier-Szene zeigen'));
     const chart = h('canvas', { class: 'log-chart', role: 'img', 'aria-label': 'Verlauf der Lautstärke' }), logInfo = h('span', { class: 'hint' }), logChips = h('div', { class: 'chips' });
     const logPanel = h('section', { class: 'card ampel-log' }, h('div', { class: 'row between wrap' }, h('div', { class: 'row wrap' }, h('h2', 'Lärmverlauf'), logInfo), h('div', { class: 'row' },
       h('button', { type: 'button', class: 'btn small', onclick: () => { Ampel.log = []; Ampel.redCount = 0; Ampel.draw(); } }, icon('reset', 18), 'Neu beginnen'),
@@ -3971,16 +4234,17 @@ registerTool({
       gruppen() {
         let mode = Store.get('zufall.gmode', 'size'), val = Store.get('zufall.gval', 4);
         const grid = h('div', { class: 'zuf-groups' });
+        let fair = Store.get('zufall.fair', false);
         const roll = () => {
-          const names = shuffled(Z.pool()), g = clamp(mode === 'size' ? Math.ceil(names.length / val) : val, 1, names.length || 1);
-          const groups = Array.from({ length: g }, () => []);
-          names.forEach((n, i) => groups[i % g].push(n));
+          const ppl = presentPeople(curClass() && curClass().students.length ? curClass() : null, Store.get('tm.kind', 'al') === 'sp' ? 'sp' : 'al'), g = clamp(mode === 'size' ? Math.ceil(ppl.length / val) : val, 1, ppl.length || 1);
+          const groups = makeTeams(ppl, g, { balance: fair && Vault.open() }).map((t) => t.map((p) => p.name));
           grid.replaceChildren(...groups.map((gr, i) => h('div', { class: 'zuf-group', style: `--i:${i}` }, h('h3', (val === 2 && mode === 'size' ? 'Paar ' : 'Gruppe ') + (i + 1)), h('ul', gr.map((n) => h('li', n))))));
         };
         const st = stepper(val, 2, 12, (v) => { val = v; Store.set('zufall.gval', v); });
         body.replaceChildren(h('div', { class: 'row center' }, seg([['size', 'Gruppengröße'], ['count', 'Anzahl Gruppen']], mode, (v) => { mode = v; Store.set('zufall.gmode', v); }), st,
+          toggle('Fair verteilen', fair, (v) => { fair = v; Store.set('zufall.fair', v); }, 'zufFair'),
           h('button', { type: 'button', class: 'btn primary big', onclick: roll }, icon('shuffle', 24), 'Auslosen')), grid);
-        grid.append(h('p', { class: 'hint' }, 'Auslosen verteilt alle Anwesenden zufällig. Erneutes Tippen mischt neu.'));
+        grid.append(h('p', { class: 'hint' }, 'Auslosen verteilt alle Anwesenden zufällig. Mit »Fair verteilen« achtet die App auf die Stärken aus der Mappe, ohne sie zu zeigen.'));
       },
       wuerfel() {
         let n = Store.get('zufall.dice', 1);
@@ -5233,7 +5497,7 @@ registerTool({
 });
 
 /* ---------- Archiv, Sicherung, Einstellungen ---------- */
-const BACKUP_KEYS = ['auftrag', 'auftrag.tpl', 'vote', 'qr.hist', 'timer.dur', 'ampel.y', 'ampel.r', 'ampel.sens', 'org', 'rituale', 'gross', 'wolke', 'sport'];
+const BACKUP_KEYS = ['auftrag', 'auftrag.tpl', 'vote', 'qr.hist', 'timer.dur', 'ampel.y', 'ampel.r', 'ampel.sens', 'org', 'rituale', 'gross', 'wolke', 'sport', 'turniere', 'teams.last', 'szene.key', 'szene.goal', 'szene.tempo', 'mp.teams', 'tm.kind', 'tm.n'];
 async function makeBackup() {
   const extra = {}; BACKUP_KEYS.forEach((k) => { const v = Store.get(k, undefined); if (v !== undefined) extra[k] = v; });
   for (const id of ['mindmap', 'tafel']) { const t = toolById[id]; if (t && t.board) await t.board.saveNow(); }
@@ -5244,7 +5508,7 @@ async function applyBackup(b) {
   if (!b || b.app !== 'unterrichtsmanager') throw new Error('format');
   if (Array.isArray(b.classes)) {
     /* Klassen nach Namen zusammenführen, damit ein Stundenplan-Import keine Namenslisten überschreibt */
-    for (const c of b.classes) { const ex = S.classes.find((x) => x.id === c.id || x.name.toLowerCase() === String(c.name).toLowerCase()); if (!ex) S.classes.push({ id: c.id || uid(), name: c.name, students: c.students || [], dienste: c.dienste }); else { if ((c.students || []).length) ex.students = c.students; if (c.dienste) ex.dienste = c.dienste; } }
+    for (const c of b.classes) { const ex = S.classes.find((x) => x.id === c.id || x.name.toLowerCase() === String(c.name).toLowerCase()); if (!ex) S.classes.push({ id: c.id || uid(), name: c.name, students: c.students || [], dienste: c.dienste, farbe: c.farbe }); else { if ((c.students || []).length) ex.students = c.students; if (c.dienste) ex.dienste = c.dienste; if (c.farbe) ex.farbe = c.farbe; } }
     S.classes.sort((a, b2) => a.name.localeCompare(b2.name, 'de', { numeric: true })); save('classes');
   }
   if (b.plan && Array.isArray(b.plan.periods)) { S.plan = { periods: b.plan.periods, cells: b.plan.cells || {} }; save('plan'); for (const k in S.plan.cells) ensureClass(S.plan.cells[k].klasse); }
@@ -5398,7 +5662,8 @@ registerTool({
   create(root) {
     let tab = 'tafel'; const body = h('div', { class: 'sport-body' });
     const clock = { rem: Sport.mins * 60, running: false, endAt: 0 };
-    const tabs = seg([['tafel', 'Anzeigetafel'], ['turnier', 'Turnier']], tab, (v) => { tab = v; draw(); });
+    const tabs = seg([['tafel', 'Anzeigetafel']], tab, (v) => { tab = v; draw(); });
+    const toTurnier = h('button', { type: 'button', class: 'btn small', onclick: () => Shell.show('turnier') }, icon('trophy', 18), 'Zum Turnier');
     let clockEl = null, goEl = null;
     const crem = () => (clock.running ? Math.max(0, (clock.endAt - Date.now()) / 1000) : clock.rem);
     const drawClock = () => { if (!clockEl || !clockEl.isConnected) return; clockEl.textContent = Timer.fmt(crem()); goEl.replaceChildren(icon(clock.running ? 'pause' : 'play', 22), clock.running ? 'Pause' : 'Anpfiff'); };
@@ -5461,7 +5726,7 @@ registerTool({
       body.replaceChildren(...kids);
     };
     const draw = () => (tab === 'tafel' ? drawTafel() : drawTurnier());
-    root.append(h('div', { class: 'sport' }, h('div', { class: 'row between' }, tabs), body));
+    root.append(h('div', { class: 'sport' }, h('div', { class: 'row between' }, tabs, toTurnier), body));
     bus.on('class', () => { if (tab === 'turnier' && !root.contains(document.activeElement)) draw(); });
     draw();
   },
@@ -5776,7 +6041,7 @@ const b64e = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 
 const b64d = (str) => { const s = atob(str), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
 const Vault = {
   rec: null, key: null, data: null, loaded: false, saveT: 0, chain: Promise.resolve(), lastAct: Date.now(), hiddenAt: 0, ITER: 400000,
-  blank() { return { v: 1, classes: {}, entries: [], rem: [] }; },
+  blank() { return { v: 1, classes: {}, entries: [], rem: [], mappe: {} }; },
   ok() { return !!(window.crypto && crypto.subtle && window.TextEncoder); },
   /* Standard: ohne Passwort, gespeichert nur auf diesem Gerät. Ein Passwort lässt sich in den Einstellungen zuschalten. */
   async load() {
@@ -5952,6 +6217,8 @@ registerTool({
     st.date = isoToday();
     const saveUi = () => Store.set('nb.ui', { tab: st.tab, mode: st.mode, per: st.per, fach: st.fach, sel: st.sel });
     const body = h('div', { class: 'nb-body' });
+    this.openStudent = (cid, sid) => { st.tab = 'schueler'; st.sel[cid] = sid; saveUi(); draw(); };
+    this.openTab = (t) => { st.tab = t; saveUi(); draw(); };
     const draw = () => {
       if (!Vault.open()) { body.replaceChildren(vaultGate('Das Notenbuch')); return; }
       const c = curClass();
@@ -6368,6 +6635,913 @@ registerTool({
   },
   onShow() { if (this.draw) this.draw(); },
 });
+
+/* ---------- Zwei Reiter: »Mappe« (nur für mich) und »Unterricht« (für die Klasse, Tafel und Beamer) ---------- */
+Object.assign(ICONS, {
+  team: '<circle cx="7" cy="8" r="2.6"/><circle cx="17" cy="8" r="2.6"/><path d="M2.5 19c0-2.8 2-4.8 4.5-4.8S11.5 16.2 11.5 19M12.5 19c0-2.8 2-4.8 4.5-4.8s4.5 2 4.5 4.8"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5c0 3 1.5 4.5 3.7 4.7M16 6h3.5c0 3-1.5 4.5-3.7 4.7M12 13v4M8.5 20.5h7M10 17h4l.5 3.5h-5z"/>',
+  seat: '<rect x="4" y="5" width="7" height="5" rx="1.2"/><rect x="13" y="5" width="7" height="5" rx="1.2"/><rect x="4" y="14" width="7" height="5" rx="1.2"/><rect x="13" y="14" width="7" height="5" rx="1.2"/>',
+  scene: '<path d="M3 18c3-3 5.5-4.5 9-4.5s6 1.5 9 4.5"/><circle cx="17" cy="7" r="2.5"/><path d="M6.5 13.5 9 9l2.5 4"/><path d="M3 21h18"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  home: '<path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/>',
+  users: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>',
+  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+});
+
+const Mode = {
+  MAPPE: ['mappe', 'noten', 'aufgaben', 'klassen', 'archiv', 'heute'],
+  cur: Store.get('mode', 'unterricht') === 'mappe' ? 'mappe' : 'unterricht',
+  busy: false,
+  sw: null,
+  init() {
+    this.sw = seg([['mappe', 'Mappe'], ['unterricht', 'Unterricht']], this.cur, (v) => this.set(v));
+    this.sw.classList.add('mode-sw'); this.sw.title = 'Mappe: nur für dich. Unterricht: das, was die Klasse sehen darf.';
+    $('#top').prepend(this.sw);
+    this.applyBody();
+  },
+  applyBody() {
+    document.body.classList.toggle('m-mappe', this.cur === 'mappe');
+    if (this.sw) this.sw.set(this.cur, false);
+    Shell.applyTheme();
+  },
+  /* Aufrufe von Shell.show umleiten: Werkzeuge der Mappe öffnen sich in der Mappe, alles andere im Unterricht */
+  route(id) {
+    if (this.busy || id === 'mappe') return false;
+    if (this.MAPPE.includes(id)) { if (this.cur !== 'mappe') this.set('mappe'); Mappe.open(id); return true; }
+    if (id === 'einst') { if (this.cur === 'mappe') { Mappe.open('einst'); return true; } return false; }
+    if (this.cur === 'mappe') { this.set('unterricht', id); return true; }
+    return false;
+  },
+  set(m, toolId) {
+    if (m === this.cur && !toolId) return;
+    this.cur = m; Store.set('mode', m); this.busy = true;
+    try {
+      if (m === 'mappe') {
+        Store.set('splitU', Shell.split);
+        if (Shell.split) { Shell.toggleSplit(false); Store.set('split', false); }
+        this.applyBody();
+        Shell.show('mappe', 0);
+      } else {
+        this.applyBody();
+        let id = toolId || Store.get('lastU', 'tafel'); if (!toolById[id] || this.MAPPE.includes(id)) id = 'tafel';
+        Shell.show(id, 0);
+        if (!toolId && Store.get('splitU', false)) Shell.toggleSplit(true, Store.get('lastU2', null));
+      }
+    } finally { this.busy = false; }
+    Shell.refresh();
+  },
+};
+
+/* Farben für Klassenordner und Teams. Die ersten vier sind die Parteibänder der Schule. */
+const BAND = [['rot', 'Rot', '#E0393E'], ['gelb', 'Gelb', '#F5C518'], ['blau', 'Blau', '#2F6FE0'], ['gruen', 'Grün', '#2EA052'], ['pink', 'Pink', '#EE5FA9'], ['lila', 'Lila', '#8A55D6'],
+  ['orange', 'Orange', '#F28A22'], ['tuerkis', 'Türkis', '#17B4B1'], ['weiss', 'Weiß', '#F2F2F2'], ['schwarz', 'Schwarz', '#2A2A2E'], ['grau', 'Grau', '#8E8E93'], ['braun', 'Braun', '#8B5A2B']];
+const bandOf = (k) => BAND.find((b) => b[0] === k) || BAND[10];
+const bandHex = (k) => bandOf(k)[2];
+const bandInk = (k) => (['gelb', 'weiss'].includes(k) ? '#1C1C1E' : '#FFFFFF');
+const FOLDER = ['#A9C1FF', '#E4A9F5', '#D9A6F0', '#F6B3AF', '#F7B8B4', '#FAD6A0', '#FFF3A6', '#C8E9B0', '#BFE3FA', '#B5EAD7', '#FFCBA4', '#D7D7DC'];
+function classColor(c, i) { return c.farbe || FOLDER[(i == null ? S.classes.indexOf(c) : i) % FOLDER.length]; }
+const AVA = ['#7FB3C4', '#C59A7E', '#8FB996', '#B39DDB', '#E6A57E', '#90A4C8', '#C98FA6'];
+function avaColor(name) { let x = 0; for (const ch of String(name)) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return AVA[x % AVA.length]; }
+function initials(name) { const p = String(name || '').trim().split(/\s+/).filter(Boolean); if (!p.length) return '?'; if (p.length === 1) return p[0].slice(0, 2).toUpperCase(); return (p[0][0] + p[p.length - 1][0]).toUpperCase(); }
+function avatar(name, size) { return h('span', { class: 'mp-ava', style: `--c:${avaColor(name)}${size ? ';--s:' + size + 'px' : ''}` }, initials(name)); }
+function schoolYear() { const d = new Date(), y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1; return y + '/' + String(y + 1).slice(2); }
+
+/* Daten der Mappe, die zu Schülerinnen und Schülern gehören (Stärken, Sitzplan): im Notenbuch-Speicher */
+function mpData(cid) {
+  if (!Vault.open()) return null;
+  const d = Vault.data; if (!d.mappe) d.mappe = {};
+  if (!d.mappe[cid]) d.mappe[cid] = { st: {}, sitz: { pos: {} } };
+  const m = d.mappe[cid]; m.st = m.st || {}; m.sitz = m.sitz || { pos: {} }; m.sitz.pos = m.sitz.pos || {};
+  return m;
+}
+function strengthOf(cid, sid, kind) { const m = mpData(cid); const v = m && m.st[sid] && m.st[sid][kind]; return v >= 1 && v <= 5 ? v : 3; }
+function hasStrength(cid, kind) { const m = mpData(cid); return !!m && Object.values(m.st).some((x) => x && x[kind]); }
+
+/* Teams bilden. Mit Stärken: abwechselnd verteilen (1-2-3-3-2-1 …), dann so lange tauschen, bis die Summen möglichst gleich sind. */
+function makeTeams(people, g, opts = {}) {
+  g = clamp(g, 1, Math.max(1, people.length));
+  const teams = Array.from({ length: g }, () => []);
+  if (!opts.balance) { shuffled(people).forEach((p, i) => teams[i % g].push(p)); return teams; }
+  const list = shuffled(people).map((p) => ({ p, k: p.st + (Math.random() - 0.5) * 0.6 })).sort((a, b) => b.k - a.k).map((x) => x.p);
+  if (opts.pairs === 'aehnlich' && g === Math.ceil(people.length / 2)) {
+    list.forEach((p, i) => teams[Math.floor(i / 2)].push(p));
+    return shuffled(teams);
+  }
+  list.forEach((p, i) => { const r = Math.floor(i / g), j = i % g; teams[r % 2 ? g - 1 - j : j].push(p); });
+  const sum = (t) => t.reduce((a, p) => a + p.st, 0);
+  for (let it = 0; it < 400; it++) {
+    let best = null;
+    for (let a = 0; a < g; a++) for (let b = a + 1; b < g; b++) {
+      const sa = sum(teams[a]), sb = sum(teams[b]), diff = Math.abs(sa - sb); if (diff < 1) continue;
+      for (let i = 0; i < teams[a].length; i++) for (let j = 0; j < teams[b].length; j++) {
+        const d = teams[a][i].st - teams[b][j].st, nd = Math.abs(sa - d - (sb + d));
+        if (nd < diff - 0.01 && (!best || diff - nd > best.gain)) best = { a, b, i, j, gain: diff - nd };
+      }
+    }
+    if (!best) break;
+    const t = teams[best.a][best.i]; teams[best.a][best.i] = teams[best.b][best.j]; teams[best.b][best.j] = t;
+  }
+  return shuffled(teams);
+}
+/* Anwesende der aktuellen Klasse mit Stärke */
+function presentPeople(c, kind) {
+  if (!c) return Zufall.pool().map((n) => ({ name: n, st: 3 }));
+  const ab = Zufall.absentIds();
+  return c.students.filter((s) => !ab.includes(s.id)).map((s) => ({ id: s.id, name: s.name, st: strengthOf(c.id, s.id, kind) }));
+}
+/* Die zuletzt gebildeten Teams: im Unterricht groß anzeigen */
+function teamsPublish(c, teams, kind) {
+  const out = teams.map((t, i) => ({ name: 'Team ' + BAND[i % BAND.length][1], color: BAND[i % BAND.length][0], members: t.map((p) => p.name) }));
+  Store.set('teams.last', { cid: c ? c.id : null, cname: c ? c.name : '', kind, at: Date.now(), teams: out }); bus.emit('teams');
+  return out;
+}
+
+/* ---------- Mappe: Klassenübersicht im Stil einer Klassenmappe ---------- */
+const MP_TABS = [['uebersicht', 'Übersicht'], ['schueler', 'Schüler'], ['noten', 'Noten'], ['erinnern', 'Erinnern'], ['sitzplan', 'Sitzplan'], ['teams', 'Teams'], ['turniere', 'Turniere']];
+const MP_EMBED = { noten: 'noten', erinnern: 'aufgaben' };
+const MP_TOOLS = { heute: 'Stundenplan und Notizen', klassen: 'Klassenlisten', archiv: 'Archiv und Sicherung', einst: 'Einstellungen', aufgaben: 'Aufgaben und Termine' };
+const Mappe = {
+  tab: Store.get('mappe.tab', 'uebersicht'), extra: null, root: null, ui: null, embedded: null,
+  open(id) {
+    if (MP_TABS.some((t) => t[0] === id)) { this.tab = id; this.extra = null; }
+    else if (id === 'noten') { this.tab = 'noten'; this.extra = null; }
+    else if (id === 'aufgaben') { this.tab = 'erinnern'; this.extra = null; }
+    else if (id === 'mappe') this.extra = null;
+    else this.extra = id;
+    Store.set('mappe.tab', this.tab);
+    if (this.root) this.draw();
+  },
+  hideEmbedded() { const t = this.embedded; this.embedded = null; if (t && t.onHide) t.onHide(); },
+  embed(box, id) {
+    const t = toolById[id]; Shell.ensure(t);
+    if (this.embedded !== t) this.hideEmbedded();
+    box.replaceChildren(t.root); this.embedded = t; if (t.onShow) t.onShow();
+  },
+  create(root) {
+    this.root = root;
+    const side = h('aside', { class: 'mp-side' }), main = h('div', { class: 'mp-main' });
+    root.append(h('div', { class: 'mp' }, side, main));
+    this.ui = { side, main };
+    bus.on('classes', () => this.drawSide());
+    bus.on('class', () => { this.drawSide(); if (!this.extra && !MP_EMBED[this.tab] && this.tab !== 'turniere') this.drawMain(); });
+    bus.on('vault', () => { if (!this.extra && ['uebersicht', 'schueler', 'sitzplan', 'teams'].includes(this.tab)) this.drawMain(); });
+    bus.on('org', () => { if (!this.extra && this.tab === 'uebersicht') this.drawMain(); });
+    bus.on('lesson', () => this.drawSide());
+    this.draw();
+  },
+  draw() { this.drawSide(); this.drawMain(); },
+  menu(anchor) {
+    const items = [['klassen', 'klassen', 'Klassen und Namen verwalten'], ['heute', 'heute', 'Stundenplan und Notizen'], ['aufgaben', 'todo', 'Aufgaben und Termine'], ['import', 'upload', 'Klassenmappe-Datei einlesen'], ['archiv', 'archiv', 'Archiv und Sicherung'], ['einst', 'gear', 'Einstellungen']];
+    const pop = h('div', { class: 'pop mp-pop' }, items.map(([id, ic, l]) => h('button', { type: 'button', class: 'mp-pop-item', onclick: () => { close(); if (id === 'import') { Store.set('nb.ui', Object.assign(Store.get('nb.ui', {}), { tab: 'import' })); const t = toolById.noten; if (t.openTab) t.openTab('import'); this.open('noten'); } else this.open(id); } }, icon(ic, 20), l)));
+    const close = () => { pop.remove(); document.removeEventListener('pointerdown', out, true); };
+    const out = (e) => { if (!pop.contains(e.target)) close(); };
+    document.body.append(pop); const r = anchor.getBoundingClientRect(); pop.style.left = r.left + 'px'; pop.style.top = r.bottom + 8 + 'px';
+    setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
+  },
+  nextLesson(c) {
+    const now = new Date(), d = now.getDay() - 1, mins = now.getHours() * 60 + now.getMinutes();
+    const nm = fold(c.name);
+    for (let k = 0; k < 7; k++) {
+      const day = (d + k) % 7; if (day < 0 || day > 4) continue;
+      for (let i = 0; i < S.plan.periods.length; i++) {
+        const cell = S.plan.cells[day + '-' + i]; if (!cell || fold(cell.klasse || '') !== nm) continue;
+        const p = S.plan.periods[i], a = hm(p.start), b = hm(p.end);
+        if (k === 0 && b != null && b <= mins) continue;
+        const now0 = k === 0 && a != null && a <= mins;
+        return { now: now0, txt: (now0 ? 'jetzt ' : k === 0 ? 'heute ' : k === 1 ? 'morgen ' : DAYS[day].slice(0, 2) + ' ') + p.label + '. Std' + (cell.fach ? ' ' + cell.fach : '') };
+      }
+    }
+    return null;
+  },
+  drawSide() {
+    const side = this.ui && this.ui.side; if (!side) return;
+    const cur = curClass();
+    const menuBtn = h('button', { type: 'button', class: 'mp-round', title: 'Menü', 'aria-label': 'Menü', onclick: (e) => this.menu(e.currentTarget) }, icon('menu', 22));
+    const list = h('div', { class: 'mp-classes' }, S.classes.length ? S.classes.map((c, i) => {
+      const nl = this.nextLesson(c);
+      return h('button', { type: 'button', class: 'mp-cls' + (cur && cur.id === c.id ? ' on' : ''), onclick: () => { setClass(c.id); if (this.extra) { this.extra = null; this.drawMain(); } } },
+        h('span', { class: 'mp-folder', style: `--c:${classColor(c, i)}` }), h('span', { class: 'mp-cls-t' }, h('b', c.name), h('span', { class: 'mp-blue' }, 'SJ ' + schoolYear() + ' | Schüler:innen: ' + c.students.length), h('span', { class: 'mp-dim' + (nl && nl.now ? ' now' : '') }, nl ? nl.txt : 'kein Unterricht im Stundenplan')));
+    }) : h('p', { class: 'mp-dim pad' }, 'Noch keine Klassen. Über das Menü lassen sich Klassen anlegen oder aus der Klassenmappe einlesen.'));
+    const foot = h('div', { class: 'mp-foot' },
+      [['heute', 'heute', 'Stundenplan'], ['aufgaben', 'todo', 'Aufgaben'], ['klassen', 'klassen', 'Klassenlisten'], ['archiv', 'archiv', 'Sicherung'], ['einst', 'gear', 'Einstellungen']].map(([id, ic, l]) =>
+        h('button', { type: 'button', class: 'mp-foot-btn' + (this.extra === id ? ' on' : ''), title: l, 'aria-label': l, onclick: () => this.open(id) }, icon(ic, 22))));
+    side.replaceChildren(h('div', { class: 'mp-side-top' }, menuBtn, h('span', { class: 'mp-side-title' }, 'Meine Klassen')), h('div', { class: 'mp-sec' }, 'Aktive Klassen'), list, foot);
+  },
+  drawMain() {
+    const main = this.ui && this.ui.main; if (!main) return;
+    if (this.extra) {
+      const box = h('div', { class: 'mp-embed' });
+      main.replaceChildren(h('div', { class: 'mp-head' }, h('button', { type: 'button', class: 'mp-round', title: 'Zurück zur Klasse', 'aria-label': 'Zurück', onclick: () => { this.extra = null; this.draw(); } }, icon('back', 22)), h('h2', { class: 'mp-head-t' }, MP_TOOLS[this.extra] || '')), box);
+      this.embed(box, this.extra); return;
+    }
+    const tabs = h('div', { class: 'mp-tabs', role: 'tablist' }, MP_TABS.map(([v, l]) => h('button', { type: 'button', class: 'mp-tab' + (this.tab === v ? ' on' : ''), onclick: () => { this.open(v); } }, l)));
+    const body = h('div', { class: 'mp-body' });
+    main.replaceChildren(h('div', { class: 'mp-head' }, tabs), body);
+    if (MP_EMBED[this.tab]) { body.classList.add('mp-embed'); this.embed(body, MP_EMBED[this.tab]); return; }
+    this.hideEmbedded();
+    if (this.tab === 'turniere') { Turnier.admin(body); return; }
+    const c = curClass();
+    if (!c) { body.append(h('div', { class: 'mp-empty' }, h('div', { class: 'mp-book' }, icon('folder', 54)), h('h2', 'Bitte wähle links eine Klasse aus'))); return; }
+    if (this.tab !== 'uebersicht' && !Vault.open()) { body.append(vaultGate('Die Mappe')); return; }
+    ({ uebersicht: mpUebersicht, schueler: mpSchueler, sitzplan: mpSitzplan, teams: mpTeams })[this.tab](body, c);
+  },
+};
+registerTool({
+  id: 'mappe', name: 'Mappe', icon: 'folder', group: 'orga',
+  create(root) { Mappe.create(root); },
+  onShow() { if (Mappe.root) Mappe.draw(); },
+  onHide() { Mappe.hideEmbedded(); },
+});
+
+function mpCard(title, rows, more) { return h('section', { class: 'mp-group' }, h('div', { class: 'row between' }, h('h3', { class: 'mp-gt' }, title), more || null), h('div', { class: 'mp-list' }, rows)); }
+function mpRow(ic, title, sub, onclick, right) {
+  return h(onclick ? 'button' : 'div', { type: onclick ? 'button' : null, class: 'mp-row', onclick }, h('span', { class: 'mp-ric' }, typeof ic === 'string' ? icon(ic, 24) : ic), h('span', { class: 'mp-rt' }, h('b', title), sub ? h('span', { class: 'mp-blue' }, sub) : null), right || null, onclick ? h('span', { class: 'mp-chev' }, icon('right', 18)) : null);
+}
+function mpTitle(c, extra) {
+  const i = S.classes.indexOf(c);
+  const dot = h('button', { type: 'button', class: 'mp-cdot', style: `--c:${classColor(c, i)}`, title: 'Farbe des Ordners', 'aria-label': 'Farbe des Ordners', onclick: async () => {
+    const v = await Dialog.open({ title: 'Farbe für ' + c.name, body: h('div', { class: 'mp-colors' }, FOLDER.map((col) => h('button', { type: 'button', class: 'mp-cpick', style: `--c:${col}`, 'aria-label': 'Farbe', onclick: (e) => e.target.closest('.modal')._close(col) }))), buttons: [{ label: 'Abbrechen', value: null }] });
+    if (v) { c.farbe = v; save('classes'); bus.emit('classes'); Mappe.drawMain(); }
+  } });
+  return h('div', { class: 'mp-title' }, h('div', h('h1', c.name, dot), h('span', { class: 'mp-dim' }, 'Schuljahr ' + schoolYear().replace('/', '/20'))), extra || null);
+}
+
+function mpUebersicht(body, c) {
+  const kids = [mpTitle(c)];
+  const nl = Mappe.nextLesson(c), li = lessonInfo();
+  const curTxt = li.cur && li.cur.cell && fold(li.cur.cell.klasse || '') === fold(c.name) ? 'Jetzt: ' + li.cur.p.label + '. Stunde' + (li.cur.cell.fach ? ' ' + li.cur.cell.fach : '') + ', noch ' + li.cur.left + ' min' : null;
+  kids.push(mpCard('Aktueller Unterricht', [mpRow('users', curTxt || (nl ? 'Als Nächstes: ' + nl.txt : 'Kein Unterricht im Stundenplan'), curTxt ? 'Zur Tafel wechseln' : 'derzeit kein Unterricht', () => (curTxt ? Mode.set('unterricht') : Mappe.open('heute')))]));
+  const ab = ORG.abgaben.filter((x) => x.cid === c.id);
+  const open = ab.filter((x) => c.students.some((s) => !x.got[s.id]));
+  kids.push(mpCard('Offene Checklisten', open.length ? open.map((x) => { const got = c.students.filter((s) => x.got[s.id]).length; return mpRow('check', x.t, 'Stand: ' + got + ' erledigt | ' + (c.students.length - got) + ' offen' + (x.due ? ' · fällig ' + relDay(x.due) : ''), () => { Store.set('org.tab', 'abgaben'); Mappe.open('erinnern'); }); }) : [mpRow('check', 'Keine offenen Checklisten', 'Neue Checkliste unter »Erinnern«, Reiter »Abgaben«', () => { Store.set('org.tab', 'abgaben'); Mappe.open('erinnern'); })]));
+  if (Vault.open()) {
+    const rem = Vault.data.rem.filter((r) => r.cid === c.id && !r.done).sort((a, b) => String(a.d || '9').localeCompare(String(b.d || '9')));
+    kids.push(mpCard('Erinnerungen', rem.length ? rem.slice(0, 8).map((r) => { const s = c.students.find((x) => x.id === r.sid); return mpRow('bell', r.t, (s ? s.name : '') + (r.d ? ' · ' + relDay(r.d) : ''), () => { Store.set('org.tab', 'rem'); Mappe.open('erinnern'); }); }) : [mpRow('bell', 'Keine offenen Erinnerungen', 'Erinnerungen zu Schülern legst du unter »Erinnern« an', () => { Store.set('org.tab', 'rem'); Mappe.open('erinnern'); })]));
+    const P = nbPeriod('sj'), cnt = {};
+    Vault.data.entries.forEach((e) => { if (e.cid === c.id && e.typ === 'ha' && inP(e.d, P)) cnt[e.sid] = (cnt[e.sid] || 0) + 1; });
+    const top = c.students.filter((s) => cnt[s.id]).sort((a, b) => cnt[b.id] - cnt[a.id]).slice(0, 8);
+    if (top.length) kids.push(mpCard('Fehlende Hausaufgaben (Schuljahr)', top.map((s) => mpRow('home', s.name, cnt[s.id] + ' HA-Einträge im Zeitraum', () => mpOpenStudent(c, s)))));
+  } else kids.push(mpCard('Erinnerungen', [mpRow('lock', 'Das Notenbuch ist gesperrt', 'Zum Entsperren antippen', () => Mappe.open('noten'))]));
+  body.append(h('div', { class: 'mp-scroll' }, kids));
+}
+function mpOpenStudent(c, s) { const t = toolById.noten; Shell.ensure(t); if (t.openStudent) t.openStudent(c.id, s.id); Mappe.open('noten'); }
+
+/* Stärke als fünf Punkte zum Antippen */
+function dots(v, onset, label) {
+  const el = h('span', { class: 'mp-dots', role: 'radiogroup', 'aria-label': label });
+  const paint = (x) => el.replaceChildren(...[1, 2, 3, 4, 5].map((k) => h('button', { type: 'button', class: 'mp-dot' + (k <= x ? ' on' : ''), title: label + ': ' + k + ' von 5', 'aria-label': label + ' ' + k, onclick: (e) => { e.stopPropagation(); const nv = k === x ? 0 : k; onset(nv); paint(nv || 0); } })));
+  paint(v || 0); return el;
+}
+const ST_HINT = '1 = eher schwach, 5 = sehr stark. Leer zählt als mittel (3). Nur in der Mappe sichtbar, nie an der Tafel.';
+function mpSchueler(body, c) {
+  const m = mpData(c.id);
+  const set = (sid, k, v) => { m.st[sid] = m.st[sid] || {}; if (v) m.st[sid][k] = v; else delete m.st[sid][k]; Vault.save(); };
+  const rows = c.students.map((s, i) => h('div', { class: 'mp-srow' },
+    h('button', { type: 'button', class: 'mp-sname', onclick: () => mpOpenStudent(c, s), title: 'Im Notenbuch öffnen' }, avatar(s.name), h('span', h('b', (i + 1) + '. ' + s.name), h('span', { class: 'mp-dim' }, 'Noten, Notizen und Einträge ansehen'))),
+    h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Sport'), dots(m.st[s.id] && m.st[s.id].sp, (v) => set(s.id, 'sp', v), 'Stärke Sport')),
+    h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Allgemein'), dots(m.st[s.id] && m.st[s.id].al, (v) => set(s.id, 'al', v), 'Stärke allgemein'))));
+  body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, h('button', { type: 'button', class: 'btn small', onclick: () => Mappe.open('klassen') }, icon('edit', 18), 'Namen bearbeiten')),
+    h('p', { class: 'mp-dim mp-note' }, 'Stärke für faire Teams: ' + ST_HINT),
+    c.students.length ? h('div', { class: 'mp-list' }, rows) : h('p', { class: 'mp-dim' }, 'Diese Klasse hat noch keine Namen.')));
+}
+
+/* ---------- Sitzplan: Karten frei im Raum verschieben ---------- */
+const SP_W = 1000, SP_H = 680, SP_CW = 92, SP_CH = 70;
+function spLayout(kind, n) {
+  const out = [];
+  if (kind === 'reihen') { const cols = 8, gapX = 12, gx = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => 60 + k * (SP_CW + gapX) + (k >= 4 ? 40 : 0)); for (let r = 0; out.length < n; r++) for (let k = 0; k < cols && out.length < n; k++) out.push([gx[k], 120 + r * (SP_CH + 34)]); }
+  else if (kind === 'u') {
+    const top = [], left = [], right = []; for (let k = 0; k < 8; k++) top.push([130 + k * (SP_CW + 2), 120]);
+    for (let r = 1; r <= 6; r++) { left.push([130, 120 + r * (SP_CH + 4)]); right.push([130 + 7 * (SP_CW + 2), 120 + r * (SP_CH + 4)]); }
+    const inner = []; for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) inner.push([310 + k * (SP_CW + 2), 260 + r * (SP_CH + 4)]);
+    [...left.slice().reverse(), ...top, ...right, ...inner].slice(0, n).forEach((p) => out.push(p));
+  } else {
+    const per = 6, tables = Math.ceil(n / per);
+    for (let t = 0; t < tables; t++) { const cx = 90 + (t % 3) * 300, cy = 120 + Math.floor(t / 3) * 250; for (let k = 0; k < per && out.length < n; k++) out.push([cx + (k % 2) * (SP_CW + 2), cy + Math.floor(k / 2) * (SP_CH + 2)]); }
+  }
+  return out;
+}
+function mpSitzplan(body, c) {
+  const m = mpData(c.id), pos = m.sitz.pos;
+  Object.keys(pos).forEach((k) => { if (!c.students.find((s) => s.id === k)) delete pos[k]; });
+  const room = h('div', { class: 'sp-room' }), shelf = h('div', { class: 'sp-shelf' }), wrap = h('div', { class: 'sp-wrap' }, room);
+  const board = h('div', { class: 'sp-board' }, 'Tafel');
+  let scale = 1;
+  const fit = () => { const w = wrap.clientWidth - 2, hh = wrap.clientHeight - 2; if (!w || !hh) return; scale = Math.min(w / SP_W, hh / SP_H); room.style.transform = `scale(${scale})`; room.style.left = Math.max(0, (w - SP_W * scale) / 2) + 'px'; };
+  const card = (s) => {
+    const el = h('div', { class: 'sp-card', 'data-id': s.id, style: `--c:${avaColor(s.name)}` }, h('b', initials(s.name)), h('span', s.name));
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); const inRoom = !!pos[s.id];
+      const rr = room.getBoundingClientRect(), er = el.getBoundingClientRect();
+      const offX = (e.clientX - er.left) / (inRoom ? scale : 1), offY = (e.clientY - er.top) / (inRoom ? scale : 1);
+      const ghost = el; if (!inRoom) { room.append(ghost); ghost.style.position = 'absolute'; }
+      ghost.classList.add('drag'); try { ghost.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
+      let moved = false;
+      const mv = (ev) => { moved = true; const r2 = room.getBoundingClientRect(); const x = (ev.clientX - r2.left) / scale - offX, y = (ev.clientY - r2.top) / scale - offY; ghost.style.left = x + 'px'; ghost.style.top = y + 'px'; };
+      if (!inRoom) mv(e);
+      const up = (ev) => {
+        ghost.removeEventListener('pointermove', mv); ghost.removeEventListener('pointerup', up); ghost.removeEventListener('pointercancel', up); ghost.classList.remove('drag');
+        const sr = shelf.getBoundingClientRect();
+        if (ev.clientY > sr.top && ev.clientY < sr.bottom + 40 && ev.clientX > sr.left && ev.clientX < sr.right) delete pos[s.id];
+        else if (moved || !inRoom) { const r2 = room.getBoundingClientRect(); let x = (ev.clientX - r2.left) / scale - offX, y = (ev.clientY - r2.top) / scale - offY; x = clamp(Math.round(x / 10) * 10, 0, SP_W - SP_CW); y = clamp(Math.round(y / 10) * 10, 60, SP_H - SP_CH); pos[s.id] = [x, y]; }
+        Vault.save(); paint();
+      };
+      ghost.addEventListener('pointermove', mv); ghost.addEventListener('pointerup', up); ghost.addEventListener('pointercancel', up);
+    });
+    return el;
+  };
+  const paint = () => {
+    room.replaceChildren(board, ...c.students.filter((s) => pos[s.id]).map((s) => { const el = card(s); el.style.left = pos[s.id][0] + 'px'; el.style.top = pos[s.id][1] + 'px'; return el; }));
+    const rest = c.students.filter((s) => !pos[s.id]);
+    shelf.replaceChildren(h('span', { class: 'mp-dim' }, rest.length ? 'Noch ohne Platz (in den Raum ziehen):' : 'Alle haben einen Platz. Zum Entfernen eine Karte hierher ziehen.'), ...rest.map(card));
+  };
+  const arrange = async (kind) => {
+    if (Object.keys(pos).length && !(await Dialog.confirm('Alle Karten neu anordnen? Die bisherige Sitzordnung geht dabei verloren.', 'Anordnen'))) return;
+    const order = c.students.slice(); const P = spLayout(kind, order.length);
+    Object.keys(pos).forEach((k) => delete pos[k]); order.forEach((s, i) => { if (P[i]) pos[s.id] = P[i]; }); m.sitz.layout = kind; Vault.save(); paint();
+  };
+  const mix = () => { const ids = Object.keys(pos); if (ids.length < 2) return toast('Erst Karten in den Raum ziehen oder eine Anordnung wählen.'); const P = shuffled(ids.map((k) => pos[k])); ids.forEach((k, i) => (pos[k] = P[i])); Vault.save(); paint(); };
+  const tools = h('div', { class: 'row wrap sp-tools' },
+    h('button', { type: 'button', class: 'btn small', onclick: () => arrange('reihen') }, 'Reihen'),
+    h('button', { type: 'button', class: 'btn small', onclick: () => arrange('u') }, 'U-Form'),
+    h('button', { type: 'button', class: 'btn small', onclick: () => arrange('gruppen') }, 'Gruppentische'),
+    h('button', { type: 'button', class: 'btn small', onclick: mix }, icon('shuffle', 18), 'Plätze mischen'),
+    h('button', { type: 'button', class: 'btn small', onclick: async () => { if (await Dialog.confirm('Alle Karten aus dem Raum nehmen?', 'Leeren', true)) { Object.keys(pos).forEach((k) => delete pos[k]); Vault.save(); paint(); } } }, icon('trash', 18), 'Leeren'),
+    h('button', { type: 'button', class: 'btn small primary', onclick: () => { Store.set('sitz.show', c.id); Mode.set('unterricht', 'teams'); bus.emit('teams'); } }, icon('show', 18), 'An der Tafel zeigen'));
+  body.append(h('div', { class: 'mp-col' }, mpTitle(c, tools), wrap, shelf));
+  paint(); requestAnimationFrame(fit); new ResizeObserver(fit).observe(wrap);
+}
+
+/* ---------- Teams und Partner (mit Stärken, nur in der Mappe sichtbar) ---------- */
+function mpTeams(body, c) {
+  const st = Object.assign({ kind: 'sp', mode: 'count', n: 4, balance: true, pairs: 'gemischt' }, Store.get('mp.teams', {}));
+  const saveSt = () => Store.set('mp.teams', st);
+  const res = h('div', { class: 'mp-teams' });
+  let teams = null, pick = null;
+  const ab = Zufall.absentIds();
+  const show = () => {
+    if (!teams) { res.replaceChildren(h('p', { class: 'mp-dim mp-wide' }, 'Noch keine Teams. Einstellungen wählen und »Teams bilden« antippen.')); return; }
+    const sum = (t) => t.reduce((a, p) => a + p.st, 0);
+    res.replaceChildren(...teams.map((t, i) => {
+      const b = BAND[i % BAND.length];
+      return h('div', { class: 'mp-team', style: `--c:${b[2]};--ink:${bandInk(b[0])}`, onclick: () => { if (pick && pick.t !== i) { teams[pick.t].splice(pick.i, 1); teams[i].push(pick.p); pick = null; show(); } } },
+        h('div', { class: 'mp-team-h' }, h('b', 'Team ' + b[1]), h('span', t.length + ' · Stärke Ø ' + (t.length ? (sum(t) / t.length).toFixed(1).replace('.', ',') : '–'))),
+        h('ul', t.map((p, j) => h('li', { class: pick && pick.p === p ? 'pick' : '', onclick: (e) => { e.stopPropagation(); if (pick && pick.p === p) pick = null; else if (pick && pick.t !== i) { const q = teams[pick.t][pick.i]; teams[pick.t][pick.i] = p; teams[i][j] = q; pick = null; } else pick = { t: i, i: j, p }; show(); } }, h('span', p.name), h('span', { class: 'mp-stv' }, '●'.repeat(Math.round(p.st)))))));
+    }), h('p', { class: 'mp-dim mp-wide' }, 'Tauschen: einen Namen antippen, dann einen Namen im anderen Team (oder das Team selbst, um nur zu verschieben).'));
+  };
+  const n = stepper(st.n, 2, 16, (v) => { st.n = v; saveSt(); }, (v) => (st.mode === 'size' ? v + ' je Team' : v + ' Teams'));
+  const modeSeg = seg([['count', 'Anzahl Teams'], ['size', 'Teamgröße'], ['pairs', 'Partner']], st.mode, (v) => { st.mode = v; saveSt(); n.hidden = v === 'pairs'; pairSeg.hidden = v !== 'pairs'; n.set(st.n); n.querySelector('output').textContent = v === 'size' ? st.n + ' je Team' : st.n + ' Teams'; });
+  const pairSeg = seg([['gemischt', 'stark mit schwach'], ['aehnlich', 'ähnlich stark']], st.pairs, (v) => { st.pairs = v; saveSt(); }); pairSeg.hidden = st.mode !== 'pairs'; n.hidden = st.mode === 'pairs';
+  const build = () => {
+    const ppl = presentPeople(c, st.kind === 'sp' ? 'sp' : 'al'); if (ppl.length < 2) return toast('Es braucht mindestens zwei anwesende Namen.');
+    const g = st.mode === 'pairs' ? Math.ceil(ppl.length / 2) : st.mode === 'size' ? Math.ceil(ppl.length / st.n) : st.n;
+    teams = makeTeams(ppl, g, { balance: st.balance, pairs: st.mode === 'pairs' ? st.pairs : null }); pick = null; show();
+    if (st.balance && !hasStrength(c.id, st.kind === 'sp' ? 'sp' : 'al')) toast('Noch keine Stärken eingetragen: Unter »Schüler« lassen sie sich setzen.', 4200);
+  };
+  const ctr = h('section', { class: 'mp-group mp-tctl' },
+    h('div', { class: 'row wrap' }, seg([['sp', 'Sport'], ['al', 'Allgemeine Fächer']], st.kind, (v) => { st.kind = v; saveSt(); }), toggle('Nach Stärke ausgleichen', st.balance, (v) => { st.balance = v; saveSt(); }, 'mpBal')),
+    h('div', { class: 'row wrap' }, modeSeg, n, pairSeg),
+    h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn primary', onclick: build }, icon('shuffle', 20), 'Teams bilden'),
+      h('button', { type: 'button', class: 'btn', onclick: () => { if (!teams) return toast('Erst Teams bilden.'); const pub = teams.map((t) => t); teamsPublish(c, pub, st.kind); Store.set('sitz.show', null); Mode.set('unterricht', 'teams'); } }, icon('show', 20), 'An der Tafel zeigen'),
+      h('button', { type: 'button', class: 'btn', onclick: () => { if (!teams) return toast('Erst Teams bilden.'); const ids = tuTeamsFromGroups(teams.map((t) => t.map((p) => p.name)), c.name); toast(ids.length + ' Teams stehen jetzt unter »Turniere« bereit.'); } }, icon('trophy', 20), 'Für ein Turnier übernehmen'),
+      h('span', { class: 'mp-dim' }, (c.students.length - ab.length) + ' von ' + c.students.length + ' anwesend'),
+      h('button', { type: 'button', class: 'btn small', onclick: async () => {
+        const cur = new Set(Zufall.absentIds());
+        const chips = h('div', { class: 'chips' }, c.students.map((s) => { const b = h('button', { type: 'button', class: 'chip' + (cur.has(s.id) ? ' off' : ' on') }, s.name); b.onclick = () => { if (cur.has(s.id)) cur.delete(s.id); else cur.add(s.id); b.className = 'chip' + (cur.has(s.id) ? ' off' : ' on'); }; return b; }));
+        await Dialog.open({ title: 'Wer ist heute da?', body: [h('p', { class: 'hint' }, 'Fehlende antippen. Die Auswahl gilt für heute.'), chips], wide: true, buttons: [{ label: 'Fertig', value: true, primary: true }] });
+        Zufall.absent[c.id] = { date: Zufall.today(), ids: [...cur] }; Store.set('absent', Zufall.absent); Mappe.drawMain();
+      } }, 'Anwesenheit')),
+    h('p', { class: 'mp-dim' }, 'Die Stärken setzt du unter »Schüler«. ' + ST_HINT));
+  body.append(h('div', { class: 'mp-scroll' }, mpTitle(c), ctr, res));
+  show();
+}
+
+/* ---------- Turniere: Teams mit Farben, Liga, K.-o. und Gruppenphase, Zeitplan, Ergebnisse, Tabelle ---------- */
+let TU = Object.assign({ teams: [], list: [], orte: ['Feld 1', 'Feld 2'], cur: null }, Store.get('turniere', {}));
+function tuSave() { Store.set('turniere', TU); bus.emit('turniere'); }
+bus.on('data', () => { TU = Object.assign({ teams: [], list: [], orte: ['Feld 1', 'Feld 2'], cur: null }, Store.get('turniere', {})); bus.emit('turniere'); });
+const TU_SPORT = ['⚽', '🏀', '🏐', '🤾', '🏑', '🏸', '🏓', '⚾', '🏒', '🎯', '🥏', '🏆'];
+const TU_TYP = { liga: 'Liga (jeder gegen jeden)', ko: 'K.-o.-System', gruppen: 'Gruppen + K.-o.' };
+const GL = 'ABCDEFGH';
+const tuTeam = (id) => TU.teams.find((t) => t.id === id) || null;
+function tuChip(id, big) {
+  const t = tuTeam(id); if (!t) return h('span', { class: 'tu-chip ghost' + (big ? ' big' : '') }, '?');
+  return h('span', { class: 'tu-chip' + (big ? ' big' : ''), style: `--c:${bandHex(t.color)};--ink:${bandInk(t.color)}` }, h('i'), t.name);
+}
+function tuNewTeam(color, name, members) {
+  const used = new Set(TU.teams.map((t) => t.color));
+  const col = color || (BAND.find((b) => !used.has(b[0])) || BAND[TU.teams.length % BAND.length])[0];
+  const t = { id: uid(), name: name || 'Team ' + bandOf(col)[1], color: col, members: members || [] };
+  TU.teams.push(t); return t;
+}
+/* Teams aus einer Einteilung übernehmen: gleiche Farbe = gleiches Team, Mitglieder werden ersetzt */
+function tuTeamsFromGroups(groups, label) {
+  const ids = groups.map((g, i) => {
+    const col = BAND[i % BAND.length][0];
+    let t = TU.teams.find((x) => x.color === col && x.name === 'Team ' + bandOf(col)[1]);
+    if (!t) t = tuNewTeam(col); t.members = g.slice(); return t.id;
+  });
+  tuSave(); return ids;
+}
+
+/* ----- Spielplan erzeugen ----- */
+function rrRounds(ids) {
+  const t = ids.slice(); if (t.length % 2) t.push(null);
+  const n = t.length, rounds = [];
+  for (let r = 0; r < n - 1; r++) {
+    const ms = [];
+    for (let i = 0; i < n / 2; i++) { const x = t[i], y = t[n - 1 - i]; if (x != null && y != null) ms.push(r % 2 ? [y, x] : [x, y]); }
+    rounds.push(ms); t.splice(1, 0, t.pop());
+  }
+  return rounds;
+}
+function seedOrder(size) { let o = [1]; while (o.length < size) { const n = o.length * 2 + 1; o = o.flatMap((x) => [x, n - x]); } return o; }
+const koName = (left) => (left === 1 ? 'Finale' : left === 2 ? 'Halbfinale' : left === 4 ? 'Viertelfinale' : left === 8 ? 'Achtelfinale' : 'Runde der letzten ' + left * 2);
+function koBuild(T, seeds) {
+  const size = Math.max(2, 2 ** Math.ceil(Math.log2(Math.max(2, seeds.length)))), order = seedOrder(size);
+  let prev = [];
+  for (let i = 0; i < size / 2; i++) prev.push({ id: uid(), stage: 'ko', kr: 1, ki: i, a: seeds[order[2 * i] - 1] || null, b: seeds[order[2 * i + 1] - 1] || null, sa: null, sb: null, win: null });
+  const all = [...prev]; let kr = 1;
+  while (prev.length > 1) {
+    kr++; const next = [];
+    for (let i = 0; i < prev.length / 2; i++) next.push({ id: uid(), stage: 'ko', kr, ki: i, a: { w: prev[2 * i].id }, b: { w: prev[2 * i + 1].id }, sa: null, sb: null, win: null });
+    if (next.length === 1 && T.third && prev.length === 2) all.push({ id: uid(), stage: 'ko', kr, ki: 1, third: true, a: { l: prev[0].id }, b: { l: prev[1].id }, sa: null, sb: null, win: null });
+    all.push(...next); prev = next;
+  }
+  const rounds = kr;
+  all.forEach((m) => { m.label = m.third ? 'Spiel um Platz 3' : koName(2 ** (rounds - m.kr)) + (2 ** (rounds - m.kr) > 1 ? ' ' + (m.ki + 1) : ''); });
+  return all;
+}
+function tuGenerate(T) {
+  const ids = T.teams.filter((id) => tuTeam(id)); const out = [];
+  if (T.typ === 'liga') {
+    const rr = rrRounds(ids); let r = 0;
+    for (let leg = 0; leg < T.legs; leg++) rr.forEach((ms) => { r++; ms.forEach(([a, b]) => out.push({ id: uid(), stage: 'liga', r, a: { t: leg % 2 ? b : a }, b: { t: leg % 2 ? a : b }, sa: null, sb: null })); });
+  } else if (T.typ === 'ko') out.push(...koBuild(T, ids.map((t) => ({ t }))));
+  else {
+    const G = clamp(T.groups, 1, Math.max(1, Math.floor(ids.length / 2))), groups = Array.from({ length: G }, () => []);
+    ids.forEach((id, i) => { const r = Math.floor(i / G), j = i % G; groups[r % 2 ? G - 1 - j : j].push(id); });
+    T.grp = groups; let maxR = 0;
+    groups.forEach((g, gi) => { const rr = rrRounds(g); let r = 0; for (let leg = 0; leg < T.legs; leg++) rr.forEach((ms) => { r++; ms.forEach(([a, b]) => out.push({ id: uid(), stage: 'grp', g: gi, r, a: { t: leg % 2 ? b : a }, b: { t: leg % 2 ? a : b }, sa: null, sb: null })); }); maxR = Math.max(maxR, r); });
+    const adv = clamp(T.adv, 1, 4), seeds = [];
+    const cross = adv === 2 && G >= 2 && (G & (G - 1)) === 0;
+    if (cross) { const top = [], bot = []; for (let g = 0; g < G; g += 2) { top.push({ g, p: 1 }, { g: g + 1, p: 2 }); bot.push({ g: g + 1, p: 1 }, { g, p: 2 }); } seeds.push(...top, ...bot); }
+    else for (let p = 1; p <= adv; p++) for (let g = 0; g < G; g++) seeds.push({ g, p });
+    if (seeds.length >= 2) {
+      let ko;
+      if (cross) { ko = koBuild(T, seeds.map((s) => s)); const first = ko.filter((m) => m.kr === 1); for (let i = 0; i < first.length; i++) { first[i].a = seeds[2 * i]; first[i].b = seeds[2 * i + 1]; } }
+      else ko = koBuild(T, seeds);
+      out.push(...ko);
+    }
+  }
+  T.matches = out; tuSchedule(T);
+}
+/* Wer spielt? t: Team, w/l: Sieger/Verlierer eines Spiels, g/p: Platz p in Gruppe g. null = Freilos, undefined = steht noch nicht fest */
+function tuWho(T, src) {
+  if (!src) return null;
+  if (src.t) return src.t;
+  if (src.w || src.l) { const m = T.matches.find((x) => x.id === (src.w || src.l)); const r = m && tuOutcome(T, m); if (!r) return undefined; return src.w ? r.w : r.l; }
+  if (src.g != null) { const gm = T.matches.filter((m) => m.stage === 'grp' && m.g === src.g); if (!gm.length || gm.some((m) => m.sa == null || m.sb == null)) return undefined; const tb = tuTable(T, T.grp[src.g], gm); return tb[src.p - 1] ? tb[src.p - 1].id : null; }
+  return undefined;
+}
+function tuOutcome(T, m) {
+  const a = tuWho(T, m.a), b = tuWho(T, m.b);
+  if (a === undefined || b === undefined) { if (a === null && b === null) return { w: null, l: null }; return null; }
+  if (a === null || b === null) return { w: a || b, l: null, bye: true };
+  if (m.sa == null || m.sb == null) return null;
+  if (m.sa > m.sb) return { w: a, l: b };
+  if (m.sb > m.sa) return { w: b, l: a };
+  if (m.stage === 'ko') { if (m.win === 'a') return { w: a, l: b }; if (m.win === 'b') return { w: b, l: a }; return null; }
+  return { w: null, l: null, draw: true };
+}
+function tuSrcLabel(T, src) {
+  if (!src) return 'Freilos';
+  if (src.g != null) return src.p + '. Gruppe ' + GL[src.g];
+  if (src.w || src.l) { const m = T.matches.find((x) => x.id === (src.w || src.l)); return (src.w ? 'Sieger ' : 'Verlierer ') + (m ? m.label : ''); }
+  return '?';
+}
+const tuIsBye = (m) => m.stage === 'ko' && m.kr === 1 && (!m.a || !m.b);
+function tuSchedule(T) {
+  const F = Math.max(1, (T.orte || []).length || 1), slots = [], at = {};
+  const known = (m) => [m.a && m.a.t, m.b && m.b.t].filter(Boolean);
+  const fits = (s, m, rest) => { const sl = slots[s] || []; if (sl.length >= F) return false; const tm = known(m); const busy = (k) => (slots[k] || []).some((x) => known(x).some((t) => tm.includes(t))); if (busy(s)) return false; if (rest && s > 0 && busy(s - 1)) return false; return true; };
+  const place = (m, min) => { let s1 = min; while (!fits(s1, m, false)) s1++; let s2 = min; while (!fits(s2, m, true) && s2 < s1 + 2) s2++; const s = fits(s2, m, true) && s2 <= s1 + 1 ? s2 : s1; (slots[s] = slots[s] || []).push(m); m.slot = s; m.field = slots[s].length - 1; at[m.id] = s; };
+  const pre = T.matches.filter((m) => m.stage !== 'ko').sort((a, b) => a.r - b.r || (a.g || 0) - (b.g || 0));
+  pre.forEach((m) => place(m, 0));
+  const lastPre = pre.length ? Math.max(...pre.map((m) => m.slot)) + 1 : 0;
+  T.matches.filter((m) => m.stage === 'ko').sort((a, b) => a.kr - b.kr || (a.third ? -1 : 0) - (b.third ? -1 : 0) || a.ki - b.ki).forEach((m) => {
+    if (tuIsBye(m)) { m.slot = null; return; }
+    let min = lastPre; [m.a, m.b].forEach((src) => { const id = src && (src.w || src.l); if (id != null && at[id] != null) min = Math.max(min, at[id] + 1); });
+    place(m, min);
+  });
+}
+const tuTime = (T, s) => { const a = hm(T.start) == null ? 480 : hm(T.start), t = a + s * (T.dur + T.pause); return pad2(Math.floor(t / 60) % 24) + ':' + pad2(t % 60); };
+
+/* ----- Tabelle ----- */
+function tuTable(T, ids, ms) {
+  const P = T.pts, R = {}; ids.forEach((id) => (R[id] = { id, sp: 0, s: 0, u: 0, n: 0, tp: 0, tm: 0, p: 0 }));
+  ms.forEach((m) => { const a = m.a && m.a.t, b = m.b && m.b.t; if (m.sa == null || m.sb == null || !R[a] || !R[b]) return; const A = R[a], B = R[b]; A.sp++; B.sp++; A.tp += m.sa; A.tm += m.sb; B.tp += m.sb; B.tm += m.sa; if (m.sa > m.sb) { A.s++; B.n++; A.p += P.s; B.p += P.n; } else if (m.sa < m.sb) { B.s++; A.n++; B.p += P.s; A.p += P.n; } else { A.u++; B.u++; A.p += P.u; B.p += P.u; } });
+  const rows = Object.values(R), direct = (grp) => { const set = new Set(grp.map((x) => x.id)), mini = {}; grp.forEach((x) => (mini[x.id] = { p: 0, d: 0 })); ms.forEach((m) => { const a = m.a && m.a.t, b = m.b && m.b.t; if (m.sa == null || !set.has(a) || !set.has(b)) return; mini[a].d += m.sa - m.sb; mini[b].d += m.sb - m.sa; if (m.sa > m.sb) mini[a].p += P.s; else if (m.sb > m.sa) mini[b].p += P.s; else { mini[a].p += P.u; mini[b].p += P.u; } }); return mini; };
+  rows.sort((x, y) => y.p - x.p);
+  const out = []; let i = 0;
+  while (i < rows.length) {
+    let j = i; while (j < rows.length && rows[j].p === rows[i].p) j++;
+    const grp = rows.slice(i, j), mini = T.rank === 'direkt' && grp.length > 1 ? direct(grp) : null;
+    grp.sort((x, y) => (mini ? mini[y.id].p - mini[x.id].p || mini[y.id].d - mini[x.id].d : 0) || (y.tp - y.tm) - (x.tp - x.tm) || y.tp - x.tp || String((tuTeam(x.id) || {}).name).localeCompare(String((tuTeam(y.id) || {}).name), 'de'));
+    out.push(...grp); i = j;
+  }
+  return out;
+}
+
+/* ----- Ansichten (Mappe und Tafel teilen sie sich) ----- */
+function tuTableView(T, ids, ms, big) {
+  const rows = tuTable(T, ids, ms);
+  return h('div', { class: 'tu-tw' }, h('table', { class: 'tu-table' + (big ? ' big' : '') }, h('thead', h('tr', ['', 'Team', 'Sp.', 'S', 'U', 'N', 'Tore', 'Diff.', 'Pkt.'].map((x) => h('th', x)))),
+    h('tbody', rows.map((r, i) => h('tr', h('td', String(i + 1)), h('td', tuChip(r.id, big)), h('td', String(r.sp)), h('td', String(r.s)), h('td', String(r.u)), h('td', String(r.n)), h('td', r.tp + ':' + r.tm), h('td', (r.tp - r.tm > 0 ? '+' : '') + (r.tp - r.tm)), h('td', h('b', String(r.p))))))));
+}
+function tuMatchRow(T, m, opts = {}) {
+  const a = tuWho(T, m.a), b = tuWho(T, m.b), ready = a && b;
+  const side = (id, src) => (id ? tuChip(id, opts.big) : h('span', { class: 'tu-chip ghost' + (opts.big ? ' big' : '') }, tuSrcLabel(T, src)));
+  const num = (k) => {
+    if (!opts.edit) return h('b', { class: 'tu-sc' }, m[k] == null ? '–' : String(m[k]));
+    const i = h('input', { class: 'inp tu-num', type: 'number', min: 0, inputmode: 'numeric', 'aria-label': 'Tore', value: m[k] == null ? '' : m[k], disabled: !ready });
+    i.addEventListener('change', () => { m[k] = i.value === '' ? null : Math.max(0, parseInt(i.value, 10) || 0); if (m.sa !== m.sb) m.win = null; tuSave(); if (opts.onchange) opts.onchange(); });
+    return i;
+  };
+  const tie = m.stage === 'ko' && ready && m.sa != null && m.sa === m.sb;
+  return h('div', { class: 'tu-m' + (opts.big ? ' big' : '') },
+    h('span', { class: 'tu-mt' }, m.slot != null ? tuTime(T, m.slot) : '', h('small', (T.orte && T.orte[m.field]) || '')),
+    h('span', { class: 'tu-mlabel' }, m.stage === 'grp' ? 'Gruppe ' + GL[m.g] : m.stage === 'ko' ? m.label : 'Runde ' + m.r),
+    h('span', { class: 'tu-side a' }, side(a, m.a)), num('sa'), h('span', ':'), num('sb'), h('span', { class: 'tu-side b' }, side(b, m.b)),
+    tie && opts.edit ? h('span', { class: 'tu-tie' }, 'Weiter:', h('button', { type: 'button', class: 'btn small' + (m.win === 'a' ? ' primary' : ''), onclick: () => { m.win = 'a'; tuSave(); if (opts.onchange) opts.onchange(); } }, (tuTeam(a) || {}).name || 'A'), h('button', { type: 'button', class: 'btn small' + (m.win === 'b' ? ' primary' : ''), onclick: () => { m.win = 'b'; tuSave(); if (opts.onchange) opts.onchange(); } }, (tuTeam(b) || {}).name || 'B')) : null,
+    opts.live && ready ? h('button', { type: 'button', class: 'btn small', onclick: () => tuLive(T, m, opts.onchange) }, icon('sport', 18), 'Live') : null);
+}
+function tuPlan(T, opts = {}) {
+  const ms = T.matches.filter((m) => m.slot != null).sort((a, b) => a.slot - b.slot || a.field - b.field);
+  if (opts.next) { const open = ms.filter((m) => m.sa == null || m.sb == null); return open.slice(0, opts.next).map((m) => tuMatchRow(T, m, opts)); }
+  const by = {}; ms.forEach((m) => (by[m.slot] = by[m.slot] || []).push(m));
+  return Object.keys(by).map((s) => h('div', { class: 'tu-slot' }, by[s].map((m) => tuMatchRow(T, m, opts))));
+}
+function tuBracket(T, big) {
+  const ko = T.matches.filter((m) => m.stage === 'ko'); if (!ko.length) return null;
+  const R = Math.max(...ko.map((m) => m.kr));
+  const col = (kr) => h('div', { class: 'tu-bcol' }, h('h3', koName(2 ** (R - kr))), ko.filter((m) => m.kr === kr && !m.third).sort((a, b) => a.ki - b.ki).map((m) => {
+    const a = tuWho(T, m.a), b = tuWho(T, m.b), o = tuOutcome(T, m);
+    const line = (id, src, sc) => h('div', { class: 'tu-bl' + (o && o.w && o.w === id ? ' win' : '') }, id ? tuChip(id, big) : h('span', { class: 'tu-chip ghost' + (big ? ' big' : '') }, id === null ? 'Freilos' : tuSrcLabel(T, src)), h('b', sc == null ? '' : String(sc)));
+    return h('div', { class: 'tu-bm' }, line(a, m.a, m.sa), line(b, m.b, m.sb));
+  }));
+  const kids = []; for (let k = 1; k <= R; k++) kids.push(col(k));
+  const third = ko.find((m) => m.third);
+  return h('div', { class: 'tu-bracket' + (big ? ' big' : '') }, kids, third ? h('div', { class: 'tu-bcol' }, h('h3', 'Platz 3'), h('div', { class: 'tu-bm' }, [['a', 'sa'], ['b', 'sb']].map(([k, sk]) => { const id = tuWho(T, third[k]); const o = tuOutcome(T, third); return h('div', { class: 'tu-bl' + (o && o.w === id && id ? ' win' : '') }, id ? tuChip(id, big) : h('span', { class: 'tu-chip ghost' }, tuSrcLabel(T, third[k])), h('b', third[sk] == null ? '' : String(third[sk]))); }))) : null);
+}
+function tuStandings(T, big) {
+  if (T.typ === 'liga') return [tuTableView(T, T.teams, T.matches, big)];
+  const out = [];
+  if (T.typ === 'gruppen' && T.grp) out.push(h('div', { class: 'tu-groups' }, T.grp.map((g, gi) => h('div', { class: 'tu-gbox' }, h('h3', 'Gruppe ' + GL[gi]), tuTableView(T, g, T.matches.filter((m) => m.stage === 'grp' && m.g === gi), big)))));
+  const br = tuBracket(T, big); if (br) out.push(br);
+  return out;
+}
+function tuChampion(T) {
+  if (T.typ === 'liga') { const done = T.matches.length && T.matches.every((m) => m.sa != null && m.sb != null); return done ? tuTable(T, T.teams, T.matches)[0].id : null; }
+  const fin = T.matches.filter((m) => m.stage === 'ko' && !m.third).sort((a, b) => b.kr - a.kr)[0]; const o = fin && tuOutcome(T, fin); return o && o.w ? o.w : null;
+}
+function tuStats(T) {
+  const S2 = {}; T.teams.forEach((id) => (S2[id] = { id, sp: 0, s: 0, u: 0, n: 0, tp: 0, tm: 0 }));
+  T.matches.forEach((m) => { const a = tuWho(T, m.a), b = tuWho(T, m.b); if (!S2[a] || !S2[b] || m.sa == null || m.sb == null) return; const A = S2[a], B = S2[b]; A.sp++; B.sp++; A.tp += m.sa; A.tm += m.sb; B.tp += m.sb; B.tm += m.sa; if (m.sa > m.sb) { A.s++; B.n++; } else if (m.sb > m.sa) { B.s++; A.n++; } else { A.u++; B.u++; } });
+  const rows = Object.values(S2).filter((r) => r.sp);
+  const played = T.matches.filter((m) => m.sa != null && m.sb != null && !tuIsBye(m)), goals = played.reduce((x, m) => x + m.sa + m.sb, 0);
+  const best = (f, lab, fmt) => { if (!rows.length) return null; const r = rows.slice().sort((x, y) => f(y) - f(x))[0]; return h('div', { class: 'tu-stat' }, h('span', { class: 'mp-dim' }, lab), tuChip(r.id), h('b', fmt(r))); };
+  const champ = tuChampion(T);
+  return h('div', { class: 'tu-stats' },
+    champ ? h('div', { class: 'tu-champ' }, h('span', '🏆'), h('div', h('span', { class: 'mp-dim' }, 'Turniersieger'), tuChip(champ, true))) : null,
+    h('div', { class: 'tu-kpis' }, h('div', h('b', played.length + ' / ' + T.matches.filter((m) => !tuIsBye(m)).length), h('span', 'Spiele gespielt')), h('div', h('b', String(goals)), h('span', 'Tore oder Punkte')), h('div', h('b', played.length ? (goals / played.length).toFixed(1).replace('.', ',') : '–'), h('span', 'je Spiel'))),
+    h('div', { class: 'tu-bests' }, best((r) => r.tp / r.sp, 'Bester Angriff', (r) => (r.tp / r.sp).toFixed(1).replace('.', ',') + ' je Spiel'), best((r) => -r.tm / r.sp, 'Beste Abwehr', (r) => (r.tm / r.sp).toFixed(1).replace('.', ',') + ' Gegentore je Spiel'), best((r) => r.s, 'Meiste Siege', (r) => r.s + ' Siege')),
+    rows.length ? h('div', { class: 'tu-tw' }, h('table', { class: 'tu-table' }, h('thead', h('tr', ['Team', 'Spiele', 'Siege', 'Unent.', 'Niederl.', 'Tore', 'Gegentore'].map((x) => h('th', x)))), h('tbody', rows.map((r) => h('tr', h('td', tuChip(r.id)), ...[r.sp, r.s, r.u, r.n, r.tp, r.tm].map((v) => h('td', String(v)))))))) : h('p', { class: 'mp-dim' }, 'Sobald Ergebnisse eingetragen sind, erscheinen hier die Zahlen.'));
+}
+
+/* Live zählen: große Anzeige mit Uhr, Ergebnis geht direkt in den Spielplan */
+function tuLive(T, m, after) {
+  const a = tuWho(T, m.a), b = tuWho(T, m.b); let sa = m.sa || 0, sb = m.sb || 0, rem = T.dur * 60, run = false, endAt = 0;
+  const fmt = (s) => Math.floor(s / 60) + ':' + pad2(Math.floor(s % 60));
+  const clockEl = h('div', { class: 'tu-lclock' }, fmt(rem)), go = h('button', { type: 'button', class: 'btn primary big' });
+  const scA = h('div', { class: 'tu-lsc' }, String(sa)), scB = h('div', { class: 'tu-lsc' }, String(sb));
+  const side = (id, el, d) => { const t = tuTeam(id); return h('div', { class: 'tu-lside', style: `--c:${bandHex(t.color)};--ink:${bandInk(t.color)}` }, h('div', { class: 'tu-lname' }, t.name), h('button', { type: 'button', class: 'tu-lbtn', onclick: () => { d(1); } }, el), h('button', { type: 'button', class: 'btn small', onclick: () => d(-1) }, '− 1')); };
+  const upd = () => { scA.textContent = sa; scB.textContent = sb; };
+  const paintGo = () => go.replaceChildren(icon(run ? 'pause' : 'play', 24), run ? 'Pause' : 'Anpfiff');
+  const iv = setInterval(() => { if (!run) return; const r = Math.max(0, (endAt - Date.now()) / 1000); clockEl.textContent = fmt(r); if (r <= 0) { run = false; rem = 0; Snd.play('gong'); paintGo(); } }, 250);
+  go.onclick = () => { Snd.unlock(); if (run) { rem = Math.max(0, (endAt - Date.now()) / 1000); run = false; } else { if (rem <= 0) rem = T.dur * 60; endAt = Date.now() + rem * 1000; run = true; } paintGo(); };
+  paintGo();
+  Dialog.open({ title: (m.label || (m.stage === 'grp' ? 'Gruppe ' + GL[m.g] : 'Runde ' + m.r)) + ((T.orte && T.orte[m.field]) ? ' · ' + T.orte[m.field] : ''), wide: true,
+    body: h('div', { class: 'tu-live' }, side(a, scA, (d) => { sa = Math.max(0, sa + d); upd(); }), h('div', { class: 'tu-lmid' }, clockEl, go), side(b, scB, (d) => { sb = Math.max(0, sb + d); upd(); })),
+    buttons: [{ label: 'Abbrechen', value: false }, { label: 'Ergebnis eintragen', value: true, primary: true }] }).then((ok) => {
+    clearInterval(iv); if (!ok) return; m.sa = sa; m.sb = sb; if (sa !== sb) m.win = null; tuSave(); if (after) after();
+    if (m.stage === 'ko' && sa === sb) toast('Unentschieden im K.-o.-Spiel: Bitte im Spielplan auswählen, wer weiterkommt.', 4200);
+  });
+}
+
+const Turnier = {
+  view: Store.get('tu.view', 'liste'), sub: 'details',
+  blank() { return { id: uid(), name: 'Neues Turnier', sport: '⚽', typ: 'liga', teams: [], legs: 1, pts: { s: 3, u: 1, n: 0 }, rank: 'diff', groups: 2, adv: 2, third: false, start: '08:00', dur: 8, pause: 2, orte: TU.orte.slice(0, 1), matches: [], created: Date.now() }; },
+  admin(box) {
+    const T = TU.list.find((x) => x.id === TU.cur);
+    if (this.view === 'turnier' && T) return this.detail(box, T);
+    const nav = seg([['liste', 'Turniere'], ['teams', 'Teams'], ['orte', 'Spielorte']], this.view === 'turnier' ? 'liste' : this.view, (v) => { this.view = v; Store.set('tu.view', v); this.redraw(box); });
+    const inner = h('div', { class: 'mp-scroll' });
+    box.replaceChildren(h('div', { class: 'mp-col' }, h('div', { class: 'tu-nav' }, nav), inner));
+    if (this.view === 'teams') return this.teamsView(inner);
+    if (this.view === 'orte') return this.orteView(inner);
+    const card = (t) => { const n = t.matches.filter((m) => !tuIsBye(m)), d = n.filter((m) => m.sa != null && m.sb != null).length, ch = tuChampion(t);
+      return h('div', { class: 'tu-card' }, h('button', { type: 'button', class: 'tu-card-main', onclick: () => { TU.cur = t.id; tuSave(); this.view = 'turnier'; this.sub = t.matches.length ? 'plan' : 'details'; this.redraw(box); } },
+        h('span', { class: 'tu-emoji' }, t.sport), h('b', t.name), h('span', { class: 'mp-dim' }, TU_TYP[t.typ] + ' · ' + t.teams.length + ' Teams'), h('span', { class: 'mp-blue' }, n.length ? d + ' von ' + n.length + ' Spielen gespielt' : 'noch kein Spielplan'), ch ? h('span', { class: 'tu-mini-ch' }, '🏆 ', (tuTeam(ch) || {}).name) : null),
+        h('div', { class: 'tu-card-act' }, h('button', { type: 'button', class: 'ibtn', title: 'Kopieren', 'aria-label': 'Kopieren', onclick: () => { const c2 = JSON.parse(JSON.stringify(t)); c2.id = uid(); c2.name = t.name + ' (Kopie)'; c2.matches = []; TU.list.push(c2); tuSave(); this.redraw(box); } }, icon('copy', 20)),
+          h('button', { type: 'button', class: 'ibtn', title: 'Löschen', 'aria-label': 'Löschen', onclick: async () => { if (await Dialog.confirm('Das Turnier »' + t.name + '« mit allen Ergebnissen löschen?', 'Löschen', true)) { TU.list = TU.list.filter((x) => x !== t); tuSave(); this.redraw(box); } } }, icon('trash', 20)))); };
+    inner.append(h('div', { class: 'tu-cards' }, TU.list.map(card), h('button', { type: 'button', class: 'tu-card tu-add', onclick: () => { const t = this.blank(); TU.list.push(t); TU.cur = t.id; tuSave(); this.view = 'turnier'; this.sub = 'details'; this.redraw(box); } }, icon('plus', 34), h('b', 'Neues Turnier'))));
+  },
+  redraw(box) { this.admin(box); },
+  teamsView(inner) {
+    const draw = () => inner.replaceChildren(h('p', { class: 'mp-dim mp-note' }, 'Die Farben Rot, Gelb, Blau und Grün entsprechen den Parteibändern. Teams lassen sich auch unter »Teams« aus einer Klasse bilden und hierher übernehmen.'),
+      h('div', { class: 'tu-tcards' }, TU.teams.map((t) => {
+        const ta = h('textarea', { class: 'inp', rows: 3, placeholder: 'Mitglieder, eins je Zeile (freiwillig)', 'aria-label': 'Mitglieder' }); ta.value = (t.members || []).join('\n');
+        ta.addEventListener('change', () => { t.members = ta.value.split('\n').map((s) => s.trim()).filter(Boolean); tuSave(); });
+        const nm = h('input', { class: 'inp', value: t.name, 'aria-label': 'Teamname' }); nm.addEventListener('change', () => { t.name = nm.value.trim() || t.name; tuSave(); });
+        return h('div', { class: 'tu-tcard', style: `--c:${bandHex(t.color)}` }, h('div', { class: 'tu-shield', style: `--c:${bandHex(t.color)}` }), nm,
+          h('div', { class: 'tu-swatches' }, BAND.map((b) => h('button', { type: 'button', class: 'tu-sw' + (t.color === b[0] ? ' on' : ''), style: `--c:${b[2]}`, title: b[1], 'aria-label': b[1], onclick: () => { const old = 'Team ' + bandOf(t.color)[1]; t.color = b[0]; if (t.name === old) t.name = 'Team ' + b[1]; tuSave(); draw(); } }))), ta,
+          h('button', { type: 'button', class: 'btn small danger', onclick: async () => { const used = TU.list.some((x) => x.teams.includes(t.id)); if (!(await Dialog.confirm(used ? 'Dieses Team spielt in einem Turnier mit. Trotzdem löschen?' : 'Team löschen?', 'Löschen', true))) return; TU.teams = TU.teams.filter((x) => x !== t); TU.list.forEach((x) => { x.teams = x.teams.filter((id) => id !== t.id); }); tuSave(); draw(); } }, icon('trash', 18), 'Löschen'));
+      }), h('button', { type: 'button', class: 'tu-tcard tu-add', onclick: () => { tuNewTeam(); tuSave(); draw(); } }, icon('plus', 30), h('b', 'Neues Team'))));
+    draw();
+  },
+  orteView(inner) {
+    const draw = () => inner.replaceChildren(h('p', { class: 'mp-dim mp-note' }, 'Spielorte sind Felder oder Hallenteile, auf denen gleichzeitig gespielt wird.'),
+      h('div', { class: 'mp-list' }, TU.orte.map((o, i) => { const inp = h('input', { class: 'inp', value: o, 'aria-label': 'Name des Spielorts' }); inp.addEventListener('change', () => { const old = TU.orte[i]; TU.orte[i] = inp.value.trim() || o; TU.list.forEach((t) => { t.orte = t.orte.map((x) => (x === old ? TU.orte[i] : x)); }); tuSave(); }); return h('div', { class: 'mp-row' }, h('span', { class: 'mp-ric' }, '🏟️'), inp, ibtn('trash', 'Löschen', () => { TU.orte.splice(i, 1); tuSave(); draw(); })); })),
+      h('button', { type: 'button', class: 'btn', onclick: () => { TU.orte.push('Feld ' + (TU.orte.length + 1)); tuSave(); draw(); } }, icon('plus', 20), 'Spielort hinzufügen'));
+    draw();
+  },
+  detail(box, T) {
+    const subs = [['details', 'Details'], ['teams', 'Teams'], ['plan', 'Spielplan'], ['tabelle', T.typ === 'ko' ? 'Turnierbaum' : 'Tabelle'], ['stat', 'Statistik']];
+    const body = h('div', { class: 'mp-scroll' });
+    const head = h('div', { class: 'tu-dhead' }, h('button', { type: 'button', class: 'mp-round', 'aria-label': 'Zurück', title: 'Alle Turniere', onclick: () => { this.view = 'liste'; Store.set('tu.view', 'liste'); this.redraw(box); } }, icon('back', 22)),
+      h('div', { class: 'tu-dt' }, h('b', T.sport + ' ' + T.name), h('span', { class: 'mp-dim' }, TU_TYP[T.typ])),
+      seg(subs, this.sub, (v) => { this.sub = v; draw(); }),
+      h('button', { type: 'button', class: 'btn small primary', onclick: () => { TU.cur = T.id; tuSave(); Mode.set('unterricht', 'turnier'); } }, icon('show', 18), 'An der Tafel zeigen'));
+    box.replaceChildren(h('div', { class: 'mp-col' }, head, body));
+    const draw = () => { body.replaceChildren(); this['d_' + this.sub](body, T, draw, box); };
+    draw();
+  },
+  async regen(T, draw) {
+    if (T.teams.length < 2) return toast('Bitte zuerst mindestens zwei Teams auswählen.');
+    if (T.matches.some((m) => m.sa != null) && !(await Dialog.confirm('Der Spielplan wird neu erstellt. Alle eingetragenen Ergebnisse gehen dabei verloren.', 'Neu erstellen', true))) return;
+    if (!T.orte.length) T.orte = TU.orte.slice(0, 1);
+    tuGenerate(T); tuSave(); this.sub = 'plan'; draw();
+  },
+  d_details(body, T, draw, box) {
+    const field = (label, el, hint) => h('div', { class: 'tu-f' }, h('span', label), el, hint ? h('small', { class: 'mp-dim' }, hint) : null);
+    const nm = h('input', { class: 'inp', value: T.name, 'aria-label': 'Name' }); nm.addEventListener('change', () => { T.name = nm.value.trim() || 'Turnier'; tuSave(); this.detail(box, T); });
+    const sport = h('div', { class: 'tu-sports' }, TU_SPORT.map((e) => h('button', { type: 'button', class: 'tu-sp' + (T.sport === e ? ' on' : ''), onclick: () => { T.sport = e; tuSave(); this.detail(box, T); } }, e)));
+    const tm = h('input', { class: 'inp', type: 'time', value: T.start, 'aria-label': 'Beginn' }); tm.addEventListener('change', () => { T.start = tm.value || '08:00'; tuSave(); });
+    const orte = h('div', { class: 'chips' }, TU.orte.map((o) => { const b = h('button', { type: 'button', class: 'chip' + (T.orte.includes(o) ? ' on' : '') }, o); b.onclick = () => { if (T.orte.includes(o)) { if (T.orte.length > 1) T.orte = T.orte.filter((x) => x !== o); } else T.orte = TU.orte.filter((x) => x === o || T.orte.includes(x)); tuSave(); if (T.matches.length) tuSchedule(T); draw(); }; return b; }), h('button', { type: 'button', class: 'chip', onclick: () => { this.view = 'orte'; this.redraw(box); } }, '+ Spielorte verwalten'));
+    const ptsRow = h('div', { class: 'row wrap' }, ...[['s', 'Sieg'], ['u', 'Unentschieden'], ['n', 'Niederlage']].map(([k, l]) => h('span', { class: 'row' }, h('span', { class: 'mp-dim' }, l), stepper(T.pts[k], 0, 5, (v) => { T.pts[k] = v; tuSave(); }))));
+    const isKo = T.typ !== 'liga', hasGr = T.typ !== 'ko';
+    body.append(h('div', { class: 'tu-form' },
+      field('Name', nm), field('Sportart', sport),
+      field('Modus', seg(Object.entries(TU_TYP).map(([k, v]) => [k, v]), T.typ, (v) => { T.typ = v; tuSave(); this.detail(box, T); })),
+      hasGr ? field('Begegnungen', stepper(T.legs, 1, 4, (v) => { T.legs = v; tuSave(); }, (v) => (v === 1 ? 'einmal' : v + '-mal')), 'Wie oft spielt jedes Team gegen jedes andere (in der Liga oder Gruppe)?') : null,
+      T.typ === 'gruppen' ? field('Gruppen', h('div', { class: 'row wrap' }, stepper(T.groups, 1, 8, (v) => { T.groups = v; tuSave(); }, (v) => v + (v === 1 ? ' Gruppe' : ' Gruppen')), h('span', { class: 'mp-dim' }, 'weiter kommen je Gruppe'), stepper(T.adv, 1, 4, (v) => { T.adv = v; tuSave(); }))) : null,
+      hasGr ? field('Punkte', ptsRow) : null,
+      hasGr ? field('Bei Punktgleichheit', seg([['diff', 'Tordifferenz'], ['direkt', 'Direkter Vergleich']], T.rank, (v) => { T.rank = v; tuSave(); })) : null,
+      isKo ? field('Spiel um Platz 3', toggle('ausspielen', T.third, (v) => { T.third = v; tuSave(); }, 'tuThird')) : null,
+      field('Zeitplan', h('div', { class: 'row wrap' }, h('span', { class: 'mp-dim' }, 'Beginn'), tm, h('span', { class: 'mp-dim' }, 'Spieldauer'), stepper(T.dur, 1, 60, (v) => { T.dur = v; tuSave(); }, (v) => v + ' min'), h('span', { class: 'mp-dim' }, 'Pause'), stepper(T.pause, 0, 30, (v) => { T.pause = v; tuSave(); }, (v) => v + ' min'))),
+      field('Spielorte', orte, 'Auf so vielen Feldern wird gleichzeitig gespielt.'),
+      h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn primary big', onclick: () => this.regen(T, draw) }, icon('cal', 22), T.matches.length ? 'Spielplan neu erstellen' : 'Zeitplan erstellen'),
+        T.matches.length ? h('button', { type: 'button', class: 'btn', onclick: () => { tuSchedule(T); tuSave(); toast('Zeiten und Felder sind neu berechnet, die Ergebnisse bleiben.'); } }, 'Nur Zeiten neu berechnen') : null)));
+  },
+  d_teams(body, T, draw) {
+    const sel = h('div', { class: 'tu-pick' }, TU.teams.map((t) => {
+      const on = T.teams.includes(t.id);
+      return h('button', { type: 'button', class: 'tu-pick-b' + (on ? ' on' : ''), style: `--c:${bandHex(t.color)}`, onclick: () => { if (on) T.teams = T.teams.filter((x) => x !== t.id); else T.teams.push(t.id); tuSave(); draw(); } }, h('span', { class: 'tu-shield', style: `--c:${bandHex(t.color)}` }), h('b', t.name), h('small', (t.members || []).length ? t.members.length + ' Mitglieder' : ''), on ? icon('check', 20) : null);
+    }));
+    const order = T.teams.length ? h('div', { class: 'mp-group' }, h('h3', { class: 'mp-gt' }, 'Reihenfolge (für Setzliste und Gruppen)'), h('div', { class: 'mp-list' }, T.teams.map((id, i) => h('div', { class: 'mp-row' }, h('span', { class: 'mp-ric' }, String(i + 1)), tuChip(id), h('span', { class: 'row', style: 'margin-left:auto' }, ibtn('up', 'Nach oben', () => { if (i) { [T.teams[i - 1], T.teams[i]] = [T.teams[i], T.teams[i - 1]]; tuSave(); draw(); } }), ibtn('down', 'Nach unten', () => { if (i < T.teams.length - 1) { [T.teams[i + 1], T.teams[i]] = [T.teams[i], T.teams[i + 1]]; tuSave(); draw(); } }))))),
+      h('button', { type: 'button', class: 'btn small', onclick: () => { T.teams = shuffled(T.teams); tuSave(); draw(); } }, icon('shuffle', 18), 'Reihenfolge auslosen')) : null;
+    body.append(h('p', { class: 'mp-dim mp-note' }, 'Teams antippen, die mitspielen. Danach unter »Details« den Zeitplan erstellen.'), sel,
+      h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn', onclick: () => { const t = tuNewTeam(); T.teams.push(t.id); tuSave(); draw(); } }, icon('plus', 20), 'Neues Team'),
+        h('button', { type: 'button', class: 'btn', onclick: () => this.fromClass(T, draw) }, icon('shuffle', 20), 'Aus einer Klasse bilden')), order);
+  },
+  async fromClass(T, draw) {
+    const c = curClass(); if (!c || !c.students.length) return toast('Bitte links zuerst eine Klasse mit Namen wählen.');
+    let n = 4, kind = 'sp', bal = true;
+    const ok = await Dialog.open({ title: 'Teams aus ' + c.name, body: [h('div', { class: 'row wrap' }, h('span', 'Anzahl Teams'), stepper(n, 2, 12, (v) => { n = v; })), h('div', { class: 'row wrap' }, seg([['sp', 'Sport'], ['al', 'Allgemein']], kind, (v) => { kind = v; }), toggle('Nach Stärke ausgleichen', bal, (v) => { bal = v; }, 'tuFcBal')), h('p', { class: 'hint' }, 'Es spielen alle, die heute als anwesend markiert sind. Die Farben folgen den Parteibändern: Rot, Gelb, Blau, Grün, dann Pink und Lila.')], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Teams bilden', value: true, primary: true }] });
+    if (!ok) return;
+    const groups = makeTeams(presentPeople(c, kind), n, { balance: bal && Vault.open() });
+    const ids = tuTeamsFromGroups(groups.map((g) => g.map((p) => p.name)), c.name);
+    ids.forEach((id) => { if (!T.teams.includes(id)) T.teams.push(id); }); tuSave(); draw();
+  },
+  d_plan(body, T, draw) {
+    if (!T.matches.length) { body.append(emptyState('cal', 'Noch kein Spielplan', 'Teams auswählen und unter »Details« den Zeitplan erstellen.', h('button', { type: 'button', class: 'btn primary', onclick: () => this.regen(T, draw) }, 'Zeitplan erstellen'))); return; }
+    body.append(h('div', { class: 'tu-plan' }, tuPlan(T, { edit: true, live: true, onchange: draw })));
+  },
+  d_tabelle(body, T, draw) { body.append(...(T.matches.length ? tuStandings(T, false) : [h('p', { class: 'mp-dim' }, 'Noch kein Spielplan.')])); },
+  d_stat(body, T) { body.append(tuStats(T)); },
+};
+
+/* ----- Tafel: Turnier groß für alle ----- */
+registerTool({
+  id: 'turnier', name: 'Turnier', icon: 'trophy', group: 'extra',
+  create(root) {
+    let tab = Store.get('tu.board', 'tabelle');
+    const body = h('div', { class: 'tu-board-body' }), sel = h('select', { class: 'inp', 'aria-label': 'Turnier' });
+    const head = h('div', { class: 'row between wrap tu-board-head' }, sel, seg([['tabelle', 'Tabelle'], ['naechste', 'Nächste Spiele'], ['plan', 'Spielplan']], tab, (v) => { tab = v; Store.set('tu.board', v); draw(); }));
+    sel.addEventListener('change', () => { TU.cur = sel.value; tuSave(); });
+    const draw = () => {
+      sel.replaceChildren(...TU.list.map((t) => h('option', { value: t.id }, t.sport + ' ' + t.name)));
+      const T = TU.list.find((x) => x.id === TU.cur) || TU.list[TU.list.length - 1];
+      if (!T) { body.replaceChildren(emptyState('trophy', 'Noch kein Turnier', 'Turniere legst du in der Mappe unter »Turniere« an.', h('button', { type: 'button', class: 'btn primary', onclick: () => { Mappe.open('turniere'); Mode.set('mappe'); } }, 'Zur Mappe'))); return; }
+      sel.value = T.id;
+      if (!T.matches.length) { body.replaceChildren(emptyState('cal', T.name, 'Für dieses Turnier gibt es noch keinen Spielplan.')); return; }
+      const champ = tuChampion(T);
+      const top = champ ? h('div', { class: 'tu-board-champ' }, '🏆 ', tuChip(champ, true), ' gewinnt!') : null;
+      if (tab === 'tabelle') body.replaceChildren(top || '', ...tuStandings(T, true));
+      else if (tab === 'naechste') { const rows = tuPlan(T, { next: Math.max(2, T.orte.length * 2), big: true, edit: true, live: true, onchange: draw }); body.replaceChildren(top || '', rows.length ? h('div', { class: 'tu-plan' }, rows) : h('p', { class: 'tu-big-hint' }, 'Alle Spiele sind gespielt.')); }
+      else body.replaceChildren(h('div', { class: 'tu-plan' }, tuPlan(T, { big: true, edit: true, live: true, onchange: draw })));
+    };
+    root.append(h('div', { class: 'tu-board' }, head, body));
+    bus.on('turniere', () => { if (!root.contains(document.activeElement)) draw(); });
+    this.draw = draw; draw();
+  },
+  onShow() { if (this.draw) this.draw(); },
+});
+
+/* ---------- Unterricht: Teams und Sitzplan groß zeigen (ohne Stärken) ---------- */
+registerTool({
+  id: 'teams', name: 'Teams und Sitzplan', short: 'Teams', icon: 'team', group: 'fuehrung',
+  create(root) {
+    const body = h('div', { class: 'tm-body' });
+    let kind = Store.get('tm.kind', 'sp'), n = Store.get('tm.n', 4);
+    const draw = () => {
+      const sitz = Store.get('sitz.show', null), c = curClass();
+      const head = h('div', { class: 'row between wrap tm-head' },
+        seg([['teams', 'Teams'], ['sitz', 'Sitzplan']], sitz ? 'sitz' : 'teams', (v) => { Store.set('sitz.show', v === 'sitz' ? (c ? c.id : null) : null); draw(); }),
+        !sitz ? h('div', { class: 'row wrap' }, seg([['sp', 'Sport'], ['al', 'Unterricht']], kind, (v) => { kind = v; Store.set('tm.kind', v); }), stepper(n, 2, 12, (v) => { n = v; Store.set('tm.n', v); }, (v) => v + ' Teams'),
+          h('button', { type: 'button', class: 'btn primary', onclick: () => { const ppl = presentPeople(c, kind); if (ppl.length < 2) return toast('Bitte oben eine Klasse mit Namen wählen.'); teamsPublish(c, makeTeams(ppl, n, { balance: Vault.open() }), kind); draw(); } }, icon('shuffle', 20), 'Faire Teams bilden')) : null);
+      if (sitz) {
+        const cl = S.classes.find((x) => x.id === sitz) || c, m = cl && mpData(cl.id);
+        if (!cl || !m || !Object.keys(m.sitz.pos).length) { body.replaceChildren(head, emptyState('seat', 'Noch kein Sitzplan', 'Den Sitzplan legst du in der Mappe unter »Sitzplan« an.')); return; }
+        const room = h('div', { class: 'sp-room show' }, h('div', { class: 'sp-board' }, 'Tafel'), cl.students.filter((s) => m.sitz.pos[s.id]).map((s) => h('div', { class: 'sp-card', style: `left:${m.sitz.pos[s.id][0]}px;top:${m.sitz.pos[s.id][1]}px;--c:${avaColor(s.name)}` }, h('b', initials(s.name)), h('span', s.name))));
+        const wrap = h('div', { class: 'sp-wrap big' }, room);
+        body.replaceChildren(head, wrap);
+        const fit = () => { const w = wrap.clientWidth, hh = wrap.clientHeight; if (!w) return; const k = Math.min(w / SP_W, hh / SP_H); room.style.transform = `scale(${k})`; room.style.left = Math.max(0, (w - SP_W * k) / 2) + 'px'; };
+        requestAnimationFrame(fit); new ResizeObserver(fit).observe(wrap); return;
+      }
+      const last = Store.get('teams.last', null);
+      if (!last || !last.teams.length) { body.replaceChildren(head, emptyState('team', 'Noch keine Teams', 'Hier oben faire Teams bilden oder in der Mappe unter »Teams« einteilen und an die Tafel schicken.')); return; }
+      body.replaceChildren(head, h('div', { class: 'tm-grid', style: `--n:${last.teams.length}` }, last.teams.map((t) => h('div', { class: 'tm-team', style: `--c:${bandHex(t.color)};--ink:${bandInk(t.color)}` }, h('h2', t.name), h('ul', t.members.map((x) => h('li', x)))))));
+    };
+    root.append(body);
+    bus.on('teams', draw); bus.on('class', draw);
+    this.draw = draw; draw();
+  },
+  onShow() { if (this.draw) this.draw(); },
+});
+
+/* ---------- Leise-Szene: Wenn es leise ist, kommen Tiere. Wird es zu laut, laufen sie weg. ---------- */
+const SZENEN = {
+  advent: { name: 'Weihnachtswald', sky: ['#0B1A36', '#1F3B6B', '#5E7FB1'], hills: ['#C7D6EA', '#E7EEF8', '#FFFFFF'], part: 'snow', moon: true,
+    decor: ['🌲', '🎄', '🌲', '🏠', '🌲', '⛄', '🌲', '🎁', '🌲'], ground: ['🦌', '🐇', '🦊', '🐿️', '🦔', '🐻‍❄️', '🐧'], air: ['🦉', '🕊️', '🐦'] },
+  winter: { name: 'Winterwald', sky: ['#24406E', '#5C83B9', '#A9C4E4'], hills: ['#C5D5EA', '#E3ECF7', '#FAFCFF'], part: 'snow',
+    decor: ['🌲', '🌲', '⛄', '🌲', '🌲', '🏔️', '🌲'], ground: ['🦌', '🐇', '🦊', '🐿️', '🦡', '🐺'], air: ['🦉', '🐦'] },
+  fruehling: { name: 'Frühlingswiese', sky: ['#8FD0F5', '#C4E8FA', '#EEF9FF'], hills: ['#7FC27A', '#9ED68A', '#B9E39C'], part: 'petals',
+    decor: ['🌳', '🌷', '🌼', '🌸', '🌳', '🌻', '🌷'], ground: ['🐇', '🦔', '🐑', '🐥', '🐿️', '🐸', '🐞'], air: ['🦋', '🐝', '🐦', '🦋'] },
+  sommer: { name: 'Am Strand', sky: ['#3BA7E5', '#86CCF2', '#D3EEFB'], hills: ['#2B8FD0', '#F3DDA0', '#F8E8BC'], part: 'sun', sea: true,
+    decor: ['🌴', '⛱️', '🌴', '🐚', '🏰', '🌴'], ground: ['🦀', '🐢', '🦭', '🦩', '🦞'], air: ['🐦', '🦜', '🪁'] },
+  herbst: { name: 'Herbstwald', sky: ['#F2A65A', '#F7C98B', '#FCE6C5'], hills: ['#B5651D', '#C98437', '#DBA05A'], part: 'leaves',
+    decor: ['🌳', '🍁', '🍄', '🌳', '🎃', '🌰', '🌳'], ground: ['🦔', '🐿️', '🦊', '🦡', '🐗', '🦌'], air: ['🦉', '🦇', '🐦'] },
+  meer: { name: 'Unter Wasser', sky: ['#04506F', '#0A7FA8', '#43B7D8'], hills: ['#E6C98F', '#F0D9A8', '#F6E6C3'], part: 'bubbles',
+    decor: ['🪸', '🐚', '🪨', '🪸', '🌿', '🪸'], ground: ['🦀', '🐙', '🦞', '🐢', '🦑'], air: ['🐠', '🐟', '🐡', '🐬', '🐳', '🦈'] },
+  weltall: { name: 'Weltall', sky: ['#05040F', '#15123A', '#2C2468'], hills: ['#5B4E8C', '#7A6BB0', '#9C8FD0'], part: 'stars',
+    decor: ['🪐', '🌕', '🛰️', '🌍'], ground: ['👽', '🤖', '🧑‍🚀', '👾'], air: ['🚀', '🛸', '☄️', '🌠'] },
+  bauernhof: { name: 'Bauernhof', sky: ['#7EC8F0', '#B6E1F7', '#E8F6FD'], hills: ['#83B95C', '#A5CF72', '#C8DF8E'], part: null,
+    decor: ['🏡', '🌾', '🌳', '🌻', '🚜', '🌾'], ground: ['🐄', '🐖', '🐑', '🐓', '🐴', '🐐', '🦆'], air: ['🐦', '🐝'] },
+  dino: { name: 'Dinozeit', sky: ['#E9A15B', '#F4C27F', '#FBE2B5'], hills: ['#6F8F3B', '#88A84A', '#A3BD62'], part: null,
+    decor: ['🌋', '🌴', '🌿', '🌴', '🪨', '🌿'], ground: ['🦕', '🦖', '🐊', '🐢', '🦎'], air: ['🦅', '🦋'] },
+};
+function szeneAuto() {
+  const d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+  if (m === 12 && day <= 26) return 'advent';
+  if (m === 12 || m <= 2) return 'winter';
+  if (m <= 5) return 'fruehling';
+  if (m <= 8) return 'sommer';
+  return 'herbst';
+}
+const Szene = {
+  key: Store.get('szene.key', 'auto'), goal: Store.get('szene.goal', 10), tempo: Store.get('szene.tempo', 'mittel'),
+  animals: [], come: 0, scared: 0, quietT: 0, last: 0, raf: 0, ui: null, state: 'g', parts: [], won: false, stats: { come: 0, flee: 0 },
+  scene() { return SZENEN[this.key === 'auto' ? szeneAuto() : this.key] || SZENEN.winter; },
+  interval() { return { langsam: 11000, mittel: 6500, schnell: 3500 }[this.tempo] || 6500; },
+  build(stage) {
+    const sc = this.scene(), W = 1000, H = 600;
+    stage.style.setProperty('--sky1', sc.sky[0]); stage.style.setProperty('--sky2', sc.sky[1]); stage.style.setProperty('--sky3', sc.sky[2]);
+    const hill = (y, amp, col, seed) => { let d = `M0 ${H} L0 ${y}`; for (let x = 0; x <= W; x += 50) d += ` L${x} ${(y + Math.sin(x / 140 + seed) * amp + Math.sin(x / 47 + seed * 2) * amp * 0.25).toFixed(1)}`; return sv('path', { d: d + ` L${W} ${H} Z`, fill: col }); };
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', class: 'sz-land' },
+      sc.sea ? sv('rect', { x: 0, y: 330, width: W, height: 120, fill: sc.hills[0] }) : hill(340, 26, sc.hills[0], 1.3),
+      hill(400, 20, sc.hills[1], 2.1), hill(455, 14, sc.hills[2], 0.4));
+    const decor = h('div', { class: 'sz-decor' }, sc.decor.map((e, i) => { const x = 4 + (i * 97 / sc.decor.length + (i * 37) % 9), big = ['🌳', '🌲', '🌴', '🎄', '🏠', '🏡', '🌋', '🏔️', '🏰'].includes(e); return h('span', { style: `left:${x}%;bottom:${big ? 40 + (i % 3) * 2 : 30 + (i % 4) * 4}%;font-size:${big ? 11 + (i % 3) * 2 : 5 + (i % 3)}vmin` }, e); }));
+    const cv = h('canvas', { class: 'sz-parts' });
+    const layer = h('div', { class: 'sz-animals' });
+    stage.replaceChildren(sc.moon || sc.part === 'sun' ? h('div', { class: 'sz-sun' + (sc.moon ? ' moon' : '') }) : '', svg, decor, cv, layer);
+    this.animals = []; this.parts = []; return { cv, layer };
+  },
+  spawn() {
+    const u = this.ui, sc = this.scene(); if (!u || this.animals.length >= 16) return;
+    const fly = Math.random() < 0.3 || (this.key === 'meer' && Math.random() < 0.6), list = fly ? sc.air : sc.ground, e = list[Math.floor(Math.random() * list.length)];
+    const fromLeft = Math.random() < 0.5, depth = Math.random();
+    const y = fly ? 8 + Math.random() * 30 : 58 + depth * 30, x = 8 + Math.random() * 84, size = fly ? 5 + Math.random() * 2.5 : 6 + depth * 5;
+    const el = h('span', { class: 'sz-a' + (fly ? ' fly' : ''), style: `left:${fromLeft ? -12 : 112}%;top:${y}%;font-size:${size}vmin;z-index:${Math.round(y)}` }, h('i', { style: `animation-delay:${(-Math.random() * 3).toFixed(2)}s` }, e));
+    el.classList.toggle('flip', fromLeft); u.layer.append(el);
+    const a = { el, x, y, fly }; this.animals.push(a);
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('walk'); el.style.left = x + '%'; setTimeout(() => el.classList.remove('walk'), 3600); }));
+    this.stats.come++; this.drawHud();
+    if (!this.won && this.animals.length >= this.goal) { this.won = true; Snd.play('tusch'); this.celebrate(); }
+  },
+  flee() {
+    if (!this.animals.length) return;
+    this.stats.flee += this.animals.length;
+    this.animals.forEach((a) => { const left = a.x < 50; a.el.classList.remove('nervous'); a.el.classList.add('flee'); a.el.classList.toggle('flip', !left); a.el.style.left = (left ? -15 : 115) + '%'; if (a.fly) a.el.style.top = '-15%'; setTimeout(() => a.el.remove(), 1200); });
+    this.animals = []; this.won = false; this.drawHud();
+  },
+  celebrate() {
+    const u = this.ui; if (!u) return;
+    const box = h('div', { class: 'sz-win' }, h('b', 'Geschafft!'), h('span', this.goal + ' Tiere sind da. So leise war es richtig gut.'));
+    u.stage.append(box); setTimeout(() => box.classList.add('out'), 5200); setTimeout(() => box.remove(), 6000);
+  },
+  setState(s) {
+    if (s === this.state) return; const was = this.state; this.state = s;
+    this.animals.forEach((a) => a.el.classList.toggle('nervous', s === 'y'));
+    if (s === 'r') this.flee();
+    if (s === 'g' && was !== 'g') this.quietT = this.interval() * 0.5;
+    this.drawHud();
+  },
+  drawHud() {
+    const u = this.ui; if (!u) return;
+    const n = this.animals.length;
+    u.msg.textContent = this.state === 'r' ? 'Zu laut! Alle Tiere sind weggelaufen.' : this.state === 'y' ? 'Psst … die Tiere werden unruhig.' : n ? n + (n === 1 ? ' Tier ist' : ' Tiere sind') + ' schon da. Bleibt leise!' : 'Wenn es leise ist, kommen die Tiere.';
+    u.hud.dataset.s = this.state;
+    u.count.textContent = n + ' / ' + this.goal;
+    u.bar.style.width = Math.min(100, (n / this.goal) * 100) + '%';
+    u.mic.replaceChildren(icon('mic', 20), Ampel.on ? 'Mikrofon aus' : 'Mikrofon ein');
+    u.mic.classList.toggle('on', Ampel.on);
+  },
+  loop() {
+    const u = this.ui; if (!u || !u.stage.isConnected || document.hidden) { this.raf = 0; return; }
+    this.raf = requestAnimationFrame(() => this.loop());
+    const now = performance.now(), dt = Math.min(200, now - (this.last || now)); this.last = now;
+    this.setState(Ampel.state);
+    if (this.state === 'g') { this.quietT += dt; if (this.quietT >= this.interval()) { this.quietT = 0; this.spawn(); } }
+    u.lvl.style.width = (Ampel.on ? Ampel.level : 0).toFixed(1) + '%';
+    this.drawParts(dt);
+  },
+  drawParts(dt) {
+    const u = this.ui, sc = this.scene(), cv = u.cv; if (!sc.part || sc.part === 'sun') return;
+    const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); if (!W) return;
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); this.parts = []; }
+    const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+    const N = { snow: 140, petals: 40, leaves: 30, bubbles: 40, stars: 160 }[sc.part] || 0;
+    while (this.parts.length < N) this.parts.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 3, v: 0.3 + Math.random(), p: Math.random() * 6.28 });
+    const k = dt / 16;
+    this.parts.forEach((p) => {
+      p.p += 0.02 * k;
+      if (sc.part === 'stars') { x.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(p.p)); x.fillStyle = '#fff'; x.beginPath(); x.arc(p.x, p.y * 0.6, p.r * 0.6, 0, 7); x.fill(); return; }
+      if (sc.part === 'bubbles') { p.y -= p.v * k * 0.8; p.x += Math.sin(p.p) * 0.3; if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; } x.globalAlpha = 0.5; x.strokeStyle = '#E6FBFF'; x.lineWidth = 1.5; x.beginPath(); x.arc(p.x, p.y, p.r * 2, 0, 7); x.stroke(); return; }
+      p.y += p.v * k * (sc.part === 'snow' ? 0.9 : 0.7); p.x += Math.sin(p.p) * 0.6 * k + (sc.part === 'snow' ? 0 : 0.4 * k);
+      if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; } if (p.x > W + 10) p.x = -10;
+      x.globalAlpha = sc.part === 'snow' ? 0.85 : 0.9;
+      if (sc.part === 'snow') { x.fillStyle = '#fff'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }
+      else { x.save(); x.translate(p.x, p.y); x.rotate(p.p); x.fillStyle = sc.part === 'petals' ? '#F7B6CF' : ['#D9531E', '#E8912B', '#B8401A'][Math.floor(p.r) % 3]; x.beginPath(); x.ellipse(0, 0, p.r * 2.4, p.r * 1.2, 0, 0, 7); x.fill(); x.restore(); }
+    });
+    x.globalAlpha = 1;
+  },
+  start() { if (!this.raf) { this.last = 0; this.loop(); } },
+};
+registerTool({
+  id: 'szene', name: 'Leise-Szene', short: 'Szene', icon: 'scene', group: 'fuehrung',
+  create(root) {
+    const Z = Szene, stage = h('div', { class: 'sz-stage' });
+    const msg = h('div', { class: 'sz-msg' }), count = h('b'), bar = h('i'), lvl = h('i');
+    const mic = h('button', { type: 'button', class: 'sz-btn', onclick: () => { if (Ampel.on) Ampel.stop(); else Ampel.start().then(() => Z.drawHud()); Z.drawHud(); } });
+    const manual = h('span', { class: 'sz-manual' }, [['g', 'Leise'], ['y', 'Unruhig'], ['r', 'Zu laut']].map(([s, l]) => h('button', { type: 'button', class: 'sz-st sz-' + s, title: l + ' (von Hand)', onclick: () => { if (Ampel.on) return toast('Bei eingeschaltetem Mikrofon schaltet die Szene selbst.'); Ampel.setState(s); } }, l)));
+    const settings = h('button', { type: 'button', class: 'sz-btn', onclick: async () => {
+      const sel = h('select', { class: 'inp', id: 'szKey' }, h('option', { value: 'auto' }, 'Passend zur Jahreszeit (' + SZENEN[szeneAuto()].name + ')'), Object.entries(SZENEN).map(([k, v]) => h('option', { value: k }, v.name))); sel.value = Z.key;
+      let goal = Z.goal, tempo = Z.tempo;
+      const ok = await Dialog.open({ title: 'Leise-Szene einstellen', body: [h('label', { class: 'field' }, h('span', 'Szene'), sel), h('div', { class: 'row wrap' }, h('span', 'Ziel'), stepper(goal, 3, 16, (v) => { goal = v; }, (v) => v + ' Tiere')), h('div', { class: 'row wrap' }, h('span', 'Tempo'), seg([['langsam', 'langsam'], ['mittel', 'mittel'], ['schnell', 'schnell']], tempo, (v) => { tempo = v; })), h('p', { class: 'hint' }, 'Bei Grün kommt in diesem Tempo ein Tier dazu. Gelb macht sie unruhig, Rot verscheucht alle. Die Schwellen für Gelb und Rot stellst du in der Lautstärkeampel ein.')], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Übernehmen', value: true, primary: true }] });
+      if (!ok) return; Z.key = sel.value; Z.goal = goal; Z.tempo = tempo; Store.set('szene.key', Z.key); Store.set('szene.goal', goal); Store.set('szene.tempo', tempo); rebuild();
+    } }, icon('gear', 20), 'Szene');
+    const hud = h('div', { class: 'sz-hud' }, msg, h('div', { class: 'sz-goal' }, count, h('span', { class: 'sz-bar' }, bar)));
+    const foot = h('div', { class: 'sz-foot' }, mic, h('span', { class: 'sz-lvl', title: 'Lautstärke' }, lvl), manual, h('button', { type: 'button', class: 'sz-btn', onclick: () => { Z.flee(); Z.stats = { come: 0, flee: 0 }; Z.won = false; Z.drawHud(); } }, icon('reset', 20), 'Neu'), settings);
+    root.append(h('div', { class: 'sz' }, stage, hud, foot));
+    const rebuild = () => { const r = Z.build(stage); Z.ui = { stage, msg, count, bar, lvl, mic, hud, cv: r.cv, layer: r.layer }; Z.won = false; Z.drawHud(); };
+    rebuild(); this.rebuild = rebuild;
+  },
+  onShow() { Szene.state = Ampel.state; Szene.drawHud(); Szene.start(); },
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Szene.ui && Szene.ui.stage.isConnected) Szene.start(); });
 
 /* ---------- Start ---------- */
 (function init() {
