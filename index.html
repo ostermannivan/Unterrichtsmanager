@@ -8049,7 +8049,7 @@ registerTool({
       if (!ok) return; Z.key = sel.value; Z.goal = goal; Z.tempo = tempo; Store.set('szene.key', Z.key); Store.set('szene.goal', goal); Store.set('szene.tempo', tempo); rebuild();
     } }, icon('gear', 20), 'Szene');
     const hud = h('div', { class: 'sz-hud' }, msg, h('div', { class: 'sz-goal' }, count, h('span', { class: 'sz-bar' }, bar)));
-    const foot = h('div', { class: 'sz-foot' }, mic, h('span', { class: 'sz-lvl', title: 'Lautstärke' }, lvl), manual, h('button', { type: 'button', class: 'sz-btn', onclick: () => { Z.flee(); Z.stats = { come: 0, flee: 0 }; Z.won = false; Z.drawHud(); } }, icon('reset', 20), 'Neu'), settings);
+    const foot = h('div', { class: 'sz-foot' }, h('button', { type: 'button', class: 'sz-btn', title: 'Zurück zur Lautstärkeampel', onclick: () => Shell.show('ampel') }, icon('back', 20), 'Ampel'), mic, h('span', { class: 'sz-lvl', title: 'Lautstärke' }, lvl), manual, h('button', { type: 'button', class: 'sz-btn', onclick: () => { Z.flee(); Z.stats = { come: 0, flee: 0 }; Z.won = false; Z.drawHud(); } }, icon('reset', 20), 'Neu'), settings);
     root.append(h('div', { class: 'sz' }, stage, hud, foot));
     const rebuild = () => { const r = Z.build(stage); Z.ui = { stage, msg, count, bar, lvl, mic, hud, cv: r.cv, layer: r.layer }; Z.won = false; Z.drawHud(); };
     rebuild(); this.rebuild = rebuild;
@@ -9030,6 +9030,19 @@ toolById.ampel.create = function (root) {
   const st = Store.get('rail', null);
   if (st && Array.isArray(st.main) && st.main.includes('teams')) { st.main = st.main.filter((x) => x !== 'teams'); st.more = ['teams'].concat((st.more || []).filter((x) => x !== 'teams')); Store.set('rail', st); }
   Store.set('rail.v16', true);
+})();
+
+
+/* Die Leise-Szene gehört zur Ampel: kein eigener Knopf in der Leiste, geöffnet wird sie über »Als Tier-Szene zeigen« */
+(() => {
+  const cfg0 = Shell.railCfg;
+  Shell.railCfg = function () { const c = cfg0.call(this); c.main = c.main.filter((x) => x !== 'szene'); c.more = c.more.filter((x) => x !== 'szene'); return c; };
+  const ref0 = Shell.refresh;
+  Shell.refresh = function () {
+    ref0.call(this);
+    const a = this.panes[this.active] && this.panes[this.active].tool;
+    if (a && a.id === 'szene') document.querySelectorAll('.rail-btn[data-tool="ampel"]').forEach((b) => b.classList.add('on'));
+  };
 })();
 
 /* ---------- Start ---------- */
