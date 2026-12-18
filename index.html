@@ -1395,6 +1395,69 @@ body.m-mappe #top .seg.mode-sw button.on{background:var(--mp-tabon);color:var(--
 .el-ent{display:grid;grid-template-columns:150px 110px 1fr auto;gap:8px}
 .el-ent .inp{min-height:38px}
 .el-tip{font-size:.85rem}
+/* ---------- v21: Mappe wie die Klassenmappe ---------- */
+.mp-tl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.mp-ctitle{border:0;background:none;padding:0;color:var(--ink);display:inline-flex;align-items:center;gap:8px;cursor:pointer;text-align:left}
+.mp-ctitle h1{margin:0}
+.mp-ctitle svg{color:var(--ink2);flex:none}
+.mp-cnote{border:0;background:var(--mp-card);color:var(--ink2);border-radius:10px;padding:5px 10px;margin-top:6px;display:inline-flex;align-items:center;gap:6px;max-width:560px;font-size:.88rem;text-align:left}
+.mp-cnote span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-hbtn{width:44px;height:44px;border-radius:50%;background:var(--mp-card);color:var(--mp-blue)}
+.mp-sechead{display:flex;align-items:baseline;gap:10px}
+.mp-sechead .mp-gt{flex:1}
+.mp-seclink{border:0;background:none;color:var(--mp-blue);font-weight:600;font-size:.92rem;padding:6px 2px;cursor:pointer}
+.mp-none{min-height:48px}
+.mp-bar{display:inline-flex;align-items:center;gap:8px;flex:none;margin-left:auto}
+.mp-bar-t{width:110px;height:8px;border-radius:4px;background:var(--mp-card2);overflow:hidden;display:block}
+.mp-bar-t i{display:block;height:100%;background:#5E9C6A;border-radius:4px}
+.mp-bar.blue .mp-bar-t i{background:var(--mp-blue)}
+.mp-bar small{min-width:44px;text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums;font-size:.84rem}
+.mp-row .mp-rt{flex:1;min-width:0}
+.mp-done{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--mp-card2);background:none;color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.mp-done:hover{border-color:#2E9E5B;color:#2E9E5B}
+.mp-late .mp-ric{color:#D8433B}
+.mp-late .mp-blue{color:#C0392B}
+.mp-pop-item.danger{color:#D8433B}
+.mp-back{align-self:flex-start}
+.mp-donebox>summary{cursor:pointer;color:var(--ink2);font-weight:600;padding:4px 2px 8px}
+/* Übersicht */
+.ov-today{padding-bottom:4px}
+.ov-chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 14px 12px 58px}
+.ov-chips .ov-chip{font-size:.92rem;padding:7px 12px;border-radius:999px;background:var(--mp-card2);cursor:pointer}
+.ov-chips .ov-chip.ov-t-bad{background:rgba(216,67,59,.13);color:#B3261E}
+.ov-chips .ov-chip.ov-t-warn{background:rgba(224,161,12,.16);color:#8A5A00}
+.ov-chips .ov-chip.ov-t-blue{background:rgba(70,110,160,.14);color:var(--mp-blue)}
+.ov-chips .ov-chip.ok{background:rgba(46,158,91,.13);color:#2E7D4F;cursor:default}
+[data-theme="dark"] .ov-chips .ov-chip.ov-t-bad,.mp-dark .ov-chips .ov-chip.ov-t-bad{color:#FF8A80}
+[data-theme="dark"] .ov-chips .ov-chip.ov-t-warn,.mp-dark .ov-chips .ov-chip.ov-t-warn{color:#F2C14E}
+[data-theme="dark"] .ov-chips .ov-chip.ok,.mp-dark .ov-chips .ov-chip.ok{color:#7BD69A}
+/* Kursbuch */
+.kb-body{position:relative}
+.kb-body .mp-scroll{padding-bottom:96px}
+.kb-view{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;background:var(--mp-pop,var(--surface));border-radius:16px;padding:4px;box-shadow:0 4px 18px rgba(0,0,0,.16)}
+.kb-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kb-navb{height:46px;border:0;border-radius:12px;background:var(--mp-card);color:var(--mp-blue);font-weight:600;font-size:1rem;display:grid;place-items:center;cursor:pointer}
+.kb-navb.on{background:var(--mp-sel,var(--mp-card2))}
+.kb-date{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;text-align:center}
+.kb-date b{font-size:1.05rem}
+.kb-date .inp{width:auto}
+.kb-day{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:20px;align-items:start}
+.kb-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.kb-modes{gap:10px}
+.kb-fach{gap:8px}
+.kb-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.kb-grid .nb-tile{min-height:64px}
+.kb-grid .nb-tile b{font-size:1rem}
+.kb-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.kb-list{padding:4px 0 8px}
+.kb-gt{font-size:.82rem;font-weight:700;color:var(--mp-blue);padding:10px 14px 4px;text-transform:none}
+.kb-e{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 8px 7px 14px;border-top:1px solid var(--mp-card2)}
+.kb-e b{font-weight:600}
+.kb-e .mp-dim{flex:1;font-size:.86rem}
+.kb-e .seg{font-size:.8rem}
+.kb-none{min-height:36px}
+.kb-chkhead .mp-row{gap:14px}
+@media (max-width:980px){.kb-day{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -6010,7 +6073,7 @@ registerTool({
 });
 
 /* ---------- Archiv, Sicherung, Einstellungen ---------- */
-const BACKUP_KEYS = ['auftrag', 'auftrag.tpl', 'vote', 'qr.hist', 'timer.dur', 'ampel.y', 'ampel.r', 'ampel.sens', 'org', 'rituale', 'gross', 'wolke', 'sport', 'turniere', 'teams.last', 'szene.key', 'szene.goal', 'szene.tempo', 'mp.teams', 'tm.n', 'tu.sport', 'mp.widgets', 'brief.cfg2', 'brief.tpl2', 'brief.kopf2', 'brief.logo2', 'brief.std', 'brief.stufen', 'brief.art', 'striche.ui', 'ampel.formen', 'ampel.form', 'eintr', 'names.lf'];
+const BACKUP_KEYS = ['auftrag', 'auftrag.tpl', 'vote', 'qr.hist', 'timer.dur', 'ampel.y', 'ampel.r', 'ampel.sens', 'org', 'rituale', 'gross', 'wolke', 'sport', 'turniere', 'teams.last', 'szene.key', 'szene.goal', 'szene.tempo', 'mp.teams', 'tm.n', 'tu.sport', 'mp.widgets', 'brief.cfg2', 'brief.tpl2', 'brief.kopf2', 'brief.logo2', 'brief.std', 'brief.stufen', 'brief.art', 'striche.ui', 'ampel.formen', 'ampel.form', 'eintr', 'names.lf', 'kb.ui', 'ov.v21'];
 async function makeBackup() {
   const extra = {}; BACKUP_KEYS.forEach((k) => { const v = Store.get(k, undefined); if (v !== undefined) extra[k] = v; });
   for (const id of ['mindmap', 'tafel']) { const t = toolById[id]; if (t && t.board) await t.board.saveNow(); }
@@ -6737,7 +6800,7 @@ registerTool({
     const draw = () => {
       if (!Vault.open()) { body.replaceChildren(vaultGate('Das Notenbuch')); return; }
       const c = curClass();
-      const tabs = seg([['erfassen', 'Erfassen'], ['noten', 'Noten'], ['schueler', 'Schüler'], ['import', 'Klassenmappe']], st.tab, (v) => { st.tab = v; saveUi(); draw(); });
+      if (st.tab === 'erfassen') st.tab = 'noten'; const tabs = st.tab === 'noten' ? null : h('button', { type: 'button', class: 'btn small', onclick: () => { if (st.tab === 'schueler' && typeof Mappe !== 'undefined') { Mappe.stud = null; Mappe.open('schueler'); } else { st.tab = 'noten'; saveUi(); draw(); } } }, icon('back', 18), st.tab === 'schueler' ? 'Alle Schüler' : 'Zu den Noten');
       const head = h('div', { class: 'row between wrap nb-head' }, tabs, h('div', { class: 'row' },
         st.tab === 'noten' || st.tab === 'schueler' ? seg([['hj', nbPeriod('hj').label], ['sj', 'Schuljahr']], st.per, (v) => { st.per = v; saveUi(); draw(); }) : null,
         Vault.isEnc() ? h('button', { type: 'button', class: 'btn small', onclick: () => Vault.lock() }, icon('lock', 18), 'Sperren') : null));
@@ -7108,9 +7171,9 @@ function icsFor(list) {
 registerTool({
   id: 'aufgaben', name: 'Aufgaben und Termine', short: 'Aufgaben', icon: 'todo', group: 'orga',
   create(root) {
-    let tab = Store.get('org.tab', 'todos'), showDone = false;
+    let tab = ['todos', 'termine'].includes(Store.get('org.tab', 'todos')) ? Store.get('org.tab', 'todos') : 'todos', showDone = false;
     const body = h('div', { class: 'org-body' });
-    const tabs = seg([['todos', 'To-dos'], ['termine', 'Termine und Fristen'], ['abgaben', 'Abgaben'], ['rem', 'Erinnerungen zu Schülern']], tab, (v) => { tab = v; Store.set('org.tab', v); showDone = false; draw(); });
+    const tabs = seg([['todos', 'To-dos'], ['termine', 'Termine und Fristen']], tab, (v) => { tab = v; Store.set('org.tab', v); showDone = false; draw(); });
     const views = {
       todos() {
         const t = h('input', { class: 'inp big', id: 'todoText', placeholder: 'Neues To-do, z. B. Kopien für Mittwoch', autocomplete: 'off' }), due = h('input', { class: 'inp', type: 'date', id: 'todoDue', 'aria-label': 'Fällig am' });
@@ -7412,7 +7475,7 @@ const Mappe = {
       const nl = this.nextLesson(c), i = S.classes.indexOf(c), grp = c.kind === 'gruppe';
       return h('button', { type: 'button', class: 'mp-cls' + (cur && cur.id === c.id ? ' on' : ''), onclick: () => { setClass(c.id); if (this.extra) { this.extra = null; this.drawMain(); } } },
         grp ? h('span', { class: 'mp-gico', style: `--c:${classColor(c, i)}` }, icon('group', 22)) : h('span', { class: 'mp-folder', style: `--c:${classColor(c, i)}` }),
-        h('span', { class: 'mp-cls-t' }, h('b', c.name), h('span', { class: 'mp-blue' }, (grp ? 'Gruppe' : 'SJ ' + schoolYear()) + ' | Schüler:innen: ' + c.students.length), h('span', { class: 'mp-dim' + (nl && nl.now ? ' now' : '') }, nl ? nl.txt : grp ? mpGroupFrom(c) : 'kein Unterricht im Stundenplan')));
+        h('span', { class: 'mp-cls-t' }, h('b', c.name), h('span', { class: 'mp-blue' }, (grp ? 'Gruppe · ' : '') + c.students.length + ' Schüler:innen'), nl && nl.now ? h('span', { class: 'mp-dim now' }, nl.txt) : grp ? h('span', { class: 'mp-dim' }, mpGroupFrom(c)) : null));
     };
     const klassen = S.classes.filter((c) => c.kind !== 'gruppe'), gruppen = S.classes.filter((c) => c.kind === 'gruppe');
     const list = h('div', { class: 'mp-classes' },
@@ -7420,7 +7483,7 @@ const Mappe = {
       h('div', { class: 'mp-sec row between' }, h('span', 'Gruppen'), h('button', { type: 'button', class: 'mp-addg', onclick: () => mpGroupDialog(null) }, icon('plus', 18), 'Gruppe')),
       gruppen.length ? gruppen.map(item) : h('p', { class: 'mp-dim mp-gnote' }, 'Zum Beispiel eine Sportgruppe aus mehreren Klassen.'));
     const foot = h('div', { class: 'mp-foot' },
-      [['heute', 'heute', 'Stundenplan'], ['aufgaben', 'todo', 'Aufgaben'], ['klassen', 'klassen', 'Klassenlisten'], ['archiv', 'archiv', 'Sicherung'], ['einst', 'gear', 'Einstellungen']].map(([id, ic, l]) =>
+      [['heute', 'heute', 'Stundenplan'], ['aufgaben', 'todo', 'Aufgaben und Termine'], ['archiv', 'archiv', 'Sicherung'], ['einst', 'gear', 'Einstellungen']].map(([id, ic, l]) =>
         h('button', { type: 'button', class: 'mp-foot-btn' + (this.extra === id ? ' on' : ''), title: l, 'aria-label': l, onclick: () => this.open(id) }, icon(ic, 22))));
     side.replaceChildren(h('div', { class: 'mp-side-top' }, menuBtn, h('span', { class: 'mp-side-title' }, 'Meine Klassen')), h('div', { class: 'mp-sec row between' }, h('span', 'Aktive Klassen'), h('button', { type: 'button', class: 'mp-addg', id: 'mpAddClass', onclick: () => mpAddClass() }, icon('plus', 18), 'Klasse')), list, foot);
     const on = list.querySelector('.mp-cls.on'); if (on) on.scrollIntoView({ block: 'nearest' });
@@ -7478,7 +7541,7 @@ const ST_HINT = '1 = eher schwach, 5 = sehr stark. Leer zählt als mittel. Die W
 function mpSchueler(body, c) {
   const showSt = Mappe.showSt === c.id, grp = c.kind === 'gruppe';
   const rows = c.students.map((s, i) => h('div', { class: 'mp-srow' },
-    h('button', { type: 'button', class: 'mp-sname', onclick: () => mpOpenStudent(c, s), title: 'Im Notenbuch öffnen' }, avatar(s.name), h('span', h('b', (i + 1) + '. ' + s.name), h('span', { class: 'mp-dim' }, grp && s.from ? mpFromName(s) : 'Noten, Notizen und Einträge ansehen'))),
+    h('button', { type: 'button', class: 'mp-sname', onclick: () => mpOpenStudent(c, s), title: 'Im Notenbuch öffnen' }, avatar(s.name), h('span', h('b', (i + 1) + '. ' + s.name), grp && s.from ? h('span', { class: 'mp-dim' }, mpFromName(s)) : null)),
     showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Sport'), dots(stGet(c.id, s.id, 'sp'), (v) => stSet(c.id, s.id, 'sp', v), 'Einschätzung Sport')) : null,
     showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Allgemein'), dots(stGet(c.id, s.id, 'al'), (v) => stSet(c.id, s.id, 'al', v), 'Einschätzung allgemein')) : null));
   const stBtn = h('button', { type: 'button', class: 'btn small' + (showSt ? ' primary' : ''), onclick: () => { Mappe.showSt = showSt ? null : c.id; Mappe.drawMain(); } }, icon(showSt ? 'check' : 'eye', 18), showSt ? 'Fertig' : 'Einschätzungen');
@@ -8472,7 +8535,7 @@ function mpSitzplan(body, c) {
     shelf.replaceChildren(h('span', { class: 'mp-dim' }, edit ? 'Tische bearbeiten: Plätze ziehen, antippen zum Entfernen. Wer auf einem Platz sitzt, wandert mit.' : rest.length ? 'Noch ohne Platz (in den Raum ziehen):' : 'Alle haben einen Platz. Zum Entfernen eine Karte hierher ziehen.'),
       ...(edit ? [] : rest.map((s) => { const el = spCardEl(s, col[s.id]); dragger(el, false, (np) => { if (np) { const p = snap(np), other = c.students.find((x) => same(pos[x.id], p)); if (other) delete pos[other.id]; pos[s.id] = p; Vault.save(); } paint(); }, () => personMenu(s)); return el; })));
     const depth = spDepth(z.seats.length ? z.seats : Object.values(pos)), bad = z.rules.filter((r) => spRuleOk(r, pos, depth) === false).length;
-    info.replaceChildren(h('span', { class: 'mp-dim' }, z.seats.length + ' Plätze · ' + Object.keys(pos).length + ' von ' + c.students.length + ' gesetzt · Karte antippen für Farbe, Regeln und Festhalten'), z.rules.length ? h('button', { type: 'button', class: 'sp-rbadge' + (bad ? ' bad' : ''), onclick: () => spRulesDialog(c, m).then(paint) }, bad ? bad + ' von ' + z.rules.length + ' Regeln verletzt' : 'Alle ' + z.rules.length + ' Regeln erfüllt') : null);
+    info.replaceChildren(...[h('span', { class: 'mp-dim' }, z.seats.length + ' Plätze · ' + Object.keys(pos).length + ' von ' + c.students.length + ' gesetzt · Karte antippen für Farbe, Regeln und Festhalten'), z.rules.length ? h('button', { type: 'button', class: 'sp-rbadge' + (bad ? ' bad' : ''), onclick: () => spRulesDialog(c, m).then(paint) }, bad ? bad + ' von ' + z.rules.length + ' Regeln verletzt' : 'Alle ' + z.rules.length + ' Regeln erfüllt') : null].filter(Boolean));
     toolsEl.replaceChildren(...(edit ? editTools() : mainTools()));
   };
   const auto = async () => {
@@ -8514,14 +8577,15 @@ function mpSitzplan(body, c) {
   };
   const mainTools = () => [
     h('button', { type: 'button', class: 'btn small', onclick: layoutDialog }, icon('seat', 18), 'Tischform'),
-    h('button', { type: 'button', class: 'btn small', onclick: () => spRulesDialog(c, m).then(paint) }, icon('rules', 18), 'Regeln' + (z.rules.length ? ' (' + z.rules.length + ')' : '')),
     h('button', { type: 'button', class: 'btn small primary', id: 'spAuto', onclick: auto }, icon('magic', 18), 'Automatisch setzen'),
-    h('button', { type: 'button', class: 'btn small', onclick: colorDialog }, icon('palette', 18), 'Farben'),
-    h('button', { type: 'button', class: 'btn small', onclick: () => { edit = true; paint(); } }, icon('edit', 18), 'Tische bearbeiten'),
-    h('button', { type: 'button', class: 'btn small', onclick: plansDialog }, icon('save', 18), 'Pläne'),
-    h('button', { type: 'button', class: 'btn small', onclick: () => spPrint(c, m) }, icon('print', 18), 'Drucken'),
-    h('button', { type: 'button', class: 'btn small', onclick: async () => { if (await Dialog.confirm('Alle Karten aus dem Raum nehmen? Die Tische bleiben.', 'Leeren', true)) { Object.keys(pos).forEach((k) => delete pos[k]); z.pin = {}; Vault.save(); paint(); } } }, icon('trash', 18), 'Leeren'),
-    h('button', { type: 'button', class: 'btn small', onclick: () => { Store.set('sitz.show', c.id); Mode.set('unterricht', 'teams'); bus.emit('teams'); } }, icon('show', 18), 'An der Tafel zeigen')];
+    h('button', { type: 'button', class: 'btn small', onclick: () => { Store.set('sitz.show', c.id); Mode.set('unterricht', 'teams'); bus.emit('teams'); } }, icon('show', 18), 'An der Tafel zeigen'),
+    h('button', { type: 'button', class: 'btn small', title: 'Mehr', 'aria-label': 'Mehr: Regeln, Farben, Tische, Pläne, Drucken, Leeren', onclick: (e) => mpPop(e.currentTarget, [
+      ['rules', 'Regeln' + (z.rules.length ? ' (' + z.rules.length + ')' : ''), () => spRulesDialog(c, m).then(paint)],
+      ['palette', 'Farben', colorDialog],
+      ['edit', 'Tische bearbeiten', () => { edit = true; paint(); }],
+      ['save', 'Gespeicherte Pläne', plansDialog],
+      ['print', 'Drucken', () => spPrint(c, m)],
+      ['trash', 'Alle Karten herausnehmen', async () => { if (await Dialog.confirm('Alle Karten aus dem Raum nehmen? Die Tische bleiben.', 'Leeren', true)) { Object.keys(pos).forEach((k) => delete pos[k]); z.pin = {}; Vault.save(); paint(); } }, true]]) }, icon('more', 18))];
   const addSeats = (pts) => { const ox = 40 + Math.floor(Math.random() * 8) * 30, oy = SP_H - SP_CH - 10; pts.forEach(([dx, dy]) => z.seats.push([clamp(ox + dx, 0, SP_W - SP_CW), clamp(oy - dy, 56, SP_H - SP_CH)])); Vault.save(); paint(); };
   const editTools = () => [
     h('button', { type: 'button', class: 'btn small', onclick: () => addSeats([[0, 0]]) }, icon('plus', 18), 'Einzelplatz'),
@@ -8628,7 +8692,6 @@ const Faellig = {
     try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) { /* egal */ }
     if (!n || Mode.cur !== 'mappe' || Store.get('faellig.seen', '') === isoToday()) return;
     Store.set('faellig.seen', isoToday());
-    toast(n === 1 ? 'Heute ist 1 Sache fällig. Siehe Übersicht.' : 'Heute sind ' + n + ' Sachen fällig. Siehe Übersicht.', 4000);
   },
 };
 bus.on('vault', () => setTimeout(() => Faellig.check(), 400));
@@ -9621,6 +9684,338 @@ function mpUebersicht2(body, c) {
   const adj = h('button', { type: 'button', class: 'btn small', onclick: mpWidgetDialog2 }, icon('widgets', 18), 'Übersicht anpassen');
   body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, adj), h('div', { class: 'ov' }, glanceEl, shown.map(secEl), quietEl,
     secs.length ? null : h('p', { class: 'mp-dim' }, 'Keine Abschnitte gewählt. Über »Übersicht anpassen« wieder einschalten.'))));
+}
+
+/* ---------- v21: Mappe aufgeräumt wie die Klassenmappe (Übersicht, Schüler, Noten, Kursbuch, Erinnern) ---------- */
+(() => {
+  MP_TABS.splice(0, MP_TABS.length, ['uebersicht', 'Übersicht'], ['schueler', 'Schüler'], ['noten', 'Noten'], ['kursbuch', 'Kursbuch'], ['erinnern', 'Erinnern'], ['sitzplan', 'Sitzplan'], ['teams', 'Teams'], ['turniere', 'Turniere']);
+  MP_MORE.splice(0, MP_MORE.length, 'sitzplan', 'teams', 'turniere');
+  delete MP_EMBED.erinnern;
+  const old = Store.get('mappe.tab', 'uebersicht');
+  if (old === 'striche') { Store.set('mappe.tab', 'kursbuch'); Store.set('kb.view', 'hj'); Mappe.tab = 'kursbuch'; }
+  else if (old === 'listen') { Store.set('mappe.tab', 'erinnern'); Mappe.tab = 'erinnern'; }
+  /* Übersicht: neue Abschnitte, einmal auf den neuen Standard gesetzt */
+  MP_WIDGETS.splice(0, MP_WIDGETS.length, ['erledigen', 'Zu erledigen (Erinnerungen und Elternbriefe)'], ['checklisten', 'Offene Checklisten'], ['striche', 'Fehlende Hausaufgaben'], ['listen', 'Eintragungslisten'], ['noten', 'Auffällige Noten'], ['notiz', 'Notiz zur Klasse'], ['sitzplan', 'Sitzplan']);
+  MP_WDEF.splice(0, MP_WDEF.length, 'erledigen', 'checklisten', 'striche', 'listen');
+  if (!Store.get('ov.v21', false)) { Store.set('mp.widgets', null); Store.set('ov.v21', true); }
+})();
+
+Mappe.open = function (id) {
+  this.showSt = null; this.sub = null;
+  if (id === 'striche') { Store.set('kb.view', 'hj'); id = 'kursbuch'; }
+  if (id === 'listen') { this.sub = { kind: 'list' }; id = 'erinnern'; }
+  if (MP_TABS.some((t) => t[0] === id)) { this.tab = id; this.extra = null; }
+  else if (id === 'mappe') this.extra = null;
+  else this.extra = id;
+  if (this.tab !== 'schueler' || this.extra) this.stud = null;
+  Store.set('mappe.tab', this.tab);
+  if (this.root) this.draw();
+};
+function mpOpenStudent(c, s) {
+  const t = toolById.noten; Shell.ensure(t);
+  Mappe.open('schueler'); Mappe.stud = s.id;
+  if (t.openStudent) t.openStudent(c.id, s.id);
+  Mappe.drawMain();
+}
+Mappe.drawMain = function () {
+  const main = this.ui && this.ui.main; if (!main) return;
+  if (this.extra) {
+    const box = h('div', { class: 'mp-embed' });
+    main.replaceChildren(h('div', { class: 'mp-head' }, h('button', { type: 'button', class: 'mp-round', title: 'Zurück zur Klasse', 'aria-label': 'Zurück', onclick: () => { this.extra = null; this.draw(); } }, icon('back', 22)), h('h2', { class: 'mp-head-t' }, MP_TOOLS[this.extra] || '')), box);
+    this.embed(box, this.extra); return;
+  }
+  const tMore = MP_TABS.filter(([v]) => MP_MORE.includes(v)), tCur = tMore.find(([v]) => v === this.tab);
+  const tabs = h('div', { class: 'mp-tabs', role: 'tablist' }, MP_TABS.filter(([v]) => !MP_MORE.includes(v)).map(([v, l]) => h('button', { type: 'button', class: 'mp-tab' + (this.tab === v ? ' on' : ''), onclick: () => this.open(v) }, l)),
+    h('button', { type: 'button', class: 'mp-tab mp-tab-more' + (tCur ? ' on' : ''), title: 'Mehr: Sitzplan, Teams, Turniere', 'aria-label': 'Mehr: Sitzplan, Teams, Turniere', onclick: (e) => this.tabMenu(e.currentTarget, tMore) }, icon('more', 20)));
+  const body = h('div', { class: 'mp-body' });
+  main.replaceChildren(h('div', { class: 'mp-head' }, tabs), body);
+  const c = curClass();
+  if (this.stud && !(this.tab === 'schueler' && c && c.students.some((s) => s.id === this.stud))) this.stud = null;
+  if (this.tab === 'noten' || this.stud) {
+    const t = toolById.noten; Shell.ensure(t);
+    if (this.tab === 'noten' && Store.get('nb.ui', {}).tab === 'schueler' && t.openTab) t.openTab('noten');
+    body.classList.add('mp-embed'); this.embed(body, 'noten'); return;
+  }
+  this.hideEmbedded();
+  if (this.tab === 'turniere') { Turnier.admin(body); return; }
+  if (!c) { body.append(h('div', { class: 'mp-empty' }, h('div', { class: 'mp-book' }, icon('folder', 54)), h('h2', 'Bitte wähle links eine Klasse aus'))); return; }
+  if (this.tab !== 'uebersicht' && !Vault.open()) { body.append(vaultGate('Die Mappe')); return; }
+  const fn = { uebersicht: mpUebersicht3, schueler: mpSchueler, kursbuch: mpKursbuch, erinnern: mpErinnern, sitzplan: mpSitzplan, teams: mpTeams }[this.tab] || mpUebersicht3;
+  fn(body, c);
+};
+bus.on('vault', () => { if (Mappe.ui && !Mappe.extra && ['kursbuch', 'erinnern'].includes(Mappe.tab)) Mappe.drawMain(); });
+bus.on('org', () => { if (Mappe.ui && !Mappe.extra && Mappe.tab === 'erinnern' && Mode.cur === 'mappe') Mappe.drawMain(); });
+
+/* ---------- Kleines Aufklappmenü an einem Knopf ---------- */
+function mpPop(anchor, items) {
+  const pop = h('div', { class: 'pop mp-pop' }, items.filter(Boolean).map(([ic, l, fn, danger]) => h('button', { type: 'button', class: 'mp-pop-item' + (danger ? ' danger' : ''), onclick: () => { close(); fn(); } }, icon(ic, 20), l)));
+  const close = () => { pop.remove(); document.removeEventListener('pointerdown', out, true); };
+  const out = (e) => { if (!pop.contains(e.target)) close(); };
+  document.body.append(pop);
+  const r = anchor.getBoundingClientRect(), w = pop.offsetWidth;
+  pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'; pop.style.top = r.bottom + 8 + 'px';
+  setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
+  return pop;
+}
+
+/* ---------- Kopf jeder Seite: »Klasse 8b« antippen öffnet Farbe, Notiz und Namen ---------- */
+const mpClassLabel = (c) => (c.kind !== 'gruppe' && /^\d/.test(c.name) ? 'Klasse ' + c.name : c.name);
+async function mpNoteDialog(c) {
+  const n = notesFor(c.id), ta = h('textarea', { class: 'inp', id: 'mpNote', rows: 7, 'data-focus': '', placeholder: 'Was ist bei ' + c.name + ' gerade wichtig?' }); ta.value = n.text || '';
+  const ok = await Dialog.open({ title: 'Notiz zu ' + mpClassLabel(c), body: [ta], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Speichern', value: true, primary: true }] });
+  if (ok) { n.text = ta.value; save('notes'); Mappe.drawMain(); }
+}
+async function mpColorDialog(c) {
+  const v = await Dialog.open({ title: 'Farbe für ' + c.name, body: h('div', { class: 'mp-colors' }, FOLDER.map((col) => h('button', { type: 'button', class: 'mp-cpick', style: `--c:${col}`, 'aria-label': 'Farbe', onclick: (e) => e.target.closest('.modal')._close(col) }))), buttons: [{ label: 'Abbrechen', value: null }] });
+  if (v) { c.farbe = v; save('classes'); bus.emit('classes'); Mappe.drawMain(); }
+}
+function mpClassMenu(anchor, c) {
+  const grp = c.kind === 'gruppe';
+  mpPop(anchor, [['edit', 'Notiz zur Klasse', () => mpNoteDialog(c)], ['palette', 'Farbe des Ordners', () => mpColorDialog(c)],
+    grp ? ['edit', 'Gruppe bearbeiten', () => mpGroupDialog(c)] : ['klassen', 'Namen bearbeiten', () => Mappe.open('klassen')]]);
+}
+function mpTitle(c, extra) {
+  const note = (notesFor(c.id).text || '').trim();
+  const t = h('button', { type: 'button', class: 'mp-ctitle', title: 'Notiz, Farbe und Namen', 'aria-label': mpClassLabel(c) + ': Notiz, Farbe und Namen', onclick: (e) => mpClassMenu(e.currentTarget, c) }, h('h1', mpClassLabel(c)), icon('down', 18));
+  return h('div', { class: 'mp-title' }, h('div', { class: 'mp-tl' }, t, h('span', { class: 'mp-dim' }, 'Schuljahr ' + schoolYear().replace('/', '/20') + ' · ' + nbPeriod('hj').label),
+    note ? h('button', { type: 'button', class: 'mp-cnote', onclick: () => mpNoteDialog(c) }, icon('edit', 15), h('span', note.split('\n')[0])) : null), extra || null);
+}
+
+/* ---------- Zeilen mit Balken und Strichen ---------- */
+function mpBar(n, total, tone) { const p = total ? Math.round((n / total) * 100) : 0; return h('span', { class: 'mp-bar' + (tone ? ' ' + tone : '') }, h('span', { class: 'mp-bar-t' }, h('i', { style: `width:${p}%` })), h('small', n + '/' + total)); }
+function mpSec(id, title, rows, opts = {}) {
+  const lim = opts.lim || 0, many = lim && rows.length > lim, shown = many ? rows.slice(0, lim) : rows;
+  const link = opts.go && (many || opts.always) ? h('button', { type: 'button', class: 'mp-seclink', onclick: opts.go }, many ? 'Alle ' + rows.length : opts.goLabel || 'Öffnen') : null;
+  return h('section', { class: 'mp-group ov-sec', id: 'ov-' + id }, h('div', { class: 'mp-sechead' }, h('h3', { class: 'mp-gt' }, title), opts.right || null, link),
+    opts.plain ? shown : h('div', { class: 'mp-list' }, shown.length ? shown : h('div', { class: 'mp-row mp-none' }, h('span', { class: 'mp-dim' }, opts.empty || 'Keine Einträge'))));
+}
+const mpRemDone = (r) => { r.done = Date.now(); Vault.save(); bus.emit('org'); toast('Erledigt: ' + r.t); Mappe.drawMain(); };
+function mpRemRow(c, r) {
+  const s = c.students.find((x) => x.id === r.sid), late = r.d && r.d <= isoToday();
+  const done = h('button', { type: 'button', class: 'mp-done', title: 'Erledigt', 'aria-label': 'Erledigt: ' + r.t, onclick: (e) => { e.stopPropagation(); mpRemDone(r); } }, icon('check', 20));
+  return h('div', { class: 'mp-row' + (late ? ' mp-late' : '') }, h('span', { class: 'mp-ric' }, icon('bell', 24)), h('span', { class: 'mp-rt' }, h('b', r.t), h('span', { class: 'mp-blue' }, [s ? s.name : '', r.d ? relDay(r.d) + (r.time ? ', ' + r.time + ' Uhr' : '') : ''].filter(Boolean).join(' · '))), done);
+}
+function mpBriefRow(x) { return mpRow('letter', 'Elternbrief schreiben: ' + x.s.name, (x.level + 1) + '. Brief · ' + x.n + '× ' + BRIEF_TYP[x.typ].kurz + (x.fach ? ' in ' + x.fach : ''), () => Briefe.letter(x.c, x.s, x.typ, x.fach)); }
+const mpChkDone = (c, x) => c.students.filter((s) => x.got[s.id]).length;
+function mpChkRow(c, x) {
+  const n = mpChkDone(c, x), N = c.students.length;
+  return mpRow('check', x.t, [N - n ? N - n + ' offen' : 'alle erledigt', x.due ? 'bis ' + relDay(x.due) : ''].filter(Boolean).join(' · '), () => { Mappe.open('erinnern'); Mappe.sub = { kind: 'chk', id: x.id }; Mappe.drawMain(); }, mpBar(n, N));
+}
+function mpListRow(c, l) {
+  const N = c.students.length, filled = Listen.count(l);
+  const right = l.art === 'tab' && (l.cols || []).length ? mpBar(filled, N, 'blue') : null;
+  return mpRow('edit', l.t, Listen.countLabel(l), () => { Mappe.listSel = l.id; Mappe.open('listen'); }, right);
+}
+
+/* ---------- Übersicht (Entwurf B): Heute-Karte und ruhige Abschnitte ---------- */
+function mpUebersicht3(body, c) {
+  const P = nbPeriod('hj'), vOpen = Vault.open(), today = isoToday();
+  const rems = vOpen ? Vault.data.rem.filter((r) => r.cid === c.id && !r.done).sort((a, b) => String(a.d || '9').localeCompare(String(b.d || '9')) || String(a.time || '').localeCompare(String(b.time || ''))) : [];
+  const due = vOpen && typeof Briefe !== 'undefined' ? Briefe.due().filter((x) => x.c.id === c.id) : [];
+  const remHot = rems.filter((r) => r.d && r.d <= today);
+  /* Heute-Karte */
+  const li = lessonInfo(), nl = Mappe.nextLesson(c);
+  const cur = li.cur && li.cur.cell && fold(li.cur.cell.klasse || '') === fold(c.name) ? li.cur : null;
+  const lt = cur ? 'Jetzt: ' + (cur.cell.fach || 'Unterricht') + ', ' + cur.p.label + '. Stunde' : nl ? 'Als Nächstes: ' + nl.txt.replace(/^(heute|morgen)/, (m) => m) : Object.values(S.plan.cells).some((x) => fold(x.klasse || '') === fold(c.name)) ? 'Heute keine Stunde mehr in ' + c.name : 'Kein Unterricht im Stundenplan';
+  const ls = cur ? 'noch ' + cur.left + ' Min. · antippen wechselt zur Tafel' : 'Stundenplan öffnen';
+  const jump = (id) => () => { const el = document.getElementById('ov-' + id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const chips = [];
+  if (remHot.length) chips.push(h('button', { type: 'button', class: 'ov-chip ov-t-bad', onclick: jump('erledigen') }, icon('bell', 17), remHot.length === 1 ? '1 Erinnerung fällig' : remHot.length + ' Erinnerungen fällig'));
+  if (due.length) chips.push(h('button', { type: 'button', class: 'ov-chip ov-t-warn', onclick: jump('erledigen') }, icon('letter', 17), due.length === 1 ? '1 Elternbrief fällig' : due.length + ' Elternbriefe fällig'));
+  const chkSoon = ORG.abgaben.filter((x) => x.cid === c.id && x.due && dayDiff(x.due) <= 2 && c.students.some((s) => !x.got[s.id]));
+  if (chkSoon.length) chips.push(h('button', { type: 'button', class: 'ov-chip ov-t-blue', onclick: jump('checklisten') }, icon('check', 17), chkSoon.length === 1 ? 'Checkliste bald fällig' : chkSoon.length + ' Checklisten bald fällig'));
+  if (!chips.length && vOpen) chips.push(h('span', { class: 'ov-chip ok' }, icon('check', 17), 'Heute ist nichts fällig'));
+  const card = h('div', { class: 'mp-list ov-today' },
+    h('button', { type: 'button', class: 'mp-row', onclick: () => (cur ? Mode.set('unterricht') : Mappe.open('heute')) }, h('span', { class: 'mp-ric' }, icon('timer', 24)), h('span', { class: 'mp-rt' }, h('b', lt), h('span', { class: 'mp-blue' }, ls)), h('span', { class: 'mp-chev' }, icon('right', 18))),
+    chips.length ? h('div', { class: 'ov-chips' }, chips) : null);
+  /* Abschnitte */
+  const D = {
+    erledigen() {
+      if (!vOpen) return mpSec('erledigen', 'Zu erledigen', [mpRow('lock', 'Das Notenbuch ist gesperrt', 'Zum Entsperren antippen', () => Mappe.open('noten'))]);
+      const rows = due.map(mpBriefRow).concat(rems.map((r) => mpRemRow(c, r)));
+      return rows.length ? mpSec('erledigen', 'Zu erledigen', rows, { lim: 3, go: () => Mappe.open('erinnern') }) : null;
+    },
+    checklisten() {
+      const open = ORG.abgaben.filter((x) => x.cid === c.id && c.students.some((s) => !x.got[s.id]));
+      return open.length ? mpSec('checklisten', 'Offene Checklisten', open.map((x) => mpChkRow(c, x)), { lim: 3, go: () => Mappe.open('erinnern') }) : null;
+    },
+    striche() {
+      if (!vOpen) return null;
+      const cnt = {}, fa = {};
+      Vault.data.entries.forEach((e) => { if (e.cid === c.id && e.typ === 'ha' && inP(e.d, P)) { cnt[e.sid] = (cnt[e.sid] || 0) + 1; (fa[e.sid] = fa[e.sid] || {})[e.fach || '–'] = 1; } });
+      const top = c.students.filter((s) => cnt[s.id]).sort((a, b) => cnt[b.id] - cnt[a.id] || a.name.localeCompare(b.name, 'de'));
+      const briefFor = (s) => due.some((x) => x.s.id === s.id && x.typ === 'ha');
+      return top.length ? mpSec('striche', 'Fehlende Hausaufgaben · ' + P.label, top.map((s) => mpRow('home', s.name, cnt[s.id] + '× ' + Object.keys(fa[s.id]).filter((x) => x !== '–').join(', ') + (briefFor(s) ? ' · Elternbrief fällig' : ''), () => Mappe.open('striche'), h('span', { class: 'tally small' }, tallyMarks(cnt[s.id])))), { lim: 3, go: () => Mappe.open('striche') }) : null;
+    },
+    listen() {
+      const L = Listen.of(c.id);
+      return L.length ? mpSec('listen', 'Eintragungslisten', L.map((l) => mpListRow(c, l)), { lim: 3, go: () => Mappe.open('erinnern') }) : null;
+    },
+    noten() {
+      if (!vOpen) return null;
+      const C = Vault.cls(c.id), out = [];
+      c.students.forEach((s) => C.faecher.forEach((F) => { const z = nbCalc(C, F, s.id, P).z; if (z != null && z >= NB_BAD - 0.5) out.push({ s, F, z }); }));
+      out.sort((a, b) => b.z - a.z);
+      return out.length ? mpSec('noten', 'Auffällige Noten · ' + P.label, out.map((x) => mpRow(h('span', { class: 'wg-g ' + gradeTone(x.z) }, fmtG(x.z)), x.s.name, x.F.name + (x.z >= NB_BAD ? ' · gefährdet' : ' · knapp'), () => mpOpenStudent(c, x.s))), { lim: 3, go: () => Mappe.open('noten') }) : null;
+    },
+    notiz() {
+      const n = notesFor(c.id), ta = h('textarea', { class: 'inp wg-note', 'aria-label': 'Notiz zur Klasse', placeholder: 'Was ist bei ' + c.name + ' gerade wichtig?', oninput: () => { n.text = ta.value; save('notes'); } }); ta.value = n.text || '';
+      return mpSec('notiz', 'Notiz zur Klasse', [ta], { plain: true });
+    },
+    sitzplan() {
+      const m = mpData(c.id); if (!m || !Object.keys(m.sitz.pos || {}).length) return null;
+      const room = spRoomStatic(c, m, 'sp-room mini'), box = h('button', { type: 'button', class: 'wg-sp', onclick: () => Mappe.open('sitzplan'), 'aria-label': 'Sitzplan öffnen' }, room);
+      const fit = () => { const k = box.clientWidth / SP_W; if (!k) return; room.style.transform = `scale(${k})`; box.style.height = SP_H * k + 'px'; };
+      requestAnimationFrame(fit); new ResizeObserver(fit).observe(box);
+      return mpSec('sitzplan', 'Sitzplan', [box], { plain: true });
+    },
+  };
+  const secs = mpWidgetCfg().filter((w) => w.on && D[w.id]).map((w) => { try { return D[w.id](); } catch (e) { console.warn(w.id, e); return null; } }).filter(Boolean);
+  const adj = ibtn('widgets', 'Übersicht anpassen', mpWidgetDialog2, 'mp-hbtn');
+  body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, adj), h('div', { class: 'ov' }, card, secs,
+    secs.length ? null : h('div', { class: 'mp-list ov-calm' }, h('div', { class: 'mp-row' }, h('span', { class: 'mp-ric' }, icon('check', 24)), h('span', { class: 'mp-rt' }, h('b', 'Bei ' + c.name + ' ist gerade nichts offen.'), h('span', { class: 'mp-blue' }, 'Neues legst du unter »Erinnern« an.')))))));
+}
+
+/* ---------- Erinnern: Checklisten, Eintragungslisten, Erinnerungen auf einer Seite ---------- */
+async function mpChkNew(c) {
+  const t = h('input', { class: 'inp', id: 'abT', placeholder: 'z. B. Rückgabe: Erdkundearbeit Nr. 1', 'data-focus': '' }), d = h('input', { class: 'inp', type: 'date', id: 'abD' }), b = h('input', { class: 'inp', id: 'abB', placeholder: 'z. B. 12,50 €' });
+  const ok = await Dialog.open({ title: 'Neue Checkliste für ' + c.name, body: [h('label', { class: 'field' }, h('span', 'Was soll abgehakt werden?'), t), h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Bis wann? (freiwillig)'), d), h('label', { class: 'field' }, h('span', 'Betrag (freiwillig)'), b))], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Anlegen', value: true, primary: true }] });
+  if (!ok || !t.value.trim()) return null;
+  const x = { id: uid(), cid: c.id, t: t.value.trim(), due: d.value || '', betrag: b.value.trim(), got: {}, at: Date.now() };
+  ORG.abgaben.unshift(x); orgSave(); return x;
+}
+function mpBack(label, fn) { return h('button', { type: 'button', class: 'btn small mp-back', onclick: fn }, icon('back', 18), label); }
+function mpErinnern(body, c) {
+  const sub = Mappe.sub;
+  const back = () => { Mappe.sub = null; Mappe.drawMain(); };
+  if (sub && sub.kind === 'list') {
+    mpListen(body, c);
+    const sc = body.querySelector('.mp-scroll'); if (sc) sc.prepend(mpBack('Erinnern', back));
+    return;
+  }
+  if (sub && sub.kind === 'chk') {
+    const x = ORG.abgaben.find((a) => a.id === sub.id && a.cid === c.id);
+    if (x) { mpChkView(body, c, x, back); return; }
+    Mappe.sub = null;
+  }
+  const neu = (e) => mpPop(e.currentTarget, [
+    ['check', 'Neue Checkliste', async () => { const x = await mpChkNew(c); if (x) { Mappe.sub = { kind: 'chk', id: x.id }; Mappe.drawMain(); } }],
+    ['edit', 'Neue Eintragungsliste', () => Listen.edit(c, null).then((l) => { if (l && l.id) { Mappe.listSel = l.id; Mappe.sub = { kind: 'list' }; } Mappe.drawMain(); })],
+    ['bell', 'Neue Erinnerung', () => remDialog(c.id, null).then(() => Mappe.drawMain())]]);
+  const add = h('button', { type: 'button', class: 'btn small primary', onclick: neu }, icon('plus', 18), 'Neu');
+  const chk = ORG.abgaben.filter((x) => x.cid === c.id), chkOpen = chk.filter((x) => c.students.some((s) => !x.got[s.id])), chkDone = chk.filter((x) => !chkOpen.includes(x));
+  const L = Listen.of(c.id);
+  const rem = Vault.data.rem.filter((r) => r.cid === c.id), remOpen = rem.filter((r) => !r.done).sort((a, b) => String(a.d || '9').localeCompare(String(b.d || '9'))), remDone = rem.filter((r) => r.done).sort((a, b) => b.done - a.done);
+  const due = typeof Briefe !== 'undefined' ? Briefe.due().filter((x) => x.c.id === c.id) : [];
+  const doneBox = (label, items, row) => (items.length ? h('details', { class: 'mp-donebox' }, h('summary', label + ' (' + items.length + ')'), h('div', { class: 'mp-list' }, items.map(row))) : null);
+  const undoRow = (r) => { const s = c.students.find((x) => x.id === r.sid); return mpRow('check', r.t, (s ? s.name + ' · ' : '') + 'erledigt am ' + fmtDate(r.done), null, h('button', { type: 'button', class: 'btn small', onclick: () => { r.done = 0; Vault.save(); bus.emit('org'); Mappe.drawMain(); } }, 'Zurückholen')); };
+  body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, add),
+    mpSec('checklisten', 'Checklisten', chkOpen.map((x) => mpChkRow(c, x)), { empty: 'Keine offenen Checklisten. Zum Beispiel für Rückgaben, Elternbriefe oder Geld.' }),
+    doneBox('Erledigte Checklisten', chkDone, (x) => mpChkRow(c, x)),
+    mpSec('listen', 'Eintragungslisten', L.map((l) => mpListRow(c, l)), { empty: 'Noch keine. Zum Beispiel Deutschlandticket, Kopiergeld oder Toilettengänge.' }),
+    mpSec('erinnerungen', 'Erinnerungen', due.map(mpBriefRow).concat(remOpen.map((r) => mpRemRow(c, r))), { empty: 'Keine offenen Erinnerungen.' }),
+    doneBox('Erledigte Erinnerungen', remDone.slice(0, 30), undoRow)));
+}
+function mpChkView(body, c, x, back) {
+  const N = c.students.length, redo = () => Mappe.drawMain();
+  const n = mpChkDone(c, x), miss = c.students.filter((s) => !x.got[s.id]);
+  const tiles = h('div', { class: 'nb-grid kb-grid' }, c.students.map((s) => h('button', { type: 'button', class: 'nb-tile' + (x.got[s.id] ? ' on' : ''), 'aria-pressed': String(!!x.got[s.id]), onclick: () => { if (x.got[s.id]) delete x.got[s.id]; else x.got[s.id] = Date.now(); orgSave(); redo(); } }, h('b', s.name), x.got[s.id] ? h('small', 'erledigt') : null)));
+  const menu = (e) => mpPop(e.currentTarget, [
+    ['edit', 'Umbenennen', async () => { const t = await Dialog.prompt('Name der Checkliste', x.t); if (t && t.trim()) { x.t = t.trim(); orgSave(); redo(); } }],
+    ['check', 'Alle abhaken', () => { c.students.forEach((s) => { if (!x.got[s.id]) x.got[s.id] = Date.now(); }); orgSave(); redo(); }],
+    ['trash', 'Checkliste löschen', async () => { if (await Dialog.confirm('Die Checkliste „' + x.t + '“ löschen?', 'Löschen', true)) { ORG.abgaben = ORG.abgaben.filter((y) => y !== x); orgSave(); back(); } }, true]]);
+  body.append(h('div', { class: 'mp-scroll' }, mpBack('Erinnern', back),
+    h('div', { class: 'mp-title' }, h('div', { class: 'mp-tl' }, h('h1', x.t), h('span', { class: 'mp-dim' }, [c.name, x.due ? 'bis ' + fmtLong(x.due) : '', x.betrag].filter(Boolean).join(' · '))), ibtn('more', 'Mehr', menu, 'mp-hbtn')),
+    h('div', { class: 'mp-list kb-chkhead' }, h('div', { class: 'mp-row' }, h('span', { class: 'mp-rt' }, h('b', n + ' von ' + N + ' erledigt'), h('span', { class: 'mp-blue' }, miss.length ? 'Fehlt noch: ' + miss.map((s) => s.name).join('; ') : 'Alle sind erledigt.')), mpBar(n, N))),
+    h('p', { class: 'mp-dim mp-note' }, 'Antippen hakt ab, nochmal antippen nimmt es zurück.'), tiles));
+}
+
+/* ---------- Kursbuch: ein Tag zum Eintragen, dazu das Halbjahr als Strichliste ---------- */
+const KB_MODES = [['ha', 'Hausaufgaben'], ['mat', 'Material'], ['vsp', 'Verspätet'], ['fz', 'Fehlt'], ['m', 'Mündliche Note']];
+function kbShift(iso, k) { const d = new Date(iso + 'T12:00:00'); do { d.setDate(d.getDate() + k); } while (d.getDay() === 0 || d.getDay() === 6); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function kbLessons(c, iso) {
+  const day = new Date(iso + 'T12:00:00').getDay() - 1; if (day < 0 || day > 4) return [];
+  return S.plan.periods.map((p, i) => ({ p, cell: S.plan.cells[day + '-' + i] })).filter((x) => x.cell && fold(x.cell.klasse || '') === fold(c.name));
+}
+function mpKursbuch(body, c) {
+  const ui = Object.assign({ view: 'tag', mode: 'ha', fach: {} }, Store.get('kb.ui', {}));
+  const forced = Store.get('kb.view', null); if (forced) { ui.view = forced; Store.set('kb.view', null); }
+  const saveUi = () => Store.set('kb.ui', ui), redo = () => { saveUi(); Mappe.drawMain(); };
+  const viewSeg = seg([['tag', 'Tag'], ['hj', 'Halbjahr als Strichliste']], ui.view, (v) => { ui.view = v; redo(); });
+  const pill = h('div', { class: 'kb-view' }, viewSeg);
+  body.classList.add('kb-body');
+  if (ui.view === 'hj') { mpStriche(body, c); body.append(pill); saveUi(); return; }
+  const C = Vault.cls(c.id), P = nbPeriod('hj');
+  let date = Mappe.kbDate || isoToday(); if (date < nbPeriod('sj').a) date = isoToday();
+  const setDate = (d) => { Mappe.kbDate = d; redo(); };
+  const isToday = date === isoToday();
+  const dIn = h('input', { class: 'inp small', type: 'date', value: date, 'aria-label': 'Datum wählen', onchange: (e) => setDate(e.target.value || isoToday()) });
+  const nav = h('div', { class: 'kb-nav' },
+    h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Schultag davor', onclick: () => setDate(kbShift(date, -1)) }, icon('back', 22)),
+    h('button', { type: 'button', class: 'kb-navb' + (isToday ? ' on' : ''), onclick: () => setDate(isoToday()) }, 'Heute'),
+    h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Nächster Schultag', onclick: () => setDate(kbShift(date, 1)) }, icon('right', 22)));
+  const les = kbLessons(c, date);
+  const dLong = new Date(date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+  const head = h('div', { class: 'kb-date' }, h('b', dLong + (isToday ? ' · heute' : '')), les.length ? h('span', { class: 'mp-dim' }, les.map((x) => (x.cell.fach || '') + ' ' + x.p.label + '. Std').join(' · ')) : null, dIn);
+  /* Fach: das Fach der Stunde, sonst das zuletzt gewählte */
+  const lesF = les.map((x) => C.faecher.find((F) => fold(F.name) === fold(x.cell.fach || ''))).filter(Boolean);
+  let F = C.faecher.find((x) => x.id === ui.fach[c.id]);
+  if (!F || (lesF.length && !lesF.includes(F) && !ui.fachPicked)) F = lesF[0] || F || C.faecher[0] || null;
+  const needF = ['ha', 'mat', 'm'].includes(ui.mode);
+  const qKat = F ? nbOralKat(F, C) : 'm', mBew = F && ui.mode === 'm' ? C.bew.find((b) => b.fid === F.id && b.kat === qKat && b.d === date && b.quick && (b.g || 1) === 1) : null;
+  const addFach = async () => {
+    const name = await Dialog.prompt('Neues Fach für ' + c.name, '', { placeholder: 'z. B. Mathematik' }); if (!name || !name.trim()) return;
+    let G = C.faecher.find((x) => fold(x.name) === fold(name.trim()));
+    if (!G) { G = { id: uid(), name: name.trim(), w: Object.assign({}, NB_PRESET[nbPreset(name)]) }; nbKats(G, C); C.faecher.push(G); Vault.save(); }
+    ui.fach[c.id] = G.id; ui.fachPicked = true; redo();
+  };
+  const fachRow = needF ? h('div', { class: 'row wrap kb-fach' }, h('span', { class: 'mp-dim' }, 'Fach'), C.faecher.map((G) => h('button', { type: 'button', class: 'chip' + (F === G ? ' on' : ''), onclick: () => { ui.fach[c.id] = G.id; ui.fachPicked = true; redo(); } }, G.name)), h('button', { type: 'button', class: 'chip', onclick: addFach }, icon('plus', 16), 'Fach')) : null;
+  const modes = seg(KB_MODES, ui.mode, (v) => { ui.mode = v; redo(); });
+  const E = Vault.data.entries;
+  const sameDay = (e, s) => e.cid === c.id && e.sid === s.id && e.typ === ui.mode && e.d === date && (!needF || !F || e.fach === F.name);
+  const tap = async (s, on) => {
+    if (needF && !F) { addFach(); return; }
+    if (ui.mode === 'm') {
+      let b = mBew; const g = await gradePicker(nbKat(F, qKat).name + ' für ' + s.name, b ? b.n[s.id] : ''); if (g == null) return;
+      if (!b) { if (!g) return; b = { id: uid(), fid: F.id, kat: qKat, d: date, t: nbKat(F, qKat).name, g: 1, n: {}, quick: 1 }; C.bew.push(b); }
+      if (g) b.n[s.id] = g; else delete b.n[s.id];
+      if (!Object.keys(b.n).length) C.bew = C.bew.filter((x) => x !== b);
+      Vault.save(); redo(); return;
+    }
+    if (on) Vault.data.entries = Vault.data.entries.filter((e) => !sameDay(e, s));
+    else {
+      const now = new Date(), tm = isToday && ui.mode === 'vsp' ? pad2(now.getHours()) + ':' + pad2(now.getMinutes()) : '';
+      Vault.data.entries.push({ id: uid(), cid: c.id, sid: s.id, typ: ui.mode, d: date, fach: needF && F ? F.name : '', text: tm, st: ui.mode === 'fz' ? 'offen' : undefined });
+      if (['ha', 'mat', 'vsp'].includes(ui.mode)) setTimeout(() => Briefe.after(c, s, ui.mode, needF && F ? F.name : ''), 80);
+    }
+    Vault.save(); redo();
+  };
+  const tiles = h('div', { class: 'nb-grid kb-grid' }, c.students.map((s) => {
+    if (ui.mode === 'm') { const g = mBew && mBew.n[s.id], z = F ? nbCalc(C, F, s.id, P) : null, sub = z && z[qKat] != null ? nbKat(F, qKat).kurz + ' Ø ' + fmtG(z[qKat]) : '';
+      return h('button', { type: 'button', class: 'nb-tile' + (g ? ' on' : '') + ' m-m', 'aria-pressed': String(!!g), onclick: () => tap(s, !!g) }, h('b', s.name), sub ? h('small', sub) : null, g ? h('span', { class: 'nb-badge' }, g) : null); }
+    const on = E.some((e) => sameDay(e, s)), n = E.filter((e) => e.cid === c.id && e.sid === s.id && e.typ === ui.mode && inP(e.d, P)).length;
+    return h('button', { type: 'button', class: 'nb-tile' + (on ? ' on' : '') + ' m-' + ui.mode, 'aria-pressed': String(on), onclick: () => tap(s, on) }, h('b', s.name), n ? h('small', n + '× im Halbjahr') : null, n ? h('span', { class: 'nb-badge' }, String(n)) : null);
+  }));
+  /* Rechts: was an diesem Tag eingetragen ist */
+  const dayE = E.filter((e) => e.cid === c.id && e.d === date && ['ha', 'mat', 'vsp', 'fz'].includes(e.typ));
+  const nameOf = (sid) => { const s = c.students.find((x) => x.id === sid); return s ? s.name : '?'; };
+  const del = (e) => { Vault.data.entries = Vault.data.entries.filter((x) => x !== e); Vault.save(); redo(); };
+  const grp = (typ, label) => {
+    const es = dayE.filter((e) => e.typ === typ).sort((a, b) => nameOf(a.sid).localeCompare(nameOf(b.sid), 'de'));
+    return h('div', { class: 'kb-grp' }, h('div', { class: 'kb-gt' }, label), es.length ? es.map((e) => h('div', { class: 'kb-e' }, h('b', nameOf(e.sid)), h('span', { class: 'mp-dim' }, [e.fach, e.text].filter(Boolean).join(' · ')),
+      typ === 'fz' ? seg([['offen', 'offen'], ['e', 'entsch.'], ['u', 'unentsch.']], e.st || 'offen', (v) => { e.st = v; Vault.save(); }) : null, ibtn('x', 'Eintrag löschen', () => del(e)))) : h('div', { class: 'kb-e kb-none' }, h('span', { class: 'mp-dim' }, 'kein Eintrag')));
+  };
+  const mGrp = () => {
+    const bs = C.bew.filter((b) => b.d === date && b.quick), es = [];
+    bs.forEach((b) => { const G = C.faecher.find((x) => x.id === b.fid); Object.entries(b.n).forEach(([sid, g]) => es.push({ sid, g, f: G ? G.name : '' })); });
+    es.sort((a, b) => nameOf(a.sid).localeCompare(nameOf(b.sid), 'de'));
+    return es.length ? h('div', { class: 'kb-grp' }, h('div', { class: 'kb-gt' }, 'Mündliche Noten'), es.map((e) => h('div', { class: 'kb-e' }, h('b', nameOf(e.sid)), h('span', { class: 'mp-dim' }, e.f), h('b', e.g)))) : null;
+  };
+  const side = h('div', { class: 'kb-side' }, h('h3', { class: 'mp-gt' }, isToday ? 'Heute eingetragen' : 'Eingetragen am ' + fmtD(date)), h('div', { class: 'mp-list kb-list' }, grp('ha', 'Hausaufgaben'), grp('mat', 'Material'), grp('vsp', 'Verspätet'), grp('fz', 'Fehlt'), mGrp()));
+  const printDay = () => printSheet([h('div', { class: 'el-print' }, h('h1', 'Kursbuch ' + c.name + ' · ' + dLong), h('table', h('thead', h('tr', h('th', 'Art'), h('th', 'Name'), h('th', 'Fach'), h('th', 'Notiz'))), h('tbody', dayE.map((e) => h('tr', h('td', NB_TYP[e.typ]), h('td', nameOf(e.sid)), h('td', e.fach || ''), h('td', [e.text, e.typ === 'fz' ? { e: 'entschuldigt', u: 'unentschuldigt' }[e.st] || 'offen' : ''].filter(Boolean).join(' · ')))))))], false);
+  body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, ibtn('print', 'Tag drucken', printDay, 'mp-hbtn')), nav, head,
+    h('div', { class: 'kb-day' }, h('div', { class: 'kb-main' }, h('div', { class: 'row wrap kb-modes' }, modes, h('span', { class: 'mp-dim' }, 'Antippen trägt ein')), fachRow, tiles), side)), pill);
+  saveUi();
 }
 
 /* ---------- Start ---------- */
