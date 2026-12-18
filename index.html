@@ -1350,6 +1350,51 @@ body.m-mappe #top .seg.mode-sw button.on{background:var(--mp-tabon);color:var(--
 .el-print th,.el-print td{border:1px solid #999;padding:2mm 2.5mm;text-align:left;vertical-align:top}
 .el-print th{background:#eee}
 .el-print td:first-child{width:9mm;text-align:right}
+
+/* ---------- v20: Ziehen zum Sortieren ---------- */
+.el-grip{display:grid;place-items:center;width:32px;height:36px;flex:none;color:var(--ink2);cursor:grab;touch-action:none;opacity:.7}
+.el-grip:hover{opacity:1}
+.dr-ghost{position:fixed;z-index:200;pointer-events:none;opacity:.92;box-shadow:0 12px 32px rgba(0,0,0,.35);border-radius:12px;background:var(--mp-card2);transform:scale(1.02)}
+.dr-src{opacity:.35}
+.dr-before{box-shadow:inset 0 3px 0 var(--mp-blue)}
+.dr-after{box-shadow:inset 0 -3px 0 var(--mp-blue)}
+.el-hc.dr-before,.el-chips .chip.dr-before{box-shadow:inset 3px 0 0 var(--mp-blue)}
+.el-hc.dr-after,.el-chips .chip.dr-after{box-shadow:inset -3px 0 0 var(--mp-blue)}
+.el-chips .chip{touch-action:pan-y}
+.wg-row{display:flex;align-items:center;gap:6px}
+
+/* ---------- v20: Eintragungslisten als Tabelle ---------- */
+.el-tab{overflow-x:auto;border-radius:16px;background:var(--mp-card);-webkit-overflow-scrolling:touch}
+.el-gr{display:grid;grid-template-columns:var(--el-cols);align-items:center;min-width:max-content;border-bottom:1px solid var(--mp-card2)}
+.el-gr>*{padding:6px 8px;min-width:0}
+.el-hd{position:sticky;top:0;z-index:2;background:var(--mp-card2);font-size:.9rem}
+.el-hc{display:flex;align-items:center;gap:2px;padding:4px 4px 4px 0;min-height:52px}
+.el-hb{flex:1;min-width:0;border:0;background:none;color:var(--ink);text-align:left;padding:4px 6px;border-radius:8px;display:flex;flex-direction:column}
+.el-hb:hover{background:var(--mp-hover)}
+.el-hb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el-hb small{color:var(--ink2);font-size:.75rem}
+.el-addc{justify-self:center;width:40px;height:40px;border-radius:50%;border:1.5px dashed var(--mp-dot);background:none;color:var(--mp-blue);display:grid;place-items:center}
+.el-nm{display:flex;align-items:center;gap:10px;position:sticky;left:0;z-index:1;background:inherit;font-weight:600}
+.el-rows .el-gr{background:var(--mp-card)}
+.el-rows .el-nm{background:var(--mp-card)}
+.el-hd .el-nm{background:var(--mp-card2)}
+.el-nm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el-c .inp{width:100%;min-height:40px;padding:6px 10px;font-size:.95rem}
+.el-c-haken{display:grid;place-items:center}
+.el-tw{display:flex;align-items:center;gap:4px}
+.el-now{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--mp-card2);color:var(--ink);display:grid;place-items:center}
+.el-sel[data-v="ja"]{color:#2E9E5B;font-weight:700}.el-sel[data-v="nein"]{color:#E5534B;font-weight:700}
+.el-ft{background:var(--mp-card2);font-size:.85rem;color:var(--ink2);border-bottom:0}
+.el-ft .el-nm{background:var(--mp-card2);color:var(--ink)}
+.el-fc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el-row .el-grip{margin-left:-6px}
+.el-vl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.el-vo{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:3px}
+.el-vo span{font-size:.82rem;color:var(--ink2)}
+.el-vo.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.el-ent{display:grid;grid-template-columns:150px 110px 1fr auto;gap:8px}
+.el-ent .inp{min-height:38px}
+.el-tip{font-size:.85rem}
 </style>
 </head>
 <body>
@@ -9206,51 +9251,179 @@ const NameFmt = {
   bus.on('classes', () => { if (NameFmt.run(false)) bus.emit('classes'); });
 })();
 
-/* ---------- v19: Eintragungslisten (z. B. Toilettengänge, Deutschlandticket) ---------- */
+/* ---------- Ziehen zum Sortieren (Zeilen, Spalten, Listen) ---------- */
+function dragReorder(handle, el, opt) {
+  let st = null;
+  const axis = opt.axis || 'y', thr = opt.threshold || 0;
+  const clear = () => opt.items().forEach((x) => x.classList.remove('dr-before', 'dr-after'));
+  const begin = () => {
+    st.on = true; try { handle.setPointerCapture(st.id); } catch (e) { /* egal */ }
+    const r = el.getBoundingClientRect(); st.r = r; st.dx = st.x - r.left; st.dy = st.y - r.top;
+    const g = el.cloneNode(true); g.classList.add('dr-ghost'); g.removeAttribute('id');
+    Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    document.body.append(g); st.g = g; el.classList.add('dr-src');
+  };
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    st = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, to: null };
+    if (!thr) { e.preventDefault(); begin(); }
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (!st) return;
+    if (!st.on) { if (Math.hypot(e.clientX - st.x, e.clientY - st.y) < thr) return; begin(); }
+    e.preventDefault();
+    if (axis === 'y') st.g.style.top = e.clientY - st.dy + 'px'; else st.g.style.left = e.clientX - st.dx + 'px';
+    if (axis === 'xy') st.g.style.top = e.clientY - st.dy + 'px';
+    const items = opt.items(); let to = items.length;
+    for (let i = 0; i < items.length; i++) {
+      const rr = items[i].getBoundingClientRect();
+      const before = axis === 'y' ? e.clientY < rr.top + rr.height / 2 : axis === 'x' ? e.clientX < rr.left + rr.width / 2 : (e.clientY < rr.top || (e.clientY < rr.bottom && e.clientX < rr.left + rr.width / 2));
+      if (before) { to = i; break; }
+    }
+    clear(); if (to < items.length) items[to].classList.add('dr-before'); else if (items.length) items[items.length - 1].classList.add('dr-after');
+    st.to = to;
+    const sc = opt.scroller && opt.scroller(); if (sc) { const b = sc.getBoundingClientRect();
+      if (axis === 'y') { if (e.clientY < b.top + 40) sc.scrollTop -= 12; else if (e.clientY > b.bottom - 40) sc.scrollTop += 12; }
+      else if (axis === 'x') { if (e.clientX < b.left + 40) sc.scrollLeft -= 12; else if (e.clientX > b.right - 40) sc.scrollLeft += 12; } }
+  });
+  const end = () => {
+    if (!st) return; const s = st; st = null; if (!s.on) return;
+    s.g.remove(); el.classList.remove('dr-src'); clear();
+    const from = opt.items().indexOf(el);
+    if (s.to != null && from >= 0) { let to = s.to; if (to > from) to--; if (to !== from) opt.drop(from, to); }
+    if (thr) { const kill = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; window.addEventListener('click', kill, true); setTimeout(() => window.removeEventListener('click', kill, true), 60); }
+  };
+  handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
+}
+const moveIn = (arr, from, to) => { const [x] = arr.splice(from, 1); arr.splice(to, 0, x); return arr; };
+
+/* ---------- v20: Eintragungslisten als Tabellen zum Eintragen ---------- */
+const EL_TYP = [['text', 'Text'], ['haken', 'Haken'], ['datum', 'Datum'], ['zeit', 'Uhrzeit'], ['zahl', 'Zahl'], ['auswahl', 'Auswahl']];
+const EL_W = { text: 'minmax(170px,1.6fr)', haken: '92px', datum: '158px', zeit: '120px', zahl: '110px', auswahl: '150px' };
+const EL_VORLAGEN = [
+  { t: 'Eigene Tabelle', art: 'tab', cols: [['Eintrag', 'text']] },
+  { t: 'Deutschlandticket', art: 'tab', cols: [['liegt vor', 'haken'], ['Nummer', 'text'], ['gültig bis', 'datum']] },
+  { t: 'Kopiergeld', art: 'tab', cols: [['Betrag (€)', 'zahl'], ['bezahlt', 'haken'], ['am', 'datum']] },
+  { t: 'Rückmeldung Elternabend', art: 'tab', cols: [['Teilnahme', 'auswahl', ['ja', 'nein', 'offen']], ['Bemerkung', 'text']] },
+  { t: 'Buchausleihe', art: 'tab', cols: [['Buch', 'text'], ['ausgegeben', 'datum'], ['zurück', 'haken']] },
+  { t: 'Toilettengänge', art: 'zeit' },
+  { t: 'Zu spät gekommen', art: 'zeit' },
+];
+const elCol = (n, typ, opts) => ({ id: 'k' + uid(), n, typ, opts: opts || (typ === 'auswahl' ? ['ja', 'nein'] : []) });
+const elFilled = (v) => v != null && v !== '' && v !== false;
+
 const Listen = {
   all: Store.get('eintr', []),
+  init() {
+    /* Listen der ersten Fassung (»ein Eintrag je Schüler«) werden zu Tabellen mit den Spalten Haken und Eintrag */
+    let ch = false;
+    this.all.forEach((l) => {
+      if (l.art === 'wert') { l.art = 'tab'; l.cols = [{ id: 'ok', n: 'Erledigt', typ: 'haken', opts: [] }, { id: 'x', n: 'Eintrag', typ: 'text', opts: [] }]; ch = true; }
+      if (l.art === 'tab') { l.cols = l.cols || []; l.v = l.v || {}; }
+      l.e = l.e || {}; l.order = l.order || [];
+    });
+    if (ch) Store.set('eintr', this.all);
+  },
   save() { Store.set('eintr', this.all); bus.emit('eintr'); },
+  store() { Store.set('eintr', this.all); },
   of(cid) { return this.all.filter((l) => l.cid === cid); },
-  count(l) { return l.art === 'zeit' ? Object.values(l.e || {}).reduce((a, x) => a + x.length, 0) : Object.values(l.v || {}).filter((x) => x && (x.ok || x.x)).length; },
+  rows(c, l) { const ord = l.order || [], pos = (s) => { const i = ord.indexOf(s.id); return i < 0 ? 1e6 + c.students.indexOf(s) : i; }; return c.students.slice().sort((a, b) => pos(a) - pos(b)); },
+  count(l) { return l.art === 'zeit' ? Object.values(l.e || {}).reduce((a, x) => a + x.length, 0) : Object.values(l.v || {}).filter((r) => r && (l.cols || []).some((k) => elFilled(r[k.id]))).length; },
+  countLabel(l) { const n = this.count(l); return l.art === 'zeit' ? n + (n === 1 ? ' Eintrag' : ' Einträge') : n + ' ausgefüllt'; },
   stamp(d) { const t = new Date(d); return DAYS[(t.getDay() + 6) % 7].slice(0, 2) + ' ' + pad2(t.getDate()) + '.' + pad2(t.getMonth() + 1) + '., ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes()); },
   async edit(c, l) {
-    const neu = !l; l = l || { id: uid(), cid: c.id, t: '', art: 'zeit', created: isoToday(), e: {}, v: {} };
-    let art = l.art;
-    const name = h('input', { class: 'inp', id: 'elName', value: l.t, placeholder: 'z. B. Toilettengänge', 'data-focus': '' });
-    const sug = h('div', { class: 'chips' }, [['Toilettengänge', 'zeit'], ['Zu spät gekommen', 'zeit'], ['Deutschlandticket', 'wert'], ['Kopiergeld', 'wert'], ['Rückmeldung Elternabend', 'wert']].map(([t, a]) => h('button', { type: 'button', class: 'chip', onclick: () => { name.value = t; art = a; artSeg.set(a); } }, t)));
-    const artSeg = seg([['zeit', 'Mehrere Einträge mit Uhrzeit'], ['wert', 'Ein Eintrag je Schüler:in']], art, (v) => { art = v; });
-    const body = [h('label', { class: 'field' }, h('span', 'Name der Liste'), name), neu ? sug : null, h('div', { class: 'field' }, h('span', 'Art'), artSeg),
-      h('p', { class: 'hint' }, 'Mehrere Einträge: jedes Antippen zählt mit Datum und Uhrzeit, etwa bei Toilettengängen. Ein Eintrag je Schüler:in: ein Haken und ein kurzer Text, etwa ob das Deutschlandticket da ist.')];
-    const btns = [{ label: 'Abbrechen', value: null }, { label: neu ? 'Anlegen' : 'Speichern', value: 'ok', primary: true }];
-    if (!neu) btns.unshift({ label: 'Löschen', value: 'del', danger: true });
-    const r = await Dialog.open({ title: neu ? 'Neue Eintragungsliste' : 'Liste bearbeiten', body, buttons: btns });
+    const neu = !l;
+    if (neu) {
+      let pick = EL_VORLAGEN[0];
+      const name = h('input', { class: 'inp', id: 'elName', placeholder: 'Name der Liste', 'data-focus': '' });
+      const grid = h('div', { class: 'el-vl' }, EL_VORLAGEN.map((v) => { const b = h('button', { type: 'button', class: 'el-vo' + (v === pick ? ' on' : ''), onclick: () => { pick = v; grid.querySelectorAll('.el-vo').forEach((x) => x.classList.toggle('on', x === b)); if (!name.value || EL_VORLAGEN.some((x) => x.t === name.value)) name.value = v === EL_VORLAGEN[0] ? '' : v.t; } },
+        h('b', v.t), h('span', v.art === 'zeit' ? 'Protokoll: jedes + mit Datum und Uhrzeit' : v.cols.map((k) => k[0]).join(' · '))); return b; }));
+      const r = await Dialog.open({ title: 'Neue Eintragungsliste', wide: true, body: [h('label', { class: 'field' }, h('span', 'Name'), name), h('div', { class: 'field' }, h('span', 'Vorlage'), grid), h('p', { class: 'hint' }, 'Spalten kannst du danach jederzeit hinzufügen, umbenennen, löschen und per Ziehen umsortieren.')], buttons: [{ label: 'Abbrechen', value: null }, { label: 'Anlegen', value: 'ok', primary: true }] });
+      if (r !== 'ok') return null;
+      const L = { id: uid(), cid: c.id, t: name.value.trim() || (pick === EL_VORLAGEN[0] ? 'Liste' : pick.t), art: pick.art, created: isoToday(), cols: pick.art === 'tab' ? pick.cols.map(([n, t, o]) => elCol(n, t, o && o.slice())) : [], v: {}, e: {}, order: [] };
+      this.all.push(L); this.save(); return L;
+    }
+    const name = h('input', { class: 'inp', id: 'elName', value: l.t });
+    const r = await Dialog.open({ title: 'Liste bearbeiten', body: [h('label', { class: 'field' }, h('span', 'Name'), name), h('p', { class: 'hint' }, 'Angelegt am ' + fmtDate(l.created) + '. ' + (l.art === 'zeit' ? 'Protokoll mit Datum und Uhrzeit.' : 'Spalten bearbeitest du direkt in der Tabelle: Spaltenkopf antippen.'))],
+      buttons: [{ label: 'Löschen', value: 'del' }, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }] });
     if (r === 'del') { if (!(await Dialog.confirm('Die Liste „' + l.t + '“ mit allen Einträgen löschen?', 'Löschen', true))) return null; this.all = this.all.filter((x) => x !== l); this.save(); return 'del'; }
     if (r !== 'ok') return null;
-    l.t = name.value.trim() || 'Liste'; l.art = art; l.e = l.e || {}; l.v = l.v || {};
-    if (neu) this.all.push(l);
-    this.save(); return l;
+    l.t = name.value.trim() || l.t; this.save(); return l;
   },
-  async entries(c, l, s, redo) {
+  async colEdit(l, k) {
+    const neu = !k; k = k || elCol('Neue Spalte', 'text');
+    let typ = k.typ;
+    const name = h('input', { class: 'inp', id: 'elColName', value: k.n, 'data-focus': '' });
+    const opts = h('input', { class: 'inp', id: 'elColOpts', value: (k.opts || []).join(', '), placeholder: 'z. B. ja, nein, offen' });
+    const optsF = h('label', { class: 'field', hidden: typ !== 'auswahl' }, h('span', 'Auswahlmöglichkeiten (mit Komma getrennt)'), opts);
+    const ts = seg(EL_TYP, typ, (v) => { typ = v; optsF.hidden = v !== 'auswahl'; });
+    const btns = [{ label: 'Abbrechen', value: null }, { label: neu ? 'Hinzufügen' : 'Speichern', value: 'ok', primary: true }]; if (!neu) btns.unshift({ label: 'Spalte löschen', value: 'del' });
+    const r = await Dialog.open({ title: neu ? 'Neue Spalte' : 'Spalte bearbeiten', body: [h('label', { class: 'field' }, h('span', 'Überschrift'), name), h('div', { class: 'field' }, h('span', 'Art'), ts), optsF], buttons: btns });
+    if (r === 'del') { if (!(await Dialog.confirm('Die Spalte „' + k.n + '“ mit allen Einträgen darin löschen?', 'Löschen', true))) return false; l.cols = l.cols.filter((x) => x !== k); Object.values(l.v).forEach((row) => { if (row) delete row[k.id]; }); this.save(); return true; }
+    if (r !== 'ok') return false;
+    k.n = name.value.trim() || k.n; k.typ = typ; k.opts = opts.value.split(',').map((x) => x.trim()).filter(Boolean); if (typ === 'auswahl' && !k.opts.length) k.opts = ['ja', 'nein'];
+    if (neu) l.cols.push(k);
+    this.save(); return true;
+  },
+  async entries(c, l, s, done) {
     const list = h('div', { class: 'org-list el-ents' });
-    const paint = () => { const E = (l.e[s.id] || []).slice().sort((a, b) => String(b.d).localeCompare(String(a.d)));
-      list.replaceChildren(...(E.length ? E.map((e) => h('div', { class: 'el-ent' }, h('b', this.stamp(e.d)), h('span', e.x || ''), ibtn('trash', 'Eintrag löschen', () => { l.e[s.id] = (l.e[s.id] || []).filter((x) => x !== e); this.save(); paint(); }))) : [h('p', { class: 'mp-dim' }, 'Noch keine Einträge.')])); };
+    const paint = () => {
+      const E = (l.e[s.id] || []).slice().sort((a, b) => String(b.d).localeCompare(String(a.d)));
+      list.replaceChildren(...(E.length ? E.map((e) => {
+        const d = new Date(e.d), dIn = h('input', { class: 'inp', type: 'date', value: d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()), 'aria-label': 'Datum' }), tIn = h('input', { class: 'inp', type: 'time', value: pad2(d.getHours()) + ':' + pad2(d.getMinutes()), 'aria-label': 'Uhrzeit' });
+        const xIn = h('input', { class: 'inp', value: e.x || '', placeholder: 'Notiz', 'aria-label': 'Notiz' });
+        const upd = () => { const nd = new Date(dIn.value + 'T' + (tIn.value || '00:00')); if (!isNaN(nd)) e.d = nd.toISOString(); e.x = xIn.value; this.store(); };
+        dIn.addEventListener('change', upd); tIn.addEventListener('change', upd); xIn.addEventListener('input', upd);
+        return h('div', { class: 'el-ent' }, dIn, tIn, xIn, ibtn('trash', 'Eintrag löschen', () => { l.e[s.id] = (l.e[s.id] || []).filter((x) => x !== e); this.store(); paint(); }));
+      }) : [h('p', { class: 'mp-dim' }, 'Noch keine Einträge.')]));
+    };
     paint();
-    const now = new Date(), dIn = h('input', { class: 'inp', type: 'date', value: isoToday(), 'aria-label': 'Datum' }), tIn = h('input', { class: 'inp', type: 'time', value: pad2(now.getHours()) + ':' + pad2(now.getMinutes()), 'aria-label': 'Uhrzeit' });
-    const xIn = h('input', { class: 'inp', placeholder: 'Notiz (freiwillig)', 'aria-label': 'Notiz' });
-    const add = h('button', { type: 'button', class: 'btn small primary', onclick: () => { const d = new Date(dIn.value + 'T' + (tIn.value || '00:00')); if (isNaN(d)) return toast('Bitte Datum und Uhrzeit prüfen.'); (l.e[s.id] = l.e[s.id] || []).push({ d: d.toISOString(), x: xIn.value.trim() }); xIn.value = ''; this.save(); paint(); } }, icon('plus', 16), 'Eintragen');
-    await Dialog.open({ title: s.name + ': ' + l.t, body: [list, h('div', { class: 'el-add' }, dIn, tIn, xIn, add)], buttons: [{ label: 'Fertig', value: true, primary: true }] });
-    if (redo) redo();
+    const add = h('button', { type: 'button', class: 'btn small', onclick: () => { (l.e[s.id] = l.e[s.id] || []).push({ d: new Date().toISOString(), x: '' }); this.store(); paint(); } }, icon('plus', 16), 'Eintrag jetzt');
+    await Dialog.open({ title: s.name + ': ' + l.t, wide: true, body: [h('p', { class: 'hint' }, 'Datum, Uhrzeit und Notiz lassen sich direkt ändern.'), list, add], buttons: [{ label: 'Fertig', value: true, primary: true }] });
+    this.save(); if (done) done();
   },
   print(c, l) {
-    const rows = c.students.map((s, i) => {
-      if (l.art === 'zeit') { const E = (l.e[s.id] || []).slice().sort((a, b) => String(a.d).localeCompare(String(b.d))); return h('tr', h('td', String(i + 1)), h('td', s.name), h('td', String(E.length || '')), h('td', E.map((e) => this.stamp(e.d) + (e.x ? ' (' + e.x + ')' : '')).join('; '))); }
-      const v = l.v[s.id] || {}; return h('tr', h('td', String(i + 1)), h('td', s.name), h('td', v.ok ? '✓' : ''), h('td', v.x || ''));
-    });
-    const head = l.art === 'zeit' ? ['Nr.', 'Name', 'Anzahl', 'Einträge'] : ['Nr.', 'Name', '✓', 'Eintrag'];
-    printSheet([h('div', { class: 'el-print' }, h('h1', l.t + ' · ' + c.name), h('p', 'erstellt am ' + fmtDate(l.created) + ', gedruckt am ' + fmtDate(Date.now())), h('table', h('thead', h('tr', head.map((x) => h('th', x)))), h('tbody', rows)))], false);
+    const studs = this.rows(c, l);
+    let head, rows;
+    if (l.art === 'zeit') {
+      head = ['Nr.', 'Name', 'Anzahl', 'Einträge'];
+      rows = studs.map((s, i) => { const E = (l.e[s.id] || []).slice().sort((a, b) => String(a.d).localeCompare(String(b.d))); return [String(i + 1), s.name, String(E.length || ''), E.map((e) => this.stamp(e.d) + (e.x ? ' (' + e.x + ')' : '')).join('; ')]; });
+    } else {
+      head = ['Nr.', 'Name'].concat(l.cols.map((k) => k.n));
+      rows = studs.map((s, i) => { const r = l.v[s.id] || {}; return [String(i + 1), s.name].concat(l.cols.map((k) => elShow(k, r[k.id]))); });
+    }
+    printSheet([h('div', { class: 'el-print' }, h('h1', l.t + ' · ' + c.name), h('p', 'angelegt am ' + fmtDate(l.created) + ', gedruckt am ' + fmtDate(Date.now())), h('table', h('thead', h('tr', head.map((x) => h('th', x)))), h('tbody', rows.map((r) => h('tr', r.map((x) => h('td', x)))))))], l.art === 'tab' && l.cols.length > 4);
   },
 };
-bus.on('data', () => { Listen.all = Store.get('eintr', []); });
+function elShow(k, v) {
+  if (!elFilled(v)) return '';
+  if (k.typ === 'haken') return '✓';
+  if (k.typ === 'datum') { const p = String(v).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : String(v); }
+  return String(v);
+}
+Listen.init();
+bus.on('data', () => { Listen.all = Store.get('eintr', []); Listen.init(); });
+
+function elCell(l, k, s, onch) {
+  const row = l.v[s.id] || (l.v[s.id] = {}), v = row[k.id];
+  const set = (x) => { row[k.id] = x; Listen.store(); onch(); };
+  const lab = k.n + ' bei ' + s.name;
+  if (k.typ === 'haken') { const b = h('button', { type: 'button', class: 'el-ok' + (v ? ' on' : ''), 'aria-pressed': String(!!v), 'aria-label': lab, onclick: () => { const nv = !row[k.id]; set(nv); b.classList.toggle('on', nv); b.setAttribute('aria-pressed', String(nv)); } }, icon('check', 20)); return b; }
+  if (k.typ === 'auswahl') {
+    const sel = h('select', { class: 'inp el-sel', 'aria-label': lab }, h('option', { value: '' }, '–'), (k.opts || []).map((o) => h('option', { value: o }, o)));
+    sel.value = v || ''; sel.dataset.v = v || ''; sel.addEventListener('change', () => { sel.dataset.v = sel.value; set(sel.value); }); return sel;
+  }
+  if (k.typ === 'zeit') {
+    const inp = h('input', { class: 'inp el-in', type: 'time', value: v || '', 'aria-label': lab });
+    inp.addEventListener('change', () => set(inp.value));
+    const now = h('button', { type: 'button', class: 'el-now', title: 'Jetzt eintragen', 'aria-label': 'Jetzt eintragen: ' + lab, onclick: () => { const d = new Date(); inp.value = pad2(d.getHours()) + ':' + pad2(d.getMinutes()); set(inp.value); } }, icon('timer', 16));
+    return h('span', { class: 'el-tw' }, inp, now);
+  }
+  const typ = k.typ === 'datum' ? 'date' : k.typ === 'zahl' ? 'number' : 'text';
+  const inp = h('input', { class: 'inp el-in', type: typ, value: v == null ? '' : v, inputmode: k.typ === 'zahl' ? 'decimal' : null, 'aria-label': lab, placeholder: k.typ === 'text' ? '' : null });
+  inp.addEventListener(k.typ === 'text' || k.typ === 'zahl' ? 'input' : 'change', () => set(inp.value));
+  return inp;
+}
 
 function mpListen(body, c) {
   const lists = Listen.of(c.id), redo = () => Mappe.drawMain();
@@ -9259,42 +9432,89 @@ function mpListen(body, c) {
   const addBtn = h('button', { type: 'button', class: 'btn small', onclick: neu }, icon('plus', 18), 'Neue Liste');
   if (!cur) {
     body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, addBtn), h('div', { class: 'el-empty' }, h('h3', 'Noch keine Eintragungslisten'),
-      h('p', { class: 'mp-dim' }, 'Hier hältst du fest, was nicht in Noten oder Strichlisten passt: Toilettengänge mit Uhrzeit, wer das Deutschlandticket schon hat, Kopiergeld und Ähnliches.'),
+      h('p', { class: 'mp-dim' }, 'Hier trägst du ein, was nicht in Noten oder Strichlisten passt: wer das Deutschlandticket abgegeben hat, Kopiergeld, Rückmeldungen, Buchausleihe oder Toilettengänge mit Uhrzeit. Spalten legst du selbst fest.'),
       h('button', { type: 'button', class: 'btn primary', onclick: neu }, icon('plus', 18), 'Erste Liste anlegen'))));
     return;
   }
-  const chips = h('div', { class: 'chips el-chips' }, lists.map((l) => h('button', { type: 'button', class: 'chip' + (l === cur ? ' on' : ''), onclick: () => { Mappe.listSel = l.id; redo(); } }, l.t, h('small', String(Listen.count(l))))));
-  const chipN = () => { const n = chips.querySelector('.chip.on small'); if (n) n.textContent = String(Listen.count(cur)); };
-  const zeitRow = (s) => {
-    const E = (cur.e[s.id] || []).slice().sort((a, b) => String(b.d).localeCompare(String(a.d)));
-    const upd = () => { el.replaceWith(zeitRow(s)); foot(); chipN(); };
-    const el = h('div', { class: 'mp-row el-row' },
-      h('button', { type: 'button', class: 'st-name', onclick: () => Listen.entries(c, cur, s, upd) }, avatar(s.name), h('span', h('b', s.name), h('small', { class: 'mp-dim' }, E.length ? 'zuletzt ' + Listen.stamp(E[0].d) + (E[0].x ? ' · ' + E[0].x : '') : 'keine Einträge'))),
-      h('span', { class: 'el-n' + (E.length ? ' on' : '') }, String(E.length)),
-      h('div', { class: 'st-pm' },
-        h('button', { type: 'button', class: 'st-btn', 'aria-label': 'Letzten Eintrag löschen bei ' + s.name, disabled: !E.length, onclick: () => { const all = cur.e[s.id] || []; if (!all.length) return; all.sort((a, b) => String(a.d).localeCompare(String(b.d))).pop(); Store.set('eintr', Listen.all); upd(); } }, '−'),
-        h('button', { type: 'button', class: 'st-btn plus', 'aria-label': 'Eintrag jetzt bei ' + s.name, onclick: () => { (cur.e[s.id] = cur.e[s.id] || []).push({ d: new Date().toISOString(), x: '' }); Store.set('eintr', Listen.all); toast(s.name + ': ' + Listen.stamp(new Date()) + ' eingetragen'); upd(); } }, '+')));
-    return el;
-  };
-  const rows = c.students.map((s) => {
-    if (cur.art === 'zeit') return zeitRow(s);
-    const v = cur.v[s.id] || (cur.v[s.id] = { ok: false, x: '' });
-    const ok = h('button', { type: 'button', class: 'el-ok' + (v.ok ? ' on' : ''), 'aria-pressed': String(!!v.ok), 'aria-label': 'Erledigt bei ' + s.name, onclick: () => { v.ok = !v.ok; Listen.save(); ok.classList.toggle('on', v.ok); ok.setAttribute('aria-pressed', String(v.ok)); foot(); } }, icon('check', 20));
-    const tx = h('input', { class: 'inp el-x', value: v.x || '', placeholder: 'Eintrag', 'aria-label': 'Eintrag bei ' + s.name, oninput: () => { v.x = tx.value; Store.set('eintr', Listen.all); foot(); } });
-    return h('div', { class: 'mp-row el-row' }, h('span', { class: 'st-name' }, avatar(s.name), h('span', h('b', s.name))), tx, ok);
-  });
+  /* Listen oben als Chips, per Ziehen sortierbar */
+  const chips = h('div', { class: 'chips el-chips' });
+  lists.forEach((l) => { const b = h('button', { type: 'button', class: 'chip' + (l === cur ? ' on' : ''), onclick: () => { Mappe.listSel = l.id; redo(); } }, l.t, h('small', String(Listen.count(l)))); chips.append(b);
+    dragReorder(b, b, { axis: 'xy', threshold: 8, items: () => [...chips.children], drop: (from, to) => { const ids = [...chips.children].map((x, i) => lists[i].id); moveIn(ids, from, to); const others = Listen.all.filter((x) => x.cid !== c.id); Listen.all = others.concat(ids.map((id) => lists.find((x) => x.id === id))); Listen.save(); redo(); } }); });
   const sum = h('p', { class: 'mp-dim el-sum' });
-  const foot = () => {
-    if (cur.art === 'zeit') { const n = Listen.count(cur), k = Object.values(cur.e).filter((x) => x.length).length; sum.textContent = n + (n === 1 ? ' Eintrag' : ' Einträge') + ' bei ' + k + ' von ' + c.students.length + ' Schüler:innen'; }
-    else { const k = c.students.filter((s) => cur.v[s.id] && cur.v[s.id].ok).length; sum.textContent = k + ' von ' + c.students.length + ' abgehakt'; }
-  };
-  foot();
-  const head = h('div', { class: 'row between wrap el-head' }, h('div', h('h2', { class: 'el-t' }, cur.t), h('span', { class: 'mp-dim' }, 'erstellt am ' + fmtDate(cur.created) + ' · ' + (cur.art === 'zeit' ? 'mehrere Einträge mit Uhrzeit' : 'ein Eintrag je Schüler:in'))),
+  const studs = Listen.rows(c, cur);
+  const head = h('div', { class: 'row between wrap el-head' }, h('div', h('h2', { class: 'el-t' }, cur.t), h('span', { class: 'mp-dim' }, 'angelegt am ' + fmtDate(cur.created) + ' · ' + (cur.art === 'zeit' ? 'Protokoll mit Datum und Uhrzeit' : cur.cols.length + (cur.cols.length === 1 ? ' Spalte' : ' Spalten')))),
     h('div', { class: 'row wrap' },
+      cur.art === 'tab' ? h('button', { type: 'button', class: 'btn small', onclick: () => Listen.colEdit(cur, null).then((ok) => ok && redo()) }, icon('plus', 18), 'Spalte') : null,
       h('button', { type: 'button', class: 'btn small', onclick: () => Listen.print(c, cur) }, icon('print', 18), 'Drucken'),
-      h('button', { type: 'button', class: 'btn small', onclick: () => Listen.edit(c, cur).then((r) => { if (r === 'del') Mappe.listSel = null; redo(); }) }, icon('edit', 18), 'Bearbeiten')));
+      h('button', { type: 'button', class: 'btn small', onclick: () => Listen.edit(c, cur).then((r) => { if (r === 'del') Mappe.listSel = null; if (r) redo(); }) }, icon('edit', 18), 'Liste')));
+  const chipN = () => { const n = chips.querySelector('.chip.on small'); if (n) n.textContent = String(Listen.count(cur)); };
+  const rowDrag = (grip, el, box) => dragReorder(grip, el, { axis: 'y', items: () => [...box.querySelectorAll('.el-r')], scroller: () => body.querySelector('.mp-scroll'), drop: (from, to) => { const ids = Listen.rows(c, cur).map((s) => s.id); moveIn(ids, from, to); cur.order = ids; Listen.store(); redo(); } });
+  let table;
+  if (cur.art === 'zeit') {
+    const foot = () => { const n = Listen.count(cur), k = Object.values(cur.e).filter((x) => x.length).length; sum.textContent = n + (n === 1 ? ' Eintrag' : ' Einträge') + ' bei ' + k + ' von ' + c.students.length + ' Schüler:innen'; chipN(); };
+    const box = h('div', { class: 'mp-list st-list el-list' });
+    const zeitRow = (s) => {
+      const E = (cur.e[s.id] || []).slice().sort((a, b) => String(b.d).localeCompare(String(a.d)));
+      const upd = () => { el.replaceWith(zeitRow(s)); foot(); };
+      const grip = h('span', { class: 'el-grip', title: 'Ziehen zum Verschieben' }, icon('grip', 18));
+      const el = h('div', { class: 'mp-row el-row el-r' }, grip,
+        h('button', { type: 'button', class: 'st-name', onclick: () => Listen.entries(c, cur, s, upd) }, avatar(s.name), h('span', h('b', s.name), h('small', { class: 'mp-dim' }, E.length ? 'zuletzt ' + Listen.stamp(E[0].d) + (E[0].x ? ' · ' + E[0].x : '') + ' · antippen zum Bearbeiten' : 'keine Einträge'))),
+        h('span', { class: 'el-n' + (E.length ? ' on' : '') }, String(E.length)),
+        h('div', { class: 'st-pm' },
+          h('button', { type: 'button', class: 'st-btn', 'aria-label': 'Letzten Eintrag löschen bei ' + s.name, disabled: !E.length, onclick: () => { const all = cur.e[s.id] || []; if (!all.length) return; all.sort((a, b) => String(a.d).localeCompare(String(b.d))).pop(); Listen.store(); upd(); } }, '−'),
+          h('button', { type: 'button', class: 'st-btn plus', 'aria-label': 'Eintrag jetzt bei ' + s.name, onclick: () => { (cur.e[s.id] = cur.e[s.id] || []).push({ d: new Date().toISOString(), x: '' }); Listen.store(); toast(s.name + ': ' + Listen.stamp(new Date()) + ' eingetragen'); upd(); } }, '+')));
+      rowDrag(grip, el, box);
+      return el;
+    };
+    box.append(...studs.map(zeitRow)); table = box; foot();
+  } else {
+    const cols = cur.cols, tmpl = '44px minmax(190px,240px) ' + cols.map((k) => EL_W[k.typ] || '140px').join(' ') + ' 56px';
+    const footCells = cols.map(() => h('span', { class: 'el-fc' }));
+    const foot = () => {
+      const n = studs.filter((s) => cols.some((k) => elFilled((cur.v[s.id] || {})[k.id]))).length;
+      sum.textContent = n + ' von ' + studs.length + ' Schüler:innen mit Eintrag';
+      cols.forEach((k, i) => { const vals = studs.map((s) => (cur.v[s.id] || {})[k.id]).filter(elFilled);
+        footCells[i].textContent = k.typ === 'haken' ? vals.length + ' / ' + studs.length + ' ✓' : k.typ === 'zahl' ? 'Σ ' + vals.reduce((a, x) => a + (parseFloat(String(x).replace(',', '.')) || 0), 0).toLocaleString('de-DE') : k.typ === 'auswahl' ? (k.opts || []).map((o) => o + ' ' + vals.filter((x) => x === o).length).join(' · ') : vals.length + ' ausgefüllt'; });
+      chipN();
+    };
+    const hdr = h('div', { class: 'el-gr el-hd' }, h('span'), h('span', { class: 'el-nm' }, 'Name'));
+    const hcells = cols.map((k) => {
+      const grip = h('span', { class: 'el-grip', title: 'Ziehen zum Verschieben' }, icon('grip', 16));
+      const cell = h('div', { class: 'el-hc' }, grip, h('button', { type: 'button', class: 'el-hb', title: 'Spalte bearbeiten', onclick: () => Listen.colEdit(cur, k).then((ok) => ok && redo()) }, h('b', k.n), h('small', (EL_TYP.find((x) => x[0] === k.typ) || ['', ''])[1])));
+      dragReorder(grip, cell, { axis: 'x', items: () => hcells, scroller: () => body.querySelector('.el-tab'), drop: (from, to) => { moveIn(cur.cols, from, to); Listen.save(); redo(); } });
+      return cell;
+    });
+    hdr.append(...hcells, h('button', { type: 'button', class: 'el-addc', title: 'Spalte hinzufügen', 'aria-label': 'Spalte hinzufügen', onclick: () => Listen.colEdit(cur, null).then((ok) => ok && redo()) }, icon('plus', 20)));
+    const box = h('div', { class: 'el-rows' });
+    studs.forEach((s) => {
+      const grip = h('span', { class: 'el-grip', title: 'Ziehen zum Verschieben' }, icon('grip', 18));
+      const el = h('div', { class: 'el-gr el-r' }, grip, h('span', { class: 'el-nm' }, avatar(s.name, 30), h('b', s.name)), cols.map((k) => h('span', { class: 'el-c el-c-' + k.typ }, elCell(cur, k, s, foot))), h('span'));
+      rowDrag(grip, el, box); box.append(el);
+    });
+    const ft = h('div', { class: 'el-gr el-ft' }, h('span'), h('span', { class: 'el-nm' }, 'Gesamt'), footCells, h('span'));
+    table = h('div', { class: 'el-tab', style: `--el-cols:${tmpl}` }, hdr, box, ft);
+    if (!cols.length) table = h('div', { class: 'el-empty' }, h('p', { class: 'mp-dim' }, 'Diese Liste hat noch keine Spalten.'), h('button', { type: 'button', class: 'btn primary', onclick: () => Listen.colEdit(cur, null).then((ok) => ok && redo()) }, icon('plus', 18), 'Erste Spalte anlegen'));
+    foot();
+  }
   body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, addBtn), chips, head, sum,
-    c.students.length ? h('div', { class: 'mp-list st-list el-list' }, rows) : h('p', { class: 'mp-dim' }, 'Hier stehen noch keine Namen.')));
+    c.students.length ? table : h('p', { class: 'mp-dim' }, 'Hier stehen noch keine Namen.'),
+    h('p', { class: 'mp-dim el-tip' }, 'Tipp: Am Griff ⠿ ziehen, um Zeilen oder Spalten umzusortieren. Listen oben lassen sich ebenfalls verschieben.')));
+}
+
+/* ---------- v20: Übersicht anpassen per Ziehen ---------- */
+async function mpWidgetDialog2() {
+  const cfg = mpWidgetCfg(), list = h('div', { class: 'wg-list' }), name = (id) => (MP_WIDGETS.find((w) => w[0] === id) || [id, id])[1];
+  const paint = () => list.replaceChildren(...cfg.map((w, i) => {
+    const grip = h('span', { class: 'el-grip', title: 'Ziehen zum Verschieben' }, icon('grip', 20));
+    const row = h('div', { class: 'wg-row' + (w.on ? '' : ' off') }, grip, toggle(name(w.id), w.on, (v) => { w.on = v; row.classList.toggle('off', !v); }, 'wg' + w.id),
+      ibtn('up', 'Nach oben', () => { if (i) { moveIn(cfg, i, i - 1); paint(); } }), ibtn('down', 'Nach unten', () => { if (i < cfg.length - 1) { moveIn(cfg, i, i + 1); paint(); } }));
+    dragReorder(grip, row, { axis: 'y', items: () => [...list.children], drop: (from, to) => { moveIn(cfg, from, to); paint(); } });
+    return row;
+  }));
+  paint();
+  const r = await Dialog.open({ title: 'Übersicht anpassen', body: [h('p', { class: 'hint' }, 'Am Griff ziehen, um die Reihenfolge zu ändern. Ausgeschaltete Abschnitte erscheinen nicht.'), list], buttons: [{ label: 'Standard', value: 'def' }, { label: 'Abbrechen', value: null }, { label: 'Übernehmen', value: 'ok', primary: true }] });
+  if (r === 'ok') Store.set('mp.widgets', cfg); else if (r === 'def') Store.set('mp.widgets', null); else return;
+  Mappe.drawMain();
 }
 
 /* ---------- v19: Übersicht als eine Liste wie im Klassenbuch, mit Kurzüberblick oben ---------- */
@@ -9345,7 +9565,7 @@ function mpUebersicht2(body, c) {
     listen() {
       const L = Listen.of(c.id), neu = () => Listen.edit(c, null).then((l) => { if (l && l.id) { Mappe.listSel = l.id; Mappe.open('listen'); } });
       return { title: 'Eintragungslisten', tone: 'blue', n: L.length, count: false, empty: 'noch keine', add: neu, go: () => Mappe.open('listen'),
-        rows: L.map((l) => mpRow('edit', l.t, 'erstellt am ' + fmtDate(l.created) + ' · ' + Listen.count(l) + (l.art === 'zeit' ? ' Einträge' : ' abgehakt'), () => { Mappe.listSel = l.id; Mappe.open('listen'); })) };
+        rows: L.map((l) => mpRow('edit', l.t, 'angelegt am ' + fmtDate(l.created) + ' · ' + Listen.countLabel(l), () => { Mappe.listSel = l.id; Mappe.open('listen'); })) };
     },
     striche() {
       if (!Vault.open() || typeof Briefe === 'undefined') return null;
@@ -9398,7 +9618,7 @@ function mpUebersicht2(body, c) {
   const glanceEl = glance.length ? h('div', { class: 'ov-glance' }, glance.map((s) => h('button', { type: 'button', class: 'ov-chip ov-t-' + (s.tone || 'x'), onclick: () => { const el = document.getElementById('ov-' + s.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, h('b', String(s.n)), h('span', s.title.replace(/ · .*/, ''))))) : h('div', { class: 'ov-glance ok' }, h('span', { class: 'ov-chip ok' }, icon('check', 18), h('span', 'Bei ' + c.name + ' ist nichts offen.')));
   const quietEl = quiet.length ? h('section', { class: 'mp-group ov-sec' }, h('h3', { class: 'mp-gt' }, 'Ohne offene Einträge'),
     h('div', { class: 'mp-list ov-quiet' }, quiet.map((s) => h('div', { class: 'ov-q' }, h('button', { type: 'button', class: 'ov-qt', onclick: s.go || null }, h('b', s.title.replace(/ · .*/, '')), h('span', s.empty || '')), s.add ? h('button', { type: 'button', class: 'ibtn', title: 'Neu', 'aria-label': s.title + ': neu', onclick: s.add }, icon('plus', 18)) : null)))) : null;
-  const adj = h('button', { type: 'button', class: 'btn small', onclick: mpWidgetDialog }, icon('widgets', 18), 'Übersicht anpassen');
+  const adj = h('button', { type: 'button', class: 'btn small', onclick: mpWidgetDialog2 }, icon('widgets', 18), 'Übersicht anpassen');
   body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, adj), h('div', { class: 'ov' }, glanceEl, shown.map(secEl), quietEl,
     secs.length ? null : h('p', { class: 'mp-dim' }, 'Keine Abschnitte gewählt. Über »Übersicht anpassen« wieder einschalten.'))));
 }
