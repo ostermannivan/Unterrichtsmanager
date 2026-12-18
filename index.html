@@ -1303,6 +1303,53 @@ body.m-mappe #top .seg.mode-sw button.on{background:var(--mp-tabon);color:var(--
 @keyframes szSpin{0%{rotate:0deg}100%{rotate:360deg}}
 @keyframes szBang{from{scale:1}to{scale:1.25}}
 @media (prefers-reduced-motion:reduce){.sz-a i,.sz-a::after{animation-duration:6s !important}}
+
+/* ---------- v19: Scrollen in der Mappe (Listen wurden zusammengedrückt statt zu scrollen) ---------- */
+.mp-scroll>*,.mp-scroll .mp-list,.mp-scroll .mp-group,.ov>*{flex-shrink:0}
+.mp-scroll{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+/* ---------- v19: Übersicht als eine Liste ---------- */
+.ov{width:100%;max-width:1040px;display:flex;flex-direction:column;gap:20px}
+.ov .mp-gt{display:flex;align-items:center;gap:8px}
+.ov-n{min-width:24px;height:24px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;font-size:.85rem;font-weight:800;background:var(--mp-card2);color:var(--ink)}
+.ov-n.ov-t-bad{background:#D8433B;color:#fff}.ov-n.ov-t-warn{background:#E0A10C;color:#1C1C1E}.ov-n.ov-t-blue{background:var(--mp-blue);color:#fff}
+.ov-glance{display:flex;flex-wrap:wrap;gap:8px}
+.ov-chip{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:9px 14px;background:var(--mp-card);color:var(--ink);font-weight:600}
+.ov-chip b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.ov-chip.ov-t-bad b{color:#E5534B}.ov-chip.ov-t-warn b{color:#E0A10C}.ov-chip.ov-t-blue b{color:var(--mp-blue)}
+.ov-chip.ok{color:var(--mp-blue)}
+.ov-more .mp-rt b{color:var(--mp-blue);font-weight:600}
+.ov-quiet{display:flex;flex-wrap:wrap;gap:0}
+.ov-q{flex:1 1 230px;display:flex;align-items:center;gap:4px;padding:4px 8px 4px 0;border-bottom:1px solid var(--mp-card2)}
+.ov-qt{flex:1;min-width:0;border:0;background:none;color:var(--ink);text-align:left;padding:8px 14px;display:flex;flex-direction:column;gap:1px}
+.ov-qt b{font-weight:600}.ov-qt span{font-size:.86rem;color:var(--ink2)}
+.ov-day{padding:10px}
+.ov .wg-note{min-height:96px}
+
+/* ---------- v19: Eintragungslisten ---------- */
+.el-chips .chip small{margin-left:6px;opacity:.7;font-variant-numeric:tabular-nums}
+.el-head{align-items:flex-end}
+.el-t{margin:0;font-size:1.4rem}
+.el-sum{margin:-6px 0 0}
+.el-row{gap:10px}
+.el-row .st-name{flex:1;min-width:0}
+.el-n{min-width:34px;height:30px;border-radius:999px;display:grid;place-items:center;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink2);background:var(--mp-card2)}
+.el-n.on{color:#fff;background:var(--mp-blue)}
+.el-x{flex:0 1 280px;min-width:120px}
+.el-ok{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--mp-card2);background:none;color:transparent;display:grid;place-items:center}
+.el-ok.on{background:#2E9E5B;border-color:#2E9E5B;color:#fff}
+.el-empty{max-width:560px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px 0}
+.el-ents{max-height:46vh;overflow:auto}
+.el-ent{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.el-ent b{flex:none;font-variant-numeric:tabular-nums}.el-ent span{flex:1;color:var(--ink2)}
+.el-add{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.el-add .inp{flex:1 1 120px}
+.el-print h1{font:700 16pt/1.2 var(--font);margin:0 0 4mm}
+.el-print p{margin:0 0 5mm;color:#555}
+.el-print table{width:100%;border-collapse:collapse;font-size:10.5pt}
+.el-print th,.el-print td{border:1px solid #999;padding:2mm 2.5mm;text-align:left;vertical-align:top}
+.el-print th{background:#eee}
+.el-print td:first-child{width:9mm;text-align:right}
 </style>
 </head>
 <body>
@@ -4607,7 +4654,7 @@ const Zufall = {
   absentIds() { const c = curClass(); if (!c) return []; const a = this.absent[c.id]; return a && a.date === this.today() ? a.ids : []; },
   pool() {
     const c = curClass();
-    if (c && c.students.length) { const ab = this.absentIds(); return c.students.filter((s) => !ab.includes(s.id)).map((s) => s.name); }
+    if (c && c.students.length) { const ab = this.absentIds(); return c.students.filter((s) => !ab.includes(s.id)).map((s) => natName(s.name)); }
     return Array.from({ length: this.n }, (_, i) => 'Nr. ' + (i + 1));
   },
 };
@@ -5705,7 +5752,7 @@ function diensteFor(c, plus = 0) {
   const D = c && c.dienste, N = c ? c.students.length : 0; if (!D || !D.on || !N) return null;
   const slots = D.list.reduce((a, x) => a + x.n, 0); if (!slots) return null;
   let p = ((((dienstPeriod(c, plus).abs + D.offset) * slots) % N) + N) % N;
-  return D.list.map((x) => ({ name: x.name, who: Array.from({ length: Math.min(x.n, N) }, () => c.students[p++ % N].name) }));
+  return D.list.map((x) => ({ name: x.name, who: Array.from({ length: Math.min(x.n, N) }, () => natName(c.students[p++ % N].name)) }));
 }
 /* ---------- Heute: Stundenplan und Notizen ---------- */
 function ensureClass(name) {
@@ -5875,7 +5922,7 @@ async function csvImport(target, done, pre) {
     buttons: [{ label: 'Abbrechen', value: false }, { label: 'Einlesen', value: true, primary: true }] });
   if (!ok) return;
   const g = build(); let n = 0, last = null;
-  g.forEach((list, key) => { const c = ensureClass(key); if (!c) return; if (opt.replace) c.students = []; const have = new Set(c.students.map((s) => s.name.toLowerCase())); list.forEach((nm) => { if (have.has(nm.toLowerCase())) return; have.add(nm.toLowerCase()); c.students.push({ id: uid(), name: nm }); n++; }); last = c; });
+  g.forEach((list, key) => { const c = ensureClass(key); if (!c) return; if (opt.replace) c.students = []; const have = new Set(c.students.map((s) => nameKey(s.name))); list.forEach((nm) => { if (have.has(nameKey(nm))) return; have.add(nameKey(nm)); c.students.push({ id: uid(), name: nm }); n++; }); last = c; });
   if (!g.size) return toast('Es wurde nichts eingelesen.');
   save('classes'); bus.emit('classes'); bus.emit('data');
   toast(n + (n === 1 ? ' Name' : ' Namen') + ' in ' + g.size + (g.size === 1 ? ' Klasse' : ' Klassen') + ' eingelesen.');
@@ -5918,7 +5965,7 @@ registerTool({
 });
 
 /* ---------- Archiv, Sicherung, Einstellungen ---------- */
-const BACKUP_KEYS = ['auftrag', 'auftrag.tpl', 'vote', 'qr.hist', 'timer.dur', 'ampel.y', 'ampel.r', 'ampel.sens', 'org', 'rituale', 'gross', 'wolke', 'sport', 'turniere', 'teams.last', 'szene.key', 'szene.goal', 'szene.tempo', 'mp.teams', 'tm.n', 'tu.sport', 'mp.widgets', 'brief.cfg2', 'brief.tpl2', 'brief.kopf2', 'brief.logo2', 'brief.std', 'brief.stufen', 'brief.art', 'striche.ui', 'ampel.formen', 'ampel.form'];
+const BACKUP_KEYS = ['auftrag', 'auftrag.tpl', 'vote', 'qr.hist', 'timer.dur', 'ampel.y', 'ampel.r', 'ampel.sens', 'org', 'rituale', 'gross', 'wolke', 'sport', 'turniere', 'teams.last', 'szene.key', 'szene.goal', 'szene.tempo', 'mp.teams', 'tm.n', 'tu.sport', 'mp.widgets', 'brief.cfg2', 'brief.tpl2', 'brief.kopf2', 'brief.logo2', 'brief.std', 'brief.stufen', 'brief.art', 'striche.ui', 'ampel.formen', 'ampel.form', 'eintr', 'names.lf'];
 async function makeBackup() {
   const extra = {}; BACKUP_KEYS.forEach((k) => { const v = Store.get(k, undefined); if (v !== undefined) extra[k] = v; });
   for (const id of ['mindmap', 'tafel']) { const t = toolById[id]; if (t && t.board) await t.board.saveNow(); }
@@ -6896,7 +6943,7 @@ function kdbParse(text) {
 }
 const kdbKat = (name) => { const n = fold(name); return /schr/.test(n) ? 's' : /mund|mundl/.test(n) ? 'm' : /fachsp|weitere|sonst|prakt/.test(n) ? 'f' : null; };
 function kdbMatchStudents(P, c, prevMap) {
-  const pool = c ? c.students.map((s) => { const t = fold(s.name).replace(/[.,]/g, ' ').split(/\s+/).filter(Boolean); return { id: s.id, first: t[0] || '', inis: t.slice(1).map((w) => w.charAt(0)) }; }) : [];
+  const pool = c ? c.students.map((s) => { const t = fold(natName(s.name)).replace(/[.,]/g, ' ').split(/\s+/).filter(Boolean); return { id: s.id, first: t[0] || '', inis: t.slice(1).map((w) => w.charAt(0)) }; }) : [];
   const used = {}, rows = [];
   P.studs.forEach((k) => {
     let sid = prevMap && prevMap[k.udid] && pool.find((p) => p.id === prevMap[k.udid]) ? prevMap[k.udid] : null;
@@ -7180,7 +7227,7 @@ const FOLDER = ['#A9C1FF', '#E4A9F5', '#D9A6F0', '#F6B3AF', '#F7B8B4', '#FAD6A0'
 function classColor(c, i) { return c.farbe || FOLDER[(i == null ? S.classes.indexOf(c) : i) % FOLDER.length]; }
 const AVA = ['#7FB3C4', '#C59A7E', '#8FB996', '#B39DDB', '#E6A57E', '#90A4C8', '#C98FA6'];
 function avaColor(name) { let x = 0; for (const ch of String(name)) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return AVA[x % AVA.length]; }
-function initials(name) { const p = String(name || '').trim().split(/\s+/).filter(Boolean); if (!p.length) return '?'; if (p.length === 1) return p[0].slice(0, 2).toUpperCase(); return (p[0][0] + p[p.length - 1][0]).toUpperCase(); }
+function initials(name) { if (String(name || '').includes(',')) name = natName(name); const p = String(name || '').trim().split(/\s+/).filter(Boolean); if (!p.length) return '?'; if (p.length === 1) return p[0].slice(0, 2).toUpperCase(); return (p[0][0] + p[p.length - 1][0]).toUpperCase(); }
 function avatar(name, size) { return h('span', { class: 'mp-ava', style: `--c:${avaColor(name)}${size ? ';--s:' + size + 'px' : ''}` }, initials(name)); }
 function schoolYear() { const d = new Date(), y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1; return y + '/' + String(y + 1).slice(2); }
 
@@ -7248,13 +7295,13 @@ function presentPeople(c, kind) {
 const teamPrefs = () => Object.assign({ kind: 'sp', balance: true }, Store.get('mp.teams', {}));
 /* Die zuletzt gebildeten Teams: im Unterricht groß anzeigen */
 function teamsPublish(c, teams, kind) {
-  const out = teams.map((t, i) => ({ name: 'Team ' + BAND[i % BAND.length][1], color: BAND[i % BAND.length][0], members: t.map((p) => p.name) }));
+  const out = teams.map((t, i) => ({ name: 'Team ' + BAND[i % BAND.length][1], color: BAND[i % BAND.length][0], members: t.map((p) => natName(p.name)) }));
   Store.set('teams.last', { cid: c ? c.id : null, cname: c ? c.name : '', kind, at: Date.now(), teams: out }); bus.emit('teams');
   return out;
 }
 
 /* ---------- Mappe: Klassenübersicht im Stil einer Klassenmappe ---------- */
-const MP_TABS = [['uebersicht', 'Übersicht'], ['schueler', 'Schüler'], ['noten', 'Noten'], ['striche', 'Strichliste'], ['erinnern', 'Erinnern'], ['sitzplan', 'Sitzplan'], ['teams', 'Teams'], ['turniere', 'Turniere']];
+const MP_TABS = [['uebersicht', 'Übersicht'], ['schueler', 'Schüler'], ['noten', 'Noten'], ['striche', 'Strichliste'], ['erinnern', 'Erinnern'], ['sitzplan', 'Sitzplan'], ['listen', 'Eintragungslisten'], ['teams', 'Teams'], ['turniere', 'Turniere']];
 const MP_EMBED = { noten: 'noten', erinnern: 'aufgaben' };
 const MP_TOOLS = { heute: 'Stundenplan und Notizen', klassen: 'Klassenlisten', archiv: 'Archiv und Sicherung', einst: 'Einstellungen', aufgaben: 'Aufgaben und Termine' };
 const Mappe = {
@@ -7351,7 +7398,7 @@ const Mappe = {
     const c = curClass();
     if (!c) { body.append(h('div', { class: 'mp-empty' }, h('div', { class: 'mp-book' }, icon('folder', 54)), h('h2', 'Bitte wähle links eine Klasse aus'))); return; }
     if (this.tab !== 'uebersicht' && !Vault.open()) { body.append(vaultGate('Die Mappe')); return; }
-    ({ uebersicht: mpUebersicht, schueler: mpSchueler, sitzplan: mpSitzplan, teams: mpTeams, striche: mpStriche })[this.tab](body, c);
+    ({ uebersicht: mpUebersicht2, schueler: mpSchueler, sitzplan: mpSitzplan, teams: mpTeams, striche: mpStriche, listen: mpListen })[this.tab](body, c);
   },
 };
 registerTool({
@@ -7501,7 +7548,7 @@ function mpTeams(body, c) {
     resBox.replaceChildren(h('div', { class: 'row between wrap' }, h('h3', { class: 'mp-gt' }, 'Teams'), h('div', { class: 'row wrap' },
       h('button', { type: 'button', class: 'btn', onclick: build }, icon('shuffle', 20), 'Neu mischen'),
       h('button', { type: 'button', class: 'btn', onclick: () => { teamsPublish(c, teams, st.kind); Store.set('sitz.show', null); Mode.set('unterricht', 'teams'); } }, icon('show', 20), 'An der Tafel zeigen'),
-      h('button', { type: 'button', class: 'btn primary', onclick: () => tuQuickStart(c, teams.map((t) => t.map((p) => p.name))) }, icon('trophy', 20), 'Turnier starten'))),
+      h('button', { type: 'button', class: 'btn primary', onclick: () => tuQuickStart(c, teams.map((t) => t.map((p) => natName(p.name)))) }, icon('trophy', 20), 'Turnier starten'))),
       grid,
       h('p', { class: 'mp-dim mp-note' }, 'Tauschen: einen Namen antippen, dann einen Namen im anderen Team. Oder das andere Team antippen, um nur zu verschieben.'),
       outNames.length ? h('p', { class: 'mp-dim mp-note' }, '🩹 Machen heute nicht mit: ' + outNames.join(', ')) : null);
@@ -8643,7 +8690,7 @@ const Briefe = {
     const titel = h('input', { class: 'inp', id: 'brTitel', value: tpl.titel }), text = h('textarea', { class: 'inp brief-ta', id: 'brText', rows: 11 });
     let nach = BRIEF_TYP[typ].box && st.level > 0, zwei = cfg.zwei;
     const naD = h('input', { class: 'inp', type: 'date', id: 'brNaD' }), naS = h('input', { class: 'inp', id: 'brNaS', placeholder: 'z. B. 7.', style: 'max-width:110px' });
-    const refill = () => { text.value = this.fill(tpl.text, { name: s.name, vorname: String(s.name).split(/\s+/)[0], klasse: c.name, fach: fachIn.value.trim() || '_____________', am: this.dlong(am.value), anzahl: anz.value || '__', datum: this.dlong(datum.value), lehrkraft: cfg.lehrkraft }); };
+    const refill = () => { text.value = this.fill(tpl.text, { name: natName(s.name), vorname: firstName(s.name), klasse: c.name, fach: fachIn.value.trim() || '_____________', am: this.dlong(am.value), anzahl: anz.value || '__', datum: this.dlong(datum.value), lehrkraft: cfg.lehrkraft }); };
     refill(); [datum, am, anz, fachIn].forEach((x) => x.addEventListener('change', refill));
     const r = await Dialog.open({ title: (st.level > 0 ? (st.level + 1) + '. ' : '') + 'Elternbrief für ' + s.name, wide: true, body: [
       h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Datum des Briefs'), datum), h('label', { class: 'field' }, h('span', 'Vergessen am'), am), h('label', { class: 'field' }, h('span', 'zum … Mal'), anz), typ !== 'vsp' ? h('label', { class: 'field' }, h('span', 'Fach'), fachIn) : null),
@@ -8903,9 +8950,9 @@ Shell.setMore = function (open) {
 bus.on('theme', () => requestAnimationFrame(() => Shell.fitRail && Shell.fitRail()));
 
 /* Mappe: Teams und Turniere wandern ins Menü ⋯ */
-const MP_MORE = ['teams', 'turniere'];
+const MP_MORE = ['listen', 'teams', 'turniere'];
 Mappe.tabMenu = function (anchor, list) {
-  const pop = h('div', { class: 'pop mp-pop' }, list.map(([v, l]) => h('button', { type: 'button', class: 'mp-pop-item' + (this.tab === v ? ' on' : ''), onclick: () => { close(); this.open(v); } }, icon(v === 'teams' ? 'team' : 'trophy', 20), l)));
+  const pop = h('div', { class: 'pop mp-pop' }, list.map(([v, l]) => h('button', { type: 'button', class: 'mp-pop-item' + (this.tab === v ? ' on' : ''), onclick: () => { close(); this.open(v); } }, icon(v === 'teams' ? 'team' : v === 'listen' ? 'edit' : 'trophy', 20), l)));
   const close = () => { pop.remove(); document.removeEventListener('pointerdown', out, true); };
   const out = (e) => { if (!pop.contains(e.target) && !anchor.contains(e.target)) close(); };
   document.body.append(pop);
@@ -9125,6 +9172,236 @@ const SZ_FLAP = ['🦉', '🕊️', '🐦', '🦋', '🐝', '🦜', '🦇', '�
 })();
 
 (() => { const f0 = Szene.flee; Szene.flee = function () { this.animals.forEach((a) => { a.el.style.transition = ''; a.el.classList.remove('walk', 'a-hop', 'a-peck', 'a-spin'); }); f0.call(this); }; })();
+
+/* ---------- v19: Namen als »Nachname, Vorname« ---------- */
+const NAME_PART = ['van', 'von', 'de', 'der', 'den', 'ter', 'ten', 'te', 'zu', 'zum', 'zur', 'vom', 'da', 'di', 'du', 'le', 'la', 'el', 'al', 'dos', 'das', 'op', "van't", "'t"];
+function nameSplit(n) {
+  n = String(n || '').trim().replace(/\s+/g, ' ');
+  if (n.includes(',')) { const i = n.indexOf(','); return { last: n.slice(0, i).trim(), first: n.slice(i + 1).trim() }; }
+  const p = n.split(' '); if (p.length < 2) return { last: n, first: '' };
+  let k = p.length - 1; while (k > 1 && NAME_PART.includes(p[k - 1].toLowerCase())) k--;
+  return { first: p.slice(0, k).join(' '), last: p.slice(k).join(' ') };
+}
+function nameLF(n) { const s = nameSplit(n); return s.first ? s.last + ', ' + s.first : s.last; }
+function natName(n) { const s = nameSplit(n); return s.first ? s.first + ' ' + s.last : s.last; }
+function firstName(n) { const s = nameSplit(n); return (s.first || s.last).split(' ')[0]; }
+function nameKey(n) { return fold(natName(n)); }
+
+/* Gespeicherte Namen einmalig umstellen und nach Nachnamen sortieren; neue Namen werden beim Speichern umgestellt */
+const NameFmt = {
+  run(all) {
+    let any = false;
+    S.classes.forEach((c) => {
+      let ch = false;
+      (c.students || []).forEach((s) => { if (!s.name || s.name.includes(',')) return; const v = nameLF(s.name); if (v !== s.name) { s.name = v; ch = true; } });
+      if (ch || all) c.students.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+      any = any || ch || all;
+    });
+    if (any) save('classes');
+    return any;
+  },
+};
+(() => {
+  if (!Store.get('names.lf', false)) { NameFmt.run(true); Store.set('names.lf', true); }
+  bus.on('classes', () => { if (NameFmt.run(false)) bus.emit('classes'); });
+})();
+
+/* ---------- v19: Eintragungslisten (z. B. Toilettengänge, Deutschlandticket) ---------- */
+const Listen = {
+  all: Store.get('eintr', []),
+  save() { Store.set('eintr', this.all); bus.emit('eintr'); },
+  of(cid) { return this.all.filter((l) => l.cid === cid); },
+  count(l) { return l.art === 'zeit' ? Object.values(l.e || {}).reduce((a, x) => a + x.length, 0) : Object.values(l.v || {}).filter((x) => x && (x.ok || x.x)).length; },
+  stamp(d) { const t = new Date(d); return DAYS[(t.getDay() + 6) % 7].slice(0, 2) + ' ' + pad2(t.getDate()) + '.' + pad2(t.getMonth() + 1) + '., ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes()); },
+  async edit(c, l) {
+    const neu = !l; l = l || { id: uid(), cid: c.id, t: '', art: 'zeit', created: isoToday(), e: {}, v: {} };
+    let art = l.art;
+    const name = h('input', { class: 'inp', id: 'elName', value: l.t, placeholder: 'z. B. Toilettengänge', 'data-focus': '' });
+    const sug = h('div', { class: 'chips' }, [['Toilettengänge', 'zeit'], ['Zu spät gekommen', 'zeit'], ['Deutschlandticket', 'wert'], ['Kopiergeld', 'wert'], ['Rückmeldung Elternabend', 'wert']].map(([t, a]) => h('button', { type: 'button', class: 'chip', onclick: () => { name.value = t; art = a; artSeg.set(a); } }, t)));
+    const artSeg = seg([['zeit', 'Mehrere Einträge mit Uhrzeit'], ['wert', 'Ein Eintrag je Schüler:in']], art, (v) => { art = v; });
+    const body = [h('label', { class: 'field' }, h('span', 'Name der Liste'), name), neu ? sug : null, h('div', { class: 'field' }, h('span', 'Art'), artSeg),
+      h('p', { class: 'hint' }, 'Mehrere Einträge: jedes Antippen zählt mit Datum und Uhrzeit, etwa bei Toilettengängen. Ein Eintrag je Schüler:in: ein Haken und ein kurzer Text, etwa ob das Deutschlandticket da ist.')];
+    const btns = [{ label: 'Abbrechen', value: null }, { label: neu ? 'Anlegen' : 'Speichern', value: 'ok', primary: true }];
+    if (!neu) btns.unshift({ label: 'Löschen', value: 'del', danger: true });
+    const r = await Dialog.open({ title: neu ? 'Neue Eintragungsliste' : 'Liste bearbeiten', body, buttons: btns });
+    if (r === 'del') { if (!(await Dialog.confirm('Die Liste „' + l.t + '“ mit allen Einträgen löschen?', 'Löschen', true))) return null; this.all = this.all.filter((x) => x !== l); this.save(); return 'del'; }
+    if (r !== 'ok') return null;
+    l.t = name.value.trim() || 'Liste'; l.art = art; l.e = l.e || {}; l.v = l.v || {};
+    if (neu) this.all.push(l);
+    this.save(); return l;
+  },
+  async entries(c, l, s, redo) {
+    const list = h('div', { class: 'org-list el-ents' });
+    const paint = () => { const E = (l.e[s.id] || []).slice().sort((a, b) => String(b.d).localeCompare(String(a.d)));
+      list.replaceChildren(...(E.length ? E.map((e) => h('div', { class: 'el-ent' }, h('b', this.stamp(e.d)), h('span', e.x || ''), ibtn('trash', 'Eintrag löschen', () => { l.e[s.id] = (l.e[s.id] || []).filter((x) => x !== e); this.save(); paint(); }))) : [h('p', { class: 'mp-dim' }, 'Noch keine Einträge.')])); };
+    paint();
+    const now = new Date(), dIn = h('input', { class: 'inp', type: 'date', value: isoToday(), 'aria-label': 'Datum' }), tIn = h('input', { class: 'inp', type: 'time', value: pad2(now.getHours()) + ':' + pad2(now.getMinutes()), 'aria-label': 'Uhrzeit' });
+    const xIn = h('input', { class: 'inp', placeholder: 'Notiz (freiwillig)', 'aria-label': 'Notiz' });
+    const add = h('button', { type: 'button', class: 'btn small primary', onclick: () => { const d = new Date(dIn.value + 'T' + (tIn.value || '00:00')); if (isNaN(d)) return toast('Bitte Datum und Uhrzeit prüfen.'); (l.e[s.id] = l.e[s.id] || []).push({ d: d.toISOString(), x: xIn.value.trim() }); xIn.value = ''; this.save(); paint(); } }, icon('plus', 16), 'Eintragen');
+    await Dialog.open({ title: s.name + ': ' + l.t, body: [list, h('div', { class: 'el-add' }, dIn, tIn, xIn, add)], buttons: [{ label: 'Fertig', value: true, primary: true }] });
+    if (redo) redo();
+  },
+  print(c, l) {
+    const rows = c.students.map((s, i) => {
+      if (l.art === 'zeit') { const E = (l.e[s.id] || []).slice().sort((a, b) => String(a.d).localeCompare(String(b.d))); return h('tr', h('td', String(i + 1)), h('td', s.name), h('td', String(E.length || '')), h('td', E.map((e) => this.stamp(e.d) + (e.x ? ' (' + e.x + ')' : '')).join('; '))); }
+      const v = l.v[s.id] || {}; return h('tr', h('td', String(i + 1)), h('td', s.name), h('td', v.ok ? '✓' : ''), h('td', v.x || ''));
+    });
+    const head = l.art === 'zeit' ? ['Nr.', 'Name', 'Anzahl', 'Einträge'] : ['Nr.', 'Name', '✓', 'Eintrag'];
+    printSheet([h('div', { class: 'el-print' }, h('h1', l.t + ' · ' + c.name), h('p', 'erstellt am ' + fmtDate(l.created) + ', gedruckt am ' + fmtDate(Date.now())), h('table', h('thead', h('tr', head.map((x) => h('th', x)))), h('tbody', rows)))], false);
+  },
+};
+bus.on('data', () => { Listen.all = Store.get('eintr', []); });
+
+function mpListen(body, c) {
+  const lists = Listen.of(c.id), redo = () => Mappe.drawMain();
+  let cur = lists.find((l) => l.id === Mappe.listSel) || lists[0] || null;
+  const neu = () => Listen.edit(c, null).then((l) => { if (l && l.id) Mappe.listSel = l.id; redo(); });
+  const addBtn = h('button', { type: 'button', class: 'btn small', onclick: neu }, icon('plus', 18), 'Neue Liste');
+  if (!cur) {
+    body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, addBtn), h('div', { class: 'el-empty' }, h('h3', 'Noch keine Eintragungslisten'),
+      h('p', { class: 'mp-dim' }, 'Hier hältst du fest, was nicht in Noten oder Strichlisten passt: Toilettengänge mit Uhrzeit, wer das Deutschlandticket schon hat, Kopiergeld und Ähnliches.'),
+      h('button', { type: 'button', class: 'btn primary', onclick: neu }, icon('plus', 18), 'Erste Liste anlegen'))));
+    return;
+  }
+  const chips = h('div', { class: 'chips el-chips' }, lists.map((l) => h('button', { type: 'button', class: 'chip' + (l === cur ? ' on' : ''), onclick: () => { Mappe.listSel = l.id; redo(); } }, l.t, h('small', String(Listen.count(l))))));
+  const chipN = () => { const n = chips.querySelector('.chip.on small'); if (n) n.textContent = String(Listen.count(cur)); };
+  const zeitRow = (s) => {
+    const E = (cur.e[s.id] || []).slice().sort((a, b) => String(b.d).localeCompare(String(a.d)));
+    const upd = () => { el.replaceWith(zeitRow(s)); foot(); chipN(); };
+    const el = h('div', { class: 'mp-row el-row' },
+      h('button', { type: 'button', class: 'st-name', onclick: () => Listen.entries(c, cur, s, upd) }, avatar(s.name), h('span', h('b', s.name), h('small', { class: 'mp-dim' }, E.length ? 'zuletzt ' + Listen.stamp(E[0].d) + (E[0].x ? ' · ' + E[0].x : '') : 'keine Einträge'))),
+      h('span', { class: 'el-n' + (E.length ? ' on' : '') }, String(E.length)),
+      h('div', { class: 'st-pm' },
+        h('button', { type: 'button', class: 'st-btn', 'aria-label': 'Letzten Eintrag löschen bei ' + s.name, disabled: !E.length, onclick: () => { const all = cur.e[s.id] || []; if (!all.length) return; all.sort((a, b) => String(a.d).localeCompare(String(b.d))).pop(); Store.set('eintr', Listen.all); upd(); } }, '−'),
+        h('button', { type: 'button', class: 'st-btn plus', 'aria-label': 'Eintrag jetzt bei ' + s.name, onclick: () => { (cur.e[s.id] = cur.e[s.id] || []).push({ d: new Date().toISOString(), x: '' }); Store.set('eintr', Listen.all); toast(s.name + ': ' + Listen.stamp(new Date()) + ' eingetragen'); upd(); } }, '+')));
+    return el;
+  };
+  const rows = c.students.map((s) => {
+    if (cur.art === 'zeit') return zeitRow(s);
+    const v = cur.v[s.id] || (cur.v[s.id] = { ok: false, x: '' });
+    const ok = h('button', { type: 'button', class: 'el-ok' + (v.ok ? ' on' : ''), 'aria-pressed': String(!!v.ok), 'aria-label': 'Erledigt bei ' + s.name, onclick: () => { v.ok = !v.ok; Listen.save(); ok.classList.toggle('on', v.ok); ok.setAttribute('aria-pressed', String(v.ok)); foot(); } }, icon('check', 20));
+    const tx = h('input', { class: 'inp el-x', value: v.x || '', placeholder: 'Eintrag', 'aria-label': 'Eintrag bei ' + s.name, oninput: () => { v.x = tx.value; Store.set('eintr', Listen.all); foot(); } });
+    return h('div', { class: 'mp-row el-row' }, h('span', { class: 'st-name' }, avatar(s.name), h('span', h('b', s.name))), tx, ok);
+  });
+  const sum = h('p', { class: 'mp-dim el-sum' });
+  const foot = () => {
+    if (cur.art === 'zeit') { const n = Listen.count(cur), k = Object.values(cur.e).filter((x) => x.length).length; sum.textContent = n + (n === 1 ? ' Eintrag' : ' Einträge') + ' bei ' + k + ' von ' + c.students.length + ' Schüler:innen'; }
+    else { const k = c.students.filter((s) => cur.v[s.id] && cur.v[s.id].ok).length; sum.textContent = k + ' von ' + c.students.length + ' abgehakt'; }
+  };
+  foot();
+  const head = h('div', { class: 'row between wrap el-head' }, h('div', h('h2', { class: 'el-t' }, cur.t), h('span', { class: 'mp-dim' }, 'erstellt am ' + fmtDate(cur.created) + ' · ' + (cur.art === 'zeit' ? 'mehrere Einträge mit Uhrzeit' : 'ein Eintrag je Schüler:in'))),
+    h('div', { class: 'row wrap' },
+      h('button', { type: 'button', class: 'btn small', onclick: () => Listen.print(c, cur) }, icon('print', 18), 'Drucken'),
+      h('button', { type: 'button', class: 'btn small', onclick: () => Listen.edit(c, cur).then((r) => { if (r === 'del') Mappe.listSel = null; redo(); }) }, icon('edit', 18), 'Bearbeiten')));
+  body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, addBtn), chips, head, sum,
+    c.students.length ? h('div', { class: 'mp-list st-list el-list' }, rows) : h('p', { class: 'mp-dim' }, 'Hier stehen noch keine Namen.')));
+}
+
+/* ---------- v19: Übersicht als eine Liste wie im Klassenbuch, mit Kurzüberblick oben ---------- */
+(() => {
+  /* Reihenfolge der Abschnitte; Eintragungslisten neu dabei */
+  const order = ['jetzt', 'faellig', 'briefe', 'checklisten', 'erinnerungen', 'listen', 'striche', 'noten', 'heute', 'notiz', 'sitzplan'];
+  if (!MP_WIDGETS.some((w) => w[0] === 'listen')) MP_WIDGETS.push(['listen', 'Eintragungslisten']);
+  MP_WIDGETS.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
+  const st = MP_WIDGETS.find((w) => w[0] === 'striche'); if (st) st[1] = 'Fehlende Hausaufgaben';
+  if (!MP_WDEF.includes('listen')) MP_WDEF.push('listen');
+  /* Wer die Übersicht schon angepasst hat, bekommt die neue Liste trotzdem einmal eingeschaltet */
+  const cfg = Store.get('mp.widgets', null);
+  if (Array.isArray(cfg) && !cfg.some((x) => x.id === 'listen')) { const i = cfg.findIndex((x) => x.id === 'erinnerungen'); cfg.splice(i < 0 ? cfg.length : i + 1, 0, { id: 'listen', on: true }); Store.set('mp.widgets', cfg); }
+})();
+
+const OV_OPEN = {};
+function mpUebersicht2(body, c) {
+  const P = nbPeriod('hj');
+  const goOrg = (tab) => () => { Store.set('org.tab', tab); Mappe.open('erinnern'); };
+  /* Jeder Abschnitt: Titel, Zahl der offenen Punkte, Zeilen, »Neu«-Knopf */
+  const D = {
+    jetzt() {
+      const nl = Mappe.nextLesson(c), li = lessonInfo();
+      const curTxt = li.cur && li.cur.cell && fold(li.cur.cell.klasse || '') === fold(c.name) ? 'Jetzt: ' + li.cur.p.label + '. Stunde' + (li.cur.cell.fach ? ' ' + li.cur.cell.fach : '') + ', noch ' + li.cur.left + ' min' : null;
+      return { title: 'Aktueller Unterricht', always: true, n: 0, rows: [mpRow('users', curTxt || (nl ? 'Als Nächstes: ' + nl.txt : 'Kein Unterricht im Stundenplan'), curTxt ? 'Zur Tafel wechseln' : 'derzeit kein Unterricht', () => (curTxt ? Mode.set('unterricht') : Mappe.open('heute')))] };
+    },
+    faellig() {
+      const U = orgUpcoming(), hot = U.items.filter((x) => x.hot || x.d <= isoToday());
+      return { title: 'Heute fällig', tone: 'bad', n: hot.length, empty: 'nichts fällig', go: () => Mappe.open('erinnern'), rows: hot.map((x) => mpRow(x.kind === 'Schüler' ? 'bell' : 'todo', x.t, x.kind + ' · ' + x.sub, goOrg(x.kind === 'Schüler' ? 'rem' : 'termine'))) };
+    },
+    briefe() {
+      if (!Vault.open() || typeof Briefe === 'undefined') return null;
+      const due = Briefe.due().filter((x) => x.c.id === c.id);
+      return { title: 'Elternbriefe fällig', tone: 'bad', n: due.length, empty: 'kein Brief fällig', go: () => Mappe.open('striche'), rows: due.map((x) => mpRow('letter', x.s.name, (x.level + 1) + '. Brief · ' + x.n + '× ' + BRIEF_TYP[x.typ].kurz + (x.fach ? ' ' + x.fach : ''), () => Briefe.letter(x.c, x.s, x.typ, x.fach))) };
+    },
+    checklisten() {
+      const open = ORG.abgaben.filter((x) => x.cid === c.id && c.students.some((s) => !x.got[s.id]));
+      return { title: 'Offene Checklisten', tone: 'blue', n: open.length, empty: 'keine offen', add: goOrg('abgaben'), go: goOrg('abgaben'),
+        rows: open.map((x) => { const got = c.students.filter((s) => x.got[s.id]).length; return mpRow('check', x.t, 'Stand: ' + got + ' erledigt | ' + (c.students.length - got) + ' offen' + (x.due ? ' · fällig ' + relDay(x.due) : ''), goOrg('abgaben')); }) };
+    },
+    erinnerungen() {
+      if (!Vault.open()) return { title: 'Erinnerungen', always: true, n: 0, rows: [mpRow('lock', 'Das Notenbuch ist gesperrt', 'Zum Entsperren antippen', () => Mappe.open('noten'))] };
+      const rem = Vault.data.rem.filter((r) => r.cid === c.id && !r.done).sort((a, b) => String(a.d || '9').localeCompare(String(b.d || '9')));
+      const neu = () => remDialog(c.id, null).then(() => Mappe.drawMain());
+      return { title: 'Erinnerungen', tone: 'warn', n: rem.length, empty: 'keine offen', add: neu, go: goOrg('rem'),
+        rows: rem.map((r) => { const s = c.students.find((x) => x.id === r.sid); return mpRow('bell', r.t, (s ? s.name : '') + (r.d ? ' · ' + relDay(r.d) : '') + (r.time ? ', ' + r.time + ' Uhr' : ''), goOrg('rem')); }) };
+    },
+    listen() {
+      const L = Listen.of(c.id), neu = () => Listen.edit(c, null).then((l) => { if (l && l.id) { Mappe.listSel = l.id; Mappe.open('listen'); } });
+      return { title: 'Eintragungslisten', tone: 'blue', n: L.length, count: false, empty: 'noch keine', add: neu, go: () => Mappe.open('listen'),
+        rows: L.map((l) => mpRow('edit', l.t, 'erstellt am ' + fmtDate(l.created) + ' · ' + Listen.count(l) + (l.art === 'zeit' ? ' Einträge' : ' abgehakt'), () => { Mappe.listSel = l.id; Mappe.open('listen'); })) };
+    },
+    striche() {
+      if (!Vault.open() || typeof Briefe === 'undefined') return null;
+      const cnt = {};
+      Vault.data.entries.forEach((e) => { if (e.cid === c.id && e.typ === 'ha' && inP(e.d, P)) cnt[e.sid] = (cnt[e.sid] || 0) + 1; });
+      const top = c.students.filter((s) => cnt[s.id]).sort((a, b) => cnt[b.id] - cnt[a.id] || a.name.localeCompare(b.name, 'de'));
+      return { title: 'Fehlende Hausaufgaben · ' + P.label, tone: 'warn', n: top.length, empty: 'keine', go: () => Mappe.open('striche'),
+        rows: top.map((s) => mpRow('home', s.name, cnt[s.id] + (cnt[s.id] === 1 ? ' HA-Eintrag' : ' HA-Einträge') + ' im Halbjahr', () => Mappe.open('striche'), h('span', { class: 'tally small' }, tallyMarks(cnt[s.id])))) };
+    },
+    noten() {
+      if (!Vault.open()) return null;
+      const C = Vault.cls(c.id), out = [];
+      c.students.forEach((s) => C.faecher.forEach((F) => { const z = nbCalc(C, F, s.id, P).z; if (z != null && z >= NB_BAD - 0.5) out.push({ s, F, z }); }));
+      out.sort((a, b) => b.z - a.z);
+      return { title: 'Auffällige Noten · ' + P.label, tone: 'bad', n: out.length, empty: 'niemand bei ' + fmtG(NB_BAD - 0.5) + ' oder schlechter', go: () => Mappe.open('noten'),
+        rows: out.map((x) => mpRow(h('span', { class: 'wg-g ' + gradeTone(x.z) }, fmtG(x.z)), x.s.name, x.F.name + (x.z >= NB_BAD ? ' · gefährdet' : ' · knapp'), () => mpOpenStudent(c, x.s))) };
+    },
+    heute() {
+      const now = new Date(), li = lessonInfo(now); let d = li.day, t = 'heute';
+      if (d < 0 || d > 4) { d = 0; t = 'Montag'; }
+      const rows = S.plan.periods.map((p, i) => ({ p, i, cell: S.plan.cells[d + '-' + i] })).filter((x) => x.cell && (x.cell.fach || x.cell.klasse));
+      if (!rows.length) return { title: 'Mein Tag', n: 0, empty: 'kein Unterricht eingetragen', go: () => Mappe.open('heute'), rows: [] };
+      return { title: 'Mein Tag, ' + t, always: true, n: 0, rows: [h('div', { class: 'wg-day ov-day' }, rows.map(({ p, i, cell }) => h('button', { type: 'button', class: 'wg-les' + (li.cur && li.cur.i === i && d === li.day ? ' now' : ''), style: `--fc:${cell.fach ? fachColor(cell.fach) : 'var(--mp-hover)'}`, onclick: () => { const k = cell.klasse && S.classes.find((x) => fold(x.name) === fold(cell.klasse)); if (k) { setClass(k.id); Mappe.draw(); } } },
+        h('span', { class: 'wg-t' }, p.start), h('b', cell.fach || '–'), h('span', cell.klasse || ''), cell.raum ? h('small', cell.raum) : null)))] };
+    },
+    notiz() {
+      const n = notesFor(c.id), ta = h('textarea', { class: 'inp wg-note', 'aria-label': 'Notiz zur Klasse', placeholder: 'Was ist bei ' + c.name + ' gerade wichtig?', oninput: () => { n.text = ta.value; save('notes'); } }); ta.value = n.text || '';
+      return { title: 'Notiz zur Klasse', always: true, n: 0, plain: true, rows: [ta] };
+    },
+    sitzplan() {
+      const m = mpData(c.id); if (!m || !Object.keys(m.sitz.pos || {}).length) return { title: 'Sitzplan', n: 0, empty: 'noch keiner', go: () => Mappe.open('sitzplan'), rows: [] };
+      const room = spRoomStatic(c, m, 'sp-room mini'), box = h('button', { type: 'button', class: 'wg-sp', onclick: () => Mappe.open('sitzplan'), 'aria-label': 'Sitzplan öffnen' }, room);
+      const fit = () => { const k = box.clientWidth / SP_W; if (!k) return; room.style.transform = `scale(${k})`; box.style.height = SP_H * k + 'px'; };
+      requestAnimationFrame(fit); new ResizeObserver(fit).observe(box);
+      return { title: 'Sitzplan', always: true, n: 0, plain: true, rows: [box] };
+    },
+  };
+  const secs = mpWidgetCfg().filter((w) => w.on && D[w.id]).map((w) => { try { const r = D[w.id](); return r ? Object.assign({ id: w.id }, r) : null; } catch (e) { console.warn(w.id, e); return null; } }).filter(Boolean);
+  const shown = secs.filter((s) => s.always || s.rows.length), quiet = secs.filter((s) => !s.always && !s.rows.length);
+  const LIM = 5;
+  const secEl = (s) => {
+    const open = OV_OPEN[s.id], many = s.rows.length > LIM + 1, rows = many && !open ? s.rows.slice(0, LIM) : s.rows;
+    const badge = s.n && s.count !== false ? h('span', { class: 'ov-n ov-t-' + (s.tone || 'x') }, String(s.n)) : null;
+    const add = s.add ? h('button', { type: 'button', class: 'btn small', onclick: s.add }, icon('plus', 16), 'Neu') : null;
+    const moreRow = many ? h('button', { type: 'button', class: 'mp-row ov-more', onclick: () => { OV_OPEN[s.id] = !open; Mappe.drawMain(); } }, h('span', { class: 'mp-ric' }, icon(open ? 'up' : 'down', 20)), h('span', { class: 'mp-rt' }, h('b', open ? 'Weniger anzeigen' : 'Alle ' + s.rows.length + ' anzeigen'))) : null;
+    return h('section', { class: 'mp-group ov-sec', id: 'ov-' + s.id }, h('div', { class: 'row between' }, h('h3', { class: 'mp-gt' }, s.title, badge), add),
+      s.plain ? rows : h('div', { class: 'mp-list' }, rows, moreRow));
+  };
+  const glance = shown.filter((s) => s.n && s.count !== false);
+  const glanceEl = glance.length ? h('div', { class: 'ov-glance' }, glance.map((s) => h('button', { type: 'button', class: 'ov-chip ov-t-' + (s.tone || 'x'), onclick: () => { const el = document.getElementById('ov-' + s.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, h('b', String(s.n)), h('span', s.title.replace(/ · .*/, ''))))) : h('div', { class: 'ov-glance ok' }, h('span', { class: 'ov-chip ok' }, icon('check', 18), h('span', 'Bei ' + c.name + ' ist nichts offen.')));
+  const quietEl = quiet.length ? h('section', { class: 'mp-group ov-sec' }, h('h3', { class: 'mp-gt' }, 'Ohne offene Einträge'),
+    h('div', { class: 'mp-list ov-quiet' }, quiet.map((s) => h('div', { class: 'ov-q' }, h('button', { type: 'button', class: 'ov-qt', onclick: s.go || null }, h('b', s.title.replace(/ · .*/, '')), h('span', s.empty || '')), s.add ? h('button', { type: 'button', class: 'ibtn', title: 'Neu', 'aria-label': s.title + ': neu', onclick: s.add }, icon('plus', 18)) : null)))) : null;
+  const adj = h('button', { type: 'button', class: 'btn small', onclick: mpWidgetDialog }, icon('widgets', 18), 'Übersicht anpassen');
+  body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, adj), h('div', { class: 'ov' }, glanceEl, shown.map(secEl), quietEl,
+    secs.length ? null : h('p', { class: 'mp-dim' }, 'Keine Abschnitte gewählt. Über »Übersicht anpassen« wieder einschalten.'))));
+}
 
 /* ---------- Start ---------- */
 (function init() {
