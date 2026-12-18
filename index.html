@@ -1710,6 +1710,34 @@ body{overflow:hidden}
 .rt-picopt.on,.rt-auto.on{border-color:var(--brand);color:var(--brand)}
 body.printing{overflow:visible}
 .ampel-side>:first-child{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+/* v24: Wischgesten */
+.km-swipe{position:relative;overflow:hidden;--sw-bg:var(--mp-card);transition:height .22s ease}
+.km-swipe.sw-gone{opacity:.4}
+.km-sw-f{position:relative;z-index:1;background:var(--sw-bg);touch-action:pan-y;will-change:transform}
+.km-swipe.sw-drag,.km-swipe.sw-drag *{user-select:none;-webkit-user-select:none}
+.km-sw-l,.km-sw-r{position:absolute;top:0;bottom:0;display:flex;width:0;overflow:hidden}
+.km-sw-l{left:0}
+.km-sw-r{right:0;justify-content:flex-end}
+.km-swipe:not(.sw-l) .km-sw-l,.km-swipe:not(.sw-r) .km-sw-r{visibility:hidden}
+.km-swa{flex:var(--g) 1 0;min-width:0;border:0;margin:0;padding:0;background:var(--sc);color:#fff;font:inherit;cursor:pointer;display:flex;align-items:center;overflow:hidden;transition:flex-grow .22s ease}
+.km-sw-l .km-swa{justify-content:flex-end}
+.km-sw-r .km-swa{justify-content:flex-start}
+.km-swi{display:flex;flex-direction:column;align-items:center;gap:3px;width:var(--w);flex:none}
+.km-swi small{font-size:.72rem;font-weight:600;line-height:1.1;white-space:nowrap}
+.km-swipe.sw-full .km-swa:not(.first){flex-grow:0;flex-basis:0}
+.km-swipe.sw-full .km-swa.first{flex-grow:1}
+.km-swipe.sw-full .km-sw-r .km-swa.first .km-swi{margin-left:6px}
+.km-swipe.sw-full .km-sw-l .km-swa.first .km-swi{margin-right:6px}
+.km-sw-f>.km-row{border-top:0!important}
+.km-swipe+.km-swipe,.km-swipe+.km-row,.km-row+.km-swipe,.km-none+.km-swipe{border-top:1px solid var(--mp-card2)}
+.km-sw-stud{--sw-bg:var(--mp-bg);border-radius:12px}
+.km-sw-stud>.km-sw-f>.km-srow{border-bottom:0}
+.km-letter>.km-sw-stud{border-bottom:1px solid var(--mp-card2);border-radius:0}
+.toast-u{pointer-events:auto;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 18px}
+.toast-ub{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:9px;background:rgba(255,255,255,.16);color:#FFD60A;font:inherit;font-weight:700;padding:8px 12px;cursor:pointer}
+.toast-ub:hover{background:rgba(255,255,255,.26)}
+.km-letter>.km-sw-stud+.km-sw-stud{border-top:0}
+body:has(.km-bottom) #toasts{bottom:88px}
 </style>
 </head>
 <body>
@@ -10799,12 +10827,12 @@ function kmUebersicht(body, c) {
     secs, secs.length > 1 ? null : h('p', { class: 'km-calm' }, 'Bei ' + c.name + ' ist gerade nichts offen. Neues legst du unter »Erinnern« an.')),
   h('button', { type: 'button', class: 'km-fab', title: 'Sitzplan', 'aria-label': 'Sitzplan öffnen', onclick: () => Mappe.open('sitzplan') }, icon('seat', 26)));
 }
-function kmChkRow(c, x) {
+function kmChkRow0(c, x) {
   const n = mpChkDone(c, x), N = c.students.length;
   return kmRow(h('span', { class: 'km-chk' + (n >= N ? ' done' : '') }, icon('check', 16)), x.t, 'Stand: ' + n + ' erledigt | ' + (N - n) + ' offen' + (x.due ? ' · bis ' + relDay(x.due) : ''), () => { Mappe.open('erinnern'); Mappe.sub = { kind: 'chk', id: x.id }; Mappe.drawMain(); });
 }
-function kmListRow(c, l) { return kmRow('edit', l.t, Listen.countLabel(l), () => { Mappe.listSel = l.id; Mappe.open('listen'); }); }
-function kmRemRow(c, r) {
+function kmListRow0(c, l) { return kmRow('edit', l.t, Listen.countLabel(l), () => { Mappe.listSel = l.id; Mappe.open('listen'); }); }
+function kmRemRow0(c, r) {
   const s = c.students.find((x) => x.id === r.sid), late = r.d && r.d <= isoToday();
   const done = h('button', { type: 'button', class: 'mp-done', title: 'Erledigt', 'aria-label': 'Erledigt: ' + r.t, onclick: (e) => { e.stopPropagation(); mpRemDone(r); } }, icon('check', 18));
   return kmRow('bell', r.t, [s ? s.name : '', r.d ? relDay(r.d) + (r.time ? ', ' + r.time + ' Uhr' : '') : ''].filter(Boolean).join(' · '), null, done, late ? 'km-late' : '');
@@ -10823,9 +10851,9 @@ function kmSchueler(body, c) {
     showSt ? h('p', { class: 'mp-dim mp-note' }, 'Einschätzung für ausgeglichene Teams. ' + ST_HINT) : null,
     c.students.length ? groups.map((g) => h('section', { class: 'km-letter', id: 'kmL-' + g.L }, h('div', { class: 'km-lh' }, g.L), g.rows.map(([s, i]) => {
       const geb = kmGeb(s.id), flag = due.some((x) => x.s.id === s.id) || rem.some((r) => r.sid === s.id);
-      return h('div', { class: 'km-srow' }, h('button', { type: 'button', class: 'km-sname', onclick: () => kmStudent(c, s) }, kmAva(s), h('span', { class: 'km-rt' }, h('b', (i + 1) + '. ' + s.name), geb ? h('small', 'Geburtstag: ' + kmDate(geb)) : grp && s.from ? h('small', mpFromName(s)) : null), flag ? h('span', { class: 'km-flag', title: 'Etwas ist fällig' }) : null),
+      return kmSwStudent(showSt, c, s, h('div', { class: 'km-srow' }, h('button', { type: 'button', class: 'km-sname', onclick: () => kmStudent(c, s) }, kmAva(s), h('span', { class: 'km-rt' }, h('b', (i + 1) + '. ' + s.name), geb ? h('small', 'Geburtstag: ' + kmDate(geb)) : grp && s.from ? h('small', mpFromName(s)) : null), flag ? h('span', { class: 'km-flag', title: 'Etwas ist fällig' }) : null),
         showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Sport'), dots(stGet(c.id, s.id, 'sp'), (v) => stSet(c.id, s.id, 'sp', v), 'Einschätzung Sport')) : null,
-        showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Allgemein'), dots(stGet(c.id, s.id, 'al'), (v) => stSet(c.id, s.id, 'al', v), 'Einschätzung allgemein')) : null);
+        showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Allgemein'), dots(stGet(c.id, s.id, 'al'), (v) => stSet(c.id, s.id, 'al', v), 'Einschätzung allgemein')) : null));
     }))) : h('p', { class: 'km-calm' }, 'Hier stehen noch keine Namen.'));
   const az = groups.length > 4 ? h('nav', { class: 'km-az', 'aria-label': 'Buchstaben' }, groups.map((g) => h('button', { type: 'button', onclick: () => { const el = document.getElementById('kmL-' + g.L); if (el) el.scrollIntoView({ block: 'start' }); } }, g.L))) : null;
   body.append(scroll, az);
@@ -10981,7 +11009,7 @@ function kmFach(c, fid, per0, bid0) {
       if (!bs.length && st.kat === '*') return null;
       return h('section', { class: 'km-sec' }, h('div', { class: 'km-sech' }, h('h3', 'Kategorie: ' + k.name)), h('div', { class: 'mp-list km-list' }, bs.length ? bs.map((x) => {
         const avg = kmAvg(c.students.map((s) => { const g = parseGrade(x.n[s.id]); return g ? g.v : null; }));
-        return kmRow(h('span', { class: 'km-badge', style: `--kc:${k.farbe}` }, h('b', x.kurz || k.kurz), h('small', 'Ø ' + (fmtG(avg) || '–'))), x.t && x.t !== k.name ? x.t : kmDate(x.d), k.name + ' vom ' + kmDate(x.d) + (x.src === 'kdb' ? ' · aus der Klassenmappe' : ''), () => { st.bid = x.id; draw(); }, h('span', { class: 'km-gw' }, gwLabel(x.g || 1)));
+        return kmSwBew(C, x, draw, kmRow(h('span', { class: 'km-badge', style: `--kc:${k.farbe}` }, h('b', x.kurz || k.kurz), h('small', 'Ø ' + (fmtG(avg) || '–'))), x.t && x.t !== k.name ? x.t : kmDate(x.d), k.name + ' vom ' + kmDate(x.d) + (x.src === 'kdb' ? ' · aus der Klassenmappe' : ''), () => { st.bid = x.id; draw(); }, h('span', { class: 'km-gw' }, gwLabel(x.g || 1))));
       }) : h('div', { class: 'km-none' }, 'Noch keine Bewertung')));
     }).filter(Boolean);
     sh.box.replaceChildren(
@@ -11035,7 +11063,7 @@ function kmKursbuch(body, c) {
     items.push(['trash', 'Eintrag löschen', () => { Vault.data.entries = Vault.data.entries.filter((x) => x !== e); Vault.save(); redo(); }, true]);
     mpPop(anchor, items);
   };
-  const erow = (e, sub) => kmRow(avatar(nameOf(e.sid), 34), nameOf(e.sid), sub, (ev) => entryMenu(e, ev.currentTarget));
+  const erow = (e, sub) => kmSwEntry(kmRow(avatar(nameOf(e.sid), 34), nameOf(e.sid), sub, (ev) => entryMenu(e, ev.currentTarget)), e, redo);
   let secs;
   if (ui.mode === 'fz') {
     const fz = (st) => E.filter((e) => e.typ === 'fz' && (e.st || 'offen') === st).sort(byName);
@@ -11047,7 +11075,7 @@ function kmKursbuch(body, c) {
     const rows = [];
     C.bew.filter((b) => b.d === date && b.quick).forEach((b) => { const G = C.faecher.find((x) => x.id === b.fid); Object.entries(b.n).forEach(([sid, g]) => rows.push({ sid, g, f: G ? G.name : '', b })); });
     rows.sort(byName);
-    secs = [kmGroup('Mündliche Noten', rows.map((x) => kmRow(avatar(nameOf(x.sid), 34), nameOf(x.sid), x.f, null, h('b', { class: 'km-grade ' + gradeTone((parseGrade(x.g) || {}).v) }, x.g))))];
+    secs = [kmGroup('Mündliche Noten', rows.map((x) => kmSwOral(kmRow(avatar(nameOf(x.sid), 34), nameOf(x.sid), x.f, null, h('b', { class: 'km-grade ' + gradeTone((parseGrade(x.g) || {}).v) }, x.g)), C, x, redo)))];
   } else {
     const es = E.filter((e) => e.typ === ui.mode).sort(byName), fs = [...new Set(es.map((e) => e.fach || ''))];
     const label = ui.mode === 'ha' ? 'Hausaufgaben vergessen' : 'Material vergessen';
@@ -11133,7 +11161,7 @@ function kmErinnern(body, c) {
     const chk = ORG.abgaben.filter((x) => x.cid === c.id), N = c.students.length;
     const open = chk.filter((x) => c.students.some((s) => !x.got[s.id])), done = chk.filter((x) => !open.includes(x));
     const chkRow = (x) => { const miss = N - mpChkDone(c, x); return kmRow(h('span', { class: 'km-chk' + (miss ? '' : ' done') }, icon(miss ? 'x' : 'check', 15)), x.t, x.due ? 'bis ' + relDay(x.due) : null, () => { Mappe.sub = { kind: 'chk', id: x.id }; Mappe.drawMain(); }, h('span', { class: 'km-count' + (miss ? '' : ' ok') }, miss ? String(miss) : '✓')); };
-    secs = [kmGroup('Checklisten', open.concat(done).map(chkRow), { empty: 'Noch keine. Zum Beispiel für Rückgaben, Elternbriefe oder Geld.' }),
+    secs = [kmGroup('Checklisten', open.concat(done).map((x) => kmSwChk(chkRow(x), c, x)), { empty: 'Noch keine. Zum Beispiel für Rückgaben, Elternbriefe oder Geld.' }),
       kmGroup('Eintragungslisten', Listen.of(c.id).map((l) => kmListRow(c, l)), { empty: 'Noch keine. Zum Beispiel Deutschlandticket oder Toilettengänge.' })];
   } else {
     const rem = Vault.data.rem.filter((r) => r.cid === c.id), open = rem.filter((r) => !r.done).sort((a, b) => String(a.d || '9').localeCompare(String(b.d || '9'))), done = rem.filter((r) => r.done).sort((a, b) => b.done - a.done);
@@ -11141,7 +11169,7 @@ function kmErinnern(body, c) {
     const undo = (r) => { const s = c.students.find((x) => x.id === r.sid); return kmRow('check', r.t, (s ? s.name + ' · ' : '') + 'erledigt am ' + fmtDate(r.done), null, h('button', { type: 'button', class: 'btn small', onclick: () => { r.done = 0; Vault.save(); bus.emit('org'); Mappe.drawMain(); } }, 'Zurückholen')); };
     secs = [due.length ? kmGroup('Elternbriefe fällig', due.map((x) => kmRow('letter', 'Elternbrief: ' + x.s.name, (x.level + 1) + '. Brief · ' + x.n + '× ' + BRIEF_TYP[x.typ].kurz + (x.fach ? ' in ' + x.fach : ''), () => Briefe.letter(x.c, x.s, x.typ, x.fach).then(() => Mappe.drawMain()), null, 'km-warn'))) : null,
       kmGroup('Erinnerungen', open.map((r) => kmRemRow(c, r)), { empty: 'Keine offenen Erinnerungen.' }),
-      done.length ? h('details', { class: 'mp-donebox' }, h('summary', 'Erledigte Erinnerungen (' + done.length + ')'), h('div', { class: 'mp-list km-list' }, done.slice(0, 30).map(undo))) : null];
+      done.length ? h('details', { class: 'mp-donebox' }, h('summary', 'Erledigte Erinnerungen (' + done.length + ')'), h('div', { class: 'mp-list km-list' }, done.slice(0, 30).map((r) => kmSwRemDone(undo(r), c, r)))) : null];
   }
   body.append(h('div', { class: 'mp-scroll km-scroll' }, secs.filter(Boolean)), kmBottom(kmPick('Was zeigen?', [['listen', 'Listen'], ['erinnerungen', 'Erinnerungen']], view, (v) => { Store.set('km.erv', v); Mappe.drawMain(); })));
 }
@@ -11522,6 +11550,225 @@ spLayout = ((orig) => function (kind, n) {
   for (let k = 0; k < cols; k++) out.push([x0 + k * (W + 2), y0 + (side + 1) * dy]);
   return out;
 })(spLayout);
+
+/* ===== v24: Wischgesten wie in den Listen von iOS ===== */
+/* Nach links wischen zeigt die Aktionen rechts (z. B. Löschen), nach rechts wischen die Aktionen links (z. B. Erledigt).
+   Ganz durchwischen löst die äußerste Aktion aus. Am Mac geht es auch mit zwei Fingern auf dem Trackpad oder durch Ziehen mit der Maus. */
+const SW_COL = { red: '#FF3B30', green: '#34C759', orange: '#FF9500', blue: '#007AFF', purple: '#AF52DE', grey: '#8E8E93', teal: '#30B0C7' };
+const SW_BTN = 74;
+const swW = (a) => Math.max(SW_BTN, Math.ceil(a.label.length * 7.4) + 20);
+let kmSwCur = null;
+function kmSwCloseAll(except) { if (kmSwCur && kmSwCur.wrap !== except) kmSwCur.close(); }
+(() => {
+  document.addEventListener('pointerdown', (e) => { if (kmSwCur && !kmSwCur.wrap.contains(e.target)) kmSwCur.close(); }, true);
+  document.addEventListener('scroll', () => { if (kmSwCur && !kmSwCur.drag()) kmSwCur.close(); }, true);
+})();
+
+function toastUndo(msg, undo, ms = 6000) {
+  let gone = false;
+  const t = h('div', { class: 'toast toast-u' }, h('span', msg));
+  const b = h('button', { type: 'button', class: 'toast-ub', onclick: () => { if (gone) return; gone = true; t.remove(); undo(); } }, icon('undo', 16), 'Rückgängig');
+  t.append(b);
+  const box = $('#toasts'); [...box.querySelectorAll('.toast-u')].forEach((x) => x.remove());
+  box.append(t);
+  setTimeout(() => { gone = true; t.classList.add('out'); setTimeout(() => t.remove(), 300); }, ms);
+}
+
+/* row: das Element der Zeile; opt.lead/opt.trail: [{ label, icon, color, run, full, destructive }]
+   Die erste Aktion steht jeweils außen und wird beim Durchwischen ausgelöst (wenn full nicht false ist). */
+function kmSwipe(row, opt = {}) {
+  const lead = (opt.lead || []).filter(Boolean), trail = (opt.trail || []).filter(Boolean);
+  if (!lead.length && !trail.length) return row;
+  if (!Store.get('sw.tip', false)) { Store.set('sw.tip', true); setTimeout(() => toast('Neu: Zeilen in der Mappe nach links oder rechts wischen, zum Beispiel zum Löschen oder Abhaken.', 6500), 900); }
+  const front = h('div', { class: 'km-sw-f' }, row);
+  const mk = (a, first) => h('button', { type: 'button', class: 'km-swa' + (first ? ' first' : ''), style: `--sc:${SW_COL[a.color] || a.color};--w:${swW(a)}px;--g:${swW(a)}`, 'aria-label': a.label, tabindex: -1, onclick: (e) => { e.stopPropagation(); fire(a); } }, h('span', { class: 'km-swi' }, icon(a.icon, 21), h('small', a.label)));
+  const L = h('div', { class: 'km-sw-l' }, lead.map((a, i) => mk(a, i === 0)));
+  const R = h('div', { class: 'km-sw-r' }, trail.map((a, i) => mk(a, i === 0)).reverse());
+  const wrap = h('div', { class: 'km-swipe' + (opt.cls ? ' ' + opt.cls : '') }, L, R, front);
+  let x = 0, sx = 0, sy = 0, base = 0, mode = null, pid = null, wasOpen = false, lastX = 0, lastT = 0, vel = 0, eat = false, wheelT = null, busy = false;
+  const W = () => front.offsetWidth || 320;
+  const openW = (dir) => (dir > 0 ? lead : trail).reduce((t, a) => t + swW(a), 0);
+  const canFull = (dir) => { const a = dir > 0 ? lead[0] : trail[0]; return a && a.full !== false; };
+  const isFull = () => x !== 0 && canFull(x) && Math.abs(x) > W() * 0.55;
+  const set = (nx, anim) => {
+    x = nx;
+    const tr = anim ? 'transform .28s cubic-bezier(.2,.8,.2,1)' : 'none', wt = anim ? 'width .28s cubic-bezier(.2,.8,.2,1)' : 'none';
+    front.style.transition = tr; L.style.transition = wt; R.style.transition = wt;
+    front.style.transform = x ? `translateX(${x}px)` : '';
+    L.style.width = Math.max(0, x) + 'px'; R.style.width = Math.max(0, -x) + 'px';
+    wrap.classList.toggle('sw-l', x > 0); wrap.classList.toggle('sw-r', x < 0);
+    const f = isFull();
+    if (f !== wrap.classList.contains('sw-full')) { wrap.classList.toggle('sw-full', f); if (f && navigator.vibrate) try { navigator.vibrate(8); } catch (e) { /* kein Vibrieren */ } }
+  };
+  const api = { wrap, close: () => { set(0, true); if (kmSwCur === api) kmSwCur = null; }, drag: () => mode === 'h' || wheelT != null };
+  const clamp = (nx) => {
+    if (nx > 0 && !lead.length) nx = 0;
+    if (nx < 0 && !trail.length) nx = 0;
+    const lim = W() - 16, ow = openW(Math.sign(nx));
+    if (!canFull(nx) && Math.abs(nx) > ow) nx = Math.sign(nx) * (ow + (Math.abs(nx) - ow) * 0.25); /* Gummiband */
+    return Math.max(-lim, Math.min(lim, nx));
+  };
+  const settle = () => {
+    if (!x) { if (kmSwCur === api) kmSwCur = null; return; }
+    const dir = Math.sign(x), ow = openW(dir);
+    if (isFull()) { fire(dir > 0 ? lead[0] : trail[0]); return; }
+    const flick = Math.abs(vel) > 0.6 && Math.sign(vel) === dir;
+    if (Math.abs(x) > ow * 0.45 || flick) { set(dir * ow, true); kmSwCur = api; }
+    else if (Math.abs(vel) > 0.6) api.close();
+    else api.close();
+  };
+  function fire(a) {
+    if (busy) return; busy = true;
+    const dir = lead.includes(a) ? 1 : -1;
+    if (a.destructive) {
+      wrap.classList.add('sw-full'); set(dir * W(), true);
+      setTimeout(() => { wrap.style.height = wrap.offsetHeight + 'px'; wrap.offsetHeight; wrap.classList.add('sw-gone'); wrap.style.height = '0px'; }, 200);
+      setTimeout(() => { if (kmSwCur === api) kmSwCur = null; busy = false; a.run(); }, 430);
+    } else {
+      api.close();
+      setTimeout(() => { busy = false; a.run(); }, 200);
+    }
+  }
+  front.addEventListener('pointerdown', (e) => {
+    if (busy || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    kmSwCloseAll(wrap);
+    sx = e.clientX; sy = e.clientY; base = x; mode = null; pid = e.pointerId; wasOpen = x !== 0; lastX = e.clientX; lastT = e.timeStamp; vel = 0;
+  });
+  front.addEventListener('pointermove', (e) => {
+    if (pid !== e.pointerId || mode === 'v') return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!mode) {
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) { mode = 'h'; wrap.classList.add('sw-drag'); try { front.setPointerCapture(pid); } catch (err) { /* egal */ } }
+      else if (Math.abs(dy) > 8) { mode = 'v'; return; } else return;
+    }
+    e.preventDefault();
+    const dt = Math.max(1, e.timeStamp - lastT); vel = (e.clientX - lastX) / dt; lastX = e.clientX; lastT = e.timeStamp;
+    set(clamp(base + dx), false);
+  });
+  const up = (e) => {
+    if (pid !== e.pointerId) return;
+    pid = null;
+    if (mode === 'h') { eat = true; wrap.classList.remove('sw-drag'); settle(); }
+    else if (wasOpen && mode !== 'v' && e.type === 'pointerup') { eat = true; api.close(); }
+    mode = null;
+    if (eat) setTimeout(() => { eat = false; }, 400);
+  };
+  front.addEventListener('pointerup', up);
+  front.addEventListener('pointercancel', up);
+  front.addEventListener('click', (e) => { if (eat) { e.stopPropagation(); e.preventDefault(); eat = false; } }, true);
+  front.addEventListener('dragstart', (e) => e.preventDefault());
+  /* Trackpad am Mac: zwei Finger waagerecht */
+  front.addEventListener('wheel', (e) => {
+    if (busy || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    if (wheelT == null) { kmSwCloseAll(wrap); vel = 0; }
+    clearTimeout(wheelT);
+    vel = -e.deltaX / 16;
+    set(clamp(x - e.deltaX), false);
+    wheelT = setTimeout(() => { wheelT = null; settle(); }, 140);
+  }, { passive: false });
+  return wrap;
+}
+
+/* ---------- Hilfen für Löschen mit Rückgängig ---------- */
+function swRemoveFrom(arr, item) { const i = arr.indexOf(item); if (i >= 0) arr.splice(i, 1); return i; }
+function swPutBack(arr, item, i) { if (arr.includes(item)) return; arr.splice(Math.min(Math.max(i, 0), arr.length), 0, item); }
+const swIso = (days) => { const d = new Date(); d.setDate(d.getDate() + days); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+const swRedraw = () => { bus.emit('org'); Mappe.drawMain(); };
+
+/* ---------- Erinnerungen ---------- */
+function kmRemRow(c, r) {
+  const save = () => { Vault.save(); swRedraw(); };
+  return kmSwipe(kmRemRow0(c, r), {
+    lead: [{ label: 'Erledigt', icon: 'check', color: 'green', run: () => { r.done = Date.now(); save(); toastUndo('Erledigt: ' + r.t, () => { r.done = 0; save(); }); } }],
+    trail: [
+      { label: 'Löschen', icon: 'trash', color: 'red', destructive: true, run: () => { const A = Vault.data.rem, i = swRemoveFrom(A, r); save(); toastUndo('Erinnerung gelöscht', () => { swPutBack(A, r, i); save(); }); } },
+      { label: 'Morgen', icon: 'cal', color: 'orange', run: () => { const old = r.d; r.d = swIso(1); save(); toastUndo('Verschoben auf morgen', () => { r.d = old; save(); }); } },
+      { label: 'Ändern', icon: 'edit', color: 'grey', run: () => kmSwRemEdit(c, r) }]
+  });
+}
+async function kmSwRemEdit(c, r) {
+  const t = h('input', { class: 'inp', value: r.t || '', 'data-focus': '' }), d = h('input', { class: 'inp', type: 'date', value: r.d || '' }), tm = h('input', { class: 'inp', type: 'time', value: r.time || '' });
+  const ok = await Dialog.open({ title: 'Erinnerung ändern', body: [h('label', { class: 'field' }, h('span', 'Text'), t), h('label', { class: 'field' }, h('span', 'Datum'), d), h('label', { class: 'field' }, h('span', 'Uhrzeit (wenn gewünscht)'), tm)], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Speichern', value: true, primary: true }] });
+  if (!ok || !t.value.trim()) return;
+  r.t = t.value.trim(); r.d = d.value || ''; r.time = tm.value || ''; Vault.save(); swRedraw();
+}
+function kmSwRemDone(row, c, r) {
+  const save = () => { Vault.save(); swRedraw(); };
+  return kmSwipe(row, {
+    lead: [{ label: 'Zurückholen', icon: 'undo', color: 'blue', run: () => { r.done = 0; save(); } }],
+    trail: [{ label: 'Löschen', icon: 'trash', color: 'red', destructive: true, run: () => { const A = Vault.data.rem, i = swRemoveFrom(A, r); save(); toastUndo('Erinnerung gelöscht', () => { swPutBack(A, r, i); save(); }); } }]
+  });
+}
+
+/* ---------- Checklisten ---------- */
+function kmSwChk(row, c, x) {
+  const N = c.students.length, all = N > 0 && c.students.every((s) => x.got[s.id]);
+  return kmSwipe(row, {
+    lead: [all ? { label: 'Alle offen', icon: 'undo', color: 'grey', run: () => { const old = Object.assign({}, x.got); c.students.forEach((s) => { delete x.got[s.id]; }); orgSave(); swRedraw(); toastUndo('Alle wieder offen: ' + x.t, () => { x.got = old; orgSave(); swRedraw(); }); } }
+      : { label: 'Alle abhaken', icon: 'check', color: 'green', run: () => { const old = Object.assign({}, x.got), now = Date.now(); c.students.forEach((s) => { if (!x.got[s.id]) x.got[s.id] = now; }); orgSave(); swRedraw(); toastUndo('Alle abgehakt: ' + x.t, () => { x.got = old; orgSave(); swRedraw(); }); } }],
+    trail: [{ label: 'Löschen', icon: 'trash', color: 'red', full: false, destructive: true, run: () => { const A = ORG.abgaben, i = swRemoveFrom(A, x); orgSave(); swRedraw(); toastUndo('Checkliste gelöscht', () => { swPutBack(ORG.abgaben, x, i); orgSave(); swRedraw(); }); } }]
+  });
+}
+function kmChkRow(c, x) { return kmSwChk(kmChkRow0(c, x), c, x); }
+
+/* ---------- Eintragungslisten ---------- */
+function kmListRow(c, l) {
+  return kmSwipe(kmListRow0(c, l), {
+    lead: [{ label: 'Umbenennen', icon: 'edit', color: 'blue', run: async () => { const v = await Dialog.prompt('Name der Liste', l.t || ''); if (v != null && v.trim()) { l.t = v.trim(); Listen.save(); Mappe.drawMain(); } } }],
+    trail: [{ label: 'Löschen', icon: 'trash', color: 'red', full: false, destructive: true, run: () => { const A = Listen.all, i = swRemoveFrom(A, l); Listen.save(); Mappe.drawMain(); toastUndo('Liste gelöscht: ' + l.t, () => { swPutBack(Listen.all, l, i); Listen.save(); Mappe.drawMain(); }); } }]
+  });
+}
+
+/* ---------- Kursbuch ---------- */
+function kmSwEntry(row, e, redo) {
+  const save = () => { Vault.save(); redo(); };
+  const setSt = (v) => () => { const old = e.st; e.st = v; save(); toastUndo(v === 'e' ? 'Als entschuldigt vermerkt' : 'Als unentschuldigt vermerkt', () => { e.st = old; save(); }); };
+  const lead = e.typ === 'fz' ? [
+    (e.st || 'offen') !== 'e' ? { label: 'Entschuldigt', icon: 'check', color: 'green', run: setSt('e') } : null,
+    (e.st || 'offen') !== 'u' ? { label: 'Unentschuldigt', icon: 'x', color: 'orange', run: setSt('u') } : null] : [];
+  return kmSwipe(row, {
+    lead,
+    trail: [{ label: 'Löschen', icon: 'trash', color: 'red', destructive: true, run: () => { const A = Vault.data.entries, i = swRemoveFrom(A, e); save(); toastUndo('Eintrag gelöscht', () => { swPutBack(Vault.data.entries, e, i); save(); }); } }]
+  });
+}
+function kmSwOral(row, C, x, redo) {
+  return kmSwipe(row, {
+    trail: [{ label: 'Löschen', icon: 'trash', color: 'red', destructive: true, run: () => {
+      const b = x.b, g = b.n[x.sid]; delete b.n[x.sid];
+      let bi = -1; if (!Object.keys(b.n).length) bi = swRemoveFrom(C.bew, b);
+      Vault.save(); redo();
+      toastUndo('Note gelöscht', () => { b.n[x.sid] = g; if (bi >= 0) swPutBack(C.bew, b, bi); Vault.save(); redo(); });
+    } }]
+  });
+}
+
+/* ---------- Noten: Bewertungen im Fach-Blatt ---------- */
+function kmSwBew(C, x, draw, row) {
+  return kmSwipe(row, {
+    trail: [{ label: 'Löschen', icon: 'trash', color: 'red', full: false, destructive: true, run: () => { const i = swRemoveFrom(C.bew, x); Vault.save(); draw(); toastUndo('Bewertung gelöscht', () => { swPutBack(C.bew, x, i); Vault.save(); draw(); }); } }]
+  });
+}
+
+/* ---------- Schüler ---------- */
+async function kmQuickNote(c, s) {
+  let typ = 'notiz'; const ta = h('textarea', { class: 'inp', rows: 4, 'data-focus': '', placeholder: 'Was ist passiert?' }), d = h('input', { class: 'inp', type: 'date', value: isoToday() });
+  const ok = await Dialog.open({ title: 'Eintrag für ' + natName(s.name), body: [seg([['notiz', 'Notiz'], ['vorfall', 'Vorfall'], ['lob', 'Lob']], typ, (v) => { typ = v; }), ta, h('label', { class: 'field' }, h('span', 'Datum'), d)], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Speichern', value: true, primary: true }] });
+  if (!ok || !ta.value.trim()) return;
+  Vault.data.entries.push({ id: uid(), cid: c.id, sid: s.id, typ, d: d.value || isoToday(), text: ta.value.trim() }); Vault.save();
+  toast('Gespeichert bei ' + natName(s.name)); Mappe.drawMain();
+}
+function kmSwStudent(showSt, c, s, row) {
+  if (showSt) return row;
+  const vault = () => { if (Vault.open()) return true; toast('Bitte zuerst das Notenbuch entsperren.'); Mappe.open('noten'); return false; };
+  return kmSwipe(row, {
+    cls: 'km-sw-stud',
+    lead: [{ label: 'Notiz', icon: 'edit', color: 'blue', run: () => { if (vault()) kmQuickNote(c, s); } }],
+    trail: [
+      { label: 'Erinnerung', icon: 'bell', color: 'orange', run: () => { if (vault()) remDialog(c.id, s.id).then(() => Mappe.drawMain()); } },
+      { label: 'Öffnen', icon: 'right', color: 'grey', run: () => kmStudent(c, s) }]
+  });
+}
 
 /* ---------- Start ---------- */
 (function init() {
