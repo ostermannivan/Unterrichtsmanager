@@ -1966,6 +1966,74 @@ button.km-row:active,.km-sname:active{background:var(--mp-hover)}
 .cd-flist{display:flex;flex-direction:column;gap:6px;margin:6px 0}
 .cd-flist div{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:8px;background:var(--soft)}
 .cd-flist span{color:var(--ink2)}
+/* ===== v27 ===== */
+/* Menü mit Untermenüs */
+.km-menu{min-width:260px;max-width:340px;gap:0;max-height:calc(100vh - 16px);overflow:auto}
+.km-menu .mp-pop-item{padding:10px 12px 10px 6px;gap:8px;font-size:16px}
+.km-menu .mp-pop-item.on{background:var(--mp-hover)}
+.km-mchk{width:20px;flex:0 0 20px;display:flex;justify-content:center;color:var(--mp-blue,#0A7AFF)}
+.km-ml{flex:1}
+.km-mchev{display:flex;color:var(--ink3,#8e8e93)}
+.km-msep{height:1px;background:var(--mp-line,rgba(0,0,0,.1));margin:5px 8px}
+
+/* Namen bearbeiten: Tabelle untereinander */
+.nm{padding-bottom:40px}
+.nm-top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:6px 0 14px}
+.nm-klf{flex:0 1 260px;margin:0}
+.nm-tools{display:flex;gap:8px;flex-wrap:wrap}
+.nm .seg{margin-bottom:14px}
+.nm-tab{background:var(--mp-card);border-radius:14px;overflow:auto}
+.nm-row{display:grid;grid-template-columns:26px minmax(90px,1.2fr) minmax(80px,1fr) 138px 60px minmax(80px,1fr) 74px 30px;gap:6px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--mp-line,rgba(0,0,0,.08));min-width:700px}
+.nm-row:last-child{border-bottom:0}
+.nm-h{font-size:13px;font-weight:600;color:var(--ink2);padding-top:10px;padding-bottom:8px;position:sticky;top:0;background:var(--mp-card);z-index:1}
+.nm-nr{text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums;font-size:15px}
+.nm-in{min-height:36px;padding:6px 8px;font-size:15px;width:100%;min-width:0}
+.nm-in:disabled{opacity:.45}
+.nm-add{grid-template-columns:26px minmax(90px,1.2fr) minmax(80px,1fr) auto;background:rgba(10,122,255,.05)}
+.nm-add .btn{justify-self:start}
+.nm-x{border:0;background:none;color:var(--ink2);width:30px;height:30px;padding:0;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nm-x:hover{background:rgba(216,67,59,.12);color:#D8433B}
+.nm-hint{margin-top:10px}
+.nm-dienste{margin-top:4px}
+.sn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.sn-grid .field{margin:0}
+@media (max-width:620px){.sn-grid{grid-template-columns:1fr}}
+
+/* CSV-Zuordnung */
+.kc-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 12px;margin:8px 0 12px}
+.kc-map .field{margin:0}
+.kc-prev{max-height:260px;overflow:auto;border-radius:12px;background:var(--mp-card,rgba(0,0,0,.03))}
+.kc-tab table{width:100%;border-collapse:collapse;font-size:14px}
+.kc-tab th,.kc-tab td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--mp-line,rgba(0,0,0,.08));white-space:nowrap}
+.kc-tab th{font-weight:600;color:var(--ink2);position:sticky;top:0;background:var(--surface,#fff)}
+
+/* Schüler-Liste */
+.km-studs .km-rt small{color:var(--ink2)}
+
+/* Noten */
+.km-fach.km27 .km-fn b{display:inline;margin-right:8px}
+.km-fach.km27 .km-fn small{color:var(--ink2);font-size:13px;white-space:nowrap}
+.zn-note{font-size:9pt;color:#555;margin-top:8pt}
+
+/* Fehlzeiten-Summe */
+.fz-row{gap:12px}
+.fz-row .km-rt{flex:1;min-width:0}
+.fz-st{display:inline-flex;align-items:center;gap:5px;min-width:70px}
+.fz-st i{display:flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font-style:normal}
+.fz-st span{display:flex;flex-direction:column;line-height:1.1}
+.fz-st b{font-size:16px}
+.fz-st small{font-size:11px;color:var(--ink2)}
+.fz-v i{background:#DCEBFF;color:#0A62CC}
+.fz-e i{background:#FFF1C2;color:#946B00}
+.fz-u i{background:#FFD9D6;color:#C0352C}
+@media (max-width:620px){.fz-st small{display:none}.fz-st{min-width:44px}}
+
+/* Wochenansicht: Nachmittag */
+.wk-nm{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--mp-line,rgba(0,0,0,.12));background:var(--mp-card);color:var(--ink2);border-radius:999px;padding:6px 12px;font:inherit;font-size:15px;cursor:pointer}
+.wk-nm.on{background:#FFF1C2;border-color:#F2D36B;color:#6b4e00}
+
+/* Seitenleiste: Untertitel in einer Zeile */
+.mp-cls-t .mp-blue{white-space:nowrap;font-size:13px}
 </style>
 </head>
 <body>
@@ -6815,12 +6883,13 @@ registerTool({
       save('plan'); draw(); Shell.tick();
     };
     const drawPlan = () => {
-      const tbl = h('div', { class: 'plan', style: `--rows:${S.plan.periods.length}` }, h('div', { class: 'plan-h' }), DAYS.map((d) => h('div', { class: 'plan-h' }, d)));
+      const tbl = h('div', { class: 'plan', style: `--rows:${S.plan.periods.filter((p, i) => planRowVisible(i)).length}` }, h('div', { class: 'plan-h' }), DAYS.map((d) => h('div', { class: 'plan-h' }, d)));
       S.plan.periods.forEach((p, i) => {
+        if (!planRowVisible(i)) return;
         tbl.append(h('button', { type: 'button', class: 'plan-p', title: 'Zeiten ändern', onclick: () => editPeriod(i) }, h('b', p.label), h('small', p.start + '–' + p.end)));
         for (let d = 0; d < 5; d++) { const c = S.plan.cells[d + '-' + i]; tbl.append(h('button', { type: 'button', class: 'plan-c' + (c ? ' set' : ''), style: c && c.fach ? `--fc:${fachColor(c.fach)}` : null, 'aria-label': DAYS[d] + ' ' + p.label + '. Stunde', onclick: () => editCell(d, i) }, c ? [h('b', c.fach), h('span', c.klasse), c.raum ? h('small', c.raum) : null] : icon('plus', 16))); }
       });
-      body.replaceChildren(h('section', { class: 'card' }, h('div', { class: 'row between wrap' }, h('h2', 'Stundenplan'), h('button', { type: 'button', class: 'btn small', onclick: () => { const l = S.plan.periods[S.plan.periods.length - 1], e = l ? hm(l.end) : 465; const f = (m) => pad2(Math.floor(m / 60) % 24) + ':' + pad2(m % 60); S.plan.periods.push({ label: String(S.plan.periods.length + 1), start: f(e + 5), end: f(e + 50) }); save('plan'); draw(); } }, icon('plus', 18), 'Stunde')),
+      body.replaceChildren(h('section', { class: 'card' }, h('div', { class: 'row between wrap' }, h('h2', 'Stundenplan'), h('div', { class: 'row wrap' }, planNmToggle(draw), h('button', { type: 'button', class: 'btn small', onclick: () => { const l = S.plan.periods[S.plan.periods.length - 1], e = l ? hm(l.end) : 465; const f = (m) => pad2(Math.floor(m / 60) % 24) + ':' + pad2(m % 60); S.plan.periods.push({ label: String(S.plan.periods.length + 1), start: f(e + 5), end: f(e + 50) }); if (e + 5 >= 795) Store.set('plan.nm', true); save('plan'); draw(); } }, icon('plus', 18), 'Stunde'))),
         h('p', { class: 'hint' }, 'Feld antippen, um Fach, Klasse, Raum und die Farbe des Fachs einzutragen. Die Farbe gilt überall, auch im Notenbuch. Die Zeiten links lassen sich ebenfalls antippen und an die Klingelzeiten anpassen.'), tbl));
     };
     const draw = () => (tab === 'heute' ? drawHeute() : drawPlan());
@@ -10796,9 +10865,9 @@ function mpErinnern(body, c) {
   const doneBox = (label, items, row) => (items.length ? h('details', { class: 'mp-donebox' }, h('summary', label + ' (' + items.length + ')'), h('div', { class: 'mp-list' }, items.map(row))) : null);
   const undoRow = (r) => { const s = c.students.find((x) => x.id === r.sid); return mpRow('check', r.t, (s ? s.name + ' · ' : '') + 'erledigt am ' + fmtDate(r.done), null, h('button', { type: 'button', class: 'btn small', onclick: () => { r.done = 0; Vault.save(); bus.emit('org'); Mappe.drawMain(); } }, 'Zurückholen')); };
   body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, add),
-    mpSec('checklisten', 'Checklisten', chkOpen.map((x) => mpChkRow(c, x)), { empty: 'Keine offenen Checklisten. Zum Beispiel für Rückgaben, Elternbriefe oder Geld.' }),
+    mpSec('checklisten', 'Checklisten', chkOpen.map((x) => mpChkRow(c, x)), { empty: 'Noch keine.' }),
     doneBox('Erledigte Checklisten', chkDone, (x) => mpChkRow(c, x)),
-    mpSec('listen', 'Eintragungslisten', L.map((l) => mpListRow(c, l)), { empty: 'Noch keine. Zum Beispiel Deutschlandticket, Kopiergeld oder Toilettengänge.' }),
+    mpSec('listen', 'Eintragungslisten', L.map((l) => mpListRow(c, l)), { empty: 'Noch keine.' }),
     mpSec('erinnerungen', 'Erinnerungen', due.map(mpBriefRow).concat(remOpen.map((r) => mpRemRow(c, r))), { empty: 'Keine offenen Erinnerungen.' }),
     doneBox('Erledigte Erinnerungen', remDone.slice(0, 30), undoRow)));
 }
@@ -11308,7 +11377,7 @@ function kmKursbuch(body, c) {
     secs = [kmGroup('Mündliche Noten', rows.map((x) => kmSwOral(kmRow(avatar(nameOf(x.sid), 34), nameOf(x.sid), x.f, null, h('b', { class: 'km-grade ' + gradeTone((parseGrade(x.g) || {}).v) }, x.g)), C, x, redo)))];
   } else {
     const es = E.filter((e) => e.typ === ui.mode).sort(byName), fs = [...new Set(es.map((e) => e.fach || ''))];
-    const label = ui.mode === 'ha' ? 'Hausaufgaben vergessen' : 'Material vergessen';
+    const label = ui.mode === 'ha' ? 'Hausaufgaben vergessen' : 'Arbeitsmaterial vergessen';
     const once = (list) => { const seen = {}; return list.filter((e) => (seen[e.sid] ? (seen[e.sid].push(e), false) : ((seen[e.sid] = [e]), true))).map((e) => ({ e, n: seen[e.sid].length })); };
     secs = fs.length ? fs.map((f) => kmGroup(label + (f ? ' · ' + f : ''), once(es.filter((e) => (e.fach || '') === f)).map(({ e, n: k }) => erow(e, (k > 1 ? k + '× an diesem Tag · ' : '') + Vault.data.entries.filter((x) => x.cid === c.id && x.sid === e.sid && x.typ === e.typ && inP(x.d, nbPeriod('hj'))).length + '× im Halbjahr')))) : [kmGroup(label, [])];
   }
@@ -11391,8 +11460,8 @@ function kmErinnern(body, c) {
     const chk = ORG.abgaben.filter((x) => x.cid === c.id), N = c.students.length;
     const open = chk.filter((x) => c.students.some((s) => !x.got[s.id])), done = chk.filter((x) => !open.includes(x));
     const chkRow = (x) => { const miss = N - mpChkDone(c, x); return kmRow(h('span', { class: 'km-chk' + (miss ? '' : ' done') }, icon(miss ? 'x' : 'check', 15)), x.t, x.due ? 'bis ' + relDay(x.due) : null, () => { Mappe.sub = { kind: 'chk', id: x.id }; Mappe.drawMain(); }, h('span', { class: 'km-count' + (miss ? '' : ' ok') }, miss ? String(miss) : '✓')); };
-    secs = [kmGroup('Checklisten', open.concat(done).map((x) => kmSwChk(chkRow(x), c, x)), { empty: 'Noch keine. Zum Beispiel für Rückgaben, Elternbriefe oder Geld.' }),
-      kmGroup('Eintragungslisten', Listen.of(c.id).map((l) => kmListRow(c, l)), { empty: 'Noch keine. Zum Beispiel Deutschlandticket oder Toilettengänge.' })];
+    secs = [kmGroup('Checklisten', open.concat(done).map((x) => kmSwChk(chkRow(x), c, x)), { empty: 'Noch keine.' }),
+      kmGroup('Eintragungslisten', Listen.of(c.id).map((l) => kmListRow(c, l)), { empty: 'Noch keine.' })];
   } else {
     const rem = Vault.data.rem.filter((r) => r.cid === c.id), open = rem.filter((r) => !r.done).sort((a, b) => String(a.d || '9').localeCompare(String(b.d || '9'))), done = rem.filter((r) => r.done).sort((a, b) => b.done - a.done);
     const due = Briefe.due().filter((x) => x.c.id === c.id);
@@ -11509,7 +11578,7 @@ function mpTitle(c, extra) {
 /* ---------- Kursbuch: Eintragen als ruhige Namensliste ---------- */
 function kmKbSheet(c, date, ui0, saveUi) {
   const ui = ui0;
-  let emode = ui.mode === 'hj' ? 'ha' : ui.mode;
+  let emode = ui.mode === 'hj' ? 'ha' : ui.mode === 'lp' ? 'fz' : ui.mode;
   const sh = kmSheet(() => { saveUi(); Mappe.drawMain(); });
   const draw = () => {
     if (!sh.alive()) return;
@@ -11549,7 +11618,7 @@ function kmKbSheet(c, date, ui0, saveUi) {
       let sub = '', right;
       if (emode === 'fz') {
         const f = E.find((e) => same(e, s, 'fz')), v = E.find((e) => same(e, s, 'vsp'));
-        sub = f ? (f.st === 'e' ? 'fehlt · entschuldigt' : f.st === 'u' ? 'fehlt · unentschuldigt' : 'fehlt') : v ? 'verspätet' + (v.text ? ' · ' + v.text + ' Uhr' : '') : '';
+        sub = f ? (f.st === 'e' ? 'fehlt · entschuldigt' : f.st === 'u' ? 'fehlt · unentschuldigt' : 'fehlt') : v ? 'verspätet' + (v.text ? ' · ' + v.text + ' Uhr' : '') : 'anwesend';
         right = h('div', { class: 'km-tgs' }, pill('Verspätet', !!v, () => toggleE(s, 'vsp'), 'warn'), pill('Fehlt', !!f, () => toggleE(s, 'fz'), 'bad'));
       } else if (emode === 'm') {
         const g = mBew && mBew.n[s.id], z = F ? nbCalc(C, F, s.id, P) : null;
@@ -11562,7 +11631,7 @@ function kmKbSheet(c, date, ui0, saveUi) {
       }
       return h('div', { class: 'km-row km-erow', 'data-sid': s.id }, h('span', { class: 'km-ric' }, kmAva(s, 34)), h('span', { class: 'km-rt' }, h('b', s.name), sub ? h('small', sub) : null), right);
     });
-    const modes = seg([['fz', 'Fehlzeiten'], ['ha', 'Hausaufgaben'], ['mat', 'Material'], ['m', 'Mündliche Note']], emode, (v) => { emode = v; ui.mode = v; draw(); });
+    const modes = seg([['fz', 'Fehlzeiten'], ['ha', 'Hausaufgaben'], ['mat', 'Arbeitsmaterial'], ['m', 'Mitarbeit']], emode, (v) => { emode = v; ui.mode = v; draw(); });
     const fachPick = needF ? (C.faecher.length ? kmPick('Fach', C.faecher.map((G) => [G.id, 'Fach: ' + G.name]).concat([['__neu', '+ Neues Fach']]), F ? F.id : C.faecher[0].id, (v) => { if (v === '__neu') return addFach(); ui.fach = Object.assign({}, ui.fach, { [c.id]: v }); ui.fachPicked = true; draw(); })
       : h('button', { type: 'button', class: 'btn small', onclick: addFach }, icon('plus', 16), 'Fach anlegen')) : null;
     const dLong = new Date(date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -12828,16 +12897,18 @@ function wkWeek(area, draw) {
     return;
   }
   const mon = wkMonday(WK.off), days = [0, 1, 2, 3, 4].map((k) => wkAdd(mon, k));
-  const mins = P.flatMap((p) => [hm(p.start), hm(p.end)]).filter((x) => x != null);
-  const t0 = Math.floor(Math.min(...mins) / 60) * 60, t1 = Math.ceil(Math.max(...mins) / 60) * 60, H = (t1 - t0) * WK_PPM;
+  const vis = P.map((p, i) => planRowVisible(i, days)), VP = P.filter((p, i) => vis[i]);
+  const mins = (VP.length ? VP : P).flatMap((p) => [hm(p.start), hm(p.end)]).filter((x) => x != null);
+  const t0 = Math.min(480, Math.floor(Math.min(...mins) / 60) * 60), t1 = Math.max(...mins) + 8, H = (t1 - t0) * WK_PPM;
   const go = (d) => { WK.off = d; draw(); };
   const nav = h('div', { class: 'wk-nav' },
     h('div', { class: 'kb-nav' }, h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Woche davor', onclick: () => go(WK.off - 1) }, icon('back', 22)),
       h('button', { type: 'button', class: 'kb-navb' + (WK.off === 0 ? ' on' : ''), onclick: () => go(0) }, 'Aktuelle Woche'),
       h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Nächste Woche', onclick: () => go(WK.off + 1) }, icon('right', 22))),
+    P.some((p, i) => planIsPm(i)) ? h('button', { type: 'button', class: 'wk-nm' + (Store.get('plan.nm', false) ? ' on' : ''), 'aria-pressed': String(!!Store.get('plan.nm', false)), title: 'Nachmittagsunterricht zeigen', onclick: () => { Store.set('plan.nm', !Store.get('plan.nm', false)); draw(); } }, icon('sun', 17), 'Nachmittag') : null,
     h('span', { class: 'wk-range' }, h('b', wkRange(mon)), h('span', 'KW ' + wkKw(mon))));
   const axis = h('div', { class: 'wk-axis', style: `height:${H}px` });
-  for (let t = t0; t <= t1; t += 60) axis.append(h('span', { style: `top:${(t - t0) * WK_PPM}px` }, pad2(t / 60) + ':00'));
+  for (let t = t0; t <= t1 - 8; t += 60) axis.append(h('span', { style: `top:${(t - t0) * WK_PPM}px` }, pad2(t / 60) + ':00'));
   const heads = days.map((iso, k) => { const d = wkDate(iso); return h('div', { class: 'wk-dh' + (iso === today ? ' heute' : '') + (wkFrei(iso) ? ' frei' : '') }, h('span', WK_KURZ[k]), h('b', d.getDate() + '.' + (d.getMonth() + 1) + '.')); });
   const block = (s) => {
     const a = hm(s.p.start), b = hm(s.p.end); if (a == null || b == null) return null;
@@ -12852,7 +12923,7 @@ function wkWeek(area, draw) {
   const cols = days.map((iso) => {
     const frei = wkFrei(iso), col = h('div', { class: 'wk-col' + (iso === today ? ' heute' : '') + (frei ? ' frei' : ''), style: `height:${H}px;--hr:${60 * WK_PPM}px` });
     if (frei) col.append(h('div', { class: 'wk-frei' }, h('span', frei)));
-    P.forEach((p, i) => { const s = lpSlot(iso, i); if (frei && !lpHasContent(s.e)) return; const b = block(s); if (b) col.append(b); });
+    P.forEach((p, i) => { if (!vis[i]) return; const s = lpSlot(iso, i); if (frei && !lpHasContent(s.e)) return; const b = block(s); if (b) col.append(b); });
     return col;
   });
   const nowLine = h('i', { class: 'wk-now' });
@@ -12898,7 +12969,7 @@ function wkSearch(area, draw) {
 function wkPrint(mon) {
   const P = S.plan.periods, days = [0, 1, 2, 3, 4].map((k) => wkAdd(mon, k));
   const tbl = h('table', { class: 'wk-ptab' }, h('thead', h('tr', h('th', 'Stunde'), days.map((iso, k) => { const d = wkDate(iso); return h('th', WK_KURZ[k] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'); }))),
-    h('tbody', P.map((p, i) => h('tr', h('td', h('b', p.label + '.'), h('br'), h('small', p.start + ' bis ' + p.end)), days.map((iso) => {
+    h('tbody', P.map((p, i) => !planRowVisible(i, days) ? null : h('tr', h('td', h('b', p.label + '.'), h('br'), h('small', p.start + ' bis ' + p.end)), days.map((iso) => {
       const s = lpSlot(iso, i), frei = wkFrei(iso);
       if (frei && !lpHasContent(s.e)) return h('td', { class: 'wk-pfrei' }, i === 0 ? frei : '');
       if (!s.f && !s.k && !lpHasContent(s.e)) return h('td');
@@ -12929,20 +13000,6 @@ Mappe.menu = function (anchor) {
     ['upload', 'Klassenmappe-Datei einlesen', () => { Store.set('nb.ui', Object.assign(Store.get('nb.ui', {}), { tab: 'import' })); const t = toolById.noten; if (t.openTab) t.openTab('import'); this.open('noten'); }],
     ['archiv', 'Archiv und Sicherung', () => this.open('archiv')], ['trash', 'Papierkorb', () => this.open('papierkorb')], ['gear', 'Einstellungen', () => this.open('einst')]]);
 };
-
-/* Kursbuch: Unterrichtsinhalt des Tages oben zeigen */
-kmKursbuch = ((orig) => function (body, c) {
-  orig(body, c);
-  try {
-    const fl = body.querySelector('.km-fline'); if (!fl || !c) return;
-    let date = Mappe.kbDate || isoToday(); if (date < nbPeriod('sj').a) date = isoToday();
-    const slots = S.plan.periods.map((p, i) => lpSlot(date, i)).filter((s) => fold(s.k) === fold(c.name) && (!wkFrei(date) || lpHasContent(s.e)));
-    if (!slots.length) return;
-    const rows = slots.map((s) => kmRow(h('span', { class: 'lp-dot', style: `--fc:${fachColor(s.f) || 'var(--mp-dot)'}` }), (s.f || 'Unterricht') + ', ' + s.p.label + '. Stunde' + (s.e && s.e.x ? ' · Entfall' : ''),
-      s.e && s.e.t ? s.e.t : 'Noch nicht eingetragen, was ihr gemacht habt', () => lpEdit(s, () => Mappe.drawMain()), s.e && s.e.a && s.e.a.length ? h('span', { class: 'wk-ba' }, icon('clip', 14), String(s.e.a.length)) : null, 'lp-kbrow'));
-    fl.replaceWith(kmGroup('Im Unterricht', rows));
-  } catch (err) { console.warn(err); }
-})(kmKursbuch);
 
 /* ---------- G: Papierkorb ---------- */
 const TR_DAYS = 30;
@@ -13122,6 +13179,371 @@ Object.assign(ICONS, {
   flag2: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   sun: ICONS.sun || '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
 });
+
+/* ===== v27: näher an der Klassenmappe ===== */
+Object.assign(ICONS, {
+  sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  person: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-5.6 7-5.6s6.2 1.8 7 5.6"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  sigma: '<path d="M17 5H7l5.5 7L7 19h10"/>',
+});
+
+/* ---------- Stundenplan: ab 8 Uhr, Nachmittag nur auf Wunsch ---------- */
+const PLAN_STD27 = [['1', '08:00', '08:45'], ['2', '08:45', '09:30'], ['3', '09:50', '10:35'], ['4', '10:35', '11:20'], ['5', '11:35', '12:20'], ['6', '12:20', '13:05'], ['7', '13:30', '14:15'], ['8', '14:15', '15:00']].map(([label, start, end]) => ({ label, start, end }));
+(() => {
+  if (Store.get('plan.v27', false)) return;
+  Store.set('plan.v27', true);
+  /* Unterricht beginnt um 8 Uhr: Zeiten, die vorher anfangen (alte Platzhalter ab 7:45), werden ersetzt. Einträge hängen an der Stundennummer und bleiben erhalten. */
+  const P = S.plan.periods;
+  if (!P.length || hm(P[0].start) < 8 * 60 || JSON.stringify(P) === JSON.stringify(defaultPeriods())) {
+    S.plan.periods = PLAN_STD27.map((p, i) => Object.assign({}, p, P[i] && P[i].label && !/^\d+$/.test(P[i].label) ? { label: P[i].label } : {})).concat(P.slice(PLAN_STD27.length));
+    save('plan');
+  }
+})();
+function planIsPm(i) { const p = S.plan.periods[i], a = p ? hm(p.start) : null; return a != null && a >= 13 * 60 + 10; }
+function planRowVisible(i, days) {
+  if (!planIsPm(i) || Store.get('plan.nm', false)) return true;
+  for (let d = 0; d < 5; d++) if (S.plan.cells[d + '-' + i]) return true;
+  if (days) { const all = LP.all(); if (days.some((iso) => lpHasContent(all[lpKey(iso, i)]))) return true; }
+  return false;
+}
+function planNmToggle(redraw) {
+  if (!S.plan.periods.some((p, i) => planIsPm(i))) return null;
+  return toggle('Nachmittag zeigen', Store.get('plan.nm', false), (v) => { Store.set('plan.nm', v); redraw(); bus.emit('lp'); }, 'planNm');
+}
+
+/* ---------- Menü mit Untermenüs wie auf dem iPad ---------- */
+function kmMenu(anchor, items) {
+  const pops = [];
+  const closeAll = () => { pops.forEach((p) => p.remove()); pops.length = 0; document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key, true); };
+  const out = (e) => { if (!pops.some((p) => p.contains(e.target))) closeAll(); };
+  const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeAll(); } };
+  const open = (list, level, x, y) => {
+    while (pops.length > level) pops.pop().remove();
+    const pop = h('div', { class: 'pop mp-pop km-menu' }, list.filter(Boolean).map((it) => {
+      if (it.sep) return h('div', { class: 'km-msep' });
+      const b = h('button', { type: 'button', class: 'mp-pop-item' + (it.danger ? ' danger' : '') + (it.sub ? ' has-sub' : '') },
+        h('span', { class: 'km-mchk' }, it.check ? icon('check', 16) : null), it.icon ? icon(it.icon, 19) : null, h('span', { class: 'km-ml' }, it.label), it.sub ? h('span', { class: 'km-mchev' }, icon('right', 15)) : null);
+      b.addEventListener('click', () => {
+        if (it.sub) { const r = b.getBoundingClientRect(); open(typeof it.sub === 'function' ? it.sub() : it.sub, level + 1, r.right + 6, r.top - 6); [...pop.children].forEach((x) => x.classList.toggle('on', x === b)); return; }
+        if (it.keep) { it.fn(); const r = pop.getBoundingClientRect(); open(list, level, r.left, r.top); if (level > 0 && pops[level - 1]) { /* Häkchen im Untermenü neu zeichnen */ } return; }
+        closeAll(); it.fn();
+      });
+      return b;
+    }));
+    document.body.append(pop); pops.push(pop);
+    const w = pop.offsetWidth, hh = pop.offsetHeight;
+    let L = x, T = y; if (L + w > innerWidth - 8) L = level ? Math.max(8, x - w - pops[level - 1].offsetWidth - 12) : innerWidth - w - 8; if (T + hh > innerHeight - 8) T = Math.max(8, innerHeight - hh - 8);
+    pop.style.left = Math.max(8, L) + 'px'; pop.style.top = T + 'px';
+    if (!KM_REDUCE()) pop.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 140, easing: KM_EASE });
+  };
+  const r = anchor.getBoundingClientRect();
+  open(items, 0, r.left, r.bottom + 8);
+  setTimeout(() => { document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', key, true); }, 0);
+}
+
+/* ---------- Schülerdaten: Geburtstag, Geschlecht, Wohnort, Gruppe ---------- */
+const sInfo = (sid) => (Vault.open() && Vault.data.sinfo && Vault.data.sinfo[sid]) || {};
+const SEX_L = { m: 'männlich', w: 'weiblich', d: 'divers' };
+function sexNorm(t) { const v = fold(String(t || '')).trim(); if (!v) return ''; if (/^(m|mannlich|maennlich|junge|j|male|boy)$/.test(v)) return 'm'; if (/^(w|f|weiblich|madchen|maedchen|female|girl)$/.test(v)) return 'w'; if (/^(d|divers|x)$/.test(v)) return 'd'; return ''; }
+const joinName = (last, first) => (last && first ? last + ', ' + first : last || first || '');
+const KM_SOPT = () => Object.assign({ num: true, p: 'nach', s: 'vor', show: 'nv', det: 'geb' }, Store.get('km.sopt', {}));
+function kmShowName(s, o) { const n = kmName(s); if (!n.first) return n.last; return (o || KM_SOPT()).show === 'vn' ? n.first + ' ' + n.last : n.last + ', ' + n.first; }
+function kmSorted(c, o) {
+  o = o || KM_SOPT();
+  const key = (s, k) => { const n = kmName(s), I = sInfo(s.id); return k === 'vor' ? fold(n.first || n.last) : k === 'nach' ? fold(n.last) : k === 'grp' ? fold(I.grp || '\uffff') : k === 'jm' ? ({ m: 0, w: 1 }[I.sex] ?? 2) : k === 'mj' ? ({ w: 0, m: 1 }[I.sex] ?? 2) : ''; };
+  const cmp = (a, b, k) => { const x = key(a, k), y = key(b, k); return typeof x === 'number' ? x - y : x.localeCompare(y, 'de'); };
+  return [...c.students].sort((a, b) => cmp(a, b, o.p) || cmp(a, b, o.s) || cmp(a, b, o.p === 'nach' ? 'vor' : 'nach'));
+}
+function kmSection(s, o) {
+  const n = kmName(s), I = sInfo(s.id);
+  if (o.p === 'vor') return ((n.first || n.last).charAt(0) || '#').toUpperCase();
+  if (o.p === 'jm' || o.p === 'mj') return I.sex === 'm' ? 'Jungen' : I.sex === 'w' ? 'Mädchen' : I.sex === 'd' ? 'Divers' : 'Ohne Angabe';
+  if (o.p === 'grp') return I.grp || 'Ohne Gruppe';
+  return (n.last.charAt(0) || '#').toUpperCase();
+}
+function kmDetail(s, o) {
+  const I = sInfo(s.id);
+  if (o.det === 'ort') return I.ort ? 'Wohnort: ' + I.ort : '';
+  if (o.det === 'grp') return I.grp ? 'Gruppe: ' + I.grp : '';
+  return I.geb ? 'Geburtstag: ' + kmDate(I.geb) : '';
+}
+function kmSoptMenu(anchor, redraw) {
+  const o = KM_SOPT(), set = (k, v) => { const x = KM_SOPT(); x[k] = v; Store.set('km.sopt', x); redraw(); };
+  const sorts = [['vor', 'nach Vorname'], ['nach', 'nach Nachname'], ['jm', 'nach Jungen, Mädchen'], ['mj', 'nach Mädchen, Jungen'], ['grp', 'nach Gruppe']];
+  kmMenu(anchor, [
+    { label: 'Nummeriere Listen', check: o.num, fn: () => set('num', !o.num) },
+    { label: 'Primäre Sortierung', sub: sorts.map(([v, l]) => ({ label: l, check: o.p === v, fn: () => set('p', v) })) },
+    { label: 'Sekundäre Sortierung', sub: sorts.map(([v, l]) => ({ label: l, check: o.s === v, fn: () => set('s', v) })) },
+    { label: 'Darstellung der Namen', sub: [{ label: 'Vorname Nachname', check: o.show === 'vn', fn: () => set('show', 'vn') }, { label: 'Nachname, Vorname', check: o.show === 'nv', fn: () => set('show', 'nv') }] },
+    { label: 'Detailinformationen', sub: [['ort', 'Wohnort'], ['geb', 'Geburtstag'], ['grp', 'Gruppe']].map(([v, l]) => ({ label: l, check: o.det === v, fn: () => set('det', v) })) }]);
+}
+
+/* Schüler: Liste wie in der Klassenmappe */
+function kmSchueler(body, c) {
+  const showSt = Mappe.showSt === c.id, grp = c.kind === 'gruppe', vOpen = Vault.open(), o = KM_SOPT();
+  const redraw = () => Mappe.drawMain();
+  Mappe.hl.append(kmIco('sliders', 'Anzeige: Sortierung, Namen, Details', (e) => kmSoptMenu(e.currentTarget, redraw)),
+    kmIco(showSt ? 'check' : 'eye', showSt ? 'Einschätzungen ausblenden' : 'Einschätzungen (nur für dich)', () => { Mappe.showSt = showSt ? null : c.id; redraw(); }, showSt ? 'on' : ''));
+  Mappe.hr.append(kmIco('print', 'Klassenliste drucken', () => kmPrintList(c)),
+    kmIco('plus', 'Schüler:innen hinzufügen', (e) => mpPop(e.currentTarget, [
+      grp ? ['edit', 'Gruppe bearbeiten', () => mpGroupDialog(c)] : ['person', 'Schüler:in erstellen', () => kmStudentNew(c)],
+      grp ? null : ['upload', 'Aus CSV-Datei', () => kmCsv(c)],
+      grp ? null : ['klassen', 'Namen bearbeiten', () => Mappe.open('klassen')],
+      ['cake', 'Geburtstage eintragen', () => gebImport(c)], ['cal', 'Geburtstage in den iPad-Kalender', () => gebCalendar(c)]])));
+  const due = vOpen ? Briefe.due().filter((x) => x.c.id === c.id) : [], rem = vOpen ? Vault.data.rem.filter((r) => r.cid === c.id && !r.done && r.d && r.d <= isoToday()) : [];
+  const list = kmSorted(c, o), groups = [], seen = {};
+  list.forEach((s, i) => { const L = kmSection(s, o); if (!seen[L]) { seen[L] = { L, rows: [] }; groups.push(seen[L]); } seen[L].rows.push([s, i]); });
+  const idOf = (L) => 'kmL-' + L.replace(/[^A-Za-zÄÖÜäöü0-9]/g, '_');
+  const scroll = h('div', { class: 'mp-scroll km-scroll km-studs' },
+    showSt ? h('p', { class: 'mp-dim mp-note' }, 'Einschätzung für ausgeglichene Teams. ' + ST_HINT) : null,
+    c.students.length ? groups.map((g) => h('section', { class: 'km-letter', id: idOf(g.L) }, h('div', { class: 'km-lh' }, g.L), g.rows.map(([s, i]) => {
+      const det = kmDetail(s, o), flag = due.some((x) => x.s.id === s.id) || rem.some((r) => r.sid === s.id);
+      return kmSwStudent(showSt, c, s, h('div', { class: 'km-srow' }, h('button', { type: 'button', class: 'km-sname', onclick: () => kmStudent(c, s) }, kmAva(s), h('span', { class: 'km-rt' }, h('b', (o.num ? (i + 1) + '. ' : '') + kmShowName(s, o)), det ? h('small', det) : grp && s.from ? h('small', mpFromName(s)) : null), flag ? h('span', { class: 'km-flag', title: 'Etwas ist fällig' }) : null),
+        showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Sport'), dots(stGet(c.id, s.id, 'sp'), (v) => stSet(c.id, s.id, 'sp', v), 'Einschätzung Sport')) : null,
+        showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Allgemein'), dots(stGet(c.id, s.id, 'al'), (v) => stSet(c.id, s.id, 'al', v), 'Einschätzung allgemein')) : null));
+    }))) : h('div', { class: 'km-calm' }, h('p', 'Hier stehen noch keine Namen.'), grp ? null : h('div', { class: 'row wrap', style: 'justify-content:center' }, h('button', { type: 'button', class: 'btn', onclick: () => kmStudentNew(c) }, icon('person', 18), 'Schüler:in erstellen'), h('button', { type: 'button', class: 'btn', onclick: () => kmCsv(c) }, icon('upload', 18), 'Aus CSV-Datei'))));
+  const az = groups.length > 4 && groups.every((g) => g.L.length === 1) ? h('nav', { class: 'km-az', 'aria-label': 'Buchstaben' }, groups.map((g) => h('button', { type: 'button', onclick: () => { const el = document.getElementById(idOf(g.L)); if (el) el.scrollIntoView({ block: 'start' }); } }, g.L))) : null;
+  body.append(scroll, az);
+}
+function kmPrintList(c) {
+  const o = KM_SOPT();
+  printSheet([h('div', { class: 'el-print' }, h('h1', mpClassLabel(c) + ' · Schuljahr ' + schoolYear()), h('table', h('thead', h('tr', h('th', 'Nr.'), h('th', 'Name'), h('th', 'Geburtstag'), h('th', ''), h('th', ''), h('th', ''))),
+    h('tbody', kmSorted(c, o).map((s, i) => h('tr', h('td', String(i + 1)), h('td', kmShowName(s, o)), h('td', kmDate(sInfo(s.id).geb)), h('td', ''), h('td', ''), h('td', ''))))))], false);
+}
+
+/* Schüler:in erstellen */
+async function kmStudentNew(c) {
+  const f = (id, ph, type) => h('input', { class: 'inp', id, placeholder: ph || '', type: type || 'text' });
+  const nach = f('snNach', 'Nachname'), vor = f('snVor', 'Vorname'), geb = f('snGeb', '', 'date'), ort = f('snOrt', 'zum Beispiel Uelsen'), grp = f('snGrp', 'zum Beispiel Kurs A');
+  nach.setAttribute('data-focus', '');
+  const sex = h('select', { class: 'inp', id: 'snSex' }, h('option', { value: '' }, 'keine Angabe'), Object.entries(SEX_L).map(([v, l]) => h('option', { value: v }, l)));
+  const locked = !Vault.open();
+  const r = await Dialog.open({ title: 'Schüler:in erstellen', wide: true, body: [h('div', { class: 'sn-grid' },
+    h('label', { class: 'field' }, h('span', 'Nachname'), nach), h('label', { class: 'field' }, h('span', 'Vorname'), vor),
+    h('label', { class: 'field' }, h('span', 'Geburtstag'), geb), h('label', { class: 'field' }, h('span', 'Geschlecht'), sex),
+    h('label', { class: 'field' }, h('span', 'Wohnort'), ort), h('label', { class: 'field' }, h('span', 'Gruppe'), grp)),
+    locked ? h('p', { class: 'hint' }, 'Geburtstag, Geschlecht, Wohnort und Gruppe werden erst gespeichert, wenn das Notenbuch entsperrt ist.') : null],
+  buttons: [{ label: 'Abbrechen', value: null }, { label: 'Weitere erstellen', value: 'more' }, { label: 'Erstellen', value: 'ok', primary: true }] });
+  if (!r) return;
+  const name = joinName(nach.value.trim(), vor.value.trim());
+  if (!name) { toast('Bitte einen Namen eintragen.'); return; }
+  const s = { id: uid(), name }; c.students.push(s); save('classes'); bus.emit('classes');
+  if (!locked) { const I = kmInfo(s.id); if (geb.value) I.geb = geb.value; if (sex.value) I.sex = sex.value; if (ort.value.trim()) I.ort = ort.value.trim(); if (grp.value.trim()) I.grp = grp.value.trim(); Vault.save(); }
+  toast(name + ' ist jetzt in ' + c.name + '.'); Mappe.drawMain();
+  if (r === 'more') kmStudentNew(c);
+}
+
+/* ---------- Namen bearbeiten: untereinander, Nachname und Vorname getrennt ---------- */
+function kmNamen(box, c) {
+  const main = Mappe.ui.main, xt = main.querySelector('.km-xtitle');
+  let tab = 'namen';
+  const area = h('div', { class: 'mp-scroll km-scroll nm' }); box.replaceChildren(area); box.classList.add('nm-box');
+  const draw = () => {
+    if (!area.isConnected) return;
+    const vOpen = Vault.open();
+    const kname = h('input', { class: 'inp nm-kl', id: 'nmKlasse', value: c.name, 'aria-label': 'Name der Klasse', onchange: (e) => { const v = e.target.value.trim(); if (v) { c.name = v; save('classes'); bus.emit('classes'); } } });
+    const tools = [h('button', { type: 'button', class: 'btn small', onclick: () => kmCsv(c, draw) }, icon('upload', 17), 'Aus CSV-Datei'),
+      h('button', { type: 'button', class: 'btn small', onclick: () => kmPasteNames(c, draw) }, icon('plus', 17), 'Mehrere einfügen'),
+      h('button', { type: 'button', class: 'btn small', onclick: () => { c.students = kmSorted(c, { p: 'nach', s: 'vor' }); save('classes'); bus.emit('classes'); draw(); } }, 'A–Z sortieren'),
+      h('button', { type: 'button', class: 'btn small danger', onclick: async () => {
+        if (!(await Dialog.confirm('Die Klasse ' + c.name + ' mit ihrer Namensliste löschen? Sie bleibt 30 Tage im Papierkorb.', 'Löschen', true))) return;
+        trPut('klasse', c.name, 'Klasse mit ' + c.students.length + ' Namen', { c, notes: S.notes[c.id] || null }); S.classes = S.classes.filter((x) => x.id !== c.id); delete S.notes[c.id]; save('classes'); save('notes');
+        setClass(S.classes[0] ? S.classes[0].id : null); bus.emit('classes'); Mappe.open('uebersicht');
+      } }, 'Klasse löschen')];
+    if (xt) xt.replaceChildren(kmPageTitle('Namen bearbeiten', c, null));
+    const head = h('div', { class: 'nm-top' }, h('label', { class: 'field nm-klf' }, h('span', 'Klasse'), kname), h('div', { class: 'nm-tools' }, tools));
+    const tabs = seg([['namen', 'Namen'], ['dienste', 'Klassendienste']], tab, (v) => { tab = v; draw(); });
+    if (tab === 'dienste') { area.replaceChildren(head, tabs, h('div', { class: 'nm-dienste' }, diensteView(c, draw))); return; }
+    const inp = (v, ph, fn, extra) => { const x = h('input', Object.assign({ class: 'inp nm-in', value: v || '', placeholder: ph || '', onchange: (e) => fn(e.target.value) }, extra || {})); return x; };
+    const setName = (s, last, first) => { s.name = joinName(last.trim(), first.trim()) || s.name; save('classes'); bus.emit('classes'); };
+    const setInfo = (s, k, v) => { if (!Vault.open()) return; const I = kmInfo(s.id); if (v) I[k] = v; else delete I[k]; Vault.save(); };
+    const rows = c.students.map((s, i) => {
+      const n = kmName(s), I = sInfo(s.id);
+      const nach = inp(n.last, 'Nachname', (v) => setName(s, v, vor.value), { 'aria-label': 'Nachname' }), vor = inp(n.first, 'Vorname', (v) => setName(s, nach.value, v), { 'aria-label': 'Vorname' });
+      const geb = inp(I.geb, '', (v) => setInfo(s, 'geb', v), { type: 'date', disabled: !vOpen, 'aria-label': 'Geburtstag' });
+      const sex = h('select', { class: 'inp nm-in', disabled: !vOpen, 'aria-label': 'Geschlecht', onchange: (e) => setInfo(s, 'sex', e.target.value) }, h('option', { value: '' }, '–'), h('option', { value: 'm' }, 'm'), h('option', { value: 'w' }, 'w'), h('option', { value: 'd' }, 'd')); sex.value = I.sex || '';
+      const ort = inp(I.ort, 'Wohnort', (v) => setInfo(s, 'ort', v.trim()), { disabled: !vOpen, 'aria-label': 'Wohnort' }), gr = inp(I.grp, 'Gruppe', (v) => setInfo(s, 'grp', v.trim()), { disabled: !vOpen, 'aria-label': 'Gruppe' });
+      const del = h('button', { type: 'button', class: 'nm-x', title: 'Entfernen', 'aria-label': 'Entfernen', onclick: () => {
+        const T = trPut('schueler', s.name, 'aus ' + c.name, { cid: c.id, s, i }); c.students = c.students.filter((x) => x.id !== s.id); save('classes'); bus.emit('classes'); draw();
+        toastUndo(s.name + ' entfernt', () => { trRestore(T).then(draw); });
+      } }, icon('x', 16));
+      return h('div', { class: 'nm-row' }, h('span', { class: 'nm-nr' }, String(i + 1)), nach, vor, geb, sex, ort, gr, del);
+    });
+    const nNach = h('input', { class: 'inp nm-in', id: 'nmNeuNach', placeholder: 'Nachname' }), nVor = h('input', { class: 'inp nm-in', id: 'nmNeuVor', placeholder: 'Vorname' });
+    const add = () => { const name = joinName(nNach.value.trim(), nVor.value.trim()); if (!name) return; c.students.push({ id: uid(), name }); save('classes'); bus.emit('classes'); draw(); setTimeout(() => { const x = document.getElementById('nmNeuNach'); if (x) x.focus(); }, 30); };
+    nVor.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); }); nNach.addEventListener('keydown', (e) => { if (e.key === 'Enter') nVor.focus(); });
+    area.replaceChildren(head, tabs,
+      h('div', { class: 'nm-tab' },
+        h('div', { class: 'nm-row nm-h' }, h('span', { class: 'nm-nr' }, 'Nr.'), h('span', 'Nachname'), h('span', 'Vorname'), h('span', 'Geburtstag'), h('span', 'Geschl.'), h('span', 'Wohnort'), h('span', 'Gruppe'), h('span')),
+        rows, h('div', { class: 'nm-row nm-add' }, h('span', { class: 'nm-nr' }, String(c.students.length + 1)), nNach, nVor, h('button', { type: 'button', class: 'btn small primary', onclick: add }, icon('plus', 16), 'Hinzufügen'))),
+      h('p', { class: 'hint nm-hint' }, c.students.length + (c.students.length === 1 ? ' Name. ' : ' Namen. ') + (vOpen ? 'Geburtstag, Geschlecht, Wohnort und Gruppe liegen verschlüsselt im Notenbuch-Speicher dieses Geräts.' : 'Für Geburtstag, Geschlecht, Wohnort und Gruppe bitte zuerst das Notenbuch entsperren.')));
+  };
+  draw();
+}
+async function kmPasteNames(c, done) {
+  const ta = h('textarea', { class: 'inp', rows: 10, 'data-focus': '', placeholder: 'Ein Name je Zeile, am besten »Nachname, Vorname«' });
+  const ok = await Dialog.open({ title: 'Mehrere Namen einfügen', body: [ta, h('p', { class: 'hint' }, 'Steht kein Komma in der Zeile, wird das letzte Wort als Nachname genommen, also »Anna Berg« wird »Berg, Anna«.')], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Einfügen', value: true, primary: true }] });
+  if (!ok) return;
+  const have = new Set(c.students.map((s) => gebNorm(s.name))); let n = 0;
+  ta.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).forEach((l) => { const name = nameLF(l); if (have.has(gebNorm(name))) return; have.add(gebNorm(name)); c.students.push({ id: uid(), name }); n++; });
+  save('classes'); bus.emit('classes'); toast(n + (n === 1 ? ' Name eingefügt.' : ' Namen eingefügt.')); if (done) done(); else Mappe.drawMain();
+}
+
+/* ---------- CSV: Namen mit Geburtstag, Geschlecht, Wohnort und Gruppe ---------- */
+async function kmCsv(c, done) {
+  const f = await pickFiles('.csv,.tsv,.txt,text/csv,text/plain', false); if (!f.length) return;
+  let rows;
+  try { const buf = await readAsBuffer(f[0]); let text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { text = new TextDecoder('windows-1252').decode(buf); } rows = parseCSV(text); }
+  catch (e) { return toast('Die Datei konnte nicht gelesen werden.'); }
+  if (!rows.length) return toast('Die Datei enthält keine Zeilen.');
+  const ncol = Math.max(...rows.map((r) => r.length)), H = rows[0].map((x) => fold(x)), find = (re) => H.findIndex((x) => re.test(x));
+  const M = { nach: find(/nachname|familienname|zuname|surname|last/), vor: find(/vorname|rufname|first/), name: find(/^(name|namen|schuler|schueler|schuler\/in|schulername|schulerin)$/),
+    geb: find(/geburt|^geb|birth/), sex: find(/geschlecht|^m\/w|gender|^sex/), ort: find(/wohnort|^ort$|stadt|city|wohnhaft/), grp: find(/gruppe|kurs|profil|wpk/), kl: find(/klasse|class|lerngruppe/) };
+  const hasHead = Object.values(M).some((v) => v >= 0);
+  if (!hasHead) {
+    /* Ohne Kopfzeile: Spalten erraten */
+    const r0 = rows[0]; r0.forEach((v, i) => { if (gebParseDate(v) && M.geb < 0) M.geb = i; else if (sexNorm(v) && v.length <= 9 && M.sex < 0) M.sex = i; });
+    const txt = r0.map((v, i) => i).filter((i) => i !== M.geb && i !== M.sex);
+    if (txt.length === 1) M.name = txt[0]; else if (txt.length >= 2) { M.nach = txt[0]; M.vor = txt[1]; if (txt[2] != null) M.ort = txt[2]; }
+  }
+  const data = hasHead ? rows.slice(1) : rows, opt = { replace: false };
+  const label = (i) => (hasHead ? rows[0][i] || 'Spalte ' + (i + 1) : 'Spalte ' + (i + 1) + (data[0] && data[0][i] ? ' (' + data[0][i].slice(0, 18) + ')' : ''));
+  const sel = (key, txt) => { const s = h('select', { class: 'inp', id: 'kc-' + key, onchange: () => { M[key] = +s.value; upd(); } }, h('option', { value: -1 }, 'nicht vorhanden'), Array.from({ length: ncol }, (_, i) => h('option', { value: i }, label(i)))); s.value = String(M[key]); return h('label', { class: 'field' }, h('span', txt), s); };
+  const build = () => {
+    let list = data.map((r) => {
+      let last = M.nach >= 0 ? r[M.nach] || '' : '', first = M.vor >= 0 ? r[M.vor] || '' : '';
+      if (!last && !first && M.name >= 0) { const sp = nameSplit(r[M.name] || ''); last = sp.last; first = sp.first; }
+      return { last: last.trim(), first: first.trim(), geb: M.geb >= 0 ? gebParseDate(r[M.geb] || '') || '' : '', sex: M.sex >= 0 ? sexNorm(r[M.sex]) : '', ort: M.ort >= 0 ? (r[M.ort] || '').trim() : '', grp: M.grp >= 0 ? (r[M.grp] || '').trim() : '', kl: M.kl >= 0 ? (r[M.kl] || '').trim() : '' };
+    }).filter((x) => x.last || x.first);
+    if (M.kl >= 0 && list.some((x) => fold(x.kl) === fold(c.name))) list = list.filter((x) => fold(x.kl) === fold(c.name));
+    return list;
+  };
+  const prev = h('div', { class: 'kc-prev' });
+  const upd = () => {
+    const L = build();
+    if (!L.length) { prev.replaceChildren(h('p', { class: 'hint' }, 'Mit dieser Zuordnung wurden keine Namen gefunden.')); return; }
+    const have = new Map(c.students.map((s) => [gebNorm(s.name), s])), nNew = L.filter((x) => !have.has(gebNorm(joinName(x.last, x.first)))).length;
+    prev.replaceChildren(h('b', L.length + (L.length === 1 ? ' Name' : ' Namen') + ' für ' + c.name + (opt.replace ? '' : ' · ' + nNew + ' neu, ' + (L.length - nNew) + ' schon vorhanden (werden ergänzt)')),
+      h('div', { class: 'kc-tab' }, h('table', h('thead', h('tr', ['Nachname', 'Vorname', 'Geburtstag', 'Geschl.', 'Wohnort', 'Gruppe'].map((t) => h('th', t)))),
+        h('tbody', L.slice(0, 8).map((x) => h('tr', h('td', x.last), h('td', x.first), h('td', kmDate(x.geb)), h('td', x.sex), h('td', x.ort), h('td', x.grp)))))),
+      ...(L.length > 8 ? [h('p', { class: 'hint' }, 'und ' + (L.length - 8) + ' weitere')] : []));
+  };
+  upd();
+  const ok = await Dialog.open({ title: 'Namen aus »' + f[0].name + '« einlesen', wide: true, body: [
+    h('div', { class: 'kc-map' }, sel('nach', 'Nachname'), sel('vor', 'Vorname'), sel('name', 'Ganzer Name'), sel('geb', 'Geburtstag'), sel('sex', 'Geschlecht'), sel('ort', 'Wohnort'), sel('grp', 'Gruppe'), sel('kl', 'Klasse')),
+    toggle('Vorhandene Namensliste ersetzen', false, (v) => { opt.replace = v; upd(); }, 'kcReplace'), prev,
+    h('p', { class: 'hint' }, Vault.open() ? 'Geburtstag, Geschlecht, Wohnort und Gruppe landen verschlüsselt im Notenbuch-Speicher. Die Datei wird nur auf diesem Gerät gelesen.' : 'Das Notenbuch ist gesperrt: Eingelesen werden nur die Namen. Für Geburtstag und mehr bitte zuerst entsperren.')],
+  buttons: [{ label: 'Abbrechen', value: false }, { label: 'Einlesen', value: true, primary: true }] });
+  if (!ok) return;
+  const L = build(); if (!L.length) return toast('Es wurde nichts eingelesen.');
+  if (opt.replace) { if (c.students.length) trPut('klasse', c.name + ' (Namensliste vor dem Einlesen)', c.students.length + ' Namen', { c: JSON.parse(JSON.stringify(Object.assign({}, c, { id: uid(), name: c.name + ' alt' }))), notes: null }); c.students = []; }
+  const have = new Map(c.students.map((s) => [gebNorm(s.name), s])); let nNew = 0, nUpd = 0;
+  L.forEach((x) => {
+    const name = joinName(x.last, x.first), k = gebNorm(name); let s = have.get(k);
+    if (!s) { s = { id: uid(), name }; c.students.push(s); have.set(k, s); nNew++; } else nUpd++;
+    if (Vault.open()) { const I = kmInfo(s.id); ['geb', 'sex', 'ort', 'grp'].forEach((f2) => { if (x[f2]) I[f2] = x[f2]; }); }
+  });
+  save('classes'); if (Vault.open()) Vault.save(); bus.emit('classes'); bus.emit('data');
+  toast(nNew + ' neu' + (nUpd ? ', ' + nUpd + ' ergänzt' : '') + ' in ' + c.name + '.');
+  if (done) done(); else Mappe.drawMain();
+}
+
+/* ---------- Noten: Farben und Fächerliste wie in der Klassenmappe ---------- */
+const KM_KC = { s: '#F4C7C7', m: '#CDE8C3', f: '#C9D6EE' };
+const KAT_OLD = ['#BFD8C2', '#F2D7A7', '#C9D6EE'];
+KAT_COLORS.splice(0, 3, KM_KC.s, KM_KC.m, KM_KC.f);
+nbKats = ((orig) => function (F, C) {
+  const K = orig(F, C);
+  K.forEach((k) => { if (KM_KC[k.id] && (KAT_OLD.includes(k.farbe) || Object.values(KM_KC).includes(k.farbe)) && k.farbe !== KM_KC[k.id]) k.farbe = KM_KC[k.id]; });
+  return K;
+})(nbKats);
+function kmNoten(body, c) {
+  const C = Vault.cls(c.id), per = Store.get('km.nper', 'cur'), P = per === 'cur' ? nbPeriod('hj') : kmPer(per);
+  Mappe.hl.append(kmIco('print', 'Drucken: Notenübersicht oder Zeugnisnoten', (e) => kmMenu(e.currentTarget, [
+    { label: 'Notenübersicht', sub: [{ label: 'Notenliste ohne Details', fn: () => kmPrintNoten(c, P) }, { label: 'Notenliste mit Details', fn: () => kmPrintNotenDetail(c, P) }] },
+    { label: 'Zeugnisnoten', sub: [{ label: 'Zeugnisnoten ohne Schnitt', fn: () => kmPrintZeugnis(c, P, false) }, { label: 'Zeugnisnoten mit Schnitt', fn: () => kmPrintZeugnis(c, P, true) }] }])));
+  Mappe.hr.append(kmIco('plus', 'Neue Bewertung', () => kmNewBew(c, null)));
+  const blocks = C.faecher.map((F) => {
+    const K = nbKats(F, C), tw = K.reduce((a, k) => a + (k.w || 0), 0);
+    const zAll = kmAvg(c.students.map((s) => nbCalc(C, F, s.id, P).z));
+    const kAvg = (k) => kmAvg(c.students.map((s) => nbCalc(C, F, s.id, P)[k.id]));
+    return h('button', { type: 'button', class: 'km-fach km27', onclick: () => kmFach(c, F.id, per === 'cur' ? kmCurH() : per) },
+      h('div', { class: 'km-fh' }, h('span', { class: 'km-fn' }, h('b', F.name), h('small', '[ ' + K.map((k) => (tw ? Math.round((k.w / tw) * 100) : 0) + ' %').join(' | ') + ' ]')), h('span', { class: 'km-fz' }, 'Ø ' + (fmtG(zAll) || '–'))),
+      h('div', { class: 'km-kats' }, K.map((k) => { const v = kAvg(k); return h('span', { class: 'km-kat', style: `--kc:${k.farbe}` }, h('small', k.name), h('b', 'Ø ' + (v == null ? '–' : fmtG(v)))); })));
+  });
+  body.append(h('div', { class: 'mp-scroll km-scroll km-noten' },
+    blocks.length ? blocks : h('p', { class: 'km-calm' }, 'Noch kein Fach. Lege eins an oder lies die Datei aus der Klassenmappe ein.'),
+    h('button', { type: 'button', class: 'km-addrow', onclick: () => kmAddFach(c) }, icon('plus', 18), 'Fach hinzufügen')),
+  kmBottom(kmPick('Zeitraum', [['cur', nbPeriod('hj').label + ' (jetzt)'], ['h1', '1. Halbjahr'], ['h2', '2. Halbjahr'], ['sj', 'Gesamtes Schuljahr']], per, (v) => { Store.set('km.nper', v); Mappe.drawMain(); }),
+    kmPick('Ansicht', [['faecher', 'Fächerliste'], ['tabelle', 'Notentabelle']], 'faecher', (v) => { Store.set('km.nview', v); Mappe.drawMain(); })));
+}
+const zRound = (z) => (z == null ? '' : String(Math.min(6, Math.max(1, Math.round(z)))));
+function kmPrintNotenDetail(c, P) {
+  const C = Vault.cls(c.id), o = KM_SOPT(), list = kmSorted(c, o);
+  printSheet(C.faecher.map((F) => {
+    const K = nbKats(F, C), cols = K.map((k) => ({ k, bs: C.bew.filter((b) => b.fid === F.id && b.kat === k.id && inP(b.d, P)).sort((a, b) => (a.d < b.d ? -1 : 1)) }));
+    return h('div', { class: 'el-print nl-det' }, h('h1', F.name + ' · ' + mpClassLabel(c) + ' · ' + P.label),
+      h('table', h('thead', h('tr', h('th', 'Name'), cols.map(({ k, bs }) => [bs.map((b) => h('th', h('small', k.kurz), h('br'), kmDate(b.d).slice(0, 6))), h('th', 'Ø ' + k.kurz)]), h('th', 'Zeugnis'))),
+        h('tbody', list.map((s) => { const z = nbCalc(C, F, s.id, P); return h('tr', h('td', kmShowName(s, o)), cols.map(({ k, bs }) => [bs.map((b) => h('td', b.n[s.id] || '')), h('td', h('b', fmtG(z[k.id]) || '–'))]), h('td', h('b', fmtG(z.z) || '–'))); }))));
+  }), true);
+}
+function kmPrintZeugnis(c, P, withAvg) {
+  const C = Vault.cls(c.id), o = KM_SOPT(), list = kmSorted(c, o);
+  printSheet([h('div', { class: 'el-print zn' }, h('h1', 'Zeugnisnoten ' + mpClassLabel(c) + ' · ' + P.label),
+    h('table', h('thead', h('tr', h('th', 'Nr.'), h('th', 'Name'), C.faecher.map((F) => h('th', F.name)))),
+      h('tbody', list.map((s, i) => h('tr', h('td', String(i + 1)), h('td', kmShowName(s, o)), C.faecher.map((F) => { const z = nbCalc(C, F, s.id, P).z; return h('td', h('b', zRound(z) || '–'), withAvg && z != null ? h('small', ' (' + fmtG(z) + ')') : null); }))))),
+    h('p', { class: 'zn-note' }, withAvg ? 'In Klammern der rechnerische Schnitt. Die Zeugnisnote ist kaufmännisch gerundet und bleibt pädagogische Entscheidung.' : 'Kaufmännisch gerundet aus dem rechnerischen Schnitt. Die Zeugnisnote bleibt pädagogische Entscheidung.'))], C.faecher.length > 6);
+}
+
+/* ---------- Kursbuch: Arten wie in der Klassenmappe, Planungen, Fehlzeiten-Summe ---------- */
+KM_KB.splice(0, KM_KB.length, ['m', 'Mitarbeit'], ['lp', 'Planungen'], ['mat', 'Arbeitsmaterial'], ['ha', 'Hausaufgaben'], ['fz', 'Fehlzeiten'], ['hj', 'Strichliste (Halbjahr)']);
+kmKursbuch = ((orig) => function (body, c) {
+  orig(body, c);
+  try {
+    const ui = Object.assign({ mode: 'fz' }, Store.get('km.kb', {}));
+    if (ui.mode === 'fz' && Mappe.hl) Mappe.hl.append(kmIco('sigma', 'Fehlzeiten zusammengezählt', () => kmFzSum(c)));
+    if (ui.mode !== 'lp' || !c) return;
+    const scroll = body.querySelector('.km-scroll'), fl = body.querySelector('.km-fline'); if (!scroll || !fl) return;
+    scroll.querySelectorAll('.km-sec, .km-addrow').forEach((x) => x.remove());
+    let date = Mappe.kbDate || isoToday(); if (date < nbPeriod('sj').a) date = isoToday();
+    const slots = S.plan.periods.map((p, i) => lpSlot(date, i)).filter((s) => fold(s.k) === fold(c.name) && (!wkFrei(date) || lpHasContent(s.e)));
+    const rows = slots.map((s) => kmRow(h('span', { class: 'lp-dot', style: `--fc:${fachColor(s.f) || 'var(--mp-dot)'}` }), (s.f || 'Unterricht') + ', ' + s.p.label + '. Stunde' + (s.e && s.e.x ? ' · Entfall' : ''),
+      s.e && s.e.t ? s.e.t : 'Noch nicht eingetragen, was ihr gemacht habt', () => lpEdit(s, () => Mappe.drawMain()), s.e && s.e.a && s.e.a.length ? h('span', { class: 'wk-ba' }, icon('clip', 14), String(s.e.a.length)) : null, 'lp-kbrow'));
+    const frei = wkFrei(date);
+    fl.replaceWith(kmGroup('Planungen', rows, { empty: frei ? frei + ': kein Unterricht.' : 'Laut Stundenplan hat ' + c.name + ' an diesem Tag keinen Unterricht.' }),
+      h('button', { type: 'button', class: 'km-addrow', onclick: () => { WK.off = wkOffsetOf(date); Mappe.open('heute'); } }, icon('week', 18), 'In der Wochenansicht öffnen'));
+    const ed = Mappe.hr && Mappe.hr.querySelector('.km-ico[aria-label="Eintragen"]'); if (ed) ed.replaceWith(kmIco('week', 'Wochenansicht', () => { WK.off = wkOffsetOf(date); Mappe.open('heute'); }));
+  } catch (err) { console.warn(err); }
+})(kmKursbuch);
+function kmFzSum(c) {
+  let per = 'sj';
+  const sh = kmSheet(() => {});
+  const draw = () => {
+    if (!sh.alive()) return;
+    const P = per === 'sj' ? nbPeriod('sj') : kmPer(per), o = KM_SOPT(), E = Vault.data.entries.filter((e) => e.cid === c.id && inP(e.d, P));
+    const days = (sid, st) => new Set(E.filter((e) => e.sid === sid && e.typ === 'fz' && (st === 'offen' ? !e.st || e.st === 'offen' : e.st === st)).map((e) => e.d)).size;
+    const vsp = (sid) => E.filter((e) => e.sid === sid && e.typ === 'vsp').length;
+    const stat = (ic, tone, a, b) => h('span', { class: 'fz-st fz-' + tone }, h('i', icon(ic, 15)), h('span', h('b', a), h('small', b)));
+    const list = kmSorted(c, o);
+    const rows = list.map((s, i) => { const e = days(s.id, 'e'), u = days(s.id, 'u'), of = days(s.id, 'offen'), v = vsp(s.id);
+      return h('div', { class: 'km-row fz-row' }, h('span', { class: 'km-ric' }, kmAva(s, 34)), h('span', { class: 'km-rt' }, h('b', (o.num ? (i + 1) + '. ' : '') + kmShowName(s, o)), of ? h('small', of + (of === 1 ? ' Tag noch offen' : ' Tage noch offen')) : null),
+        stat('clock', 'v', v + '×', 'verspätet'), stat('clock', 'e', e + (e === 1 ? ' Tag' : ' Tage'), 'entschuldigt'), stat('clock', 'u', u + (u === 1 ? ' Tag' : ' Tage'), 'unentschuldigt')); });
+    const print = () => printSheet([h('div', { class: 'el-print' }, h('h1', 'Fehlzeiten ' + mpClassLabel(c) + ' · ' + P.label), h('table', h('thead', h('tr', h('th', 'Nr.'), h('th', 'Name'), h('th', 'Verspätet'), h('th', 'Entschuldigt'), h('th', 'Unentschuldigt'), h('th', 'Offen'))),
+      h('tbody', list.map((s, i) => h('tr', h('td', String(i + 1)), h('td', kmShowName(s, o)), h('td', String(vsp(s.id))), h('td', String(days(s.id, 'e'))), h('td', String(days(s.id, 'u'))), h('td', String(days(s.id, 'offen'))))))))], false);
+    sh.box.replaceChildren(kmSheetHead(kmIco('down', 'Schließen', sh.close), h('div', { class: 'km-shtitle' }, h('h2', 'Fehlzeiten-Einträge'), h('small', 'Summierte Einträge · ' + P.label)), kmIco('print', 'Drucken', print)),
+      h('div', { class: 'km-shb' }, h('div', { class: 'row', style: 'justify-content:center' }, seg([['sj', 'Schuljahr'], ['h1', '1. Halbjahr'], ['h2', '2. Halbjahr']], per, (v) => { per = v; draw(); })),
+        h('div', { class: 'mp-list km-list fz-list' }, rows.length ? rows : h('div', { class: 'km-none' }, 'Noch keine Namen.')), h('p', { class: 'hint' }, 'Gezählt werden Tage mit Fehlt-Eintrag und die Zahl der Verspätungen.')));
+  };
+  draw();
+}
+
+/* ---------- Namen bearbeiten in der Mappe einhängen ---------- */
+MP_TOOLS.klassen = 'Namen bearbeiten';
+Mappe.embed = ((orig) => function (box, id) {
+  if (id === 'klassen') { const c = curClass(); if (c && c.kind !== 'gruppe') { this.hideEmbedded(); kmNamen(box, c); return; } }
+  orig.call(this, box, id);
+})(Mappe.embed);
 
 /* ---------- Start ---------- */
 (function init() {
