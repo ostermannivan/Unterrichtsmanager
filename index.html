@@ -9809,21 +9809,24 @@ function mpSitzplan(body, c) {
   const dragger = (el, inRoom, onDrop, onTap) => {
     el.addEventListener('pointerdown', (e) => {
       if (e.button > 0) return; e.preventDefault();
-      const er = el.getBoundingClientRect(), offX = (e.clientX - er.left) / (inRoom ? scale : 1), offY = (e.clientY - er.top) / (inRoom ? scale : 1);
+      const er = el.getBoundingClientRect(), offX = (e.clientX - er.left) / scale, offY = (e.clientY - er.top) / scale;
       const sx = e.clientX, sy = e.clientY; let moved = false;
       try { el.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
+      const pid = e.pointerId;
       const mv = (ev) => {
+        if (ev.pointerId !== pid) return;
         if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
         if (!moved) { moved = true; el.classList.add('drag'); if (!inRoom) { room.append(el); el.style.position = 'absolute'; } }
         const [x, y] = toRoom(ev, offX, offY); el.style.left = x + 'px'; el.style.top = y + 'px';
       };
       const up = (ev) => {
-        el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.classList.remove('drag');
+        if (ev.pointerId !== pid) return;
+        window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); el.classList.remove('drag');
         if (!moved) { if (ev.type === 'pointerup' && onTap) onTap(); return; }
         const sr = shelf.getBoundingClientRect(), onShelf = ev.clientY > sr.top - 10 && ev.clientY < sr.bottom + 40 && ev.clientX > sr.left && ev.clientX < sr.right;
         const [x, y] = toRoom(ev, offX, offY); onDrop(onShelf ? null : spSnap([x, y]));
       };
-      el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+      window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
     });
   };
   const snap = (p) => { let best = null, d = 48; z.seats.forEach((q) => { const dd = Math.hypot(q[0] - p[0], q[1] - p[1]); if (dd < d) { d = dd; best = q; } }); return best ? best.slice() : p; };
