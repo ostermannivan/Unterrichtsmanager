@@ -2394,6 +2394,15 @@ html.ios-pwa #app{padding-top:calc(max(env(safe-area-inset-top), 24px) + 10px)}
 /* Nie abgeschnitten mit Pünktchen: lieber umbrechen */
 .kb-erow .km-rt b,.kb-erow .km-rt small{white-space:normal;text-overflow:clip;overflow:visible}
 .mp-cls-t .mp-blue{white-space:normal;text-overflow:clip}
+/* ===================== v34 ===================== */
+/* Aufgaben: Textfeld breit, Datum schmal */
+.org-add{flex-wrap:nowrap;align-items:center}
+.org-add #todoText{flex:1 1 auto;min-width:0;width:auto}
+.org-add #todoDue{flex:0 0 auto;width:150px;min-width:0}
+@media (max-width:700px){.org-add{flex-wrap:wrap}.org-add #todoText{flex-basis:100%}}
+/* Sitzplan: Tafel unten, Raster beim Anpassen */
+.sp-board{top:auto;bottom:12px}
+.sp-cell{position:absolute;width:92px;height:70px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ink2) 22%,transparent);pointer-events:none}
 </style>
 </head>
 <body>
@@ -9812,7 +9821,7 @@ function mpSitzplan(body, c) {
         el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.classList.remove('drag');
         if (!moved) { if (ev.type === 'pointerup' && onTap) onTap(); return; }
         const sr = shelf.getBoundingClientRect(), onShelf = ev.clientY > sr.top - 10 && ev.clientY < sr.bottom + 40 && ev.clientX > sr.left && ev.clientX < sr.right;
-        const [x, y] = toRoom(ev, offX, offY); onDrop(onShelf ? null : [clamp(Math.round(x / 10) * 10, 0, SP_W - SP_CW), clamp(Math.round(y / 10) * 10, 56, SP_H - SP_CH)]);
+        const [x, y] = toRoom(ev, offX, offY); onDrop(onShelf ? null : spSnap([x, y]));
       };
       el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     });
@@ -9837,7 +9846,7 @@ function mpSitzplan(body, c) {
     const col = spColors(c, m);
     const seatEls = z.seats.map((p, i) => {
       const el = h('i', { class: 'sp-seat' + (edit ? ' edit' : ''), style: `left:${p[0]}px;top:${p[1]}px` });
-      if (edit) dragger(el, true, (np) => { const old = z.seats[i]; if (np) { z.seats[i] = np; Object.keys(pos).forEach((k) => { if (same(pos[k], old)) pos[k] = np.slice(); }); } else z.seats.splice(i, 1); Vault.save(); paint(); }, async () => { if (await Dialog.confirm('Diesen Platz entfernen?', 'Entfernen', true)) { z.seats.splice(i, 1); Vault.save(); paint(); } });
+      if (edit) dragger(el, true, (np) => { const old = z.seats[i]; if (np && z.seats.some((q, j) => j !== i && same(q, np))) { paint(); return; } if (np) { z.seats[i] = np; Object.keys(pos).forEach((k) => { if (same(pos[k], old)) pos[k] = np.slice(); }); } else z.seats.splice(i, 1); Vault.save(); paint(); }, async () => { if (await Dialog.confirm('Diesen Platz entfernen?', 'Entfernen', true)) { z.seats.splice(i, 1); Vault.save(); paint(); } });
       return el;
     });
     const cards = c.students.filter((s) => pos[s.id]).map((s) => {
@@ -9846,10 +9855,10 @@ function mpSitzplan(body, c) {
       if (!edit) dragger(el, true, (np) => { const from = pos[s.id]; if (!np) { delete pos[s.id]; delete z.pin[s.id]; } else { const p = snap(np), other = c.students.find((x) => x.id !== s.id && same(pos[x.id], p)); if (other) pos[other.id] = from; pos[s.id] = p; } Vault.save(); paint(); }, () => personMenu(s));
       return el;
     });
-    room.replaceChildren(h('div', { class: 'sp-board' }, 'Tafel'), ...seatEls, ...cards);
+    room.replaceChildren(h('div', { class: 'sp-board' }, 'Tafel'), ...(edit ? spGridCells() : []), ...seatEls, ...cards);
     room.classList.toggle('editing', edit);
     const rest = c.students.filter((s) => !pos[s.id]);
-    shelf.replaceChildren(h('span', { class: 'mp-dim' }, edit ? 'Tische anpassen: Plätze ziehen, antippen zum Entfernen, oben Tische ergänzen. Wer auf einem Platz sitzt, wandert mit.' : rest.length ? 'Noch ohne Platz (in den Raum ziehen):' : 'Alle haben einen Platz. Zum Entfernen eine Karte hierher ziehen.'),
+    shelf.replaceChildren(h('span', { class: 'mp-dim' }, edit ? 'Plätze rasten im Raster ein. Antippen entfernt einen Platz, oben kommen Tische dazu. Wer auf einem Platz sitzt, wandert mit.' : rest.length ? 'Noch ohne Platz (in den Raum ziehen):' : 'Alle haben einen Platz. Zum Entfernen eine Karte hierher ziehen.'),
       ...(edit ? [] : rest.map((s) => { const el = spCardEl(s, col[s.id]); dragger(el, false, (np) => { if (np) { const p = snap(np), other = c.students.find((x) => same(pos[x.id], p)); if (other) delete pos[other.id]; pos[s.id] = p; Vault.save(); } paint(); }, () => personMenu(s)); return el; })));
     const depth = spDepth(z.seats.length ? z.seats : Object.values(pos)), bad = z.rules.filter((r) => spRuleOk(r, pos, depth) === false).length;
     info.replaceChildren(...[h('span', { class: 'mp-dim' }, z.seats.length + ' Plätze · ' + Object.keys(pos).length + ' von ' + c.students.length + ' gesetzt · Karte antippen für Farbe, Regeln und Festhalten'), z.rules.length ? h('button', { type: 'button', class: 'sp-rbadge' + (bad ? ' bad' : ''), onclick: () => spRulesDialog(c, m).then(paint) }, bad ? bad + ' von ' + z.rules.length + ' Regeln verletzt' : 'Alle ' + z.rules.length + ' Regeln erfüllt') : null].filter(Boolean));
@@ -9903,11 +9912,11 @@ function mpSitzplan(body, c) {
             ['save', 'Gespeicherte Pläne', plansDialog],
       ['print', 'Drucken', () => spPrint(c, m)],
       ['trash', 'Alle Karten herausnehmen', async () => { if (await Dialog.confirm('Alle Karten aus dem Raum nehmen? Die Tische bleiben.', 'Leeren', true)) { Object.keys(pos).forEach((k) => delete pos[k]); z.pin = {}; Vault.save(); paint(); } }, true]]) }, icon('more', 18))];
-  const addSeats = (pts) => { const ox = 40 + Math.floor(Math.random() * 8) * 30, oy = SP_H - SP_CH - 10; pts.forEach(([dx, dy]) => z.seats.push([clamp(ox + dx, 0, SP_W - SP_CW), clamp(oy - dy, 56, SP_H - SP_CH)])); Vault.save(); paint(); };
+  const addSeats = (cells) => { const at = spFreeSpot(z.seats, cells); if (!at) return toast('Im Raster ist dafür kein Platz mehr frei.'); cells.forEach(([dc, dr]) => z.seats.push(spCell(at[0] + dc, at[1] + dr))); Vault.save(); paint(); };
   const editTools = () => [
     h('button', { type: 'button', class: 'btn small', onclick: () => addSeats([[0, 0]]) }, icon('plus', 18), 'Einzelplatz'),
-    h('button', { type: 'button', class: 'btn small', onclick: () => addSeats([[0, 0], [SP_CW + 2, 0]]) }, icon('plus', 18), 'Zweiertisch'),
-    h('button', { type: 'button', class: 'btn small', onclick: () => addSeats([[0, SP_CH + 2], [SP_CW + 2, SP_CH + 2], [0, 0], [SP_CW + 2, 0]]) }, icon('plus', 18), 'Vierertisch'),
+    h('button', { type: 'button', class: 'btn small', onclick: () => addSeats([[0, 0], [1, 0]]) }, icon('plus', 18), 'Zweiertisch'),
+    h('button', { type: 'button', class: 'btn small', onclick: () => addSeats([[0, 0], [1, 0], [0, 1], [1, 1]]) }, icon('plus', 18), 'Vierertisch'),
     h('button', { type: 'button', class: 'btn small', onclick: layoutDialog }, icon('seat', 18), 'Andere Tischform'),
     h('button', { type: 'button', class: 'btn small', onclick: async () => { if (await Dialog.confirm('Alle Tische entfernen? Die Karten bleiben, wo sie sind.', 'Entfernen', true)) { z.seats = []; Vault.save(); paint(); } } }, icon('trash', 18), 'Alle Tische weg'),
     h('button', { type: 'button', class: 'btn small primary', onclick: () => { edit = false; paint(); } }, icon('check', 18), 'Fertig')];
@@ -10219,10 +10228,9 @@ function mpStriche(body, c) {
     seg([['ha', 'Hausaufgaben'], ['mat', 'Material'], ['vsp', 'Verspätet']], ui.typ, (v) => { ui.typ = v; redo(); }),
     ui.typ !== 'vsp' ? h('div', { class: 'chips' }, [['*', 'Alle Fächer']].concat(faecher.map((f) => [f, f])).map(([v, l]) => h('button', { type: 'button', class: 'chip' + (v !== '*' ? ' fach-chip' : '') + (ui.fach === v ? ' on' : ''), style: v !== '*' ? `--fc:${fachColor(v)}` : null, onclick: () => { ui.fach = v; redo(); } }, v !== '*' ? h('i', { class: 'fach-dot' }) : null, l))) : null,
     h('div', { class: 'row wrap' }, h('label', { class: 'field inline' }, h('span', 'Neue Striche am'), h('input', { class: 'inp small', type: 'date', id: 'stDate', value: ui.date, onchange: (e) => { ui.date = e.target.value || isoToday(); Store.set('striche.ui', ui); } })),
-      ui.typ !== 'vsp' ? h('span', { class: 'mp-dim' }, addFach ? 'für ' + addFach : 'Fach wird beim Strich erfragt') : null, seg([['hj', 'Halbjahr'], ['sj', 'Schuljahr']], ui.per, (v) => { ui.per = v; redo(); })));
+      ui.typ !== 'vsp' && addFach ? h('span', { class: 'mp-dim' }, 'für ' + addFach) : null, seg([['hj', 'Halbjahr'], ['sj', 'Schuljahr']], ui.per, (v) => { ui.per = v; redo(); })));
   const tools = h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn small', onclick: () => Briefe.settings().then(redo) }, icon('gear', 18), 'Briefe und Grenzen'));
   body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, tools), head,
-    h('p', { class: 'mp-dim mp-note' }, 'Elternbriefe bei ' + stInfo + ' (im Halbjahr). Name oder Striche antippen: Daten ansehen, Striche nachtragen oder einen Brief vermerken.'),
     c.students.length ? h('div', { class: 'mp-list st-list' }, rows) : h('p', { class: 'mp-dim' }, 'Hier stehen noch keine Namen.')));
 }
 
@@ -15049,6 +15057,91 @@ function kbEditList(c, C, F, mode, date, isToday, list, o, keep, addFach) {
     return h('div', { class: 'km-srow kb-erow' }, h('div', { class: 'km-sname' }, kmAva(s, 40), h('span', { class: 'km-rt' }, h('b', (o.num ? (i + 1) + '. ' : '') + kmShowName(s, o)), h('small', x.sub))), x.ctl);
   }))));
 }
+
+/* ===================== v34: Sitzplan im Raster, Tafel unten ===================== */
+/* Raster: 10 Spalten, 8 Reihen. Reihe 7 ist vorne an der Tafel (unten). */
+const SP_GC = 10, SP_GR = 8, SP_GX0 = 20, SP_PX = 96, SP_GY0 = 12, SP_PY = 74;
+const spCell = (c, r) => [SP_GX0 + c * SP_PX, SP_GY0 + r * SP_PY];
+const spCellOf = (p) => [clamp(Math.round((p[0] - SP_GX0) / SP_PX), 0, SP_GC - 1), clamp(Math.round((p[1] - SP_GY0) / SP_PY), 0, SP_GR - 1)];
+function spSnap(p) { const [c, r] = spCellOf(p); return spCell(c, r); }
+function spGridCells() {
+  const out = [];
+  for (let r = 0; r < SP_GR; r++) for (let c = 0; c < SP_GC; c++) { const [x, y] = spCell(c, r); out.push(h('i', { class: 'sp-cell', style: `left:${x}px;top:${y}px` })); }
+  return out;
+}
+/* Freie Stelle für einen neuen Tisch suchen, von hinten links an */
+function spFreeSpot(seats, cells) {
+  const used = new Set(seats.map((p) => spCellOf(p).join(',')));
+  for (let r = 0; r < SP_GR; r++) for (let c = 0; c < SP_GC; c++) {
+    if (cells.every(([dc, dr]) => c + dc < SP_GC && r + dr < SP_GR && !used.has(c + dc + ',' + (r + dr)))) return [c, r];
+  }
+  return null;
+}
+/* Reihen von vorne nach hinten: mit Abstand, wenn genug Platz ist */
+const spRows = (need, gap) => { const a = []; if (gap && need * 2 - 1 <= SP_GR) { for (let i = 0; i < need; i++) a.push(SP_GR - 1 - 2 * i); } else { for (let i = 0; i < Math.min(need, SP_GR); i++) a.push(SP_GR - 1 - i); } return a; };
+spLayout = function (kind, n) {
+  n = Math.max(1, n || 1);
+  const out = [], add = (c, r) => out.push(spCell(c, r));
+  if (kind === 'einzel') { /* versetzt wie bei einer Klassenarbeit */
+    spRows(Math.ceil(n / 5), true).forEach((r, i) => { for (let c = i % 2; c < SP_GC; c += 2) add(c, r); });
+  } else if (kind === 'paare') {
+    const pairs = [[0, 1], [4, 5], [8, 9]];
+    spRows(Math.ceil(n / 6), true).forEach((r) => pairs.forEach(([a, b]) => { add(a, r); add(b, r); }));
+  } else if (kind === 'reihen') {
+    const cols = [0, 1, 2, 3, 6, 7, 8, 9];
+    spRows(Math.ceil(n / 8), Math.ceil(n / 8) <= 4).forEach((r) => cols.forEach((c) => add(c, r)));
+  } else if (kind === 'g4') {
+    const tc = [[0, 1], [4, 5], [8, 9]], tr = [[6, 7], [3, 4], [0, 1]], tables = Math.min(9, Math.ceil(n / 4));
+    for (let t = 0; t < tables; t++) { const [a, b] = tc[t % 3], [r1, r2] = tr[Math.floor(t / 3)]; add(a, r2); add(b, r2); add(a, r1); add(b, r1); }
+  } else if (kind === 'g6') {
+    const tc = [[0, 1], [4, 5], [8, 9]], tr = [[5, 6, 7], [1, 2, 3]], tables = Math.min(6, Math.ceil(n / 6));
+    for (let t = 0; t < tables; t++) { const [a, b] = tc[t % 3]; tr[Math.floor(t / 3)].slice().reverse().forEach((r) => { add(a, r); add(b, r); }); }
+  } else if (kind === 'kreis') {
+    [[2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [1, 1], [8, 1], [0, 2], [9, 2], [0, 3], [9, 3], [0, 4], [9, 4], [0, 5], [9, 5], [1, 6], [8, 6], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7], [7, 7]].forEach(([c, r]) => add(c, r));
+    if (n > out.length) [[3, 3], [4, 3], [5, 3], [6, 3], [3, 4], [4, 4], [5, 4], [6, 4]].forEach(([c, r]) => add(c, r));
+  } else if (kind === 'o') {
+    for (let c = 0; c < SP_GC; c++) { add(c, 0); add(c, SP_GR - 1); }
+    for (let r = 1; r < SP_GR - 1; r++) { add(0, r); add(SP_GC - 1, r); }
+  } else { /* U-Form: offen zur Tafel */
+    for (let r = SP_GR - 1; r >= 1; r--) add(0, r);
+    for (let c = 0; c < SP_GC; c++) add(c, 0);
+    for (let r = 1; r < SP_GR; r++) add(SP_GC - 1, r);
+    if (n > out.length) for (let r = 2; r <= 5; r++) for (let c = 3; c <= 6; c++) add(c, r);
+  }
+  const seen = new Set();
+  return out.filter((p) => { const k = p.join(','); if (seen.has(k)) return false; seen.add(k); return true; });
+};
+/* Vorne ist jetzt unten an der Tafel */
+spDepth = ((orig) => function (list) { const d = orig(list); return (p) => 1 - d(p); })(spDepth);
+
+/* Alte Pläne (Tafel oben, frei gesetzt) einmalig umrechnen: spiegeln und ins Raster legen */
+function spToGrid(seats, pos) {
+  const used = new Set(), map = new Map();
+  const place = (p) => {
+    const [c0, r0] = spCellOf([p[0], 666 - p[1]]);
+    let best = null, bd = Infinity;
+    for (let r = 0; r < SP_GR; r++) for (let c = 0; c < SP_GC; c++) { if (used.has(c + ',' + r)) continue; const d = Math.abs(c - c0) * 1.01 + Math.abs(r - r0); if (d < bd) { bd = d; best = [c, r]; } }
+    if (!best) best = [c0, r0];
+    used.add(best.join(',')); return spCell(best[0], best[1]);
+  };
+  const ns = (seats || []).map((p) => { const q = place(p); map.set(p, q); return q; });
+  const np = {};
+  Object.keys(pos || {}).forEach((k) => {
+    const p = pos[k], hit = (seats || []).find((q) => Math.abs(q[0] - p[0]) < 6 && Math.abs(q[1] - p[1]) < 6);
+    np[k] = hit ? map.get(hit).slice() : place(p);
+  });
+  return { seats: ns, pos: np };
+}
+spSitz = ((orig) => function (m) {
+  const z = orig(m);
+  if (!z.grid) {
+    const r = spToGrid(z.seats, z.pos); z.seats = r.seats; Object.keys(z.pos).forEach((k) => delete z.pos[k]); Object.assign(z.pos, r.pos);
+    (z.saved || []).forEach((pl) => { const q = spToGrid(pl.seats, pl.pos); pl.seats = q.seats; pl.pos = q.pos; });
+    z.grid = 1;
+    try { if (Vault.open()) Vault.save(); } catch (e) { /* später */ }
+  }
+  return z;
+})(spSitz);
 
 /* ---------- Start ---------- */
 (function init() {
