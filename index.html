@@ -2087,6 +2087,144 @@ button.km-row:active,.km-sname:active{background:var(--mp-hover)}
 .ka-row{gap:12px}
 .ka-row .mp-folder{flex:0 0 auto}
 .mp-cls{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* ===== v29 ===== */
+/* Stundenplan: Doppelstunden */
+.plan-c.dbl{min-height:0}
+.plan-c.set .plan-dbl{color:inherit;margin-top:3px;font-size:.66rem;font-weight:600;letter-spacing:.02em;text-transform:uppercase;opacity:.7}
+.plan-dblf{display:flex;flex-direction:column;gap:4px}
+.plan-dblf .hint{margin:0}
+.wk-pdbl{color:var(--ink2);text-align:center;font-style:italic}
+
+/* Seitenleiste */
+.sd-fold{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--ink2);font:inherit;font-size:1.05rem;padding:0;cursor:pointer;text-align:left}
+.sd-fold>span{flex:0 1 auto}
+.sd-fold small{font-size:.8rem;font-weight:600;color:var(--ink2);background:var(--mp-card2);border-radius:999px;padding:1px 8px}
+.sd-chev{display:inline-grid;place-items:center;color:var(--mp-blue);transition:transform .2s ease}
+.sd-chev.open{transform:rotate(90deg)}
+.mp-sec .sd-fold{flex:1}
+.akt-zu .mp-cls.kl,.akt-zu>.mp-dim.pad{display:none}
+.sd-arch{padding:16px 18px 6px;margin-top:6px;border-top:1px solid var(--mp-card2)}
+.sd-archl{display:flex;flex-direction:column}
+.ka-side{opacity:.85}
+.ka-side .mp-folder{filter:grayscale(.45)}
+.sd-none{padding:4px 18px 8px;margin:0}
+/* Leiste unten wie in der Klassenmappe: zwei Gruppen, kleine Beschriftung */
+.mp-foot.sd-foot{display:flex;justify-content:space-between;gap:6px;padding:0;background:none;border-radius:0;margin:8px 8px max(10px,calc(env(safe-area-inset-bottom) - 6px))}
+.sd-pill{display:flex;gap:0;padding:3px;border-radius:999px;background:var(--mp-card2)}
+.sd-foot .mp-foot-btn{width:auto;min-width:46px;height:auto;padding:5px 3px 4px;border-radius:999px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink)}
+.sd-foot .mp-foot-btn small{font-size:.58rem;line-height:1.1;font-weight:500;color:var(--ink2);letter-spacing:.01em}
+.sd-foot .mp-foot-btn.on{background:var(--mp-hover)}
+.sd-foot .mp-foot-btn.on small{color:var(--ink)}
+
+/* Schülerdatenbank */
+.sdb{padding-right:44px}
+.sdb-head{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:0 4px 8px}
+.sdb-n{margin:0;color:var(--ink2);font-size:.9rem;text-align:center}
+.sdb-search{display:flex;align-items:center;gap:8px;background:var(--mp-card2);border-radius:12px;padding:0 12px;color:var(--ink2)}
+.sdb-search .inp{border:0;background:none;box-shadow:none;padding:10px 0;min-height:40px;flex:1;color:var(--ink);font-size:16px}
+.sdb-search .inp:focus{outline:none}
+.sdb-list .km-rt small{white-space:normal}
+
+/* Schüler-Liste: ruhiger, alles auf einer Linie */
+.km-studs .km-srow{min-height:60px;border-bottom:0;position:relative}
+.km-studs .km-srow::after{content:"";position:absolute;left:62px;right:0;bottom:0;height:1px;background:var(--mp-card2)}
+.km-studs .km-sname{padding:8px 4px;gap:14px}
+.km-studs .km-sname .mp-ava{--s:44px}
+.km-studs .km-rt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.km-studs .km-rt b{font-weight:600;font-size:1.02rem;line-height:1.25}
+.km-studs .km-rt small{font-size:.82rem;color:var(--ink2)}
+.km-lh{border-bottom:0;padding:14px 4px 4px;font-size:.78rem;letter-spacing:.04em}
+
+/* Schülerblatt */
+.modal.km-sheet{display:flex;flex-direction:column}
+.ks-title{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--ink);font:inherit;padding:6px 10px;border-radius:10px;cursor:pointer}
+.ks-title h2{margin:0;font-size:1.1rem}
+.ks-title svg{color:var(--mp-blue)}
+.ks-title:hover{background:var(--mp-hover2)}
+.ks-hero{margin:14px 22px 0;flex:none;position:relative}
+.ks-hero .mp-ava.ks-ava{border-radius:18px}
+.ks-hero .km-stn small{color:var(--ink2)}
+.ks-cls{margin-left:auto;align-self:flex-start;font-size:.82rem;color:var(--ink2)}
+.ks-body{gap:18px}
+.ks-top{display:flex;justify-content:flex-end;margin-bottom:-10px}
+.ks-sec{display:flex;flex-direction:column;gap:6px}
+.ks-sec>h3{margin:0;padding:0 4px;font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.ks-line{margin:0;padding:0 4px;font-size:.85rem;color:var(--ink2)}
+.ks-box{background:var(--mp-card);border-radius:14px;overflow:hidden}
+.ks-r{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;column-gap:14px;min-height:46px;padding:6px 16px;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left}
+.ks-r+.ks-r{border-top:1px solid var(--mp-card2)}
+.ks-rb{cursor:pointer}
+.ks-l{justify-self:end;text-align:right;font-size:.82rem;color:var(--mp-blue)}
+.ks-v{min-width:0;overflow-wrap:anywhere;font-size:.98rem}
+.ks-nv{color:var(--ink2);opacity:.75}
+.ks-a{color:var(--mp-blue);text-decoration:none}
+.ks-map{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--mp-blue);background:var(--mp-card2)}
+.ks-seg{display:flex;justify-content:center}
+.ks-seg .seg{width:min(100%,520px)}
+.ks-seg .seg button{flex:1}
+.ks-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.ks-tab{border:0;background:none;color:var(--ink2);font:inherit;font-size:.88rem;padding:5px 12px;border-radius:999px;cursor:pointer}
+.ks-tab.on{background:var(--mp-card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.ks-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:4px}
+.ks-card{display:flex;flex-direction:column;border:0;border-radius:10px;overflow:hidden;background:var(--mp-card);color:var(--ink);padding:0;font:inherit;text-align:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ks-card.ks-wide{grid-column:span 2}
+.ks-ch{display:flex;align-items:center;justify-content:center;gap:4px;min-height:26px;padding:3px 8px;font-size:.78rem;font-weight:700;background:var(--kc,#E5E5EA);color:#2c2c2e}
+.ks-cb{padding:8px 10px;font-size:.84rem;line-height:1.3;color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+.ks-wide .ks-cb{text-align:left}
+.ks-card.red{--kc:#F1A9A4}.ks-card.yellow{--kc:#F4DF8E}.ks-card.green{--kc:#BFE6B5}.ks-card.blue{--kc:#B8D3F0}.ks-card.grey{--kc:#D9D9DE}
+.ks-card.ks-new{background:none;box-shadow:none;border:1.5px dashed var(--mp-hover);color:var(--mp-blue)}
+.ks-card.ks-new .ks-ch{background:none;color:var(--mp-blue);min-height:34px}
+.ks-card.ks-new .ks-cb{color:var(--mp-blue);font-weight:600}
+.ks-hint{margin:0;text-align:center;font-size:.8rem;color:var(--ink2)}
+.ks-rem{margin-bottom:8px}
+/* Kalender */
+.ks-cal{background:var(--mp-card);border-radius:14px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.ks-calh{display:flex;align-items:center;justify-content:space-between}
+.ks-calh b{font-size:1rem}
+.ks-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.ks-wd{font-size:.72rem;font-weight:600;color:var(--ink2);padding-bottom:2px}
+.ks-day{aspect-ratio:1;max-height:48px;display:grid;place-items:center;border-radius:50%;font-size:.9rem;font-variant-numeric:tabular-nums}
+.ks-day.we{color:var(--ink2)}
+.ks-day.today{box-shadow:inset 0 0 0 1.5px var(--mp-blue)}
+.ks-day.red{background:#F1A9A4;color:#2c2c2e}.ks-day.yellow{background:#F4DF8E;color:#2c2c2e}.ks-day.grey{background:#D9D9DE;color:#2c2c2e}.ks-day.blue{background:#B8D3F0;color:#2c2c2e}
+.ks-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:.78rem;color:var(--ink2)}
+.ks-legend span{display:inline-flex;align-items:center;gap:6px}
+.ks-legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.ks-legend i.red{background:#F1A9A4}.ks-legend i.yellow{background:#F4DF8E}.ks-legend i.grey{background:#D9D9DE}.ks-legend i.blue{background:#B8D3F0}
+/* Noten */
+.ks-fach{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;background:var(--mp-card);border-radius:14px;padding:8px 10px}
+.ks-fn{display:flex;align-items:center;justify-content:center;gap:8px;font-size:1.05rem}
+.ks-fz{font-weight:700;font-variant-numeric:tabular-nums;padding:0 4px}
+.ks-fz.good{color:#2E8B57}.ks-fz.bad{color:#C8423A}
+.ks-kbar{display:flex;gap:3px;border-radius:12px;overflow:hidden}
+.ks-kbar span{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 8px;background:var(--kc);color:#2c2c2e;min-width:0}
+.ks-kbar small{font-size:.72rem;opacity:.85}
+.ks-kbar b{font-size:.9rem;font-variant-numeric:tabular-nums}
+.ks-chart{background:var(--mp-card);border-radius:14px;padding:10px 12px 8px}
+.ks-chart0{color:var(--ink2);text-align:center;padding:26px 12px;font-size:.9rem}
+.ks-svg{width:100%;height:auto;display:block}
+.ks-svg .gl{stroke:var(--mp-card2);stroke-width:1}
+.ks-svg .ax{fill:var(--ink2);font-size:11px;font-family:inherit}
+.ks-svg .me{fill:none;stroke:var(--mp-blue);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.ks-svg .avg{fill:none;stroke:var(--ink2);stroke-width:1.6;stroke-dasharray:5 5;opacity:.8}
+.ks-svg .pt{fill:var(--mp-card);stroke:var(--mp-blue);stroke-width:2.2}
+.ks-legend i.me{width:16px;height:3px;border-radius:2px;background:var(--mp-blue)}
+.ks-legend i.avg{width:16px;height:0;border-radius:0;border-top:2px dashed var(--ink2)}
+.ks-tag{display:inline-grid;place-items:center;min-width:40px;height:24px;padding:0 6px;border-radius:6px;background:var(--kc);color:#2c2c2e;font-size:.7rem;font-weight:700;letter-spacing:.03em}
+.ks-g{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.ks-g.good{color:#2E8B57}.ks-g.bad{color:#C8423A}
+.ks-body .km-rt small{white-space:normal}
+
+/* Schülerdaten bearbeiten: alle Felder gleich hoch und bündig */
+.se .se-grid{align-items:end}
+.se .se-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.se .inp{box-sizing:border-box;width:100%;min-width:0;height:44px;min-height:44px;margin:0;padding:0 12px;font-size:16px;line-height:44px;-webkit-appearance:none;appearance:none}
+.se select.inp{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238E8E93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.se input[type=date].inp{display:flex;align-items:center;text-align:left}
+.se input[type=date].inp::-webkit-date-and-time-value{text-align:left;margin:0}
+.se input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.6}
+
+@media (max-width:640px){.ks-r{grid-template-columns:96px minmax(0,1fr) auto}.ks-card.ks-wide{grid-column:span 1}.ks-hero{margin:10px 12px 0}}
 </style>
 </head>
 <body>
@@ -6867,7 +7005,7 @@ function diensteFor(c, plus = 0) {
 }
 /* ---------- Heute: Stundenplan und Notizen ---------- */
 function ensureClass(name) {
-  name = (name || '').trim(); if (!name) return null;
+  name = (name || '').trim().replace(/^klasse\s+(?=\d)/i, ''); if (!name) return null;
   let c = S.classes.find((x) => x.name.toLowerCase() === name.toLowerCase());
   if (!c) { c = { id: uid(), name, students: [] }; S.classes.push(c); S.classes.sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true })); save('classes'); bus.emit('classes'); }
   return c;
@@ -6914,12 +7052,15 @@ registerTool({
         h('div', { class: 'col' }, anstehendCard(), h('section', { class: 'card' }, notes))));
     };
     const editCell = async (d, i) => {
+      if (i > 0 && (S.plan.cells[d + '-' + i] || {}).cont && (S.plan.cells[d + '-' + (i - 1)] || {}).dbl) return editCell(d, i - 1);
       const key = d + '-' + i, cell = S.plan.cells[key] || {};
       const fach = h('input', { class: 'inp', id: 'cFach', value: cell.fach || '', placeholder: 'z. B. Mathe', 'data-focus': '' }), kl = h('input', { class: 'inp', id: 'cKlasse', value: cell.klasse || '', placeholder: 'z. B. 8b', list: 'cKlassen' }), raum = h('input', { class: 'inp', id: 'cRaum', value: cell.raum || '', placeholder: 'optional' });
+      const nxP = S.plan.periods[i + 1], nk = d + '-' + (i + 1); let dbl = !!cell.dbl; const dblT = nxP ? h('div', { class: 'field plan-dblf' }, toggle('Doppelstunde mit der ' + nxP.label + '. Stunde', dbl, (v) => { dbl = v; }, 'cDbl'), h('small', { class: 'hint' }, 'Wird nur einmal eingetragen. Themen und Planungen gelten dann für beide Stunden.')) : null;
+      const dropCont = () => { const n = S.plan.cells[nk]; if (n && n.cont) delete S.plan.cells[nk]; };
       let fc = cell.fach ? fachColor(cell.fach) : null, fcSet = false; const fcBox = h('div', { class: 'field' }, h('span', 'Farbe des Fachs'), colorPicker(fc || PASTELL[0], (v) => { fc = v; fcSet = true; }));
-      const r = await Dialog.open({ title: DAYS[d] + ', ' + S.plan.periods[i].label + '. Stunde', body: [h('label', { class: 'field' }, h('span', 'Fach'), fach), fcBox, h('label', { class: 'field' }, h('span', 'Klasse'), kl), h('label', { class: 'field' }, h('span', 'Raum'), raum), h('datalist', { id: 'cKlassen' }, S.classes.map((c) => h('option', { value: c.name })))], buttons: [{ label: 'Leeren', value: 'clear', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }] });
-      if (r === 'clear') delete S.plan.cells[key];
-      else if (r === 'ok') { const v = { fach: fach.value.trim(), klasse: kl.value.trim(), raum: raum.value.trim() }; if (v.fach || v.klasse) { S.plan.cells[key] = v; if (v.klasse) ensureClass(v.klasse); if (v.fach && fcSet) setFachColor(v.fach, fc); } else delete S.plan.cells[key]; }
+      const r = await Dialog.open({ title: DAYS[d] + ', ' + S.plan.periods[i].label + '. Stunde', body: [h('label', { class: 'field' }, h('span', 'Fach'), fach), fcBox, h('label', { class: 'field' }, h('span', 'Klasse'), kl), h('label', { class: 'field' }, h('span', 'Raum'), raum), dblT, h('datalist', { id: 'cKlassen' }, S.classes.map((c) => h('option', { value: c.name })))], buttons: [{ label: 'Leeren', value: 'clear', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }] });
+      if (r === 'clear') { if (cell.dbl) dropCont(); delete S.plan.cells[key]; }
+      else if (r === 'ok') { const v = { fach: fach.value.trim(), klasse: kl.value.trim().replace(/^klasse\s+(?=\d)/i, ''), raum: raum.value.trim() }; if (v.fach || v.klasse) { if (dbl && nxP) { v.dbl = true; S.plan.cells[nk] = { fach: v.fach, klasse: v.klasse, raum: v.raum, cont: true }; } else if (cell.dbl) dropCont(); S.plan.cells[key] = v; if (v.klasse) ensureClass(v.klasse); if (v.fach && fcSet) setFachColor(v.fach, fc); } else { if (cell.dbl) dropCont(); delete S.plan.cells[key]; } }
       else return;
       save('plan'); draw(); Shell.tick();
     };
@@ -6940,7 +7081,7 @@ registerTool({
       S.plan.periods.forEach((p, i) => {
         if (!planRowVisible(i)) return;
         tbl.append(h('button', { type: 'button', class: 'plan-p', title: 'Zeiten ändern', onclick: () => editPeriod(i) }, h('b', p.label), h('small', p.start + '–' + p.end)));
-        for (let d = 0; d < 5; d++) { const c = S.plan.cells[d + '-' + i]; tbl.append(h('button', { type: 'button', class: 'plan-c' + (c ? ' set' : ''), style: c && c.fach ? `--fc:${fachColor(c.fach)}` : null, 'aria-label': DAYS[d] + ' ' + p.label + '. Stunde', onclick: () => editCell(d, i) }, c ? [h('b', c.fach), h('span', c.klasse), c.raum ? h('small', c.raum) : null] : icon('plus', 16))); }
+        for (let d = 0; d < 5; d++) { const c = S.plan.cells[d + '-' + i]; if (c && c.cont && (S.plan.cells[d + '-' + (i - 1)] || {}).dbl && planRowVisible(i - 1)) continue; const dbl2 = !!(c && c.dbl && S.plan.periods[i + 1] && (S.plan.cells[d + '-' + (i + 1)] || {}).cont); tbl.append(h('button', { type: 'button', class: 'plan-c' + (c ? ' set' : '') + (dbl2 ? ' dbl' : ''), style: (c && c.fach ? `--fc:${fachColor(c.fach)};` : '') + (dbl2 ? 'grid-row:span 2' : '') || null, 'aria-label': DAYS[d] + ' ' + p.label + '. Stunde', onclick: () => editCell(d, i) }, c ? [h('b', c.fach), h('span', c.klasse), c.raum ? h('small', c.raum) : null, dbl2 ? h('small', { class: 'plan-dbl' }, 'Doppelstunde') : null] : icon('plus', 16))); }
       });
       body.replaceChildren(h('section', { class: 'card' }, h('div', { class: 'row between wrap' }, h('h2', 'Stundenplan'), h('div', { class: 'row wrap' }, planNmToggle(draw), h('button', { type: 'button', class: 'btn small', onclick: () => { const l = S.plan.periods[S.plan.periods.length - 1], e = l ? hm(l.end) : 465; const f = (m) => pad2(Math.floor(m / 60) % 24) + ':' + pad2(m % 60); S.plan.periods.push({ label: String(S.plan.periods.length + 1), start: f(e + 5), end: f(e + 50) }); if (e + 5 >= 795) Store.set('plan.nm', true); save('plan'); draw(); } }, icon('plus', 18), 'Stunde'))),
         h('p', { class: 'hint' }, 'Feld antippen, um Fach, Klasse, Raum und die Farbe des Fachs einzutragen. Die Farbe gilt überall, auch im Notenbuch. Die Zeiten links lassen sich ebenfalls antippen und an die Klingelzeiten anpassen.'), tbl));
@@ -10401,7 +10542,7 @@ const Listen = {
   rows(c, l) { const ord = l.order || [], pos = (s) => { const i = ord.indexOf(s.id); return i < 0 ? 1e6 + c.students.indexOf(s) : i; }; return c.students.slice().sort((a, b) => pos(a) - pos(b)); },
   count(l) { return l.art === 'zeit' ? Object.values(l.e || {}).reduce((a, x) => a + x.length, 0) : Object.values(l.v || {}).filter((r) => r && (l.cols || []).some((k) => elFilled(r[k.id]))).length; },
   countLabel(l) { const n = this.count(l); return l.art === 'zeit' ? n + (n === 1 ? ' Eintrag' : ' Einträge') : n + ' ausgefüllt'; },
-  stamp(d) { const t = new Date(d); return DAYS[(t.getDay() + 6) % 7].slice(0, 2) + ' ' + pad2(t.getDate()) + '.' + pad2(t.getMonth() + 1) + '., ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes()); },
+  stamp(d) { const t = new Date(d); return ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][(t.getDay() + 6) % 7] + ' ' + pad2(t.getDate()) + '.' + pad2(t.getMonth() + 1) + '., ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes()); },
   async edit(c, l) {
     const neu = !l;
     if (neu) {
@@ -10943,7 +11084,7 @@ const KB_MODES = [['ha', 'Hausaufgaben'], ['mat', 'Material'], ['vsp', 'Verspät
 function kbShift(iso, k) { const d = new Date(iso + 'T12:00:00'); do { d.setDate(d.getDate() + k); } while (d.getDay() === 0 || d.getDay() === 6); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function kbLessons(c, iso) {
   const day = new Date(iso + 'T12:00:00').getDay() - 1; if (day < 0 || day > 4) return [];
-  return S.plan.periods.map((p, i) => ({ p, cell: S.plan.cells[day + '-' + i] })).filter((x) => x.cell && fold(x.cell.klasse || '') === fold(c.name));
+  return S.plan.periods.map((p, i) => ({ p, i, cell: S.plan.cells[day + '-' + i] })).filter((x) => x.cell && !(x.cell.cont && (S.plan.cells[day + '-' + (x.i - 1)] || {}).dbl) && fold(x.cell.klasse || '') === fold(c.name)).map((x) => x.cell.dbl && S.plan.periods[x.i + 1] ? Object.assign(x, { p: Object.assign({}, x.p, { label: x.p.label + '. und ' + S.plan.periods[x.i + 1].label, end: S.plan.periods[x.i + 1].end }) }) : x);
 }
 function mpKursbuch(body, c) {
   const ui = Object.assign({ view: 'tag', mode: 'ha', fach: {} }, Store.get('kb.ui', {}));
@@ -12660,6 +12801,13 @@ function lpSlot(iso, i) {
   return { iso, i, p: S.plan.periods[i], cell, e, f: e && e.f != null ? e.f : cell ? cell.fach || '' : '', k: e && e.k != null ? e.k : cell ? cell.klasse || '' : '' };
 }
 const lpHasContent = (e) => !!(e && ((e.t && e.t.trim()) || (e.a && e.a.length) || e.x || e.own));
+/* Doppelstunde: die erste Zelle trägt dbl, die zweite cont. Die zweite Stunde gehört zur ersten. */
+function lpIsCont(iso, i) {
+  const day = (wkDate(iso).getDay() + 6) % 7; if (day > 4 || i < 1) return false;
+  const c = S.plan.cells[day + '-' + i], pc = S.plan.cells[day + '-' + (i - 1)];
+  return !!(c && c.cont && pc && pc.dbl && !lpHasContent(LP.get(lpKey(iso, i))));
+}
+const lpIsDbl = (s) => !!(s.cell && s.cell.dbl && S.plan.periods[s.i + 1]);
 function lpPrev(s) {
   if (!s.k && !s.f) return null;
   const all = LP.all(), my = lpKey(s.iso, s.i);
@@ -12876,7 +13024,7 @@ function lpEdit(s, redraw) {
   const sh = kmSheet(() => { if (closedBy !== 'x') { e.t = ta.value; persist(); } if (redraw) redraw(); });
   sh.box.classList.add('lp-sheet');
   const title = h('h2'), sub = h('small');
-  const setTitle = () => { title.textContent = (e.f || 'Unterricht') + (e.k ? ' · ' + (/^\d/.test(e.k) ? 'Klasse ' + e.k : e.k) : ''); sub.textContent = wkLong(s.iso) + ' · ' + (s.p ? s.p.label + '. Stunde, ' + s.p.start + ' bis ' + s.p.end + ' Uhr' : ''); sh.box.style.setProperty('--fc', fachColor(e.f) || 'var(--mp-card2)'); };
+  const setTitle = () => { title.textContent = (e.f || 'Unterricht') + (e.k ? ' · ' + (/^\d/.test(e.k) ? 'Klasse ' + e.k : e.k) : ''); sub.textContent = wkLong(s.iso) + ' · ' + (s.p ? (lpIsDbl(s) ? s.p.label + '. und ' + S.plan.periods[s.i + 1].label + '. Stunde (Doppelstunde), ' + s.p.start + ' bis ' + S.plan.periods[s.i + 1].end : s.p.label + '. Stunde, ' + s.p.start + ' bis ' + s.p.end) + ' Uhr' : ''); sh.box.style.setProperty('--fc', fachColor(e.f) || 'var(--mp-card2)'); };
   const fIn = h('input', { class: 'inp', id: 'lpFach', value: e.f, placeholder: 'zum Beispiel Mathe', oninput: () => { e.f = fIn.value.trim(); setTitle(); } });
   const kIn = h('input', { class: 'inp', id: 'lpKl', value: e.k, placeholder: 'zum Beispiel 8b', list: 'lpKlassen', oninput: () => { e.k = kIn.value.trim(); setTitle(); } });
   const who = h('div', { class: 'lp-who' + (s.cell || e.f || e.k ? ' hide' : '') }, h('label', { class: 'field' }, h('span', 'Fach'), fIn), h('label', { class: 'field' }, h('span', 'Klasse'), kIn), h('datalist', { id: 'lpKlassen' }, S.classes.map((c) => h('option', { value: c.name }))));
@@ -12964,7 +13112,7 @@ function wkWeek(area, draw) {
   for (let t = t0; t <= t1 - 8; t += 60) axis.append(h('span', { style: `top:${(t - t0) * WK_PPM}px` }, pad2(t / 60) + ':00'));
   const heads = days.map((iso, k) => { const d = wkDate(iso); return h('div', { class: 'wk-dh' + (iso === today ? ' heute' : '') + (wkFrei(iso) ? ' frei' : '') }, h('span', WK_KURZ[k]), h('b', d.getDate() + '.' + (d.getMonth() + 1) + '.')); });
   const block = (s) => {
-    const a = hm(s.p.start), b = hm(s.p.end); if (a == null || b == null) return null;
+    const a = hm(s.p.start), b = hm((lpIsDbl(s) ? S.plan.periods[s.i + 1] : s.p).end); if (a == null || b == null) return null;
     const txt = s.e && s.e.t ? s.e.t : '', nA = s.e && s.e.a ? s.e.a.length : 0, aus = s.e && s.e.x;
     const empty = !s.f && !s.k && !lpHasContent(s.e);
     const st = `top:${(a - t0) * WK_PPM}px;height:${Math.max(22, (b - a) * WK_PPM - 3)}px`;
@@ -12976,7 +13124,7 @@ function wkWeek(area, draw) {
   const cols = days.map((iso) => {
     const frei = wkFrei(iso), col = h('div', { class: 'wk-col' + (iso === today ? ' heute' : '') + (frei ? ' frei' : ''), style: `height:${H}px;--hr:${60 * WK_PPM}px` });
     if (frei) col.append(h('div', { class: 'wk-frei' }, h('span', frei)));
-    P.forEach((p, i) => { if (!vis[i]) return; const s = lpSlot(iso, i); if (frei && !lpHasContent(s.e)) return; const b = block(s); if (b) col.append(b); });
+    P.forEach((p, i) => { if (!vis[i] || lpIsCont(iso, i)) return; const s = lpSlot(iso, i); if (frei && !lpHasContent(s.e)) return; const b = block(s); if (b) col.append(b); });
     return col;
   });
   const nowLine = h('i', { class: 'wk-now' });
@@ -13025,6 +13173,7 @@ function wkPrint(mon) {
     h('tbody', P.map((p, i) => !planRowVisible(i, days) ? null : h('tr', h('td', h('b', p.label + '.'), h('br'), h('small', p.start + ' bis ' + p.end)), days.map((iso) => {
       const s = lpSlot(iso, i), frei = wkFrei(iso);
       if (frei && !lpHasContent(s.e)) return h('td', { class: 'wk-pfrei' }, i === 0 ? frei : '');
+      if (lpIsCont(iso, i)) return h('td', { class: 'wk-pdbl' }, h('small', 'Doppelstunde'));
       if (!s.f && !s.k && !lpHasContent(s.e)) return h('td');
       return h('td', h('b', (s.f || 'Unterricht') + (s.k ? ' ' + s.k : '')), s.e && s.e.x ? h('div', 'Entfall') : null, s.e && s.e.t ? h('div', s.e.t) : null, s.e && s.e.a && s.e.a.length ? h('small', s.e.a.length === 1 ? '1 Anhang' : s.e.a.length + ' Anhänge') : null);
     })))));
@@ -13561,8 +13710,8 @@ kmKursbuch = ((orig) => function (body, c) {
     const scroll = body.querySelector('.km-scroll'), fl = body.querySelector('.km-fline'); if (!scroll || !fl) return;
     scroll.querySelectorAll('.km-sec, .km-addrow').forEach((x) => x.remove());
     let date = Mappe.kbDate || isoToday(); if (date < nbPeriod('sj').a) date = isoToday();
-    const slots = S.plan.periods.map((p, i) => lpSlot(date, i)).filter((s) => fold(s.k) === fold(c.name) && (!wkFrei(date) || lpHasContent(s.e)));
-    const rows = slots.map((s) => kmRow(h('span', { class: 'lp-dot', style: `--fc:${fachColor(s.f) || 'var(--mp-dot)'}` }), (s.f || 'Unterricht') + ', ' + s.p.label + '. Stunde' + (s.e && s.e.x ? ' · Entfall' : ''),
+    const slots = S.plan.periods.map((p, i) => lpSlot(date, i)).filter((s) => !lpIsCont(date, s.i) && fold(s.k) === fold(c.name) && (!wkFrei(date) || lpHasContent(s.e)));
+    const rows = slots.map((s) => kmRow(h('span', { class: 'lp-dot', style: `--fc:${fachColor(s.f) || 'var(--mp-dot)'}` }), (s.f || 'Unterricht') + ', ' + s.p.label + (lpIsDbl(s) ? '. und ' + S.plan.periods[s.i + 1].label + '. Stunde' : '. Stunde') + (s.e && s.e.x ? ' · Entfall' : ''),
       s.e && s.e.t ? s.e.t : 'Noch nicht eingetragen, was ihr gemacht habt', () => lpEdit(s, () => Mappe.drawMain()), s.e && s.e.a && s.e.a.length ? h('span', { class: 'wk-ba' }, icon('clip', 14), String(s.e.a.length)) : null, 'lp-kbrow'));
     const frei = wkFrei(date);
     fl.replaceWith(kmGroup('Planungen', rows, { empty: frei ? frei + ': kein Unterricht.' : 'Laut Stundenplan hat ' + c.name + ' an diesem Tag keinen Unterricht.' }),
@@ -13764,7 +13913,7 @@ async function kmImport(o) {
     });
   });
   save('classes'); if (Vault.open()) Vault.save(); bus.emit('classes'); bus.emit('data');
-  toast(nNew + (nNew === 1 ? ' Name neu' : ' Namen neu') + (nUpd ? ', ' + nUpd + ' ergänzt' : '') + (groups.size === 1 && last ? ' in Klasse ' + last.name : ' in ' + groups.size + ' Klassen') + '.');
+  toast(nNew + (nNew === 1 ? ' Name neu' : ' Namen neu') + (nUpd ? ', ' + nUpd + ' ergänzt' : '') + (groups.size === 1 && last ? ' in ' + mpClassLabel(last) : ' in ' + groups.size + ' Klassen') + '.');
   if (o.done) o.done(last);
 }
 /* Alle bisherigen Wege zum Einlesen führen hierher */
@@ -13838,7 +13987,7 @@ function kmStudentEdit(c, s, after) {
       toastUndo(s.name + ' entfernt', () => { trRestore(T).then(() => { if (after) after(); }); });
     };
     sh.box.replaceChildren(
-      kmSheetHead(kmIco('down', 'Schließen', sh.close), h('div', { class: 'km-shtitle' }, h('h2', s.name), h('small', 'Klasse ' + c.name)), null),
+      kmSheetHead(kmIco('down', 'Schließen', sh.close), h('div', { class: 'km-shtitle' }, h('h2', s.name), h('small', mpClassLabel(c))), null),
       h('div', { class: 'km-shb se' },
         h('section', { class: 'se-g' }, h('h3', 'Name'), h('div', { class: 'se-grid' }, fld('nach', 'Nachname', nach), fld('vor', 'Vorname', vor), fld('geb', 'Geburtstag', inp('geb', '', 'date')), fld('sex', 'Geschlecht', sex))),
         h('section', { class: 'se-g' }, h('h3', 'Adresse'), h('div', { class: 'se-grid' }, h('div', { class: 'se-wide' }, fld('str', 'Straße und Hausnummer', inp('str', 'zum Beispiel Hauptstraße 4'))), fld('plz', 'PLZ', inp('plz', '49843')), fld('ort', 'Wohnort', inp('ort', 'Uelsen')))),
@@ -13978,6 +14127,327 @@ kmDetail = ((orig) => function (s, o) {
   if (o.det === 'mail') return I.mail || '';
   return orig(s, o);
 })(kmDetail);
+
+/* ===================== v29: Doppelstunden, Seitenleiste, Schülerdatenbank, Schülerblatt wie die Klassenmappe ===================== */
+Object.assign(ICONS, {
+  calweek: '<rect x="3.2" y="4.6" width="17.6" height="16" rx="3"/><path d="M3.2 9.4h17.6M8 2.8v3.6M16 2.8v3.6"/><g fill="currentColor" stroke="none"><circle cx="8" cy="13.2" r="1.15"/><circle cx="12" cy="13.2" r="1.15"/><circle cx="16" cy="13.2" r="1.15"/><circle cx="8" cy="17" r="1.15"/><circle cx="12" cy="17" r="1.15"/></g>',
+  cap: '<path d="M2.5 9.3L12 5l9.5 4.3L12 13.6z"/><path d="M6.6 11.4v4.3c0 1.4 2.4 2.9 5.4 2.9s5.4-1.5 5.4-2.9v-4.3M21.5 9.3v5.2"/>',
+  cloudup: '<path d="M7 18.5a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 10a4.25 4.25 0 0 1 0 8.5z"/><path d="M12 16.2v-4.6M9.9 13.6l2.1-2.1 2.1 2.1"/>',
+  mappin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  book: '<path d="M12 6.5c-1.8-1.4-4.6-2-8-1.8v13c3.4-.2 6.2.4 8 1.8 1.8-1.4 4.6-2 8-1.8v-13c-3.4-.2-6.2.4-8 1.8zM12 6.5v13"/>',
+  chart: '<path d="M4 19h16M5 16l4.5-5 4 3 5.5-7"/>'
+});
+
+/* Klassennamen ohne doppeltes »Klasse« (aus »Klasse 8b« wird 8b, angezeigt wird »Klasse 8b«) */
+(() => {
+  const strip = (n) => String(n || '').replace(/^klasse\s+(?=\d)/i, '');
+  let ch = false;
+  S.classes.forEach((c) => { const n = strip(c.name); if (n !== c.name && !S.classes.some((x) => x !== c && fold(x.name) === fold(n))) { c.name = n; ch = true; } });
+  if (ch) save('classes');
+  let pc = false;
+  Object.values(S.plan.cells).forEach((x) => { if (x && x.klasse) { const n = strip(x.klasse); if (n !== x.klasse) { x.klasse = n; pc = true; } } });
+  if (pc) save('plan');
+})();
+
+/* ---------- Farben nach Geschlecht wie in der Klassenmappe ---------- */
+const SEX_C = { m: '#7AAAB9', w: '#B88A74', d: '#A99BC4' };
+function avaColor(name) {
+  for (const c of S.classes) { const s = c.students.find((x) => x.name === name); if (s) { const I = sInfo(s.id); return SEX_C[I.sex] || '#A3ACB5'; } }
+  let x = 0; for (const ch of String(name)) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return AVA[x % AVA.length];
+}
+function kmAva(s, size) {
+  const a = avatar(s.name, size), I = sInfo(s.id), g = I.geb;
+  a.style.setProperty('--c', SEX_C[I.sex] || '#A3ACB5');
+  if (g) a.append(h('i', { class: 'km-age' }, String(kmAge(g))));
+  return a;
+}
+
+/* ---------- Seitenleiste: Aktive Klassen und Archiv zum Ein- und Ausklappen, Leiste unten wie in der Klassenmappe ---------- */
+function kmArchMenu(anchor, x) {
+  mpPop(anchor, [
+    ['unbox', 'Zurückholen', () => kmUnarchive(x.c.id)],
+    ['box', 'Archiv öffnen', () => Mappe.open('klarchiv')],
+    ['trash', 'Löschen', async () => {
+      if (!(await Dialog.confirm('Die archivierte Klasse ' + x.c.name + ' löschen? Sie bleibt 30 Tage im Papierkorb.', 'Löschen', true))) return;
+      trPut('klasse', x.c.name, 'Klasse mit ' + x.c.students.length + ' Namen', { c: x.c, notes: x.notes }); KA.set(KA.all().filter((y) => y.c.id !== x.c.id)); Mappe.drawSide();
+    }, true]]);
+}
+Mappe.drawSide = ((orig) => function () {
+  orig.call(this);
+  const side = this.ui && this.ui.side; if (!side) return;
+  const list = side.querySelector('.mp-classes'); if (!list) return;
+  /* Aktive Klassen */
+  const aktZu = Store.get('side.akt', false);
+  side.querySelectorAll('.mp-cls[data-cid]').forEach((b) => { const c = S.classes.find((x) => x.id === b.dataset.cid); if (c && c.kind !== 'gruppe') b.classList.add('kl'); });
+  list.classList.toggle('akt-zu', aktZu);
+  const sec = [...side.querySelectorAll('.mp-sec')].find((x) => /Aktive Klassen/.test(x.textContent));
+  if (sec) {
+    const n = S.classes.filter((c) => c.kind !== 'gruppe').length;
+    const t = h('button', { type: 'button', class: 'sd-fold', 'aria-expanded': String(!aktZu), 'aria-label': aktZu ? 'Aktive Klassen einblenden' : 'Aktive Klassen einklappen', onclick: () => { Store.set('side.akt', !aktZu); this.drawSide(); } },
+      h('span', 'Aktive Klassen'), aktZu && n ? h('small', String(n)) : null, h('i', { class: 'sd-chev' + (aktZu ? '' : ' open') }, icon('right', 15)));
+    sec.firstChild.replaceWith(t);
+  }
+  /* Archiv: eine Zeile, aufklappbar */
+  list.querySelectorAll('.ka-sec, .ka-open').forEach((x) => x.remove());
+  const A = KA.all(), open = Store.get('side.arch', false);
+  list.append(h('button', { type: 'button', class: 'sd-fold sd-arch', 'aria-expanded': String(open), onclick: () => { Store.set('side.arch', !open); this.drawSide(); } },
+    h('span', 'Archivierte Klassen'), A.length ? h('small', String(A.length)) : null, h('i', { class: 'sd-chev' + (open ? ' open' : '') }, icon('right', 15))));
+  if (open) list.append(A.length ? h('div', { class: 'sd-archl' }, A.map((x, i) => h('button', { type: 'button', class: 'mp-cls ka-side', onclick: (e) => kmArchMenu(e.currentTarget, x) },
+    h('span', { class: 'mp-folder', style: `--c:${classColor(x.c, i)}` }),
+    h('span', { class: 'mp-cls-t' }, h('b', mpClassLabel(x.c)), h('span', { class: 'mp-dim' }, (x.sj ? 'SJ ' + x.sj + ' · ' : '') + x.c.students.length + ' Schüler:innen'))))) : h('p', { class: 'mp-dim sd-none' }, 'Noch keine.'));
+  /* Leiste unten: zwei Gruppen mit kleiner Beschriftung */
+  const foot = side.querySelector('.mp-foot');
+  if (foot) {
+    const btn = ([id, ic, l, aria]) => h('button', { type: 'button', class: 'mp-foot-btn' + (this.extra === id ? ' on' : ''), title: aria, 'aria-label': aria, onclick: () => this.open(id) }, icon(ic, 22), h('small', l));
+    foot.replaceChildren(
+      h('div', { class: 'sd-pill' }, [['heute', 'calweek', 'Woche', 'Wochenansicht'], ['aufgaben', 'todo', 'Aufgaben', 'Aufgaben und Termine'], ['sdb', 'cap', 'Schüler', 'Schülerdatenbank']].map(btn)),
+      h('div', { class: 'sd-pill' }, [['archiv', 'cloudup', 'Sicherung', 'Sicherung'], ['einst', 'gear', 'Einstellungen', 'Einstellungen']].map(btn)));
+    foot.classList.add('sd-foot');
+  }
+})(Mappe.drawSide);
+
+/* ---------- Schülerdatenbank: alle Schüler:innen aus allen Klassen, auch archivierten ---------- */
+MP_TOOLS.sdb = 'Schülerdatenbank';
+function sdbPeople() {
+  const P = [];
+  const add = (c, s, arch) => {
+    const geb = sInfo(s.id).geb || '', k = gebNorm(s.name);
+    let p = P.find((x) => x.k === k && (!x.geb || !geb || x.geb === geb));
+    if (!p) { p = { k, name: s.name, geb, refs: [] }; P.push(p); }
+    if (!p.geb && geb) p.geb = geb;
+    p.refs.push({ c, s, arch });
+  };
+  S.classes.forEach((c) => { if (c.kind !== 'gruppe') c.students.forEach((s) => add(c, s, false)); });
+  KA.all().forEach((x) => x.c.students.forEach((s) => add(x.c, s, true)));
+  return P.sort((a, b) => { const A = kmName({ name: a.name }), B = kmName({ name: b.name }); return fold(A.last).localeCompare(fold(B.last), 'de') || fold(A.first).localeCompare(fold(B.first), 'de'); });
+}
+function sdbView(box) {
+  const xt = Mappe.ui.main.querySelector('.km-xtitle');
+  if (xt) xt.replaceChildren(kmPageTitle('Schülerdatenbank', null, []));
+  let q = Store.get('sdb.q', '');
+  const P = sdbPeople();
+  const cnt = h('p', { class: 'sdb-n' }, 'enthält ' + P.length + (P.length === 1 ? ' Schüler:in' : ' Schüler:innen'));
+  const inp = h('input', { class: 'inp sdb-q', id: 'sdbQ', type: 'search', value: q, placeholder: 'Suche nach Name oder Klasse', 'aria-label': 'Suche nach Name oder Klasse', autocomplete: 'off',
+    oninput: (e) => { q = e.target.value; Store.set('sdb.q', q); draw(); } });
+  const area = h('div', { class: 'km-studs sdb-list' });
+  const scroll = h('div', { class: 'mp-scroll km-scroll sdb' }, h('div', { class: 'sdb-head' }, cnt, h('label', { class: 'sdb-search' }, icon('search', 18), inp)), area);
+  const open = (p) => {
+    const r = p.refs.find((x) => !x.arch) || p.refs[0];
+    if (!r.arch) { setClass(r.c.id); Mappe.extra = null; Mappe.tab = 'schueler'; Store.set('mappe.tab', 'schueler'); Mappe.draw(); }
+    kmStudent(r.c, r.s);
+  };
+  const draw = () => {
+    const f = fold(q.trim());
+    const L = P.filter((p) => !f || fold(p.name).includes(f) || fold(kmShowName({ name: p.name }, { show: 'vn' })).includes(f) || p.refs.some((r) => fold(mpClassLabel(r.c)).includes(f) || fold(r.c.name) === f));
+    const groups = [], seen = {};
+    L.forEach((p) => { const Lt = (kmName({ name: p.name }).last.charAt(0) || '#').toUpperCase(); if (!seen[Lt]) { seen[Lt] = { L: Lt, rows: [] }; groups.push(seen[Lt]); } seen[Lt].rows.push(p); });
+    const sub = (p) => { const act = p.refs.filter((r) => !r.arch).map((r) => mpClassLabel(r.c)), ar = p.refs.filter((r) => r.arch).map((r) => mpClassLabel(r.c) + ' (Archiv)'); const all = act.concat(ar); return all.length ? all.join(', ') : 'keiner Klasse zugeordnet'; };
+    area.replaceChildren(...(L.length ? groups.map((g) => h('section', { class: 'km-letter' }, h('div', { class: 'km-lh' }, g.L), g.rows.map((p) => {
+      const r0 = p.refs.find((x) => !x.arch) || p.refs[0];
+      return h('div', { class: 'km-srow' }, h('button', { type: 'button', class: 'km-sname', onclick: () => open(p) }, kmAva(r0.s), h('span', { class: 'km-rt' }, h('b', kmShowName({ name: p.name }, { show: 'nv' })), h('small', sub(p)))));
+    }))) : [h('p', { class: 'km-calm' }, P.length ? 'Keine Treffer.' : 'Noch keine.')]));
+  };
+  box.replaceChildren(scroll); draw();
+}
+Mappe.embed = ((orig) => function (box, id) {
+  if (id === 'sdb') { this.hideEmbedded(); sdbView(box); return; }
+  orig.call(this, box, id);
+})(Mappe.embed);
+
+/* ---------- Schülerblatt wie in der Klassenmappe: Auswahl oben in der Mitte ---------- */
+const KS_VIEWS = [['stamm', 'Stammdaten', 'person'], ['fz', 'Fehlzeiten', 'clock'], ['ha', 'Hausaufgaben', 'book'], ['mat', 'Materialien', 'box'], ['notiz', 'Notizen', 'edit'], ['noten', 'Noten', 'grade']];
+const KS_HS = { ha: { f: 'fehlende Hausaufgaben', u: 'unvollständige Hausaufgaben', n: 'nachgeholte Hausaufgaben', F: 'Fehlende Hausaufgaben', U: 'Unvollständige Hausaufgaben', N: 'Nachgeholte Hausaufgaben', nl: 'nachgeholt' },
+  mat: { f: 'fehlende Materialien', u: 'unvollständige Materialien', n: 'nachgezeigte Materialien', F: 'Fehlende Materialien', U: 'Unvollständige Materialien', N: 'Nachgezeigte Materialien', nl: 'nachgezeigt' } };
+const ksKurz = (f) => { if (!f) return 'Allg.'; const t = String(f).trim(); return t.charAt(0).toUpperCase() + t.slice(1, 2).toLowerCase(); };
+function ksCards(list, head, body, onclick, tone) {
+  return h('div', { class: 'ks-cards' }, list.map((e) => h('button', { type: 'button', class: 'ks-card ' + (typeof tone === 'function' ? tone(e) : tone || ''), onclick: (ev) => onclick(ev.currentTarget, e) }, h('span', { class: 'ks-ch' }, head(e)), h('span', { class: 'ks-cb' }, body(e)))));
+}
+function ksSec(title, line, content) { return h('section', { class: 'ks-sec' }, h('h3', title), line ? h('p', { class: 'ks-line' }, line) : null, content || null); }
+function ksRows(rows) { return h('div', { class: 'ks-box' }, rows); }
+function ksRow(label, val, opts = {}) {
+  const v = val ? (opts.href ? h('a', { href: opts.href, class: 'ks-v ks-a', target: opts.ext ? '_blank' : null, rel: opts.ext ? 'noopener' : null }, val) : h('span', { class: 'ks-v' }, val)) : h('span', { class: 'ks-v ks-nv' }, 'nicht angegeben');
+  return h('div', { class: 'ks-r' }, h('span', { class: 'ks-l' }, label), v, opts.right || null);
+}
+
+function kmStudent(c, s, per0) {
+  if (!Vault.open()) { Mappe.open('noten'); return; }
+  const st = { view: Store.get('km.sview', 'stamm'), tab: '*', fzv: 'list', mon: null, fid: null, kat: '*', per: per0 === 'sj' ? 'sj' : kmCurH() };
+  if (!KS_VIEWS.some((v) => v[0] === st.view)) st.view = 'stamm';
+  const sh = kmSheet(() => Mappe.drawMain());
+  const draw = () => {
+    if (!sh.alive()) return;
+    if (!c.students.includes(s) && !KA.all().some((x) => x.c.id === c.id)) { sh.close(); return; }
+    const C = Vault.cls(c.id), nm = kmName(s), I = kmInfo(s.id);
+    const E = Vault.data.entries.filter((e) => e.cid === c.id && e.sid === s.id);
+    const cur = KS_VIEWS.find((v) => v[0] === st.view);
+    const setView = (v) => { st.view = v; st.tab = '*'; Store.set('km.sview', v); draw(); };
+    const titleBtn = h('button', { type: 'button', class: 'ks-title', 'aria-label': 'Ansicht wählen: ' + cur[1], onclick: (e) => kmMenu(e.currentTarget, KS_VIEWS.map(([v, l, ic]) => ({ label: l, icon: ic, check: st.view === v, fn: () => setView(v) }))) }, h('h2', cur[1]), icon('down', 16));
+    const editGeb = async () => {
+      const d = h('input', { class: 'inp', type: 'date', id: 'kmGeb', value: I.geb || '' });
+      const r = await Dialog.open({ title: 'Geburtstag von ' + natName(s.name), body: [d], buttons: [I.geb ? { label: 'Entfernen', value: 'del', danger: true } : null, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
+      if (r === 'ok') I.geb = d.value || ''; else if (r === 'del') I.geb = ''; else return;
+      Vault.save(); draw();
+    };
+    const addNote = async (e0) => {
+      let typ = e0 ? e0.typ : 'notiz'; const ta = h('textarea', { class: 'inp', rows: 4, id: 'kmNote', 'data-focus': '', placeholder: 'Was ist passiert?' }, e0 ? e0.text : ''), d = h('input', { class: 'inp', type: 'date', value: e0 ? e0.d : isoToday() });
+      const ok = await Dialog.open({ title: (e0 ? 'Eintrag ändern: ' : 'Eintrag für ') + natName(s.name), body: [seg([['notiz', 'Notiz'], ['vorfall', 'Vorfall'], ['lob', 'Lob']], typ, (v) => { typ = v; }), ta, h('label', { class: 'field' }, h('span', 'Datum'), d)], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Speichern', value: true, primary: true }] });
+      if (!ok || !ta.value.trim()) return;
+      if (e0) Object.assign(e0, { typ, text: ta.value.trim(), d: d.value || e0.d });
+      else Vault.data.entries.push({ id: uid(), cid: c.id, sid: s.id, typ, d: d.value || isoToday(), text: ta.value.trim() });
+      Vault.save(); draw();
+    };
+    const del = (e) => { trEntry(e); Vault.data.entries = Vault.data.entries.filter((x) => x !== e); Vault.save(); draw(); toastUndo(NB_TYP[e.typ] + ' gelöscht', () => { Vault.data.entries.push(e); Vault.save(); draw(); }); };
+    const remove = () => {
+      const i = c.students.indexOf(s); if (i < 0) return;
+      const T = trPut('schueler', s.name, 'aus ' + c.name, { cid: c.id, s, i }); c.students = c.students.filter((x) => x.id !== s.id); save('classes'); bus.emit('classes'); sh.close();
+      toastUndo(s.name + ' entfernt', () => { trRestore(T).then(() => Mappe.drawMain()); });
+    };
+    const menu = (e) => mpPop(e.currentTarget, [
+      ['edit', 'Schülerdaten bearbeiten', () => kmStudentEdit(c, s, draw)],
+      ['print', 'Schülerbericht drucken', () => kmReport(c, s, st.per === 'sj' ? 'sj' : 'hj')],
+      ['cake', 'Geburtstag eintragen', editGeb],
+      ['bell', 'Neue Erinnerung', () => remDialog(c.id, s.id).then(draw)],
+      ['edit', 'Notiz, Vorfall oder Lob', () => addNote()],
+      c.students.includes(s) ? ['trash', 'Aus der Klasse entfernen', remove, true] : null].filter(Boolean));
+    const ava = kmAva(s, 76); ava.classList.add('ks-ava');
+    const hero = h('div', { class: 'km-stam ks-hero' }, ava, h('div', { class: 'km-stn' }, h('small', 'Vorname:'), h('b', nm.first || 'nicht angegeben'), h('small', 'Nachname:'), h('b', nm.last)), h('span', { class: 'ks-cls' }, mpClassLabel(c)));
+    const body = h('div', { class: 'km-shb ks-body ks-' + st.view });
+    const V = { stamm: ksStamm, fz: ksFz, ha: ksHa, mat: ksHa, notiz: ksNotiz, noten: ksNoten }[st.view];
+    V({ c, s, C, I, E, st, draw, body, editGeb, addNote, del });
+    sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), titleBtn, kmIco('more', 'Mehr', menu)), hero, body);
+  };
+  sh.redraw = draw; draw();
+  const keep = () => { if (sh.alive()) draw(); else { const L = bus.m.org || []; const i = L.indexOf(keep); if (i >= 0) L.splice(i, 1); } };
+  bus.on('org', keep);
+  return sh;
+}
+
+/* Stammdaten */
+function ksStamm({ c, s, I, body, draw, editGeb }) {
+  const tel = (v) => (v ? 'tel:' + String(v).replace(/[^\d+]/g, '') : null);
+  const adr = [I.str, [I.plz, I.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const map = adr ? h('a', { class: 'ks-map', href: 'https://maps.apple.com/?q=' + encodeURIComponent(adr), target: '_blank', rel: 'noopener', title: 'In Karten öffnen', 'aria-label': 'In Karten öffnen' }, icon('mappin', 19)) : null;
+  const edit = h('button', { type: 'button', class: 'km-link', onclick: () => kmStudentEdit(c, s, draw) }, icon('edit', 16), 'Bearbeiten');
+  const X = Object.entries(I.x || {});
+  body.append(
+    h('div', { class: 'ks-top' }, edit),
+    ksSec('Kontaktdaten', null, ksRows([ksRow('Telefon', I.tel, { href: tel(I.tel) }), ksRow('Handy', I.mob, { href: tel(I.mob) }), ksRow('E-Mail', I.mail, { href: I.mail ? 'mailto:' + I.mail : null }), ksRow('Eltern', I.eltern)])),
+    ksSec('Adresse', null, ksRows([ksRow('Straße', I.str, { right: map }), ksRow('PLZ', I.plz), ksRow('Ort', I.ort)])),
+    ksSec('Weitere Angaben', null, ksRows([
+      h('button', { type: 'button', class: 'ks-r ks-rb', onclick: editGeb }, h('span', { class: 'ks-l' }, 'Geburtstag'), I.geb ? h('span', { class: 'ks-v' }, kmInfoText('geb', I.geb)) : h('span', { class: 'ks-v ks-nv' }, 'nicht angegeben')),
+      ksRow('Geschlecht', I.sex ? SEX_L[I.sex] || I.sex : ''), ksRow('Gruppe', I.grp), ksRow('Bemerkung', I.notiz),
+      c.kind === 'gruppe' && s.from ? ksRow('Herkunft', mpFromName(s)) : null].filter(Boolean))),
+    ksSec('Zusatzfelder', null, X.length ? ksRows(X.map(([l, v]) => ksRow(l, v))) : h('p', { class: 'ks-line' }, 'Noch keine.')));
+}
+
+/* Fehlzeiten */
+function ksFz({ C, E, st, draw, body, del }) {
+  const fz = E.filter((e) => e.typ === 'fz'), vs = E.filter((e) => e.typ === 'vsp');
+  const fachs = [...new Set(fz.concat(vs).map((e) => e.fach || ''))].sort((a, b) => (a ? 1 : 0) - (b ? 1 : 0) || a.localeCompare(b, 'de'));
+  const tabs = h('div', { class: 'ks-tabs' }, [['*', 'Summe']].concat(fachs.map((f) => [f, f || 'Allgemein'])).map(([v, l]) => h('button', { type: 'button', class: 'ks-tab' + (st.tab === v ? ' on' : ''), onclick: () => { st.tab = v; draw(); } }, l)));
+  const inTab = (e) => st.tab === '*' || (e.fach || '') === st.tab;
+  const by = (k) => fz.filter((e) => inTab(e) && (k === 'offen' ? !e.st || e.st === 'offen' : e.st === k)).sort((a, b) => (a.d < b.d ? 1 : -1));
+  const count = (L) => { const days = new Set(L.filter((e) => !e.fach).map((e) => e.d)); return { d: days.size, h: L.filter((e) => e.fach && !days.has(e.d)).length }; };
+  const line = (L, w) => { const n = count(L); return n.d + ' ' + w + (n.d === 1 ? ' Fehltag' : ' Fehltage') + ' und ' + n.h + (n.h === 1 ? ' Fehlstunde' : ' Fehlstunden'); };
+  const stMenu = (el, e) => mpPop(el, [
+    [e.st === 'e' ? 'check' : 'clock', 'Entschuldigt', () => { e.st = 'e'; Vault.save(); draw(); }],
+    [e.st === 'u' ? 'check' : 'clock', 'Unentschuldigt', () => { e.st = 'u'; Vault.save(); draw(); }],
+    [!e.st || e.st === 'offen' ? 'check' : 'clock', 'Noch offen', () => { e.st = 'offen'; Vault.save(); draw(); }],
+    ['trash', 'Löschen', () => del(e), true]]);
+  const card = (L, tone) => (L.length ? ksCards(L, (e) => kmDate(e.d), (e) => ksKurz(e.fach) + ' | ' + (e.fach ? 'Stunde' : 'gesamter Tag'), stMenu, tone) : null);
+  const U = by('u'), Ee = by('e'), O = by('offen'), Vs = vs.filter(inTab).sort((a, b) => (a.d < b.d ? 1 : -1));
+  const mins = Vs.reduce((a, e) => { const m = /(\d+)\s*min/i.exec(e.text || ''); return a + (m ? +m[1] : 0); }, 0);
+  const viewSeg = h('div', { class: 'ks-seg' }, seg([['list', 'Einträge'], ['cal', 'Kalender']], st.fzv, (v) => { st.fzv = v; draw(); }));
+  body.append(viewSeg);
+  if (st.fzv === 'cal') { body.append(ksCal(fz.concat(vs), st, draw)); return; }
+  body.append(tabs,
+    ksSec('Unentschuldigte Fehlzeiten', line(U, 'unentschuldigte'), card(U, 'red')),
+    ksSec('Entschuldigte Fehlzeiten', line(Ee, 'entschuldigte'), card(Ee, 'yellow')),
+    O.length ? ksSec('Noch nicht entschieden', line(O, 'offene'), card(O, 'grey')) : null,
+    ksSec('Verspätungen', Vs.length + (Vs.length === 1 ? ' Verspätung' : ' Verspätungen') + (mins ? ' und ' + mins + ' Minuten' : ''),
+      Vs.length ? ksCards(Vs, (e) => kmDate(e.d), (e) => ksKurz(e.fach) + ' | ' + (e.text || 'verspätet'), (el, e) => mpPop(el, [['trash', 'Löschen', () => del(e), true]]), 'blue') : null));
+}
+function ksCal(L, st, draw) {
+  const base = st.mon || isoToday().slice(0, 7), y = +base.slice(0, 4), m = +base.slice(5, 7) - 1;
+  const first = new Date(y, m, 1), off = (first.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+  const mv = (k) => { const d = new Date(y, m + k, 1); st.mon = d.getFullYear() + '-' + pad2(d.getMonth() + 1); draw(); };
+  const tone = (iso) => { const D = L.filter((e) => e.d === iso); if (!D.length) return ''; if (D.some((e) => e.typ === 'fz' && e.st === 'u')) return 'red'; if (D.some((e) => e.typ === 'fz' && (!e.st || e.st === 'offen'))) return 'grey'; if (D.some((e) => e.typ === 'fz')) return 'yellow'; return 'blue'; };
+  const cells = [];
+  for (let i = 0; i < off; i++) cells.push(h('span', { class: 'ks-day empty' }));
+  for (let d = 1; d <= n; d++) { const iso = y + '-' + pad2(m + 1) + '-' + pad2(d), t = tone(iso), wd = (off + d - 1) % 7; cells.push(h('span', { class: 'ks-day' + (t ? ' ' + t : '') + (wd > 4 ? ' we' : '') + (iso === isoToday() ? ' today' : '') }, String(d))); }
+  const mName = first.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+  return h('div', { class: 'ks-cal' }, h('div', { class: 'ks-calh' }, kmIco('back', 'Monat davor', () => mv(-1), 'sm'), h('b', mName), kmIco('right', 'Nächster Monat', () => mv(1), 'sm')),
+    h('div', { class: 'ks-grid' }, ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((d) => h('span', { class: 'ks-wd' }, d)), cells),
+    h('div', { class: 'ks-legend' }, [['red', 'unentschuldigt'], ['yellow', 'entschuldigt'], ['grey', 'noch offen'], ['blue', 'verspätet']].map(([t, l]) => h('span', h('i', { class: t }), l))));
+}
+
+/* Hausaufgaben und Materialien */
+function ksHa({ C, E, st, draw, body, del }) {
+  const typ = st.view, T = KS_HS[typ], L0 = E.filter((e) => e.typ === typ);
+  const fachs = [...new Set(C.faecher.map((F) => F.name).concat(L0.map((e) => e.fach || '')).filter((x) => x !== undefined))];
+  const named = fachs.filter(Boolean).sort((a, b) => a.localeCompare(b, 'de')); if (L0.some((e) => !e.fach)) named.unshift('');
+  const tabs = h('div', { class: 'ks-tabs' }, [['*', 'Summe']].concat(named.map((f) => [f, f || 'Allgemein'])).map(([v, l]) => h('button', { type: 'button', class: 'ks-tab' + (st.tab === v ? ' on' : ''), onclick: () => { st.tab = v; draw(); } }, l)));
+  const L = L0.filter((e) => st.tab === '*' || (e.fach || '') === st.tab);
+  const by = (k) => L.filter((e) => (e.hs || 'f') === k).sort((a, b) => (a.d < b.d ? 1 : -1));
+  const lbl = { f: 'fehlt', u: 'unvollständig', n: T.nl };
+  const stMenu = (el, e) => mpPop(el, [
+    [(e.hs || 'f') === 'f' ? 'check' : 'clock', 'Fehlt', () => { delete e.hs; Vault.save(); draw(); }],
+    [e.hs === 'u' ? 'check' : 'clock', 'Unvollständig', () => { e.hs = 'u'; Vault.save(); draw(); }],
+    [e.hs === 'n' ? 'check' : 'clock', T.nl.charAt(0).toUpperCase() + T.nl.slice(1), () => { e.hs = 'n'; Vault.save(); draw(); }],
+    ['trash', 'Löschen', () => del(e), true]]);
+  const sec = (k, Title, w, tone) => { const X = by(k); return ksSec(Title, 'insgesamt ' + X.length + '× ' + w, X.length ? ksCards(X, (e) => kmDate(e.d), (e) => ksKurz(e.fach) + ' | ' + lbl[k] + (e.text ? ' · ' + e.text : ''), stMenu, tone) : null); };
+  body.append(tabs, sec('f', T.F, T.f, 'red'), sec('u', T.U, T.u, 'yellow'), sec('n', T.N, T.n, 'green'),
+    h('p', { class: 'ks-hint' }, 'Eingetragen wird im Kursbuch. Eine Karte antippen, um sie als unvollständig oder ' + T.nl + ' zu markieren.'));
+}
+
+/* Notizen und Erinnerungen */
+function ksNotiz({ c, s, E, draw, body, addNote, del }) {
+  const N = E.filter((e) => ['notiz', 'vorfall', 'lob'].includes(e.typ)).sort((a, b) => (a.d < b.d ? 1 : -1));
+  const R = Vault.data.rem.filter((r) => r.cid === c.id && r.sid === s.id && !r.done);
+  const tone = { notiz: 'blue', vorfall: 'red', lob: 'green' };
+  const nMenu = (el, e) => mpPop(el, [['edit', 'Ändern', () => addNote(e)], ['trash', 'Löschen', () => del(e), true]]);
+  const newCard = (label, fn) => h('button', { type: 'button', class: 'ks-card ks-new', onclick: fn }, h('span', { class: 'ks-ch' }, icon('plus', 18)), h('span', { class: 'ks-cb' }, label));
+  const cards = ksCards(N, (e) => NB_TYP[e.typ] + ' · ' + kmDate(e.d), (e) => e.text, nMenu, (e) => tone[e.typ] + ' ks-wide');
+  cards.append(newCard('Neue Notiz', () => addNote()));
+  body.append(
+    ksSec('Notizen', 'insgesamt ' + N.length + (N.length === 1 ? ' Notiz' : ' Notizen'), cards),
+    ksSec('Erinnerungen', 'insgesamt ' + R.length + (R.length === 1 ? ' Erinnerung' : ' Erinnerungen'), h('div', null, R.length ? h('div', { class: 'mp-list km-list ks-rem' }, R.map((r) => kmRemRow(c, r))) : null,
+      h('div', { class: 'ks-cards' }, newCard('Neue Erinnerung', () => remDialog(c.id, s.id).then(draw))))));
+}
+
+/* Noten mit Verlauf */
+function ksNoten({ c, s, C, st, draw, body }) {
+  if (!C.faecher.length) { body.append(h('p', { class: 'km-calm' }, 'Noch kein Fach angelegt.')); return; }
+  let F = C.faecher.find((x) => x.id === st.fid) || C.faecher[0]; st.fid = F.id;
+  const i = C.faecher.indexOf(F), go = (k) => { const n = C.faecher.length; st.fid = C.faecher[(i + k + n) % n].id; st.kat = '*'; draw(); };
+  const P = kmPer(st.per), K = nbKats(F, C), z = nbCalc(C, F, s.id, P), tw = K.reduce((a, k) => a + (k.w || 0), 0) || 1;
+  const head = h('div', { class: 'ks-fach' }, kmIco('back', 'Fach davor', () => go(-1), 'sm'),
+    h('span', { class: 'ks-fn' }, h('i', { class: 'km-fdot', style: `--fc:${fachColor(F.name)}` }), h('b', F.name)),
+    h('span', { class: 'ks-fz ' + gradeTone(z.z) }, 'Ø ' + (fmtG(z.z) || '–')), kmIco('right', 'Nächstes Fach', () => go(1), 'sm'));
+  const bar = h('div', { class: 'ks-kbar' }, K.map((k) => h('span', { style: `--kc:${k.farbe};flex:${Math.max(k.w || 0, 8) / tw}` }, h('small', k.name), h('b', 'Ø ' + (fmtG(z[k.id]) || '–')))));
+  const per = h('div', { class: 'ks-seg' }, seg([['h1', '1. Halbjahr'], ['h2', '2. Halbjahr'], ['sj', 'Schuljahr']], st.per, (v) => { st.per = v; draw(); }));
+  const katSeg = h('div', { class: 'ks-seg' }, seg([['*', 'Alle Kategorien']].concat(K.map((k) => [k.id, k.name])), st.kat, (v) => { st.kat = v; draw(); }));
+  const B = C.bew.filter((b) => b.fid === F.id && inP(b.d, P) && (st.kat === '*' || b.kat === st.kat)).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+  const pts = B.map((b) => { const g = parseGrade(b.n[s.id]); const all = c.students.map((x) => parseGrade(b.n[x.id])).filter(Boolean).map((x) => x.v); return { b, v: g ? g.v : null, avg: all.length ? all.reduce((a, x) => a + x, 0) / all.length : null }; });
+  body.append(head, bar, per, katSeg, ksChart(pts, K),
+    ksSec('Bewertungen', B.length + (B.length === 1 ? ' Bewertung' : ' Bewertungen'), B.length ? h('div', { class: 'mp-list km-list' }, pts.slice().reverse().map(({ b, v }) => { const k = nbKat(F, b.kat);
+      return kmRow(h('span', { class: 'ks-tag', style: `--kc:${k.farbe}` }, k.kurz || 'BEW'), b.t || k.name, 'vom ' + kmDate(b.d), () => kmFach(c, F.id, null, b.id), h('b', { class: 'ks-g ' + gradeTone(v) }, b.n[s.id] || '–')); })) : null));
+}
+const ksEsc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[m]);
+function ksChart(pts, K) {
+  const P = pts.filter((p) => p.v != null || p.avg != null);
+  if (!P.length) return h('div', { class: 'ks-chart ks-chart0' }, 'Noch keine Noten in diesem Zeitraum.');
+  const W = 640, H = 210, l = 34, r = 14, t = 12, b = 28, n = P.length;
+  const x = (i) => (n === 1 ? (l + W - r) / 2 : l + (i * (W - l - r)) / (n - 1)), y = (v) => t + ((Math.min(6, Math.max(1, v)) - 1) * (H - t - b)) / 5;
+  const path = (key) => { let d = '', pen = false; P.forEach((p, i) => { if (p[key] == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[key]).toFixed(1) + ' '; pen = true; }); return d.trim(); };
+  let g = '';
+  for (let v = 1; v <= 6; v++) g += `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${l - 10}" y="${y(v) + 4}" text-anchor="end" class="ax">${v}</text>`;
+  P.forEach((p, i) => { const k = K.find((q) => q.id === p.b.kat); g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" class="ax">${ksEsc((k && k.kurz) || '')}</text>`; });
+  g += `<path d="${path('avg')}" class="avg"/><path d="${path('v')}" class="me"/>`;
+  P.forEach((p, i) => { if (p.v != null) g += `<circle cx="${x(i)}" cy="${y(p.v)}" r="4.2" class="pt"><title>${ksEsc(p.b.t || '')} ${kmDate(p.b.d)}: ${String(p.v).replace('.', ',')}</title></circle>`; });
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ks-svg', role: 'img', 'aria-label': 'Notenverlauf' }); svg.innerHTML = g;
+  return h('div', { class: 'ks-chart' }, svg, h('div', { class: 'ks-legend' }, h('span', h('i', { class: 'me' }), 'Noten'), h('span', h('i', { class: 'avg' }), 'Klassenschnitt')));
+}
 
 /* ---------- Start ---------- */
 (function init() {
