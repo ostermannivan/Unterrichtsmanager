@@ -2302,14 +2302,19 @@ textarea.inp{line-height:1.4;padding-top:10px}
 /* Beschriftung unten noch kleiner */
 .sd-foot .mp-foot-btn small{font-size:.5rem;letter-spacing:0;opacity:.85}
 .sd-foot .mp-foot-btn{min-width:42px;padding:5px 3px 3px}
-/* Klassen verschieben */
-.sd-edit{font-weight:500}
-.sd-editing .mp-cls.kl{position:relative;padding-right:46px}
-.sd-grip{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;color:var(--ink2);cursor:grab;touch-action:none}
-.mp-cls.sd-drag{z-index:5;background:var(--mp-card);box-shadow:0 10px 30px rgba(0,0,0,.18);border-radius:12px;transition:none}
-.mp-cls.sd-drag .sd-grip{cursor:grabbing}
-.sd-abc{align-self:flex-start;margin:4px 14px 8px;font-size:.88rem}
-.sd-editing .mp-cls.kl .mp-folder{transition:transform .2s}
+/* Seitenleiste: Kopfzeilen einzeilig, kleine Symbole */
+.mp-sec.sd-sec,.mp-sec.row{flex-wrap:nowrap;align-items:center;gap:6px;white-space:nowrap}
+.mp-sec.sd-sec .sd-fold{flex:1 1 auto;min-width:0}
+.sd-tools{display:inline-flex;align-items:center;gap:2px;flex:none}
+.mp-addg.sd-ib{width:30px;height:30px;padding:0;justify-content:center;border-radius:50%;color:var(--mp-blue)}
+.mp-addg.sd-ib:hover{background:var(--ios-fill2)}
+.mp-addg.sd-ib.on{background:var(--mp-blue);color:#fff}
+/* Klassen verschieben: unauffälliger Griff */
+.sd-editing .mp-cls.kl{position:relative;padding-right:32px}
+.sd-grip{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;display:grid;place-items:center;color:var(--ink2);opacity:.55;cursor:grab;touch-action:none}
+.mp-cls.sd-drag{z-index:5;background:var(--mp-card);box-shadow:0 4px 14px rgba(0,0,0,.12);border-radius:10px;transition:none}
+.mp-cls.sd-drag .sd-grip{cursor:grabbing;opacity:.9}
+.sd-abc{align-self:flex-start;margin:2px 18px 6px;padding:2px 0;border:0;background:none;color:var(--mp-blue);font:inherit;font-size:.78rem;cursor:pointer}
 /* Noten eintragen je Kind */
 .modal.km-sheet.gs-sheet{width:min(760px,100%)}
 .gs-seg .seg{min-width:240px;display:flex}.gs-seg .seg button{flex:1}
@@ -14645,6 +14650,7 @@ ksNoten = ((one) => function (o) {
 
 /* ===================== v31: Noten eintragen je Kind, Tab-Taste, Klassen frei anordnen ===================== */
 
+Object.assign(ICONS, { reorder: '<path d="M8 19V5M5 8l3-3 3 3M16 5v14M13 16l3 3 3-3"/>' });
 /* Reihenfolge der Klassen: alphabetisch, bis du sie selbst verschiebst */
 function clsSort() {
   if (Store.get('cls.manual', false)) return;
@@ -14740,19 +14746,22 @@ Mappe.drawSide = ((orig) => function () {
   const edit = !!this.sideEdit;
   const sec = [...side.querySelectorAll('.mp-sec')].find((x) => /Aktive Klassen/.test(x.textContent));
   const nKl = S.classes.filter((c) => c.kind !== 'gruppe').length;
-  if (sec && nKl > 1 && !Store.get('side.akt', false)) {
-    const add = sec.querySelector('#mpAddClass');
-    const btn = h('button', { type: 'button', class: 'mp-addg sd-edit', onclick: () => { this.sideEdit = !edit; this.drawSide(); } }, edit ? 'Fertig' : 'Bearbeiten');
-    if (add) { if (edit) add.replaceWith(btn); else add.before(btn); } else sec.append(btn);
+  /* Kopfzeilen schlank: kleine Symbole statt Text, alles in einer Zeile */
+  side.querySelectorAll('.mp-sec .mp-addg').forEach((x) => { const lab = x.id === 'mpAddClass' ? 'Klasse hinzufügen' : 'Gruppe hinzufügen'; x.classList.add('sd-ib'); x.title = lab; x.setAttribute('aria-label', lab); x.replaceChildren(icon('plus', 17)); });
+  if (sec) {
+    const tools = h('span', { class: 'sd-tools' });
+    if (nKl > 1 && !Store.get('side.akt', false)) tools.append(h('button', { type: 'button', class: 'mp-addg sd-ib sd-edit' + (edit ? ' on' : ''), title: edit ? 'Fertig' : 'Reihenfolge ändern', 'aria-label': edit ? 'Fertig' : 'Reihenfolge ändern', 'aria-pressed': String(edit), onclick: () => { this.sideEdit = !edit; this.drawSide(); } }, icon(edit ? 'check' : 'reorder', 16)));
+    const add = sec.querySelector('#mpAddClass'); if (add) tools.append(add);
+    sec.append(tools); sec.classList.add('sd-sec');
   }
   if (!edit) return;
   list.classList.add('sd-editing');
   const rows = () => [...list.querySelectorAll('.mp-cls.kl')];
   rows().forEach((row) => {
-    row.append(h('span', { class: 'sd-grip', 'aria-label': 'Zum Verschieben ziehen', title: 'Zum Verschieben ziehen' }, icon('grip', 20)));
+    row.append(h('span', { class: 'sd-grip', 'aria-label': 'Zum Verschieben ziehen', title: 'Zum Verschieben ziehen' }, icon('grip', 16)));
     row.addEventListener('click', (e) => { e.stopImmediatePropagation(); e.preventDefault(); }, true);
   });
-  list.append(h('button', { type: 'button', class: 'km-link sd-abc', onclick: () => { Store.set('cls.manual', false); clsSort(); save('classes'); bus.emit('classes'); this.sideEdit = false; this.drawSide(); toast('Klassen sind wieder alphabetisch sortiert.'); } }, 'Alphabetisch sortieren'));
+  list.append(h('button', { type: 'button', class: 'sd-abc', onclick: () => { Store.set('cls.manual', false); clsSort(); save('classes'); bus.emit('classes'); this.sideEdit = false; this.drawSide(); toast('Klassen sind wieder alphabetisch sortiert.'); } }, 'Alphabetisch sortieren'));
   list.querySelectorAll('.sd-grip').forEach((grip) => {
     grip.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation();
