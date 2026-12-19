@@ -2225,6 +2225,79 @@ button.km-row:active,.km-sname:active{background:var(--mp-hover)}
 .se input[type=date].inp::-webkit-calendar-picker-indicator{opacity:.6}
 
 @media (max-width:640px){.ks-r{grid-template-columns:96px minmax(0,1fr) auto}.ks-card.ks-wide{grid-column:span 1}.ks-hero{margin:10px 12px 0}}
+/* ===== v30: mehr wie eine Apple-App ===== */
+:root{--ios-fill:rgba(118,118,128,.12);--ios-fill2:rgba(118,118,128,.08);--ios-sep:rgba(60,60,67,.18);--ios-blue:#007AFF;--ios-red:#FF3B30;--ios-green:#34C759}
+:root[data-theme="dark"]{--ios-fill:rgba(118,118,128,.24);--ios-fill2:rgba(118,118,128,.16);--ios-sep:rgba(84,84,88,.6);--ios-blue:#0A84FF;--ios-red:#FF453A;--ios-green:#30D158}
+
+/* Eingabefelder: ohne Rahmen, gefüllt, nie breiter als ihr Platz (Datum und Uhrzeit ragten über den Rand) */
+.inp{box-sizing:border-box;max-width:100%;min-width:0;min-height:44px;border:0;border-radius:10px;background:var(--ios-fill2);box-shadow:inset 0 0 0 1px var(--ios-sep);font-size:16px;color:var(--ink)}
+.inp:focus{outline:none;box-shadow:inset 0 0 0 2px var(--ios-blue)}
+.inp::placeholder{color:var(--ink2);opacity:.7}
+input[type=date].inp,input[type=time].inp{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;line-height:44px;padding-top:0;padding-bottom:0;text-align:left}
+input[type=date].inp::-webkit-date-and-time-value,input[type=time].inp::-webkit-date-and-time-value{text-align:left;margin:0;min-height:0}
+input[type=date].inp::-webkit-calendar-picker-indicator,input[type=time].inp::-webkit-calendar-picker-indicator{opacity:.55}
+select.inp{-webkit-appearance:none;appearance:none;height:44px;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238E8E93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+textarea.inp{line-height:1.4;padding-top:10px}
+.field{min-width:0}
+.field>span{font-weight:500;font-size:.8rem;color:var(--ink2);padding-left:2px}
+.row>.field,.row>label{min-width:0;flex:1 1 0}
+
+/* Knöpfe: gefüllt statt umrandet */
+.btn{border:0;background:var(--ios-fill);color:var(--ink);font-weight:600;border-radius:12px}
+.btn:hover{border-color:transparent;filter:brightness(.97)}
+.btn.primary{background:var(--ios-blue);color:#fff}
+.btn.primary:hover{background:var(--ios-blue);filter:brightness(1.06)}
+.btn.danger{color:var(--ios-red);background:color-mix(in srgb,var(--ios-red) 12%,transparent)}
+
+/* Segmente und Schalter wie in iPadOS */
+.seg{background:var(--ios-fill);border-radius:9px;padding:2px;gap:0}
+.seg button{min-height:32px;border-radius:7px;font-weight:500;color:var(--ink);font-size:.92rem}
+.seg button.on{font-weight:600;background:var(--surface);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+:root[data-theme="dark"] .seg button.on{background:#636366}
+.toggle{font-weight:500}
+.toggle-ui{width:51px;height:31px;background:var(--ios-fill)}
+.toggle-ui::after{width:27px;height:27px;left:2px;top:2px;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06)}
+.toggle input:checked+.toggle-ui{background:var(--ios-green)}
+.toggle input:checked+.toggle-ui::after{transform:translateX(20px)}
+
+/* Formular-Dialog: Kopfzeile mit Abbrechen | Titel | Sichern */
+.modal.ios-form{padding:0;gap:0;border-radius:16px;width:min(540px,100%);overflow:hidden;display:flex;flex-direction:column}
+.modal.ios-form.wide{width:min(860px,100%)}
+.ios-nav{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;min-height:54px;padding:0 6px;border-bottom:1px solid var(--ios-sep);background:var(--surface)}
+.ios-nav h2{margin:0;font-size:1.02rem;font-weight:600;text-align:center;padding:0 8px;line-height:1.25}
+.ios-l{justify-self:start}.ios-r{justify-self:end}
+.ios-nav .btn{background:none;color:var(--ios-blue);font-weight:400;font-size:1.02rem;min-height:44px;padding:0 12px;border-radius:10px}
+.ios-nav .btn.primary{font-weight:600;background:none;color:var(--ios-blue)}
+.ios-nav .btn.danger{background:none;color:var(--ios-red)}
+.ios-nav .btn:hover{background:var(--ios-fill2);filter:none}
+.ios-form>.modal-body{flex:1;min-height:0;overflow:auto;padding:16px 20px 20px}
+.ios-x{flex:none;display:flex;flex-direction:column;gap:8px;padding:0 20px 20px;justify-content:stretch}
+.ios-x .btn{width:100%}
+/* Kurze Fragen: Hinweisfenster mit Knöpfen unten */
+.modal.ios-alert{width:min(330px,100%);padding:0;gap:0;border-radius:16px;text-align:center;overflow:hidden}
+.ios-alert>h2{margin:0;padding:20px 18px 0;font-size:1.05rem;font-weight:600}
+.ios-alert>.modal-body{padding:6px 18px 18px;font-size:.92rem;align-items:center}
+.ios-alert>.modal-body p{margin:0}
+.ios-alert>h2+.modal-body{padding-top:6px}
+.ios-alert>.modal-body:first-child{padding-top:20px}
+.ios-ab{display:flex;flex-wrap:nowrap;gap:0;border-top:1px solid var(--ios-sep)}
+.ios-ab .btn{flex:1 1 0;min-width:0;white-space:normal;min-height:46px;border-radius:0;background:none;color:var(--ios-blue);font-weight:400;font-size:1.02rem;padding:8px 6px}
+.ios-ab .btn+.btn{border-left:1px solid var(--ios-sep)}
+.ios-ab .btn.primary{font-weight:600;background:none;color:var(--ios-blue)}
+.ios-ab .btn.danger{background:none;color:var(--ios-red);font-weight:600}
+.ios-ab .btn:hover{background:var(--ios-fill2);filter:none}
+.ios-ab.stack{flex-direction:column}
+.ios-ab.stack .btn+.btn{border-left:0;border-top:1px solid var(--ios-sep)}
+.modal-back{backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* Schülerblatt Noten: alle Fächer */
+.ks-fcards{display:flex;flex-direction:column;gap:10px}
+.ks-fcard .km-fh{align-items:center}
+.ks-fcard .ks-fn{justify-content:flex-start}
+.ks-fcard .ks-fn small{font-size:.78rem;color:var(--ink2);font-weight:400}
+.ks-fcard .km-fz{margin-left:auto;font-variant-numeric:tabular-nums}
+.ks-fcard .km-chev{color:var(--ink2);display:grid;place-items:center}
+.ks-allf{align-self:flex-start;margin-bottom:-8px}
 </style>
 </head>
 <body>
@@ -14448,6 +14521,82 @@ function ksChart(pts, K) {
   const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ks-svg', role: 'img', 'aria-label': 'Notenverlauf' }); svg.innerHTML = g;
   return h('div', { class: 'ks-chart' }, svg, h('div', { class: 'ks-legend' }, h('span', h('i', { class: 'me' }), 'Noten'), h('span', h('i', { class: 'avg' }), 'Klassenschnitt')));
 }
+
+/* ===================== v30: aufgeräumt und mehr wie eine Apple-App ===================== */
+
+/* Dialoge wie auf dem iPad: Formulare mit »Abbrechen« links und »Sichern« rechts oben, kurze Fragen als Hinweisfenster */
+Dialog.open = function ({ title, body, buttons, wide }) {
+  return new Promise((resolve) => {
+    let done = false;
+    const close = (v) => { if (done) return; done = true; back.remove(); document.removeEventListener('keydown', onKey, true); resolve(v); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(undefined); } };
+    const defs = buttons || [{ label: 'Schließen', value: true, primary: true }];
+    const mk = (b) => h('button', { type: 'button', class: 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''), onclick: () => close(typeof b.value === 'function' ? b.value() : b.value) }, b.label);
+    const bodyEl = h('div', { class: 'modal-body' }, body);
+    const form = !!wide || !!bodyEl.querySelector('input:not([type=checkbox]):not([type=radio]),textarea,select,.seg,canvas');
+    let box;
+    if (form) {
+      const cancel = defs.find((b) => !b.primary && !b.danger && /^(abbrechen|schließen|zurück|nein)$/i.test(b.label)) || null;
+      const prim = defs.find((b) => b.primary) || null;
+      const rest = defs.filter((b) => b !== cancel && b !== prim);
+      const nav = h('div', { class: 'ios-nav' }, h('div', { class: 'ios-l' }, cancel ? mk(cancel) : null), title ? h('h2', title) : h('span'), h('div', { class: 'ios-r' }, prim ? mk(prim) : null));
+      box = h('div', { class: 'modal ios-form' + (wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title || null }, nav, bodyEl, rest.length ? h('div', { class: 'modal-btns ios-x' }, rest.map(mk)) : null);
+    } else {
+      const order = defs.slice().sort((a, b) => (a.primary || a.danger ? 1 : 0) - (b.primary || b.danger ? 1 : 0));
+      box = h('div', { class: 'modal ios-alert', role: 'alertdialog', 'aria-modal': 'true' }, title ? h('h2', title) : null, bodyEl, h('div', { class: 'modal-btns ios-ab' + (order.length > 2 ? ' stack' : '') }, order.map(mk)));
+    }
+    const back = h('div', { class: 'modal-back', onpointerdown: (e) => { if (e.target === back) close(undefined); } }, box);
+    box._close = close;
+    document.body.append(back);
+    document.addEventListener('keydown', onKey, true);
+    const f = box.querySelector('[data-focus]') || box.querySelector('.modal-body input:not([type=checkbox]), .modal-body textarea');
+    if (f) setTimeout(() => { f.focus(); if (f.select && f.type !== 'date' && f.type !== 'time') f.select(); }, 40);
+  });
+};
+
+/* Menü oben links: nur, was es unten in der Leiste und in der Seitenleiste nicht schon gibt */
+Mappe.menu = function (anchor) {
+  mpPop(anchor, [['plus', 'Klasse hinzufügen', () => mpAddClass()],
+    ['upload', 'Klassenmappe-Datei einlesen', () => { Store.set('nb.ui', Object.assign(Store.get('nb.ui', {}), { tab: 'import' })); const t = toolById.noten; if (t.openTab) t.openTab('import'); this.open('noten'); }],
+    ['box', 'Alle Klassen archivieren', kmArchiveAll], ['trash', 'Papierkorb', () => this.open('papierkorb')], ['trash', 'Alle Klassen löschen', kmDeleteAll, true]]);
+};
+
+/* Notentabelle ohne Fach: gleich die Fächerliste mit »Fach hinzufügen« */
+kmNotenTabelle = ((orig) => function (body, c) {
+  if (!Vault.cls(c.id).faecher.length) { Store.set('km.nview', 'faecher'); kmNoten(body, c); return; }
+  orig(body, c);
+})(kmNotenTabelle);
+
+/* Schülerblatt, Noten: zuerst alle Fächer im Überblick, dann jedes Fach einzeln */
+ksNoten = ((one) => function (o) {
+  const { s, C, st, draw, body } = o;
+  if (!C.faecher.length) { body.append(h('p', { class: 'km-calm' }, 'Noch kein Fach angelegt.')); return; }
+  if (st.fid == null) st.fid = '*';
+  const n = C.faecher.length, pos = st.fid === '*' ? -1 : C.faecher.findIndex((x) => x.id === st.fid);
+  const go = (k) => { let i = pos + k; if (i < -1) i = n - 1; if (i >= n) i = -1; st.fid = i < 0 ? '*' : C.faecher[i].id; st.kat = '*'; draw(); };
+  if (st.fid !== '*' && pos >= 0) {
+    one(o);
+    const head = body.querySelector('.ks-fach');
+    if (head) { head.querySelector('.km-ico[aria-label="Fach davor"]').replaceWith(kmIco('back', 'Fach davor', () => go(-1), 'sm')); head.querySelector('.km-ico[aria-label="Nächstes Fach"]').replaceWith(kmIco('right', 'Nächstes Fach', () => go(1), 'sm'));
+      head.before(h('button', { type: 'button', class: 'km-link ks-allf', onclick: () => { st.fid = '*'; draw(); } }, icon('back', 16), 'Alle Fächer')); }
+    return;
+  }
+  const P = kmPer(st.per);
+  const rows = C.faecher.map((F) => ({ F, K: nbKats(F, C), z: nbCalc(C, F, s.id, P) }));
+  const zs = rows.map((r) => r.z.z).filter((v) => v != null), avg = zs.length ? zs.reduce((a, v) => a + v, 0) / zs.length : null;
+  const head = h('div', { class: 'ks-fach' }, kmIco('back', 'Fach davor', () => go(-1), 'sm'),
+    h('span', { class: 'ks-fn' }, h('b', 'Alle Fächer')), h('span', { class: 'ks-fz ' + gradeTone(avg) }, 'Ø ' + (fmtG(avg) || '–')), kmIco('right', 'Nächstes Fach', () => go(1), 'sm'));
+  const per = h('div', { class: 'ks-seg' }, seg([['h1', '1. Halbjahr'], ['h2', '2. Halbjahr'], ['sj', 'Schuljahr']], st.per, (v) => { st.per = v; draw(); }));
+  const cards = rows.map(({ F, K, z }) => {
+    const nB = C.bew.filter((b) => b.fid === F.id && inP(b.d, P) && parseGrade(b.n[s.id])).length;
+    return h('button', { type: 'button', class: 'km-fach ks-fcard', onclick: () => { st.fid = F.id; st.kat = '*'; draw(); } },
+      h('div', { class: 'km-fh' }, h('span', { class: 'ks-fn' }, h('i', { class: 'km-fdot', style: `--fc:${fachColor(F.name)}` }), h('b', F.name), h('small', nB + (nB === 1 ? ' Note' : ' Noten'))),
+        h('span', { class: 'km-fz ' + gradeTone(z.z) }, 'Ø ' + (fmtG(z.z) || '–')), h('span', { class: 'km-chev' }, icon('right', 16))),
+      h('div', { class: 'km-kats' }, K.map((k) => h('span', { class: 'km-kat', style: `--kc:${k.farbe}` }, h('small', k.name), h('b', 'Ø ' + (fmtG(z[k.id]) || '–'))))));
+  });
+  body.append(head, per, h('div', { class: 'ks-fcards' }, cards),
+    h('p', { class: 'ks-hint' }, 'Ein Fach antippen für den Notenverlauf und alle Bewertungen. Der Durchschnitt oben ist der Mittelwert der Zeugnisnoten aller Fächer.'));
+})(ksNoten);
 
 /* ---------- Start ---------- */
 (function init() {
