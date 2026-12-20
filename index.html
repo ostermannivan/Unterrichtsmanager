@@ -2478,6 +2478,10 @@ body.mp-sideoff .mp-side{display:none}
 .ks-hint{display:none}
 body.sp-small .sp-room .sp-card b{font-size:0;line-height:8px}
 body.sp-small .sp-room .sp-card{height:46px;justify-content:center}
+/* lange Namen auf Sitzplan-Karten ganz zeigen */
+.sp-room .sp-card b{line-height:32px}
+.sp-room .sp-card span{-webkit-line-clamp:3;font-size:10.5px;line-height:1.08;padding:2px 3px;overflow-wrap:anywhere}
+body.sp-small .sp-room .sp-card b{line-height:8px}
 </style>
 </head>
 <body>
@@ -15229,7 +15233,7 @@ Object.assign(ICONS, {
   unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 7.7-1.5M12 14.5v2"/>',
   note: '<path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>',
 });
-const SPL_MODES = [['fz', 'Fehlzeiten', 'clock'], ['ha', 'Hausaufgaben', 'book'], ['mat', 'Materialien', 'folder'], ['notiz', 'Notizen', 'note'], ['chk', 'Checklisten', 'check'], ['bew', 'Bewertung', 'grade']];
+const SPL_MODES = [['fz', 'Fehlzeiten', 'clock'], ['ha', 'Hausaufgaben', 'book'], ['mat', 'Materialien', 'folder'], ['notiz', 'Notizen', 'note'], ['chk', 'Checklisten', 'todo'], ['bew', 'Bewertung', 'grade']];
 
 /* Schloss: gesperrt = arbeiten, offen = Tische und Plätze bearbeiten */
 Mappe.open = ((orig) => function (id) { if (id !== 'sitzplan') this.spEdit = false; return orig.apply(this, arguments); })(Mappe.open);
