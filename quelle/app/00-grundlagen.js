@@ -139,14 +139,14 @@ const Store = {
 };
 
 const DB = (() => {
-  const STORES = ['docs', 'pres', 'presdata', 'vault'];
+  const STORES = ['docs', 'pres', 'presdata', 'vault', 'autobk'];
   const mem = {}; STORES.forEach((s) => (mem[s] = new Map()));
   let dbp = null;
   function open() {
     if (dbp) return dbp;
     dbp = new Promise((res) => {
       try {
-        const r = indexedDB.open('unterrichtsmanager', 2);
+        const r = indexedDB.open('unterrichtsmanager', 3);
         r.onupgradeneeded = () => { const d = r.result; STORES.forEach((s) => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); }); };
         r.onsuccess = () => res(r.result);
         r.onerror = () => res(null);
@@ -971,7 +971,7 @@ registerTool({
       rad() { zufRad(body); },
     };
     const draw = () => views[tab]();
-    root.append(h('div', { class: 'zufall' }, h('div', { class: 'row between wrap' }, tabs, src), body));
+    root.append(h('div', { class: 'zufall' }, h('div', { class: 'row between wrap' }, tabs, h('div', { class: 'row zuf-tr' }, src, zufSoundBtn())), body));
     bus.on('class', () => { Z.drawn = []; drawSrc(); draw(); });
     bus.on('absent', () => { drawSrc(); if (tab !== 'wuerfel') draw(); });
     bus.on('classes', () => { drawSrc(); draw(); });

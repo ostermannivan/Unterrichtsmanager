@@ -127,7 +127,7 @@ function zufGruppen(body) {
       layer.append(fly);
       const an = fly.animate([{ transform: `translate(${f.left - to.left}px,${f.top - to.top}px) scale(1)`, opacity: 1 }, { transform: `translate(${(f.left - to.left) / 2}px,${(f.top - to.top) / 2 - 40}px) scale(1.12)`, offset: 0.45 }, { transform: 'none', opacity: 1 }],
         { duration: 640, delay: k * step, easing: 'cubic-bezier(.25,.8,.25,1)', fill: 'backwards' });
-      an.onfinish = () => { li.style.opacity = ''; li.classList.add('land'); fly.remove(); if (Timer.sound && k % 3 === 0) Snd.tone(520 + (k % 7) * 60, 0, 0.05, 0.05, 'triangle'); };
+      an.onfinish = () => { li.style.opacity = ''; li.classList.add('land'); fly.remove(); ZS.pop(k); };
     });
     setTimeout(() => layer.remove(), lis.length * step + 900);
   };
@@ -137,7 +137,7 @@ function zufGruppen(body) {
     const g = clamp(mode === 'size' ? Math.ceil(ppl.length / val) : val, 1, ppl.length);
     const groups = makeTeams(ppl, g, { balance: pf.balance && Vault.open() }).map((t) => t.map((p) => byId.get(p.id || p.name) || { id: p.id || p.name, name: p.name }));
     Z.groups = { cid: c ? c.id : null, day: Z.today(), mode, val, ids: groups.map((t) => t.map((p) => p.id)) };
-    show(groups, true); if (Timer.sound) setTimeout(() => Snd.ding(), 900);
+    ZS.whoosh(); show(groups, true); const nL = groups.reduce((a, t) => a + t.length, 0); setTimeout(() => { ZS.win(); zufConfetti(grid, 0.5); }, reduceMotion() ? 50 : Math.min(2100, nL * Math.max(22, Math.min(60, 1400 / Math.max(1, nL))) + 650));
   };
   const go = h('button', { type: 'button', class: 'btn primary big', onclick: roll }, icon('shuffle', 24), h('span', 'Auslosen'));
   const back = h('button', { type: 'button', class: 'btn small', hidden: true, onclick: () => { Z.groups = null; grid.hidden = true; pool.hidden = false; back.hidden = true; go.lastChild.textContent = 'Auslosen'; paintPool(); } }, icon('reset', 18), 'Alle Namen');
@@ -179,13 +179,13 @@ function zufName(body) {
       chipOf.forEach((el) => el.classList.remove('lit'));
       const p = hops[k], el = chipOf.get(p.id); if (el) el.classList.add('lit');
       big.textContent = p.nat;
-      if (Timer.sound && k < hops.length - 1) Snd.tone(700 + (k % 5) * 40, 0, 0.035, 0.04, 'triangle');
+      if (k < hops.length - 1) ZS.hop(k, hops.length);
       if (++k < hops.length) return setTimeout(hop, 55 + Math.pow(k / hops.length, 2.2) * 330);
       setTimeout(() => {
         big.classList.remove('rolling'); big.classList.add('zpop'); Z.lastName = pick.nat;
         Z.drawn.push(pick.nat); busy = false; go.disabled = false; paint();
         const el2 = chipOf.get(pick.id); if (el2) el2.classList.add('lit', 'win');
-        if (Timer.sound) Snd.ding();
+        ZS.win(); zufConfetti(big);
       }, 260);
     };
     hop();
@@ -259,14 +259,16 @@ function zufRad(body) {
     if (spinning) return;
     if (!all().length || all().length < 2) return toast('Das Rad braucht mindestens zwei Einträge.');
     if (!items().length) { toast('Alle waren schon dran. Es geht von vorn los.'); used().length = 0; sync(); paint(); }
-    if (segs.length === 1) { const g = segs[0]; res.textContent = g.t; if (Z.noRepeat) used().push(g.t); if (Timer.sound) Snd.ding(); toast('Das war der letzte Eintrag.'); sync(); paint(); return; }
+    if (segs.length === 1) { const g = segs[0]; res.textContent = g.t; if (Z.noRepeat) used().push(g.t); ZS.win(); toast('Das war der letzte Eintrag.'); sync(); paint(); return; }
     spinning = true; res.textContent = ''; res.classList.remove('zpop');
+    let lastPeg = Math.floor((ang * segs.length) / (2 * Math.PI));
     const from = ang, to = ang + Math.PI * 2 * (5 + Math.random() * 2) + Math.random() * Math.PI * 2, t0 = performance.now(), D = 4200;
     const step = (t) => {
       const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 4); ang = from + (to - from) * e; paint();
+      const pg = Math.floor((ang * segs.length) / (2 * Math.PI)); if (pg !== lastPeg) { lastPeg = pg; ZS.peg(1 - p); }
       if (p < 1) return requestAnimationFrame(step);
       spinning = false; ang %= Math.PI * 2;
-      const g = under(); res.textContent = g.t; res.classList.add('zpop'); if (Timer.sound) Snd.ding();
+      const g = under(); res.textContent = g.t; res.classList.add('zpop'); ZS.win(); zufConfetti(res, 0.7);
       if (Z.noRepeat) { used().push(g.t); setTimeout(() => shrink(g), 900); }
     };
     requestAnimationFrame(step);

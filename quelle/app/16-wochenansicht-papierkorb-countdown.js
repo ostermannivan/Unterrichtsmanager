@@ -303,7 +303,7 @@ function lpEdit(s, redraw) {
   const fIn = h('input', { class: 'inp', id: 'lpFach', value: e.f, placeholder: 'zum Beispiel Mathe', oninput: () => { e.f = fIn.value.trim(); setTitle(); } });
   const kIn = h('input', { class: 'inp', id: 'lpKl', value: e.k, placeholder: 'zum Beispiel 8b', list: 'lpKlassen', oninput: () => { e.k = kIn.value.trim(); setTitle(); } });
   const who = h('div', { class: 'lp-who' + (s.cell || e.f || e.k ? ' hide' : '') }, h('label', { class: 'field' }, h('span', 'Fach'), fIn), h('label', { class: 'field' }, h('span', 'Klasse'), kIn), h('datalist', { id: 'lpKlassen' }, S.classes.map((c) => h('option', { value: c.name }))));
-  const ta = h('textarea', { class: 'lp-ta', id: 'lpText', placeholder: 'Was habt ihr in dieser Stunde gemacht? Thema, Buchseiten, Aufgaben und Hausaufgaben.' }); ta.value = e.t;
+  const ta = h('textarea', { class: 'lp-ta', id: 'lpText', placeholder: 'Thema' }); ta.value = e.t;
   const prev = lpPrev(s);
   const prevEl = prev ? h('div', { class: 'lp-prev' }, h('small', 'Letzte Stunde, ' + fmtLong(prev.iso)), h('span', prev.e.t)) : null;
   const atts = h('div', { class: 'lp-atts' });
@@ -336,7 +336,7 @@ function lpEdit(s, redraw) {
   };
   sh.box.append(kmSheetHead(kmIco('x', 'Verwerfen', discard), h('div', { class: 'km-shtitle' }, title, sub), [kmIco('more', 'Mehr', (ev) => menu(ev.currentTarget)), kmIco('check', 'Fertig', () => { closedBy = 'ok'; sh.close(); }, 'primary')]),
     h('div', { class: 'lp-body' }, who, prevEl, ta, atts),
-    h('div', { class: 'lp-bar' }, h('button', { type: 'button', class: 'lp-clip', title: 'Anhang hinzufügen', 'aria-label': 'Anhang hinzufügen', onclick: (ev) => clipMenu(ev.currentTarget) }, icon('clip', 24)), h('span', { class: 'lp-bart' }, 'Foto, Audio, Link, Notizblatt oder Datei anhängen'), ausfall));
+    h('div', { class: 'lp-bar' }, h('button', { type: 'button', class: 'lp-clip', title: 'Anhang hinzufügen', 'aria-label': 'Anhang hinzufügen', onclick: (ev) => clipMenu(ev.currentTarget) }, icon('clip', 26)), h('span', { class: 'lp-bart' }), ausfall));
   setTitle(); drawAtts();
   if (!who.classList.contains('hide')) setTimeout(() => fIn.focus(), 300); else setTimeout(() => { ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (err) { /* egal */ } }, 320);
   return sh;
@@ -393,7 +393,7 @@ function wkWeek(area, draw) {
     const st = `top:${(a - t0) * WK_PPM}px;height:${Math.max(22, (b - a) * WK_PPM - 3)}px`;
     if (empty) return h('button', { type: 'button', class: 'wk-b wk-free', style: st, title: 'Stunde eintragen', 'aria-label': WK_KURZ[(wkDate(s.iso).getDay() + 6) % 7] + ' ' + s.p.label + '. Stunde eintragen', onclick: () => lpEdit(s, draw) }, icon('plus', 16));
     return h('button', { type: 'button', class: 'wk-b' + (aus ? ' aus' : '') + (txt || nA ? '' : ' leer'), style: st + `;--fc:${fachColor(s.f) || 'var(--mp-card2)'}`, onclick: () => lpEdit(s, draw) },
-      h('span', { class: 'wk-bh' }, h('b', s.f || 'Unterricht'), s.k ? h('span', s.k) : null, nA ? h('span', { class: 'wk-ba' }, icon('clip', 13), String(nA)) : null),
+      h('span', { class: 'wk-bh' }, h('b', s.f || 'Unterricht'), s.k ? h('span', '| ' + s.k) : null, nA ? h('span', { class: 'wk-ba' }, icon('clip', 13), String(nA)) : null),
       aus || txt ? h('span', { class: 'wk-bt' }, aus ? h('b', 'Entfall') : null, aus && txt ? ' ' : null, txt) : null);
   };
   const cols = days.map((iso) => {

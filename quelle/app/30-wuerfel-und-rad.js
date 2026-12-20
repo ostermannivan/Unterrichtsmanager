@@ -92,7 +92,7 @@ function zufWuerfel(body) {
       dice.forEach((d) => d.set(1 + Math.floor(Math.random() * sides), true));
       let k = 0; const iv = setInterval(() => { dice.forEach((d) => { if (k < 8) d.set(1 + Math.floor(Math.random() * sides), false); }); if (++k >= 8) { clearInterval(iv); dice.forEach((d, i) => d.set(vals[i], false)); busy = false; showSum(); } }, 95);
     }
-    if (Timer.sound) setTimeout(() => Snd.ding(), sides === 6 ? 1050 : 780);
+    ZS.rattle(sides === 6 ? 0.95 : 0.72, n); setTimeout(() => ZS.clack(n), sides === 6 ? 980 : 760);
   };
   const first = () => { build(); vals = rnd(); dice.forEach((d, i) => d.set(vals[i], false)); showSum(); };
   const typeSeg = seg(DICE.map(([s2]) => [String(s2), 'W' + s2]), String(sides), (v) => { sides = +v; Store.set('zufall.dside', sides); first(); });

@@ -164,7 +164,7 @@ const Briefe = {
 /* Reiter »Strichliste« in der Mappe */
 function mpStriche(body, c) {
   if (!Vault.open()) { body.append(h('div', { class: 'mp-scroll' }, mpTitle(c), mpCard('Strichliste', [mpRow('lock', 'Das Notenbuch ist gesperrt', 'Zum Entsperren antippen', () => Mappe.open('noten'))]))); return; }
-  const ui = Object.assign({ typ: 'ha', fach: '*', per: 'hj', date: isoToday() }, Store.get('striche.ui', {})); if (!ui.date || ui.date < nbPeriod('sj').a) ui.date = isoToday();
+  const ui = Object.assign({ typ: 'ha', fach: '*', per: 'hj' }, Store.get('striche.ui', {})); ui.date = isoToday(); /* neue Striche gelten immer für heute, andere Tage über »Nachtragen« */
   const C = Vault.cls(c.id), P = nbPeriod(ui.per);
   const faecher = [...new Set(C.faecher.map((F) => F.name).concat(Vault.data.entries.filter((e) => e.cid === c.id && e.fach).map((e) => e.fach)).concat(Object.values(S.plan.cells).filter((x) => x.fach && fold(x.klasse || '') === fold(c.name)).map((x) => x.fach)))];
   if (ui.fach !== '*' && !faecher.includes(ui.fach)) ui.fach = '*';
@@ -181,7 +181,7 @@ function mpStriche(body, c) {
     const l = ents(s.id), br = Briefe.list().filter((b) => b.cid === c.id && b.sid === s.id && b.typ === ui.typ && inP(b.d, P));
     let nAdd = 1; const dAdd = h('input', { class: 'inp', type: 'date', id: 'stHistD', value: ui.date });
     const r = await Dialog.open({ title: s.name + ': ' + BRIEF_TYP[ui.typ].kurz, body: [l.length ? h('div', { class: 'org-list' }, l.map((e) => h('div', { class: 'org-row' }, h('span', fmtLong(e.d)), h('span', e.fach || ''), ibtn('x', 'Strich löschen', (ev) => { Vault.data.entries = Vault.data.entries.filter((x) => x !== e); Vault.save(); ev.target.closest('.org-row').remove(); })))) : h('p', { class: 'hint' }, 'Keine Striche in diesem Zeitraum.'),
-      h('h3', 'Striche nachtragen (z. B. von der Papierliste)'), h('div', { class: 'row wrap' }, stepper(1, 1, 20, (v) => { nAdd = v; }, (v) => v + (v === 1 ? ' Strich' : ' Striche')), h('label', { class: 'field' }, h('span', 'Datum'), dAdd)),
+      h('h3', 'Für einen anderen Tag nachtragen'), h('div', { class: 'row wrap' }, stepper(1, 1, 20, (v) => { nAdd = v; }, (v) => v + (v === 1 ? ' Strich' : ' Striche')), h('label', { class: 'field' }, h('span', 'Datum'), dAdd)),
       h('h3', 'Elternbriefe'), br.length ? h('div', { class: 'org-list' }, br.map((b) => h('div', { class: 'org-row' }, h('span', fmtLong(b.d)), h('span', (b.fach || '') + ' · beim ' + b.n + '. Mal' + (b.nach ? ' · mit Nacharbeit' : '')), ibtn('x', 'Vermerk löschen', (ev) => { Vault.data.briefe = Briefe.list().filter((x) => x !== b); Vault.save(); ev.target.closest('.org-row').remove(); })))) : h('p', { class: 'hint' }, 'Noch kein Brief vermerkt.')],
       buttons: [{ label: 'Brief vermerken', value: 'brief' }, { label: 'Striche nachtragen', value: 'add' }, { label: 'Schließen', value: true, primary: true }] });
     if (r === 'add') return add(s, nAdd, dAdd.value || ui.date);
@@ -200,7 +200,7 @@ function mpStriche(body, c) {
   const head = h('div', { class: 'st-head' },
     seg([['ha', 'Hausaufgaben'], ['mat', 'Material'], ['vsp', 'Verspätet']], ui.typ, (v) => { ui.typ = v; redo(); }),
     ui.typ !== 'vsp' ? h('div', { class: 'chips' }, [['*', 'Alle Fächer']].concat(faecher.map((f) => [f, f])).map(([v, l]) => h('button', { type: 'button', class: 'chip' + (v !== '*' ? ' fach-chip' : '') + (ui.fach === v ? ' on' : ''), style: v !== '*' ? `--fc:${fachColor(v)}` : null, onclick: () => { ui.fach = v; redo(); } }, v !== '*' ? h('i', { class: 'fach-dot' }) : null, l))) : null,
-    h('div', { class: 'row wrap' }, h('label', { class: 'field inline' }, h('span', 'Datum für neue Striche'), h('input', { class: 'inp small', type: 'date', id: 'stDate', value: ui.date, onchange: (e) => { ui.date = e.target.value || isoToday(); Store.set('striche.ui', ui); } })),
+    h('div', { class: 'row wrap' },
       ui.typ !== 'vsp' && addFach ? h('span', { class: 'mp-dim' }, 'für ' + addFach) : null, seg([['hj', 'Halbjahr'], ['sj', 'Schuljahr']], ui.per, (v) => { ui.per = v; redo(); })));
   const tools = h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn small', onclick: () => Briefe.settings().then(redo) }, icon('gear', 18), 'Briefe und Grenzen'));
   body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, tools), head,

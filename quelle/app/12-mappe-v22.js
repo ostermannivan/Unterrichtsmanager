@@ -62,6 +62,7 @@ function kmUebersicht(body, c) {
   const nameOf = (sid) => { const s = c.students.find((x) => x.id === sid); return s ? s.name : ''; };
   const D = {
     sicherung() { return kmBkWidget(); },
+    tag() { return kmTagWidget(); },
     geburtstage() { return kmGebWidget(c); },
     unterricht() {
       const li = lessonInfo(), nl = Mappe.nextLesson(c);
