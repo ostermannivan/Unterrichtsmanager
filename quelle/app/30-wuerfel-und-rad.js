@@ -15,7 +15,8 @@ function cubeDie() {
     const k = spins ? 2 + Math.floor(Math.random() * 2) : 0;
     rx = Math.ceil(rx / 360) * 360 + 360 * k + tx; ry = Math.ceil(ry / 360) * 360 + 360 * k + ty;
     cube.style.transition = spins ? 'transform 1.1s cubic-bezier(.2,.75,.25,1)' : 'none';
-    cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    /* Die gewürfelte Zahl liegt oben, wie bei einem echten Würfel */
+    cube.style.transform = `rotateX(90deg) rotateX(${rx}deg) rotateY(${ry}deg)`;
   };
   return el;
 }
@@ -55,7 +56,11 @@ function polyDie(sides, col) {
 function zufWuerfel(body) {
   let sides = Store.get('zufall.dside', 6), n = Store.get('zufall.dice', 1);
   if (!DICE.some((d) => d[0] === sides)) sides = 6;
-  const row = h('div', { class: 'zuf-dice d3-row' }), sum = h('div', { class: 'zuf-sum' });
+  const row = h('div', { class: 'zuf-dice d3-row' }), sum = h('div', { class: 'zuf-sum' }), top = h('div', { class: 'd3-top', 'aria-label': 'Von oben' });
+  const drawTop = (show) => {
+    top.hidden = sides !== 6; top.classList.toggle('wait', !show); if (sides !== 6) return top.replaceChildren();
+    top.replaceChildren(...vals.map((v) => sv('svg', { viewBox: '0 0 100 100', class: 'd3-top-face', role: 'img', 'aria-label': String(v) }, sv('rect', { x: 3, y: 3, width: 94, height: 94, rx: 20, class: 'd3-top-bg' }), DIE_PIPS[v].map(([x, y]) => sv('circle', { cx: x, cy: y, r: 10, class: 'd3-pip' })))));
+  };
   let dice = [], vals = [];
   const build = () => {
     const col = DICE.find((d) => d[0] === sides)[1];
@@ -67,20 +72,21 @@ function zufWuerfel(body) {
   const fit = (force) => {
     const W = body.clientWidth, H = body.clientHeight; if (!W) return;
     const key = W + 'x' + H + ':' + n + ':' + sides; if (key === last && !force) return; last = key;
-    const ctl = body.querySelector('.d3-ctl'), st = { clientWidth: W - 20, clientHeight: H - (ctl ? ctl.offsetHeight + 30 : 90) };
+    const ctl = body.querySelector('.d3-ctl'), st = { clientWidth: (W - 20) * (sides === 6 ? 0.78 : 1), clientHeight: H - (ctl ? ctl.offsetHeight + 30 : 90) };
     const k = sides === 6 ? 1.45 : 1.2, gap = sides === 6 ? 0.55 : 0.3;
-    const perRow = n <= 3 || st.clientWidth / n > 150 ? n : Math.ceil(n / 2), rows = Math.ceil(n / perRow);
-    const w = (st.clientWidth * 0.92) / (perRow * k + (perRow - 1) * gap), hh = (st.clientHeight - 70) / (rows * (k + 0.35));
+    const perRow = n <= 3 || (sides !== 6 && st.clientWidth / n > 150) ? n : Math.ceil(n / 2), rows = Math.ceil(n / perRow);
+    const w = (st.clientWidth * 0.92) / (perRow * k + (perRow - 1) * gap), hh = (st.clientHeight - 70) / (rows * (k + 0.6));
     row.style.setProperty('--s', Math.round(Math.max(56, Math.min(190, w, hh))) + 'px');
     row.style.setProperty('--g', Math.round(Math.max(56, Math.min(190, w, hh)) * (gap + k - 1)) + 'px');
     row.style.maxWidth = Math.ceil(perRow * Math.min(190, w, hh) * (k + gap)) + 'px';
+    const sz = Math.max(56, Math.min(190, w, hh)); top.style.setProperty('--t', Math.round(Math.max(54, Math.min(96, sz * (n > 3 ? 0.42 : 0.55)))) + 'px'); top.style.marginLeft = Math.round(sz * 0.3) + 'px'; top.style.setProperty('--cols', perRow);
   };
   if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(() => fit())).observe(body);
   const rnd = () => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * sides));
-  const showSum = () => { sum.textContent = n > 1 ? 'Summe ' + vals.reduce((a, b) => a + b, 0) : ''; };
+  const showSum = () => { sum.textContent = n > 1 ? 'Summe ' + vals.reduce((a, b) => a + b, 0) : ''; drawTop(true); };
   let busy = false;
   const roll = () => {
-    if (busy) return; busy = true; vals = rnd(); sum.textContent = '';
+    if (busy) return; busy = true; vals = rnd(); sum.textContent = ''; drawTop(false);
     if (sides === 6) { dice.forEach((d, i) => d.set(vals[i], true)); setTimeout(() => { busy = false; showSum(); }, 1150); }
     else {
       dice.forEach((d) => d.set(1 + Math.floor(Math.random() * sides), true));
@@ -90,7 +96,7 @@ function zufWuerfel(body) {
   };
   const first = () => { build(); vals = rnd(); dice.forEach((d, i) => d.set(vals[i], false)); showSum(); };
   const typeSeg = seg(DICE.map(([s2]) => [String(s2), 'W' + s2]), String(sides), (v) => { sides = +v; Store.set('zufall.dside', sides); first(); });
-  body.replaceChildren(h('div', { class: 'd3-stage' }, row, sum),
+  body.replaceChildren(h('div', { class: 'd3-stage' }, h('div', { class: 'd3-main' }, row, top), sum),
     h('div', { class: 'row center wrap d3-ctl' }, typeSeg, h('span', { class: 'mp-dim' }, 'Anzahl'), stepper(n, 1, 6, (v) => { n = v; Store.set('zufall.dice', v); first(); }),
       h('button', { type: 'button', class: 'btn primary big', onclick: roll }, icon('zufall', 24), 'Würfeln')));
   row.addEventListener('click', roll);

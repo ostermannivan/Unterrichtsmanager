@@ -935,6 +935,8 @@ const Zufall = {
     return Array.from({ length: this.n }, (_, i) => 'Nr. ' + (i + 1));
   },
 };
+/* Im Glücksrad reicht Vorname plus Anfangsbuchstabe des Nachnamens */
+function wheelName(n) { const p = nameSplit(n || ''); if (!p.first || !p.last) return n || ''; const w = p.last.split(' '), main = w.find((x) => !NAME_PART.includes(x.toLowerCase())) || w[0]; return p.first + ' ' + main.charAt(0).toUpperCase() + '.'; }
 function dieFace(n) {
   const pos = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 26], [72, 26], [28, 50], [72, 50], [28, 74], [72, 74]] }[n];
   return sv('svg', { viewBox: '0 0 100 100', class: 'die' }, sv('rect', { x: 4, y: 4, width: 92, height: 92, rx: 18, class: 'die-bg' }), pos.map(([x, y]) => sv('circle', { cx: x, cy: y, r: 9, class: 'die-pip' })));
@@ -1013,9 +1015,9 @@ registerTool({
             x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 3; x.stroke();
             x.save(); x.rotate(i * a + a / 2); x.fillStyle = '#fff'; x.textAlign = 'right'; x.textBaseline = 'middle';
             x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 4; x.shadowOffsetY = 1;
-            let fs = clamp(Math.floor((R * a) / 2.2), 13, 34); const t = it[i] || '';
+            let fs = clamp(Math.floor((R * a) / 2.2), 13, 34); const t = custom || !(curClass() && curClass().students.length) ? it[i] || '' : wheelName(it[i]);
             x.font = `700 ${fs}px ui-rounded, system-ui, sans-serif`;
-            while (fs > 11 && x.measureText(t).width > R - 84) { fs--; x.font = `700 ${fs}px ui-rounded, system-ui, sans-serif`; }
+            while (fs > 11 && x.measureText(t).width > R - 20 - Math.max(64, (fs * 1.1) / a)) { fs--; x.font = `700 ${fs}px ui-rounded, system-ui, sans-serif`; }
             x.fillText(t, R - 20, 0); x.restore();
           }
           for (let i = 0; i < n; i++) { x.save(); x.rotate(i * a); x.beginPath(); x.arc(R + 11, 0, 6, 0, 7); const pg = x.createRadialGradient(R + 9, -2, 1, R + 11, 0, 7); pg.addColorStop(0, '#FFFFFF'); pg.addColorStop(1, '#B8BEC2'); x.fillStyle = pg; x.fill(); x.restore(); }
