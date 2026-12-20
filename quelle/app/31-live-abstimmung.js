@@ -1,5 +1,5 @@
 
-/* ===================== v45: Live-Abstimmung per QR-Code (Firebase Realtime Database, nur anonyme Stimmen) ===================== */
+/* ===================== v45: Live-Abstimmung per QR-Code (Firebase Realtime Database). Raum: meta {q, opts, named, reset} und votes {gerät: 'i' oder 'i|Vorname'} ===================== */
 const VOTE_DB_DEFAULT = 'https://unterrichtsmanager-a1ecd-default-rtdb.europe-west1.firebasedatabase.app';
 const VOTE_PAGE = 'https://ostermannivan.github.io/Unterrichtsmanager/abstimmen.html';
 const VoteLive = {
@@ -13,8 +13,8 @@ const VoteLive = {
     if (!/^https:\/\/[a-z0-9.-]+\.(firebasedatabase\.app|firebaseio\.com)$/i.test(u) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(u)) { toast('Das sieht nicht nach einer Firebase-Adresse aus.'); return false; }
     Store.set('vote.db', u); return true;
   },
-  payload() { const r = this.roster(); return { q: this.V.q || '', opts: this.V.opts.map((o) => o.l), at: Date.now(), named: !!(this.named && r.length), n: r.length }; },
-  /* Nummern aus der Klassenliste: nur die Nummer geht ins Netz, die Namen ordnet die App selbst zu */
+  payload() { return { q: this.V.q || '', opts: this.V.opts.map((o) => o.l), at: Date.now(), named: !!this.named, reset: this.rs || 0 }; },
+  /* Eingetippte Vornamen der Klassenliste zuordnen (für »Noch nicht abgestimmt«) */
   cls() { return (this.cid && S.classes.find((c) => c.id === this.cid)) || curClass(); },
   roster() { const c = this.cls(); return c ? c.students.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')) : []; },
   async setNamed(on) {
@@ -27,7 +27,7 @@ const VoteLive = {
     if (!this.db() && !(await this.askDb())) return;
     if (!this.room) {
       const a = new Uint8Array(20); crypto.getRandomValues(a); this.room = [...a].map((b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
-      try { const r = await fetch(this.url(), { method: 'PUT', body: JSON.stringify(this.payload()) }); if (!r.ok) throw new Error(r.status); }
+      try { const r = await fetch(this.url(), { method: 'PUT', body: JSON.stringify({ meta: this.payload() }) }); if (!r.ok) throw new Error(r.status); }
       catch (e) { this.room = null; toast('Die Abstimmung ließ sich nicht starten. Stimmt die Adresse, und gibt es Internet?'); return; }
       const c0 = curClass(); this.cid = c0 ? c0.id : null; Store.set('vote.cid', this.cid); V.who = null; V.opts.forEach((o) => { o.n = 0; }); this.synced = JSON.stringify([V.q || '', V.opts.map((o) => o.l)]); sv(); Store.set('vote.live', this.room); this.listen();
     }
@@ -58,9 +58,14 @@ const VoteLive = {
     const V = this.V; if (!V) return;
     V.opts.forEach((o) => { o.n = 0; });
     Object.values(this.votes).forEach((v) => { const i = parseInt(v, 10); if (V.opts[i]) V.opts[i].n++; });
+    this.done = new Set();
     if (this.named) {
-      const ro = this.roster(), who = V.opts.map(() => []);
-      Object.values(this.votes).forEach((v) => { const m = /^(\d+):(\d+)$/.exec(String(v)); if (m && who[+m[1]] && ro[+m[2] - 1]) who[+m[1]].push(ro[+m[2] - 1].name); });
+      const who = V.opts.map(() => []);
+      Object.values(this.votes).forEach((v) => {
+        const m = /^(\d+)\|(.+)$/.exec(String(v)); if (!m || !who[+m[1]]) return;
+        const st = this.match(m[2]); if (st) this.done.add(st.id);
+        who[+m[1]].push(st ? st.name : m[2].trim().slice(0, 40));
+      });
       V.who = who.map((l) => l.sort((a, b) => a.localeCompare(b, 'de')));
     }
     this.sv(); this.draw(); this.drawLive();
@@ -71,8 +76,15 @@ const VoteLive = {
     this.synced = k; clearTimeout(this.st); this.st = setTimeout(() => this.sync(), 400);
     if (this.ui) { const t = this.ui.querySelector('.vl-right h2'); if (t) t.textContent = this.V.q; this.drawLive(); }
   },
-  async reset() { if (this.V) this.V.who = null; if (!this.room) return; this.votes = {}; try { await fetch(this.url('/votes'), { method: 'DELETE' }); } catch (e) { /* offline */ } },
-  async sync() { if (this.room) { try { await fetch(this.url(), { method: 'PATCH', body: JSON.stringify(this.payload()) }); } catch (e) { /* offline */ } } },
+  match(typed) {
+    const norm = (x) => String(x || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N} -]/gu, ' ').replace(/\s+/g, ' ').trim();
+    const t = norm(typed).split(' '); if (!t[0]) return null;
+    let c = this.roster().filter((st) => norm(nameSplit(st.name).first).split(' ')[0] === t[0] || norm(nameSplit(st.name).first) === t.join(' '));
+    if (c.length > 1 && t[1]) c = c.filter((st) => norm(nameSplit(st.name).last).startsWith(t[1][0]) || norm(nameSplit(st.name).last).startsWith(t[1]));
+    return c.length === 1 ? c[0] : null;
+  },
+  async reset() { if (this.V) this.V.who = null; if (!this.room) return; this.votes = {}; this.rs = Date.now(); this.sync(); try { await fetch(this.url('/votes'), { method: 'DELETE' }); } catch (e) { /* offline */ } },
+  async sync() { if (this.room) { try { await fetch(this.url('/meta'), { method: 'PATCH', body: JSON.stringify(this.payload()) }); } catch (e) { /* offline */ } } },
   link() { return VOTE_PAGE + '#' + (this.db() === VOTE_DB_DEFAULT ? '' : 'db=' + encodeURIComponent(this.db()) + '&') + 'r=' + this.room; },
   show() {
     if (this.ui) this.ui.remove();
@@ -80,12 +92,11 @@ const VoteLive = {
     const bars = h('div', { class: 'vl-bars' }), n = h('div', { class: 'vl-n' });
     const panel = h('div', { class: 'vl-panel', role: 'dialog', 'aria-label': 'Live-Abstimmung' },
       h('div', { class: 'vl-head' }, h('b', 'Live-Abstimmung'), h('span', { class: 'vl-dot' }), h('span', { class: 'rt-fill' }),
-        curClass() && curClass().students.length ? seg([['anon', 'Anonym'], ['named', 'Mit Namen']], this.named ? 'named' : 'anon', (v) => this.setNamed(v === 'named')) : null,
+        seg([['anon', 'Anonym'], ['named', 'Mit Namen']], this.named ? 'named' : 'anon', (v) => this.setNamed(v === 'named')),
         h('button', { type: 'button', class: 'btn small', onclick: () => { navigator.clipboard && navigator.clipboard.writeText(this.link()).then(() => toast('Link kopiert.')); } }, icon('copy', 18), 'Link'),
         h('button', { type: 'button', class: 'btn small danger', onclick: () => this.stop() }, icon('x', 18), 'Beenden'),
         h('button', { type: 'button', class: 'ibtn', title: 'Ausblenden', 'aria-label': 'Ausblenden', onclick: () => { this.ui.remove(); this.ui = null; } }, icon('down', 20))),
-      h('div', { class: 'vl-body' + (this.named ? ' named' : '') }, h('div', { class: 'vl-left' }, qr, h('small', 'Mit dem Handy scannen')),
-        this.named ? h('ol', { class: 'vl-roster' }, this.roster().map((st) => h('li', st.name))) : null,
+      h('div', { class: 'vl-body' }, h('div', { class: 'vl-left' }, qr, h('small', 'Mit dem Handy scannen')),
         h('div', { class: 'vl-right' }, h('h2', this.V.q || ''), bars, n)));
     this.ui = h('div', { class: 'vl-back' }, panel);
     this.ui.addEventListener('pointerdown', (e) => { if (e.target === this.ui) { this.ui.remove(); this.ui = null; } });
@@ -102,8 +113,8 @@ const VoteLive = {
       who && who[i] && who[i].length ? h('div', { class: 'vl-who' }, who[i].map((nm) => h('span', nm))) : null)));
     const parts = [h('span', sum + (sum === 1 ? ' Stimme' : ' Stimmen'))];
     if (who) {
-      const done = new Set(who.flat()), ab = Zufall.absentIds(), c = this.cls();
-      const miss = this.roster().filter((st) => !done.has(st.name) && !(c === curClass() && ab.includes(st.id))).map((st) => st.name);
+      const ab = Zufall.absentIds(), c = this.cls();
+      const miss = this.roster().filter((st) => !this.done.has(st.id) && !(c === curClass() && ab.includes(st.id))).map((st) => st.name);
       if (miss.length) parts.push(h('div', { class: 'vl-miss' }, h('b', 'Noch nicht abgestimmt'), h('div', { class: 'vl-who' }, miss.map((nm) => h('span', nm)))));
     }
     this.ui.n.replaceChildren(...parts);
