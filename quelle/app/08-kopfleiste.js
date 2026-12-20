@@ -18,6 +18,8 @@ Shell.buildRail = function () {
   this.moreBtn = h('button', { class: 'rail-btn rail-more-btn', type: 'button', title: 'Weitere Werkzeuge', 'aria-controls': 'railMore', 'aria-expanded': 'false', onclick: () => this.setMore(this.moreBox.hidden) }, icon('more', 19), h('span', 'Mehr'));
   this.railTools = h('div', { class: 'rail-tools' }, this.mainBtns);
   this.einstBtn = btn('einst', 'rail-einst');
+  /* Einstellungen gibt es in der Mappe; im Unterricht (an der Tafel) braucht es den Knopf nicht */
+  this.einstBtn.hidden = true;
   rail.replaceChildren(this.railTools, this.moreBtn, h('div', { class: 'rail-fill' }), this.einstBtn);
   document.body.append(this.moreBox);
   this.btnFn = btn;

@@ -121,7 +121,7 @@ const ICONS = {
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2"/>',
   todo: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9.5l1.5 1.5L12 8.5M14 10h2.5M8 15l1.5 1.5L12 14M14 15.5h2.5"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/>',
-  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+  gear: '<path d="M18.76 10.20 L21.07 10.44 L21.07 13.56 L18.76 13.80 L18.06 15.51 L19.51 17.31 L17.31 19.51 L15.51 18.06 L13.80 18.76 L13.56 21.07 L10.44 21.07 L10.20 18.76 L8.49 18.06 L6.69 19.51 L4.49 17.31 L5.94 15.51 L5.24 13.80 L2.93 13.56 L2.93 10.44 L5.24 10.20 L5.94 8.49 L4.49 6.69 L6.69 4.49 L8.49 5.94 L10.20 5.24 L10.44 2.93 L13.56 2.93 L13.80 5.24 L15.51 5.94 L17.31 4.49 L19.51 6.69 L18.06 8.49Z"/><circle cx="12" cy="12" r="3"/>',
 };
 function icon(name, size = 22) {
   const s = sv('svg', { viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'ic', 'aria-hidden': 'true' });

@@ -201,11 +201,14 @@ function kmNamen(box, c) {
     const nNach = h('input', { class: 'nm-c', id: 'nmNeuNach', placeholder: 'Nachname' }), nVor = h('input', { class: 'nm-c', id: 'nmNeuVor', placeholder: 'Vorname' });
     const add = () => { const name = joinName(nNach.value.trim(), nVor.value.trim()); if (!name) return; c.students.push({ id: uid(), name }); save('classes'); bus.emit('classes'); draw(); setTimeout(() => { const x = document.getElementById('nmNeuNach'); if (x) x.focus(); }, 30); };
     nVor.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); }); nNach.addEventListener('keydown', (e) => { if (e.key === 'Enter') nVor.focus(); });
+    /* »Hinzufügen« erst, wenn ein Name dasteht */
+    const addBtn = h('button', { type: 'button', class: 'btn small primary', onclick: add, disabled: true }, icon('plus', 16), 'Hinzufügen');
+    [nNach, nVor].forEach((x) => x.addEventListener('input', () => { addBtn.disabled = !(nNach.value.trim() || nVor.value.trim()); }));
     area.replaceChildren(tabs,
       h('div', { class: 'nm-list' },
         h('div', { class: 'nm-r nm-hd' }, h('span', { class: 'nm-nr' }, 'Nr.'), h('span', 'Nachname'), h('span', 'Vorname'), h('span', 'Geburtstag'), h('span')),
         rows,
-        h('div', { class: 'nm-r nm-new' }, h('span', { class: 'nm-nr' }, String(c.students.length + 1)), nNach, nVor, h('button', { type: 'button', class: 'btn small primary', onclick: add }, icon('plus', 16), 'Hinzufügen'))),
+        h('div', { class: 'nm-r nm-new' }, h('span', { class: 'nm-nr' }, String(c.students.length + 1)), nNach, nVor, addBtn)),
       h('p', { class: 'hint nm-hint' }, c.students.length + (c.students.length === 1 ? ' Name. ' : ' Namen. ') + 'Adresse, Telefon und alles Weitere stehen hinter »Details«. ' + (vOpen ? 'Diese Angaben liegen verschlüsselt im Notenbuch-Speicher dieses Geräts.' : 'Für diese Angaben bitte zuerst das Notenbuch entsperren.')));
   };
   draw();

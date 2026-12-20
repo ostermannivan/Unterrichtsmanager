@@ -2499,3 +2499,19 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
 .spl-slot>.spl-sel>b+small::before{content:none}
 .spl-slot>.spl-sel:only-child>b+small::before{content:"· "}
 .spl-slot>.spl-sel>b,.spl-slot>.spl-sel>small{white-space:nowrap}
+
+/* v43: Turnier – eigene Sportarten, Teamnamen, Löschen */
+.tu-sportbox{display:flex;flex-direction:column;gap:8px}
+.tu-spadd{display:grid;place-items:center;color:var(--ink2)}
+.tu-spadd.on{border-color:var(--brand);color:var(--brand)}
+.tu-spwrap{position:relative;display:inline-flex}
+.tu-spdel{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--ink2);color:var(--surface);display:grid;place-items:center;padding:0}
+.tu-spform{gap:8px;flex-wrap:wrap}
+.tu-spform .inp{width:auto;flex:1;min-width:160px}
+.tu-spform .inp.tu-spsym{flex:none;width:64px;min-width:0;text-align:center;font-size:22px}
+.tu-chipedit{cursor:text}
+.tu-chipin{border:0;background:none;color:inherit;font:inherit;font-weight:600;padding:0;margin:0;outline:none;min-width:0;width:auto}
+.tu-chipedit:focus-within{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--c)}
+.tu-chipbtn{border:0;background:none;padding:0;cursor:pointer}
+.tu-dact{gap:8px;margin-left:auto}
+.tu-sl-t small{text-transform:none}

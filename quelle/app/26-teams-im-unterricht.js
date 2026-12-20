@@ -9,7 +9,7 @@ spCardEl = function (s, col) {
 
 /* Notizen: Fach wählbar, sonst allgemein */
 function kmFachSel(C, cur) {
-  const sel = h('select', { class: 'inp', id: 'noteFach' }, h('option', { value: '' }, 'Allgemein (zum Beispiel Pause)'), (C ? C.faecher : []).map((F) => h('option', { value: F.name }, F.name)));
+  const sel = h('select', { class: 'inp', id: 'noteFach' }, h('option', { value: '' }, 'Allgemein'), (C ? C.faecher : []).map((F) => h('option', { value: F.name }, F.name)));
   sel.value = cur || ''; return sel;
 }
 async function spNoteDialog(s, e, C, F0) {

@@ -2,7 +2,40 @@
 let TU = Object.assign({ teams: [], list: [], orte: ['Feld 1', 'Feld 2'], cur: null }, Store.get('turniere', {}));
 function tuSave() { Store.set('turniere', TU); bus.emit('turniere'); }
 bus.on('data', () => { TU = Object.assign({ teams: [], list: [], orte: ['Feld 1', 'Feld 2'], cur: null }, Store.get('turniere', {})); bus.emit('turniere'); });
-const TU_SPORT = ['⚽', '🏀', '🏐', '🤾', '🏑', '🏸', '🏓', '⚾', '🏒', '🎯', '🥏', '🏆'];
+const TU_SPORT0 = [['⚽', 'Fußball'], ['🏀', 'Basketball'], ['🏐', 'Volleyball'], ['🤾', 'Handball'], ['🏑', 'Hockey'], ['🏒', 'Floorball'], ['🏸', 'Badminton'], ['🏓', 'Tischtennis'], ['🎾', 'Tennis'], ['⚾', 'Brennball'], ['🏉', 'Rugby'], ['🏈', 'Flag Football'], ['🥏', 'Frisbee'], ['🎯', 'Zielwurf'], ['🏃', 'Staffellauf'], ['🤸', 'Turnen'], ['♟️', 'Schach'], ['🧠', 'Quiz'], ['🏆', 'Allgemein']];
+/* eigene Sportarten: [Symbol, Name], gespeichert in TU.sports */
+const tuSports = () => TU_SPORT0.concat((TU.sports || []).filter((x) => Array.isArray(x) && x[0]));
+const TU_SPORT = TU_SPORT0.map((x) => x[0]);
+/* Auswahl der Sportart mit »+« für eigene */
+function tuSportPicker(cur, pick) {
+  const box = h('div', { class: 'tu-sportbox' });
+  const draw = (adding) => {
+    const own = TU.sports || [];
+    const btns = tuSports().map(([e, n]) => {
+      const mine = own.some((x) => x[0] === e && x[1] === n);
+      const b = h('button', { type: 'button', class: 'tu-sp' + (cur === e ? ' on' : ''), title: n, 'aria-label': n }, e);
+      b.addEventListener('click', () => { cur = e; pick(e); draw(false); });
+      if (mine && adding) return h('span', { class: 'tu-spwrap' }, b, h('button', { type: 'button', class: 'tu-spdel', title: n + ' entfernen', 'aria-label': n + ' entfernen', onclick: () => { TU.sports = own.filter((x) => !(x[0] === e && x[1] === n)); tuSave(); draw(true); } }, icon('x', 12)));
+      return b;
+    });
+    const add = h('button', { type: 'button', class: 'tu-sp tu-spadd' + (adding ? ' on' : ''), title: 'Eigene Sportart', 'aria-label': 'Eigene Sportart', onclick: () => draw(!adding) }, icon('plus', 22));
+    let form = null;
+    if (adding) {
+      const sym = h('input', { class: 'inp tu-spsym', placeholder: '🙂', 'aria-label': 'Symbol', maxlength: 8 });
+      const nm = h('input', { class: 'inp', placeholder: 'Name der Sportart', 'aria-label': 'Name der Sportart' });
+      const ok = () => {
+        const e = [...new Intl.Segmenter('de', { granularity: 'grapheme' }).segment(sym.value.trim())].map((x) => x.segment)[0] || '';
+        if (!e) { sym.focus(); return; }
+        TU.sports = (TU.sports || []).concat([[e, nm.value.trim() || e]]); tuSave(); cur = e; pick(e); draw(false);
+      };
+      [sym, nm].forEach((i) => i.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); ok(); } }));
+      form = h('div', { class: 'row tu-spform' }, sym, nm, h('button', { type: 'button', class: 'btn small primary', onclick: ok }, 'Hinzufügen'));
+      setTimeout(() => sym.focus(), 30);
+    }
+    box.replaceChildren(h('div', { class: 'tu-sports' }, btns, add), form || '');
+  };
+  draw(false); return box;
+}
 const TU_TYP = { liga: 'Liga (jeder gegen jeden)', ko: 'K.-o.-System', gruppen: 'Gruppen + K.-o.' };
 const GL = 'ABCDEFGH';
 const tuTeam = (id) => TU.teams.find((t) => t.id === id) || null;
@@ -17,13 +50,30 @@ function tuNewTeam(color, name, members) {
   TU.teams.push(t); return t;
 }
 /* Teams aus einer Einteilung übernehmen: gleiche Farbe = gleiches Team, Mitglieder werden ersetzt */
-function tuTeamsFromGroups(groups, label) {
+function tuTeamsFromGroups(groups, label, names) {
   const ids = groups.map((g, i) => {
-    const col = BAND[i % BAND.length][0];
-    let t = TU.teams.find((x) => x.color === col && x.name === 'Team ' + bandOf(col)[1]);
-    if (!t) t = tuNewTeam(col); t.members = g.slice(); return t.id;
+    const col = BAND[i % BAND.length][0], def = 'Team ' + bandOf(col)[1], want = (names && names[i]) || def;
+    let t = TU.teams.find((x) => x.color === col && x.name === want);
+    if (!t) t = tuNewTeam(col, want); t.members = g.slice(); return t.id;
   });
   tuSave(); return ids;
+}
+
+async function tuRename(id, after) {
+  const t = tuTeam(id); if (!t) return;
+  const v = await Dialog.prompt('Team umbenennen', t.name, { ok: 'Sichern' });
+  if (v && v.trim()) { t.name = v.trim(); tuSave(); if (after) after(); }
+}
+/* Turnier löschen, danach zur Liste */
+async function tuDelete(T, after) {
+  if (!(await Dialog.confirm('Das Turnier »' + T.name + '« mit allen Ergebnissen löschen?', 'Löschen', true))) return;
+  TU.list = TU.list.filter((x) => x.id !== T.id); if (TU.cur === T.id) TU.cur = TU.list.length ? TU.list[TU.list.length - 1].id : null;
+  Turnier.view = 'liste'; Store.set('tu.view', 'liste'); tuSave(); if (after) after();
+}
+/* An der Tafel zeigen: im Unterricht auf »Anzeige« umschalten */
+function tuOpenBoard(id) {
+  TU.cur = id; tuSave(); Store.set('tu.ui', 'board'); Mode.set('unterricht', 'turnier');
+  const T = toolById.turnier; if (T && T.draw) T.draw();
 }
 
 /* ----- Spielplan erzeugen ----- */
@@ -117,7 +167,6 @@ function tuSchedule(T) {
     place(m, min);
   });
 }
-const tuTime = (T, s) => { const a = hm(T.start) == null ? 480 : hm(T.start), t = a + s * (T.dur + T.pause); return pad2(Math.floor(t / 60) % 24) + ':' + pad2(t % 60); };
 
 /* ----- Tabelle ----- */
 function tuTable(T, ids, ms) {
@@ -167,13 +216,12 @@ function tuMatchCard(T, m, opts = {}) {
     tie && opts.edit ? h('div', { class: 'tu-tie' }, 'Unentschieden. Wer kommt weiter?', h('button', { type: 'button', class: 'btn small' + (m.win === 'a' ? ' primary' : ''), onclick: () => { m.win = 'a'; tuSave(); redraw(); } }, (tuTeam(a) || {}).name || 'A'), h('button', { type: 'button', class: 'btn small' + (m.win === 'b' ? ' primary' : ''), onclick: () => { m.win = 'b'; tuSave(); redraw(); } }, (tuTeam(b) || {}).name || 'B')) : null);
 }
 const tuMatchRow = tuMatchCard;
-const tuEnd = (T, s) => { const a = hm(T.start) == null ? 480 : hm(T.start), t = a + s * (T.dur + T.pause) + T.dur; return pad2(Math.floor(t / 60) % 24) + ':' + pad2(t % 60); };
 /* Zeitplan: Zeitleiste links, rechts die Spiele dieses Zeitfensters. Das nächste offene Zeitfenster ist hervorgehoben. */
 function tuPlan(T, opts = {}) {
   const ms = T.matches.filter((m) => m.slot != null).sort((a, b) => a.slot - b.slot || a.field - b.field);
   ms.forEach((m, i) => { m.no = i + 1; });
   const by = {}; ms.forEach((m) => (by[m.slot] = by[m.slot] || []).push(m));
-  let slots = Object.keys(by).map(Number).sort((x, y) => x - y);
+  let slots = Object.keys(by).map(Number).sort((x, y) => x - y); const slots0 = slots.slice();
   const isDone = (s) => by[s].every((m) => m.sa != null && m.sb != null);
   const nextSlot = slots.find((s) => !isDone(s));
   if (opts.next) slots = slots.filter((s) => !isDone(s)).slice(0, opts.next);
@@ -182,7 +230,7 @@ function tuPlan(T, opts = {}) {
     const now = s === nextSlot, dn = isDone(s);
     const pre = by[s].every((m) => m.stage !== 'ko'), pl = playing(s), rest = pre ? T.teams.filter((id) => tuTeam(id) && !pl.has(id)) : [];
     return h('section', { class: 'tu-sl' + (now ? ' now' : '') + (dn ? ' done' : '') + (opts.big ? ' big' : '') },
-      h('div', { class: 'tu-sl-t' }, h('b', tuTime(T, s)), h('small', 'bis ' + tuEnd(T, s)), now ? h('span', { class: 'tu-sl-tag' }, 'als Nächstes') : dn ? h('span', { class: 'tu-sl-ok' }, icon('check', 16)) : null),
+      h('div', { class: 'tu-sl-t' }, h('small', 'Runde'), h('b', String(slots0.indexOf(s) + 1)), now ? h('span', { class: 'tu-sl-tag' }, 'als Nächstes') : dn ? h('span', { class: 'tu-sl-ok' }, icon('check', 16)) : null),
       h('div', { class: 'tu-sl-b' }, h('div', { class: 'tu-sl-g', style: `--f:${Math.max(1, (T.orte || []).length)}` }, by[s].map((m) => tuMatchCard(T, m, opts))),
         rest.length ? h('div', { class: 'tu-sl-rest' }, h('span', 'Pause:'), rest.map((id) => tuChip(id))) : null));
   });
@@ -190,7 +238,7 @@ function tuPlan(T, opts = {}) {
 function tuProgress(T) {
   const all = T.matches.filter((m) => !tuIsBye(m)), d = all.filter((m) => m.sa != null && m.sb != null).length;
   const last = Math.max(0, ...T.matches.filter((m) => m.slot != null).map((m) => m.slot));
-  return h('div', { class: 'tu-prog' }, h('div', { class: 'tu-prog-t' }, h('b', d + ' von ' + all.length + ' Spielen'), h('span', { class: 'mp-dim' }, tuTime(T, 0) + ' bis ca. ' + tuEnd(T, last) + ' · ' + (T.orte || []).length + (T.orte.length === 1 ? ' Spielfeld' : ' Spielfelder'))), h('div', { class: 'tu-prog-bar' }, h('i', { style: `width:${all.length ? Math.round((d / all.length) * 100) : 0}%` })));
+  return h('div', { class: 'tu-prog' }, h('div', { class: 'tu-prog-t' }, h('b', d + ' von ' + all.length + ' Spielen'), h('span', { class: 'mp-dim' }, (last + 1) + (last ? ' Runden' : ' Runde') + ' · ' + (T.orte || []).length + (T.orte.length === 1 ? ' Spielfeld' : ' Spielfelder'))), h('div', { class: 'tu-prog-bar' }, h('i', { style: `width:${all.length ? Math.round((d / all.length) * 100) : 0}%` })));
 }
 function tuBracket(T, big) {
   const ko = T.matches.filter((m) => m.stage === 'ko'); if (!ko.length) return null;
@@ -256,12 +304,13 @@ async function tuQuickStart(c, groups) {
   let typ = k <= 5 ? 'liga' : 'gruppen', F = clamp(Math.floor(k / 2), 1, Math.max(1, TU.orte.length)), dur = Store.get('tu.dur', 8), pause = Store.get('tu.pause', 2), legs = 1, sport = Store.get('tu.sport', '⚽');
   const est = h('p', { class: 'hint' });
   const calc = () => { const n = typ === 'liga' ? (k * (k - 1) / 2) * legs : typ === 'ko' ? k - 1 : null; est.textContent = n != null ? n + ' Spiele, auf ' + F + (F === 1 ? ' Feld' : ' Feldern') + ' etwa ' + Math.ceil(n / F) * (dur + pause) + ' Minuten.' : 'Gruppenphase mit anschließendem K.-o.-System, auf ' + F + (F === 1 ? ' Feld.' : ' Feldern.'); };
-  const sp = h('div', { class: 'tu-sports' }, TU_SPORT.map((e) => { const b = h('button', { type: 'button', class: 'tu-sp' + (sport === e ? ' on' : '') }, e); b.onclick = () => { sport = e; sp.querySelectorAll('.tu-sp').forEach((x) => x.classList.toggle('on', x === b)); }; return b; }));
+  const sp = tuSportPicker(sport, (e) => { sport = e; });
+  const names = groups.map((g, i) => 'Team ' + BAND[i % BAND.length][1]);
   const legsRow = h('div', { class: 'tu-f' }, h('span', 'Begegnungen'), stepper(legs, 1, 3, (v) => { legs = v; calc(); }, (v) => (v === 1 ? 'einmal' : v + '-mal')));
   const modeSeg = seg([['liga', 'Jeder gegen jeden'], ['ko', 'K.-o.'], ['gruppen', 'Gruppen + K.-o.']], typ, (v) => { typ = v; legsRow.hidden = v === 'ko'; calc(); });
   legsRow.hidden = typ === 'ko'; calc();
   const ok = await Dialog.open({ title: 'Turnier mit ' + k + ' Teams', wide: true, body: [
-    h('div', { class: 'tu-qs-teams' }, groups.map((g, i) => h('span', { class: 'tu-chip', style: `--c:${BAND[i % BAND.length][2]};--ink:${bandInk(BAND[i % BAND.length][0])}` }, h('i'), 'Team ' + BAND[i % BAND.length][1]))),
+    h('div', { class: 'tu-qs-teams' }, groups.map((g, i) => { const inp = h('input', { class: 'tu-chipin', value: names[i], 'aria-label': 'Name von ' + names[i], size: Math.max(6, names[i].length) }); inp.addEventListener('input', () => { names[i] = inp.value.trim() || 'Team ' + BAND[i % BAND.length][1]; inp.size = Math.max(6, inp.value.length); }); return h('label', { class: 'tu-chip tu-chipedit', style: `--c:${BAND[i % BAND.length][2]};--ink:${bandInk(BAND[i % BAND.length][0])}`, title: 'Zum Umbenennen antippen' }, h('i'), inp); })),
     h('div', { class: 'tu-f' }, h('span', 'Sportart'), sp),
     h('div', { class: 'tu-f' }, h('span', 'Modus'), modeSeg), legsRow,
     h('div', { class: 'row wrap' }, h('div', { class: 'tu-f' }, h('span', 'Spielfelder'), stepper(F, 1, 8, (v) => { F = v; calc(); }, (v) => v + (v === 1 ? ' Feld' : ' Felder'))),
@@ -271,13 +320,13 @@ async function tuQuickStart(c, groups) {
   if (!ok) return;
   Store.set('tu.dur', dur); Store.set('tu.pause', pause); Store.set('tu.sport', sport);
   while (TU.orte.length < F) TU.orte.push('Feld ' + (TU.orte.length + 1));
-  const ids = tuTeamsFromGroups(groups, c ? c.name : '');
+  const ids = tuTeamsFromGroups(groups, c ? c.name : '', names);
   const d = new Date(), start = Math.ceil((d.getHours() * 60 + d.getMinutes() + 1) / 5) * 5;
   const T = Object.assign(Turnier.blank(), { name: (c ? c.name + ' · ' : '') + d.getDate() + '.' + (d.getMonth() + 1) + '.', sport, typ, teams: ids, legs, dur, pause, orte: TU.orte.slice(0, F), start: pad2(Math.floor(start / 60) % 24) + ':' + pad2(start % 60), third: k >= 4, groups: k >= 12 ? 4 : 2, adv: 2 });
   tuGenerate(T); TU.list.push(T); TU.cur = T.id; tuSave();
   Turnier.view = 'turnier'; Turnier.sub = 'plan'; Store.set('tu.view', 'turnier');
   tuOpenAdmin();
-  toast('Turnier angelegt. Ergebnisse direkt im Zeitplan eintragen oder »Live« antippen.', 4200);
+  toast('Turnier angelegt.');
 }
 
 const Turnier = {
@@ -323,7 +372,7 @@ const Turnier = {
     const head = h('div', { class: 'tu-dhead' }, h('button', { type: 'button', class: 'mp-round', 'aria-label': 'Zurück', title: 'Alle Turniere', onclick: () => { this.view = 'liste'; Store.set('tu.view', 'liste'); this.redraw(box); } }, icon('back', 22)),
       h('div', { class: 'tu-dt' }, h('b', T.sport + ' ' + T.name), h('span', { class: 'mp-dim' }, TU_TYP[T.typ])),
       seg(subs, this.sub, (v) => { this.sub = v; draw(); }),
-      h('button', { type: 'button', class: 'btn small primary', onclick: () => { TU.cur = T.id; tuSave(); Mode.set('unterricht', 'turnier'); } }, icon('show', 18), 'An der Tafel zeigen'));
+      h('div', { class: 'row tu-dact' }, ibtn('trash', 'Turnier löschen', () => tuDelete(T, () => this.redraw(box))), h('button', { type: 'button', class: 'btn small primary', onclick: () => tuOpenBoard(T.id) }, icon('show', 18), 'An der Tafel zeigen')));
     box.replaceChildren(h('div', { class: 'mp-col' }, head, body));
     const draw = () => { body.replaceChildren(); this['d_' + this.sub](body, T, draw, box); };
     draw();
@@ -337,8 +386,7 @@ const Turnier = {
   d_details(body, T, draw, box) {
     const field = (label, el, hint) => h('div', { class: 'tu-f' }, h('span', label), el, hint ? h('small', { class: 'mp-dim' }, hint) : null);
     const nm = h('input', { class: 'inp', value: T.name, 'aria-label': 'Name' }); nm.addEventListener('change', () => { T.name = nm.value.trim() || 'Turnier'; tuSave(); this.detail(box, T); });
-    const sport = h('div', { class: 'tu-sports' }, TU_SPORT.map((e) => h('button', { type: 'button', class: 'tu-sp' + (T.sport === e ? ' on' : ''), onclick: () => { T.sport = e; tuSave(); this.detail(box, T); } }, e)));
-    const tm = h('input', { class: 'inp', type: 'time', value: T.start, 'aria-label': 'Beginn' }); tm.addEventListener('change', () => { T.start = tm.value || '08:00'; tuSave(); });
+    const sport = tuSportPicker(T.sport, (e) => { T.sport = e; tuSave(); const t = box.querySelector('.tu-dt b'); if (t) t.textContent = T.sport + ' ' + T.name; });
     const orte = h('div', { class: 'chips' }, TU.orte.map((o) => { const b = h('button', { type: 'button', class: 'chip' + (T.orte.includes(o) ? ' on' : '') }, o); b.onclick = () => { if (T.orte.includes(o)) { if (T.orte.length > 1) T.orte = T.orte.filter((x) => x !== o); } else T.orte = TU.orte.filter((x) => x === o || T.orte.includes(x)); tuSave(); if (T.matches.length) tuSchedule(T); draw(); }; return b; }), h('button', { type: 'button', class: 'chip', onclick: () => { this.view = 'orte'; this.redraw(box); } }, '+ Spielorte verwalten'));
     const ptsRow = h('div', { class: 'row wrap' }, ...[['s', 'Sieg'], ['u', 'Unentschieden'], ['n', 'Niederlage']].map(([k, l]) => h('span', { class: 'row' }, h('span', { class: 'mp-dim' }, l), stepper(T.pts[k], 0, 5, (v) => { T.pts[k] = v; tuSave(); }))));
     const isKo = T.typ !== 'liga', hasGr = T.typ !== 'ko';
@@ -350,19 +398,19 @@ const Turnier = {
       hasGr ? field('Punkte', ptsRow) : null,
       hasGr ? field('Bei Punktgleichheit', seg([['diff', 'Tordifferenz'], ['direkt', 'Direkter Vergleich']], T.rank, (v) => { T.rank = v; tuSave(); })) : null,
       isKo ? field('Spiel um Platz 3', toggle('ausspielen', T.third, (v) => { T.third = v; tuSave(); }, 'tuThird')) : null,
-      field('Zeitplan', h('div', { class: 'row wrap' }, h('span', { class: 'mp-dim' }, 'Beginn'), tm, h('span', { class: 'mp-dim' }, 'Spieldauer'), stepper(T.dur, 1, 60, (v) => { T.dur = v; tuSave(); }, (v) => v + ' min'), h('span', { class: 'mp-dim' }, 'Pause'), stepper(T.pause, 0, 30, (v) => { T.pause = v; tuSave(); }, (v) => v + ' min'))),
+      field('Spiele', h('div', { class: 'row wrap' }, h('span', { class: 'mp-dim' }, 'Spieldauer'), stepper(T.dur, 1, 60, (v) => { T.dur = v; tuSave(); }, (v) => v + ' min'), h('span', { class: 'mp-dim' }, 'Pause'), stepper(T.pause, 0, 30, (v) => { T.pause = v; tuSave(); }, (v) => v + ' min'))),
       field('Spielorte', orte, 'Auf so vielen Feldern wird gleichzeitig gespielt.'),
-      h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn primary big', onclick: () => this.regen(T, draw) }, icon('cal', 22), T.matches.length ? 'Spielplan neu erstellen' : 'Zeitplan erstellen'),
-        T.matches.length ? h('button', { type: 'button', class: 'btn', onclick: () => { tuSchedule(T); tuSave(); toast('Zeiten und Felder sind neu berechnet, die Ergebnisse bleiben.'); } }, 'Nur Zeiten neu berechnen') : null)));
+      h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn primary big', onclick: () => this.regen(T, draw) }, icon('cal', 22), T.matches.length ? 'Spielplan neu erstellen' : 'Spielplan erstellen'),
+        T.matches.length ? h('button', { type: 'button', class: 'btn', onclick: () => { tuSchedule(T); tuSave(); toast('Runden und Felder sind neu verteilt, die Ergebnisse bleiben.'); } }, 'Nur Runden und Felder neu verteilen') : null)));
   },
   d_teams(body, T, draw) {
     const sel = h('div', { class: 'tu-pick' }, TU.teams.map((t) => {
       const on = T.teams.includes(t.id);
       return h('button', { type: 'button', class: 'tu-pick-b' + (on ? ' on' : ''), style: `--c:${bandHex(t.color)}`, onclick: () => { if (on) T.teams = T.teams.filter((x) => x !== t.id); else T.teams.push(t.id); tuSave(); draw(); } }, h('span', { class: 'tu-shield', style: `--c:${bandHex(t.color)}` }), h('b', t.name), h('small', (t.members || []).length ? t.members.length + ' Mitglieder' : ''), on ? icon('check', 20) : null);
     }));
-    const order = T.teams.length ? h('div', { class: 'mp-group' }, h('h3', { class: 'mp-gt' }, 'Reihenfolge (für Setzliste und Gruppen)'), h('div', { class: 'mp-list' }, T.teams.map((id, i) => h('div', { class: 'mp-row' }, h('span', { class: 'mp-ric' }, String(i + 1)), tuChip(id), h('span', { class: 'row', style: 'margin-left:auto' }, ibtn('up', 'Nach oben', () => { if (i) { [T.teams[i - 1], T.teams[i]] = [T.teams[i], T.teams[i - 1]]; tuSave(); draw(); } }), ibtn('down', 'Nach unten', () => { if (i < T.teams.length - 1) { [T.teams[i + 1], T.teams[i]] = [T.teams[i], T.teams[i + 1]]; tuSave(); draw(); } }))))),
+    const order = T.teams.length ? h('div', { class: 'mp-group' }, h('h3', { class: 'mp-gt' }, 'Reihenfolge (für Setzliste und Gruppen)'), h('div', { class: 'mp-list' }, T.teams.map((id, i) => h('div', { class: 'mp-row' }, h('span', { class: 'mp-ric' }, String(i + 1)), h('button', { type: 'button', class: 'tu-chipbtn', title: 'Umbenennen', onclick: () => tuRename(id, draw) }, tuChip(id)), h('span', { class: 'row', style: 'margin-left:auto' }, ibtn('edit', 'Umbenennen', () => tuRename(id, draw)), ibtn('up', 'Nach oben', () => { if (i) { [T.teams[i - 1], T.teams[i]] = [T.teams[i], T.teams[i - 1]]; tuSave(); draw(); } }), ibtn('down', 'Nach unten', () => { if (i < T.teams.length - 1) { [T.teams[i + 1], T.teams[i]] = [T.teams[i], T.teams[i + 1]]; tuSave(); draw(); } }))))),
       h('button', { type: 'button', class: 'btn small', onclick: () => { T.teams = shuffled(T.teams); tuSave(); draw(); } }, icon('shuffle', 18), 'Reihenfolge auslosen')) : null;
-    body.append(h('p', { class: 'mp-dim mp-note' }, 'Teams antippen, die mitspielen. Danach unter »Details« den Zeitplan erstellen.'), sel,
+    body.append(h('p', { class: 'mp-dim mp-note' }, 'Teams antippen, die mitspielen. Danach unter »Details« den Spielplan erstellen.'), sel,
       h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn', onclick: () => { const t = tuNewTeam(); T.teams.push(t.id); tuSave(); draw(); } }, icon('plus', 20), 'Neues Team'),
         h('button', { type: 'button', class: 'btn', onclick: () => this.fromClass(T, draw) }, icon('shuffle', 20), 'Aus einer Klasse bilden')), order);
   },
@@ -376,7 +424,7 @@ const Turnier = {
     ids.forEach((id) => { if (!T.teams.includes(id)) T.teams.push(id); }); tuSave(); draw();
   },
   d_plan(body, T, draw) {
-    if (!T.matches.length) { body.append(emptyState('cal', 'Noch kein Spielplan', 'Teams auswählen und unter »Details« den Zeitplan erstellen.', h('button', { type: 'button', class: 'btn primary', onclick: () => this.regen(T, draw) }, 'Zeitplan erstellen'))); return; }
+    if (!T.matches.length) { body.append(emptyState('cal', 'Noch kein Spielplan', '', h('button', { type: 'button', class: 'btn primary', onclick: () => this.regen(T, draw) }, 'Spielplan erstellen'))); return; }
     body.append(tuProgress(T), h('div', { class: 'tu-plan' }, tuPlan(T, { edit: true, live: true, onchange: draw })));
   },
   d_tabelle(body, T, draw) { body.append(...(T.matches.length ? tuStandings(T, false) : [h('p', { class: 'mp-dim' }, 'Noch kein Spielplan.')])); },
