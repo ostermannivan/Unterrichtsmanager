@@ -1,26 +1,71 @@
 /* ---------- Farben für Fächer und Notenkategorien ---------- */
-const PASTELL = ['#CFE3CF', '#F6DDB3', '#D3DDF2', '#F4CCCB', '#E2D5EE', '#CDE7F5', '#F7D3E3', '#FBE3C5', '#D2EEDF', '#E9E2C9', '#D9D3F7', '#F8D3C3'];
+/* Ivans Fachfarben in seiner Reihenfolge, danach weitere Fächer. Name erscheint beim Darüberfahren. */
+const FACH_FARBEN = [
+  ['Mathematik', '#D3DDF2', /^(mathe|ma\b)/],
+  ['Biologie', '#CFE3CF', /^(bio|biologie)/],
+  ['Physik', '#F6DDB3', /^(physik|ph\b)/],
+  ['Erdkunde', '#DCC6AE', /^(erdkunde|ek\b|geogra)/],
+  ['Geschichte', '#D6D8DC', /^(geschichte|ge\b|gesch\b|gesellschaft|gsw|politik)/],
+  ['Sport', '#F8CDB8', /^(sport|sp\b)/],
+  ['Informatik', '#C6EBE6', /^(informatik|inf\b|info\b)/],
+  ['Gesundheit und Soziales', '#EBCDEB', /^(gesundheit|gus\b)/],
+];
+const FACH_WEITERE = [
+  ['Deutsch', '#F4CCCB', /^(deutsch|de\b)/], ['Englisch', '#E3EDC4', /^(englisch|en\b)/], ['Chemie', '#D2EEDF', /^(chemie|ch\b|naturwiss|nawi)/], ['Musik', '#E2D5EE', /^musik/],
+  ['Kunst', '#F7D3E3', /^(kunst|textil)/], ['Religion und Werte', '#E9E2C9', /^(religion|reli|werte|philo)/], ['Technik und Wirtschaft', '#D9D3F7', /^(technik|wirtschaft|ags|ag\b|hauswirt)/], ['Fremdsprachen', '#CDE7F5', /^(franz|spanisch|niederl|latein)/],
+];
+const PASTELL = FACH_FARBEN.concat(FACH_WEITERE).map((x) => x[1]);
+const FARB_NAME = Object.fromEntries(FACH_FARBEN.concat(FACH_WEITERE).map((x) => [x[1], x[0]]));
 function fachKey(name) { return fold(name).trim().replace(/\s+/g, ' '); }
-const FACH_STD = [[/^(mathe|ma\b)/, '#D3DDF2'], [/^(deutsch|de\b)/, '#F4CCCB'], [/^(englisch|en\b)/, '#F6DDB3'], [/^sport/, '#CFE3CF'], [/^(physik|ph\b|informatik)/, '#CDE7F5'], [/^(chemie|biologie|bio|naturwiss|nawi)/, '#D2EEDF'], [/^(kunst|textil)/, '#F7D3E3'], [/^musik/, '#E2D5EE'], [/^(religion|reli|werte|philo)/, '#E9E2C9'], [/^(geschichte|gesellschaft|gsw|erdkunde|politik|wirtschaft)/, '#FBE3C5'], [/^(franz|spanisch|niederl|latein)/, '#F8D3C3'], [/^(technik|ags|ag\b|hauswirt|gesundheit)/, '#D9D3F7']];
+const FACH_STD = FACH_FARBEN.concat(FACH_WEITERE).map((x) => [x[2], x[1]]);
+/* Farbe ohne sie zu speichern (für die Vorschau beim Tippen) */
+function fachColorPeek(name) {
+  const k = fachKey(name); if (!k) return null;
+  const m = S.settings.fachFarben || {}; if (m[k]) return m[k];
+  const std = FACH_STD.find(([re]) => re.test(k)); return std ? std[1] : null;
+}
+/* Neue Fächer bekommen sofort eine eigene Farbe: erst eine freie aus den weiteren Farben, dann neue Pastelltöne */
+function fachNewColor(used) {
+  const U = new Set(used.map((c) => String(c).toUpperCase()));
+  const free = FACH_WEITERE.map((x) => x[1]).find((c) => !U.has(c)); if (free) return free;
+  for (let i = 0; i < 360; i++) {
+    const hue = Math.round((i * 137.508 + 20) % 360), col = hslHex(hue, 62, 86);
+    if (!U.has(col) && !PASTELL.includes(col)) return col;
+  }
+  return FACH_WEITERE[0][1];
+}
+function hslHex(hh, ss, ll) {
+  const s2 = ss / 100, l2 = ll / 100, a = s2 * Math.min(l2, 1 - l2);
+  const f = (n) => { const k = (n + hh / 30) % 12, c = l2 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(c * 255).toString(16).padStart(2, '0'); };
+  return ('#' + f(0) + f(8) + f(4)).toUpperCase();
+}
+function fachRemember(name) { const k = fachKey(name); if (!k || !String(name).trim()) return; const n = S.settings.fachNamen || {}; if (n[k] !== String(name).trim()) S.settings.fachNamen = Object.assign({}, n, { [k]: String(name).trim() }); }
 function fachColor(name) {
   const k = fachKey(name); if (!k) return null;
   const m = S.settings.fachFarben || {}; if (m[k]) return m[k];
-  /* Neues Fach: passende Standardfarbe oder die am wenigsten benutzte Pastellfarbe, dann merken */
-  const std = FACH_STD.find(([re]) => re.test(k)), used = Object.values(m);
-  let col = std && !used.includes(std[1]) ? std[1] : null;
-  if (!col) { const cnt = (c) => used.filter((x) => x === c).length; col = (std ? [std[1]] : []).concat(PASTELL).reduce((a, c) => (cnt(c) < cnt(a) ? c : a), std ? std[1] : PASTELL[0]); }
+  const std = FACH_STD.find(([re]) => re.test(k));
+  const col = std ? std[1] : fachNewColor(Object.values(m));
+  fachRemember(name);
   S.settings.fachFarben = Object.assign({}, m, { [k]: col }); try { save('settings'); } catch (e) { /* egal */ }
   return col;
 }
-function setFachColor(name, col) { const k = fachKey(name); if (!k) return; S.settings.fachFarben = Object.assign({}, S.settings.fachFarben, { [k]: col }); save('settings'); bus.emit('fachfarben'); }
+function setFachColor(name, col) { const k = fachKey(name); if (!k) return; fachRemember(name); S.settings.fachFarben = Object.assign({}, S.settings.fachFarben, { [k]: col }); save('settings'); bus.emit('fachfarben'); }
+/* Name zur Farbe: die Fächer, die sie gerade tragen, sonst der vorgesehene Name */
+function farbLabel(c) {
+  const C = String(c).toUpperCase(), m = S.settings.fachFarben || {}, n = S.settings.fachNamen || {};
+  const fix = FACH_FARBEN.find((x) => x[1] === C); if (fix) return fix[0];
+  const fs = Object.keys(m).filter((k) => String(m[k]).toUpperCase() === C).map((k) => n[k] || k.charAt(0).toUpperCase() + k.slice(1));
+  return fs.length ? fs.join(', ') : FARB_NAME[C] || 'Freie Farbe';
+}
 /* Farbwahl: Pastell-Felder plus freie Farbe */
 function colorPicker(cur, onpick, palette = PASTELL) {
-  const box = h('div', { class: 'cpick' });
+  const box = h('div', { class: 'cpick' }), isF = palette === PASTELL;
+  if (isF) { const extra = [...new Set(Object.values(S.settings.fachFarben || {}).map((c) => String(c).toUpperCase()))].filter((c) => /^#[0-9A-F]{6}$/.test(c) && !PASTELL.includes(c)); palette = PASTELL.concat(extra); }
   const paint = (v) => {
     const free = h('input', { type: 'color', class: 'cpick-free', value: /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#cccccc', 'aria-label': 'Eigene Farbe', title: 'Eigene Farbe' });
     free.addEventListener('input', () => { onpick(free.value); });
     free.addEventListener('change', () => { onpick(free.value); paint(free.value); });
-    box.replaceChildren(...palette.map((c) => h('button', { type: 'button', class: 'cpick-sw' + (String(v).toLowerCase() === c.toLowerCase() ? ' on' : ''), style: `--c:${c}`, 'aria-label': 'Farbe ' + c, onclick: () => { onpick(c); paint(c); } })), h('label', { class: 'cpick-own', style: `--c:${palette.some((c) => c.toLowerCase() === String(v).toLowerCase()) ? 'transparent' : v}` }, free, h('span', '+')));
+    box.replaceChildren(...palette.flatMap((c, i) => [isF && i === FACH_FARBEN.length ? h('i', { class: 'cpick-br' }) : null, h('button', { type: 'button', class: 'cpick-sw' + (String(v).toLowerCase() === c.toLowerCase() ? ' on' : ''), style: `--c:${c}`, title: isF ? farbLabel(c) : 'Farbe ' + c, 'aria-label': isF ? farbLabel(c) : 'Farbe ' + c, onclick: () => { onpick(c); paint(c); } })].filter(Boolean)), h('label', { class: 'cpick-own', style: `--c:${palette.some((c) => c.toLowerCase() === String(v).toLowerCase()) ? 'transparent' : v}` }, free, h('span', '+')));
   };
   paint(cur); return box;
 }
@@ -49,3 +94,11 @@ function nbOralKat(F, C) { const K = nbKats(F, C); const k = K.find((x) => x.id 
 const NB_GW = [[0.5, '½'], [1, '1'], [1.5, '1½'], [2, '2'], [3, '3'], [4, '4'], [5, '5']];
 const gwLabel = (g) => { const x = NB_GW.find((p) => p[0] === g); return '×' + (x ? x[1] : String(g).replace('.', ',')); };
 
+
+/* Einmalig: Ivans Fächer bekommen ihre festen Farben, auch im Stundenplan */
+(() => {
+  if (Store.get('ff.v53', false)) return;
+  const m = Object.assign({}, S.settings.fachFarben || {});
+  Object.keys(m).forEach((k) => { const f = FACH_FARBEN.find((x) => x[2].test(k)); if (f) m[k] = f[1]; });
+  S.settings.fachFarben = m; save('settings'); Store.set('ff.v53', true);
+})();

@@ -2758,3 +2758,4 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
   :root[data-theme="dark"] .tg-txt>b{color:oklch(from var(--fc) .80 calc(c * 3) h)}
 }
 .tg-solo{max-width:720px;margin:24px auto 0;width:100%}
+.cpick-br{flex-basis:100%;height:0}
