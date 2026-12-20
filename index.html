@@ -10968,15 +10968,6 @@ const moveIn = (arr, from, to) => { const [x] = arr.splice(from, 1); arr.splice(
 /* ---------- v20: Eintragungslisten als Tabellen zum Eintragen ---------- */
 const EL_TYP = [['text', 'Text'], ['haken', 'Haken'], ['datum', 'Datum'], ['zeit', 'Uhrzeit'], ['zahl', 'Zahl'], ['auswahl', 'Auswahl']];
 const EL_W = { text: 'minmax(170px,1.6fr)', haken: '92px', datum: '158px', zeit: '120px', zahl: '110px', auswahl: '150px' };
-const EL_VORLAGEN = [
-  { t: 'Eigene Tabelle', art: 'tab', cols: [['Eintrag', 'text']] },
-  { t: 'Deutschlandticket', art: 'tab', cols: [['liegt vor', 'haken'], ['Nummer', 'text'], ['gültig bis', 'datum']] },
-  { t: 'Kopiergeld', art: 'tab', cols: [['Betrag (€)', 'zahl'], ['bezahlt', 'haken'], ['am', 'datum']] },
-  { t: 'Rückmeldung Elternabend', art: 'tab', cols: [['Teilnahme', 'auswahl', ['ja', 'nein', 'offen']], ['Bemerkung', 'text']] },
-  { t: 'Buchausleihe', art: 'tab', cols: [['Buch', 'text'], ['ausgegeben', 'datum'], ['zurück', 'haken']] },
-  { t: 'Toilettengänge', art: 'zeit' },
-  { t: 'Zu spät gekommen', art: 'zeit' },
-];
 const elCol = (n, typ, opts) => ({ id: 'k' + uid(), n, typ, opts: opts || (typ === 'auswahl' ? ['ja', 'nein'] : []) });
 const elFilled = (v) => v != null && v !== '' && v !== false;
 
@@ -11002,13 +10993,11 @@ const Listen = {
   async edit(c, l) {
     const neu = !l;
     if (neu) {
-      let pick = EL_VORLAGEN[0];
+      /* Nur eine eigene Tabelle mit Namen; Spalten legt Ivan selbst an */
       const name = h('input', { class: 'inp', id: 'elName', placeholder: 'Name der Liste', 'data-focus': '' });
-      const grid = h('div', { class: 'el-vl' }, EL_VORLAGEN.map((v) => { const b = h('button', { type: 'button', class: 'el-vo' + (v === pick ? ' on' : ''), onclick: () => { pick = v; grid.querySelectorAll('.el-vo').forEach((x) => x.classList.toggle('on', x === b)); if (!name.value || EL_VORLAGEN.some((x) => x.t === name.value)) name.value = v === EL_VORLAGEN[0] ? '' : v.t; } },
-        h('b', v.t), h('span', v.art === 'zeit' ? 'Protokoll: jedes + mit Datum und Uhrzeit' : v.cols.map((k) => k[0]).join(' · '))); return b; }));
-      const r = await Dialog.open({ title: 'Neue Eintragungsliste', wide: true, body: [h('label', { class: 'field' }, h('span', 'Name'), name), h('div', { class: 'field' }, h('span', 'Vorlage'), grid), h('p', { class: 'hint' }, 'Spalten kannst du danach jederzeit hinzufügen, umbenennen, löschen und per Ziehen umsortieren.')], buttons: [{ label: 'Abbrechen', value: null }, { label: 'Anlegen', value: 'ok', primary: true }] });
+      const r = await Dialog.open({ title: 'Neue Eintragungsliste', body: [h('label', { class: 'field' }, h('span', 'Name'), name)], buttons: [{ label: 'Abbrechen', value: null }, { label: 'Anlegen', value: 'ok', primary: true }] });
       if (r !== 'ok') return null;
-      const L = { id: uid(), cid: c.id, t: name.value.trim() || (pick === EL_VORLAGEN[0] ? 'Liste' : pick.t), art: pick.art, created: isoToday(), cols: pick.art === 'tab' ? pick.cols.map(([n, t, o]) => elCol(n, t, o && o.slice())) : [], v: {}, e: {}, order: [] };
+      const L = { id: uid(), cid: c.id, t: name.value.trim() || 'Liste', art: 'tab', created: isoToday(), cols: [elCol('Eintrag', 'text')], v: {}, e: {}, order: [] };
       this.all.push(L); this.save(); return L;
     }
     const name = h('input', { class: 'inp', id: 'elName', value: l.t });
@@ -11100,8 +11089,7 @@ function mpListen(body, c) {
   const addBtn = h('button', { type: 'button', class: 'btn small', onclick: neu }, icon('plus', 18), 'Neue Liste');
   if (!cur) {
     body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, addBtn), h('div', { class: 'el-empty' }, h('h3', 'Noch keine Eintragungslisten'),
-      h('p', { class: 'mp-dim' }, 'Hier trägst du ein, was nicht in Noten oder Strichlisten passt: wer das Deutschlandticket abgegeben hat, Kopiergeld, Rückmeldungen, Buchausleihe oder Toilettengänge mit Uhrzeit. Spalten legst du selbst fest.'),
-      h('button', { type: 'button', class: 'btn primary', onclick: neu }, icon('plus', 18), 'Erste Liste anlegen'))));
+            h('button', { type: 'button', class: 'btn primary', onclick: neu }, icon('plus', 18), 'Erste Liste anlegen'))));
     return;
   }
   /* Listen oben als Chips, per Ziehen sortierbar */
@@ -15068,12 +15056,15 @@ kmSchueler = ((orig) => function (body, c) {
   orig(body, c);
   const plus = Mappe.hr && Mappe.hr.querySelector('.km-ico[aria-label="Schüler:innen hinzufügen"]');
   if (!plus || c.kind === 'gruppe') return;
-  plus.onclick = (e) => kmMenu(e.currentTarget, [
+  /* Ein Menü statt zwei übereinander: der alte Knopf wird ersetzt */
+  plus.replaceWith(kmIco('plus', 'Schüler:innen hinzufügen', (e) => kmMenu(e.currentTarget, [
     { icon: 'person', label: 'Schüler:in erstellen', fn: () => kmStudentNew(c) },
     { icon: 'cap', label: 'Aus Schülerdatenbank', fn: () => kmFromSdb(c) },
     { icon: 'upload', label: 'Aus CSV-Datei', fn: () => kmCsv(c) },
     { sep: true },
-    { icon: 'klassen', label: 'Namen bearbeiten', fn: () => Mappe.open('klassen') }]);
+    { icon: 'klassen', label: 'Namen bearbeiten', fn: () => Mappe.open('klassen') },
+    { icon: 'cake', label: 'Geburtstage eintragen', fn: () => gebImport(c) },
+    { icon: 'cal', label: 'Geburtstage in den iPad-Kalender', fn: () => gebCalendar(c) }])));
 })(kmSchueler);
 
 /* ---------- Runde 4: Noten ---------- */
