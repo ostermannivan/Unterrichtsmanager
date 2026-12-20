@@ -2529,6 +2529,54 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
 .tu-chipbtn{border:0;background:none;padding:0;cursor:pointer}
 .tu-dact{gap:8px;margin-left:auto}
 .tu-sl-t small{text-transform:none}
+
+/* v44: Team-Karten im Turnier */
+.tu-tcard2{gap:12px;border-top:0;box-shadow:inset 0 5px 0 var(--c)}
+.tu-thead{display:flex;align-items:center;gap:8px;padding-top:4px}
+.tu-colbtn{display:flex;align-items:center;gap:2px;border:0;background:none;padding:2px 4px 2px 0;color:var(--ink2);cursor:pointer;flex:none}
+.tu-colbtn .tu-shield{width:28px;height:33px}
+.tu-tname{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:1.0625rem;font-weight:700;color:var(--ink);padding:6px 4px;border-radius:8px}
+.tu-tname:focus{outline:none;background:var(--mp-card2,var(--soft))}
+.tu-tmore{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:none;color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.tu-tmore:hover{background:var(--mp-card2,var(--soft))}
+.tu-mlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tu-mlist li{padding:7px 2px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent);font-size:.9375rem}
+.tu-mlist li:first-child{border-top:0}
+.tu-mnone{border:0;background:none;color:var(--brand);font:inherit;font-weight:600;text-align:left;padding:6px 2px;cursor:pointer}
+.tu-swdot{width:16px;height:16px;border-radius:50%;background:var(--c);flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+
+/* v44: Arbeitsauftrag im Stil der Rituale */
+.auf-view.as{position:relative;overflow:hidden;border-top:0;border-radius:26px;padding:clamp(18px,3cqw,40px);gap:clamp(14px,2.2cqh,24px);
+  background:linear-gradient(160deg,#E2EEFC 0%,#E7F5EC 55%,#FBF0DE 100%);color:#17322F}
+.as-head{position:relative;display:flex;align-items:center;gap:clamp(12px,2cqw,22px);flex-wrap:wrap;padding-right:52px}
+.as-hic{color:#4A7FD6}
+.auf-view.as .rt-ht h1{font-size:clamp(1.9rem,4.6cqw,3.4rem);text-wrap:balance}
+.as-steps{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(8px,1.4cqh,14px)}
+.as-step{display:flex;align-items:center;gap:clamp(12px,2cqw,22px);padding:clamp(12px,2cqh,22px) clamp(16px,2.4cqw,28px);border-radius:22px;background:rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(23,50,47,.07)}
+.as-num{flex:none;width:clamp(40px,5cqw,56px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:clamp(1.2rem,2.4cqw,1.7rem);background:color-mix(in srgb,var(--c) 18%,#fff);color:var(--c)}
+.as-text{font-size:clamp(1.2rem,2.8cqw,2.2rem);font-weight:600;line-height:1.25;text-wrap:pretty}
+.as-steps.one .as-step{flex:1;justify-content:center;text-align:center}
+.as-steps.one .as-text{font-size:clamp(1.4rem,3.6cqw,2.8rem);font-weight:700;text-wrap:balance}
+.auf-view.as.dense .as-text{font-size:clamp(1.05rem,2.2cqw,1.7rem)}
+.as-foot{position:relative;display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.as-pill,.as-fertig{display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;border-radius:999px;background:rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,0,0,.06);font-size:clamp(1rem,1.8cqw,1.3rem)}
+.as-fertig{flex:1 1 320px;border-radius:22px;background:rgba(255,248,228,.95)}
+.as-fertig b{font-weight:700}
+.as-pic{flex:none;width:clamp(40px,4.6cqw,52px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c)}
+.as-pic svg{max-width:70%;height:auto}
+.as-pic .people{height:22px;width:auto}
+.auf-toggle{position:absolute;right:30px;top:30px;z-index:2;width:42px;height:42px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.9);color:#17322F;box-shadow:0 4px 14px rgba(0,0,0,.08);cursor:pointer}
+.auf-toggle:hover{background:#fff}
+.as-timer{margin-left:auto}
+/* Menüs auch im Unterricht mit Hintergrund */
+.km-menu{background:var(--mp-pop,var(--surface));box-shadow:var(--mp-pshadow,0 12px 40px rgba(0,0,0,.18));color:var(--ink)}
+/* Viele Schritte: zwei Spalten, Rest scrollt, unten bleibt sichtbar */
+.as-steps{overflow-y:auto;scrollbar-width:none}
+.auf-view.as{min-height:0}
+.auf-stage{min-height:0}
+.auf-view.as.dense .as-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.auf-view.as.dense .as-step{padding:12px 16px}
+.auf-view.as.dense .as-steps{grid-template-rows:repeat(var(--r),auto);grid-auto-flow:column}
 </style>
 </head>
 <body>
@@ -6194,7 +6242,7 @@ registerTool({
         }, title: 'Vorlage löschen', 'aria-label': 'Vorlage löschen' }, icon('trash', 18))));
     const view = h('div', { class: 'auf-view' });
     const wrap = h('div', { class: 'auftrag' }, edit, h('div', { class: 'auf-stage' }, view));
-    const tg = h('button', { type: 'button', class: 'btn small auf-toggle', onclick: () => { const hide = wrap.classList.toggle('show-only'); tg.replaceChildren(icon(hide ? 'edit' : 'eye', 18), hide ? 'Bearbeiten' : 'Nur anzeigen'); } }, icon('eye', 18), 'Nur anzeigen');
+    const tg = h('button', { type: 'button', class: 'auf-toggle', title: 'Nur anzeigen', 'aria-label': 'Nur anzeigen', onclick: () => { const hide = wrap.classList.toggle('show-only'); const l = hide ? 'Bearbeiten' : 'Nur anzeigen'; tg.title = l; tg.setAttribute('aria-label', l); tg.replaceChildren(icon(hide ? 'edit' : 'eye', 20)); } }, icon('eye', 20));
     wrap.append(tg);
     root.append(wrap);
     A.ui = { view }; A.show();
@@ -8721,8 +8769,10 @@ const Mode = {
 
 /* Farben für Klassenordner und Teams. Die ersten vier sind die Parteibänder der Schule. */
 const BAND = [['rot', 'Rot', '#E0393E'], ['gelb', 'Gelb', '#F5C518'], ['blau', 'Blau', '#2F6FE0'], ['gruen', 'Grün', '#2EA052'], ['pink', 'Pink', '#EE5FA9'], ['lila', 'Lila', '#8A55D6'],
-  ['orange', 'Orange', '#F28A22'], ['tuerkis', 'Türkis', '#17B4B1'], ['weiss', 'Weiß', '#F2F2F2'], ['schwarz', 'Schwarz', '#2A2A2E'], ['grau', 'Grau', '#8E8E93'], ['braun', 'Braun', '#8B5A2B']];
-const bandOf = (k) => BAND.find((b) => b[0] === k) || BAND[10];
+  ['orange', 'Orange', '#F28A22'], ['tuerkis', 'Türkis', '#17B4B1'], ['schwarz', 'Schwarz', '#2A2A2E'], ['grau', 'Grau', '#8E8E93'], ['braun', 'Braun', '#8B5A2B']];
+/* Weiß ist nicht mehr wählbar (auf hellem Grund kaum zu sehen), alte Teams behalten ihre Farbe */
+const BAND_ALT = [['weiss', 'Weiß', '#F2F2F2']];
+const bandOf = (k) => BAND.find((b) => b[0] === k) || BAND_ALT.find((b) => b[0] === k) || BAND[0];
 const bandHex = (k) => bandOf(k)[2];
 const bandInk = (k) => (['gelb', 'weiss'].includes(k) ? '#1C1C1E' : '#FFFFFF');
 const FOLDER = ['#A9C1FF', '#E4A9F5', '#D9A6F0', '#F6B3AF', '#F7B8B4', '#FAD6A0', '#FFF3A6', '#C8E9B0', '#BFE3FA', '#B5EAD7', '#FFCBA4', '#D7D7DC'];
@@ -15157,6 +15207,56 @@ document.addEventListener('keydown', (e) => {
   if (!Undo.ctx || !Undo.shown() || document.querySelector('.modal-back')) return;
   e.preventDefault(); Undo.go(e.shiftKey ? 1 : -1);
 });
+
+/* ===================== v44: Team-Karten im Turnier, Arbeitsauftrag im Stil der Rituale ===================== */
+
+/* Farbwahl als kleines Menü am Farbsymbol */
+function tuColorMenu(anchor, cur, pick) {
+  kmMenu(anchor, BAND.map((b) => ({ label: b[1], check: b[0] === cur, fn: () => pick(b) })));
+  const pops = document.querySelectorAll('.km-menu'), pop = pops[pops.length - 1];
+  if (pop) pop.querySelectorAll('.mp-pop-item').forEach((it, i) => { if (BAND[i]) it.querySelector('.km-mchk').after(h('i', { class: 'tu-swdot', style: `--c:${BAND[i][2]}` })); });
+}
+Turnier.teamsView = function (inner) {
+  const draw = () => inner.replaceChildren(h('div', { class: 'tu-tcards' }, TU.teams.map((t) => {
+    const col = bandHex(t.color);
+    const colBtn = h('button', { type: 'button', class: 'tu-colbtn', title: 'Farbe: ' + bandOf(t.color)[1], 'aria-label': 'Farbe ändern, jetzt ' + bandOf(t.color)[1], onclick: (e) => tuColorMenu(e.currentTarget, t.color, (b) => { const old = 'Team ' + bandOf(t.color)[1]; t.color = b[0]; if (t.name === old) t.name = 'Team ' + b[1]; tuSave(); draw(); }) },
+      h('span', { class: 'tu-shield', style: `--c:${col}` }), icon('down', 14));
+    const nm = h('input', { class: 'tu-tname', value: t.name, 'aria-label': 'Teamname' }); nm.addEventListener('change', () => { t.name = nm.value.trim() || t.name; nm.value = t.name; tuSave(); });
+    nm.addEventListener('keydown', (e) => { if (e.key === 'Enter') nm.blur(); });
+    const editMembers = async () => {
+      const v = await Dialog.prompt('Mitglieder von ' + t.name, (t.members || []).join('\n'), { multiline: true, rows: 10, placeholder: 'Ein Name je Zeile', ok: 'Sichern' });
+      if (v == null) return; t.members = v.split('\n').map((s) => s.trim()).filter(Boolean); tuSave(); draw();
+    };
+    const del = async () => { const used = TU.list.some((x) => x.teams.includes(t.id)); if (!(await Dialog.confirm(used ? 'Dieses Team spielt in einem Turnier mit. Trotzdem löschen?' : 'Team »' + t.name + '« löschen?', 'Löschen', true))) return; TU.teams = TU.teams.filter((x) => x !== t); TU.list.forEach((x) => { x.teams = x.teams.filter((id) => id !== t.id); }); tuSave(); draw(); };
+    const more = h('button', { type: 'button', class: 'tu-tmore', title: 'Mehr', 'aria-label': 'Mehr zu ' + t.name, onclick: (e) => kmMenu(e.currentTarget, [{ label: 'Mitglieder bearbeiten', icon: 'edit', fn: editMembers }, { sep: true }, { label: 'Team löschen', icon: 'trash', danger: true, fn: del }]) }, icon('more', 20));
+    const mem = (t.members || []).length
+      ? h('ul', { class: 'tu-mlist' }, t.members.map((m) => h('li', m)))
+      : h('button', { type: 'button', class: 'tu-mnone', onclick: editMembers }, 'Mitglieder eintragen');
+    return h('div', { class: 'tu-tcard tu-tcard2', style: `--c:${col}` }, h('div', { class: 'tu-thead' }, colBtn, nm, more), mem);
+  }), h('button', { type: 'button', class: 'tu-tcard tu-add', onclick: () => { tuNewTeam(); tuSave(); draw(); } }, icon('plus', 30), h('b', 'Neues Team'))));
+  draw();
+};
+
+/* Arbeitsauftrag: freundliche Bühne wie bei den Ritualen */
+Auftrag.show = function () {
+  const u = this.ui; if (!u) return; const d = this.d;
+  const lines = d.text.split('\n').map((l) => l.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean);
+  const c = curClass(), li = lessonInfo();
+  const sub = [c && mpClassLabel(c), li.cur && li.cur.p.label + '. Stunde'].filter(Boolean).join(' · ');
+  const many = lines.length > 1;
+  u.view.className = 'auf-view as' + (lines.length > 4 ? ' dense' : '');
+  u.view.replaceChildren(
+    h('div', { class: 'rt-deco', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
+    h('header', { class: 'as-head' }, h('span', { class: 'rt-hic as-hic' }, icon('auftrag', 44)),
+      h('div', { class: 'rt-ht' }, h('h1', d.titel || 'Arbeitsauftrag'), sub ? h('p', sub) : null),
+      d.min > 0 ? h('button', { type: 'button', class: 'rt-timer as-timer', title: 'Timer starten', onclick: () => { Timer.start(d.min * 60); toast('Timer läuft: ' + d.min + ' Minuten'); } }, icon('timer', 24), h('span', d.min + ' min')) : null),
+    h('div', { class: 'as-steps' + (many ? '' : ' one'), style: `--r:${Math.ceil(lines.length / 2)}` }, lines.length ? lines.map((l, i) => h('div', { class: 'as-step', style: `--c:${RIT_COL[i % RIT_COL.length]}` }, many ? h('span', { class: 'as-num' }, String(i + 1)) : null, h('span', { class: 'as-text' }, l))) : h('div', { class: 'as-step' }, h('span', { class: 'as-text' }, ' '))),
+    h('div', { class: 'as-foot' },
+      h('div', { class: 'as-pill' }, h('span', { class: 'as-pic', style: '--c:#4A7FD6' }, peopleIcon(SOZIAL[d.sozial][1], 26)), h('b', SOZIAL[d.sozial][0])),
+      h('div', { class: 'as-pill' }, h('span', { class: 'as-pic', style: '--c:#8A6BD6' }, volIcon(LAUT[d.laut][1], 24)), h('b', LAUT[d.laut][0])),
+      d.fertig ? h('div', { class: 'as-fertig' }, h('span', { class: 'as-pic', style: '--c:#3BA36B' }, icon('check', 24)), h('span', h('b', 'Fertig? '), d.fertig)) : null));
+};
+bus.on('class', () => Auftrag.show());
 /* ---------- Start ---------- */
 (function init() {
   const chip = $('#timerChip'); chip.prepend(icon('timer', 18)); chip.onclick = () => Shell.show('timer');

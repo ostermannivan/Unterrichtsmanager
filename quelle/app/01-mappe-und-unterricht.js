@@ -74,8 +74,10 @@ const Mode = {
 
 /* Farben für Klassenordner und Teams. Die ersten vier sind die Parteibänder der Schule. */
 const BAND = [['rot', 'Rot', '#E0393E'], ['gelb', 'Gelb', '#F5C518'], ['blau', 'Blau', '#2F6FE0'], ['gruen', 'Grün', '#2EA052'], ['pink', 'Pink', '#EE5FA9'], ['lila', 'Lila', '#8A55D6'],
-  ['orange', 'Orange', '#F28A22'], ['tuerkis', 'Türkis', '#17B4B1'], ['weiss', 'Weiß', '#F2F2F2'], ['schwarz', 'Schwarz', '#2A2A2E'], ['grau', 'Grau', '#8E8E93'], ['braun', 'Braun', '#8B5A2B']];
-const bandOf = (k) => BAND.find((b) => b[0] === k) || BAND[10];
+  ['orange', 'Orange', '#F28A22'], ['tuerkis', 'Türkis', '#17B4B1'], ['schwarz', 'Schwarz', '#2A2A2E'], ['grau', 'Grau', '#8E8E93'], ['braun', 'Braun', '#8B5A2B']];
+/* Weiß ist nicht mehr wählbar (auf hellem Grund kaum zu sehen), alte Teams behalten ihre Farbe */
+const BAND_ALT = [['weiss', 'Weiß', '#F2F2F2']];
+const bandOf = (k) => BAND.find((b) => b[0] === k) || BAND_ALT.find((b) => b[0] === k) || BAND[0];
 const bandHex = (k) => bandOf(k)[2];
 const bandInk = (k) => (['gelb', 'weiss'].includes(k) ? '#1C1C1E' : '#FFFFFF');
 const FOLDER = ['#A9C1FF', '#E4A9F5', '#D9A6F0', '#F6B3AF', '#F7B8B4', '#FAD6A0', '#FFF3A6', '#C8E9B0', '#BFE3FA', '#B5EAD7', '#FFCBA4', '#D7D7DC'];

@@ -2515,3 +2515,51 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
 .tu-chipbtn{border:0;background:none;padding:0;cursor:pointer}
 .tu-dact{gap:8px;margin-left:auto}
 .tu-sl-t small{text-transform:none}
+
+/* v44: Team-Karten im Turnier */
+.tu-tcard2{gap:12px;border-top:0;box-shadow:inset 0 5px 0 var(--c)}
+.tu-thead{display:flex;align-items:center;gap:8px;padding-top:4px}
+.tu-colbtn{display:flex;align-items:center;gap:2px;border:0;background:none;padding:2px 4px 2px 0;color:var(--ink2);cursor:pointer;flex:none}
+.tu-colbtn .tu-shield{width:28px;height:33px}
+.tu-tname{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:1.0625rem;font-weight:700;color:var(--ink);padding:6px 4px;border-radius:8px}
+.tu-tname:focus{outline:none;background:var(--mp-card2,var(--soft))}
+.tu-tmore{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:none;color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.tu-tmore:hover{background:var(--mp-card2,var(--soft))}
+.tu-mlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tu-mlist li{padding:7px 2px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent);font-size:.9375rem}
+.tu-mlist li:first-child{border-top:0}
+.tu-mnone{border:0;background:none;color:var(--brand);font:inherit;font-weight:600;text-align:left;padding:6px 2px;cursor:pointer}
+.tu-swdot{width:16px;height:16px;border-radius:50%;background:var(--c);flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+
+/* v44: Arbeitsauftrag im Stil der Rituale */
+.auf-view.as{position:relative;overflow:hidden;border-top:0;border-radius:26px;padding:clamp(18px,3cqw,40px);gap:clamp(14px,2.2cqh,24px);
+  background:linear-gradient(160deg,#E2EEFC 0%,#E7F5EC 55%,#FBF0DE 100%);color:#17322F}
+.as-head{position:relative;display:flex;align-items:center;gap:clamp(12px,2cqw,22px);flex-wrap:wrap;padding-right:52px}
+.as-hic{color:#4A7FD6}
+.auf-view.as .rt-ht h1{font-size:clamp(1.9rem,4.6cqw,3.4rem);text-wrap:balance}
+.as-steps{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(8px,1.4cqh,14px)}
+.as-step{display:flex;align-items:center;gap:clamp(12px,2cqw,22px);padding:clamp(12px,2cqh,22px) clamp(16px,2.4cqw,28px);border-radius:22px;background:rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(23,50,47,.07)}
+.as-num{flex:none;width:clamp(40px,5cqw,56px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:clamp(1.2rem,2.4cqw,1.7rem);background:color-mix(in srgb,var(--c) 18%,#fff);color:var(--c)}
+.as-text{font-size:clamp(1.2rem,2.8cqw,2.2rem);font-weight:600;line-height:1.25;text-wrap:pretty}
+.as-steps.one .as-step{flex:1;justify-content:center;text-align:center}
+.as-steps.one .as-text{font-size:clamp(1.4rem,3.6cqw,2.8rem);font-weight:700;text-wrap:balance}
+.auf-view.as.dense .as-text{font-size:clamp(1.05rem,2.2cqw,1.7rem)}
+.as-foot{position:relative;display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.as-pill,.as-fertig{display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;border-radius:999px;background:rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,0,0,.06);font-size:clamp(1rem,1.8cqw,1.3rem)}
+.as-fertig{flex:1 1 320px;border-radius:22px;background:rgba(255,248,228,.95)}
+.as-fertig b{font-weight:700}
+.as-pic{flex:none;width:clamp(40px,4.6cqw,52px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c)}
+.as-pic svg{max-width:70%;height:auto}
+.as-pic .people{height:22px;width:auto}
+.auf-toggle{position:absolute;right:30px;top:30px;z-index:2;width:42px;height:42px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.9);color:#17322F;box-shadow:0 4px 14px rgba(0,0,0,.08);cursor:pointer}
+.auf-toggle:hover{background:#fff}
+.as-timer{margin-left:auto}
+/* Menüs auch im Unterricht mit Hintergrund */
+.km-menu{background:var(--mp-pop,var(--surface));box-shadow:var(--mp-pshadow,0 12px 40px rgba(0,0,0,.18));color:var(--ink)}
+/* Viele Schritte: zwei Spalten, Rest scrollt, unten bleibt sichtbar */
+.as-steps{overflow-y:auto;scrollbar-width:none}
+.auf-view.as{min-height:0}
+.auf-stage{min-height:0}
+.auf-view.as.dense .as-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.auf-view.as.dense .as-step{padding:12px 16px}
+.auf-view.as.dense .as-steps{grid-template-rows:repeat(var(--r),auto);grid-auto-flow:column}

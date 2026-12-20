@@ -917,7 +917,7 @@ registerTool({
         }, title: 'Vorlage löschen', 'aria-label': 'Vorlage löschen' }, icon('trash', 18))));
     const view = h('div', { class: 'auf-view' });
     const wrap = h('div', { class: 'auftrag' }, edit, h('div', { class: 'auf-stage' }, view));
-    const tg = h('button', { type: 'button', class: 'btn small auf-toggle', onclick: () => { const hide = wrap.classList.toggle('show-only'); tg.replaceChildren(icon(hide ? 'edit' : 'eye', 18), hide ? 'Bearbeiten' : 'Nur anzeigen'); } }, icon('eye', 18), 'Nur anzeigen');
+    const tg = h('button', { type: 'button', class: 'auf-toggle', title: 'Nur anzeigen', 'aria-label': 'Nur anzeigen', onclick: () => { const hide = wrap.classList.toggle('show-only'); const l = hide ? 'Bearbeiten' : 'Nur anzeigen'; tg.title = l; tg.setAttribute('aria-label', l); tg.replaceChildren(icon(hide ? 'edit' : 'eye', 20)); } }, icon('eye', 20));
     wrap.append(tg);
     root.append(wrap);
     A.ui = { view }; A.show();
