@@ -2440,6 +2440,23 @@ html.ios-pwa #app{padding-top:calc(max(env(safe-area-inset-top), 24px) + 10px)}
 .spl-t.on{background:color-mix(in srgb,var(--mp-blue) 30%,transparent);color:var(--mp-blue)}
 .spl-del{border:0;background:none;color:var(--ios-red,#FF3B30);font:inherit;padding:4px;cursor:pointer}
 .km-ico.sp-lock.primary{box-shadow:0 1px 4px rgba(0,0,0,.18)}
+/* v37 Runde 1 */
+.km-head.km-full .mp-tabs{display:none}
+.km-head.km-full{grid-template-columns:1fr 1fr}
+.km-toolsi{color:var(--mp-blue)}
+.km-mhead{padding:8px 14px 4px 14px;font-size:.78rem;font-weight:600;color:var(--ink2);text-transform:none}
+.mp-side-top{display:flex;align-items:center;gap:8px}
+.sd-topr{margin-left:auto;display:flex;gap:2px}
+.sd-topr .km-ico{width:38px;height:38px}
+.sd-mod{display:block;font-size:.74rem;line-height:1.25}
+body.mp-sideoff .mp-side{display:none}
+.mp-foot-btn.sd-due{position:relative}
+.mp-foot-btn.sd-due::after{content:"";position:absolute;top:5px;right:calc(50% - 15px);width:8px;height:8px;border-radius:50%;background:#FF3B30}
+.ts-hint,.mp-gnote{display:none}
+.ts-tile b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.km-sinp{width:100%;margin:4px 0 12px}
+.ks-l2{margin-left:auto;color:var(--ink2);font-size:.85rem}
+@media (max-width:760px){body.mp-sideoff .mp-side{display:flex}}
 </style>
 </head>
 <body>
@@ -8844,7 +8861,7 @@ const Mappe = {
     const list = h('div', { class: 'mp-classes' },
       klassen.length ? klassen.map(item) : h('p', { class: 'mp-dim pad' }, 'Noch keine Klassen. Über das Menü lassen sich Klassen anlegen oder aus der Klassenmappe einlesen.'),
       h('div', { class: 'mp-sec row between' }, h('span', 'Gruppen'), h('button', { type: 'button', class: 'mp-addg', onclick: () => mpGroupDialog(null) }, icon('plus', 18), 'Gruppe')),
-      gruppen.length ? gruppen.map(item) : h('p', { class: 'mp-dim mp-gnote' }, 'Zum Beispiel eine Sportgruppe aus mehreren Klassen.'));
+      gruppen.length ? gruppen.map(item) : h('p', { class: 'mp-dim mp-gnote' }, 'Noch keine.'));
     const foot = h('div', { class: 'mp-foot' },
       [['heute', 'heute', 'Stundenplan'], ['aufgaben', 'todo', 'Aufgaben und Termine'], ['archiv', 'archiv', 'Sicherung'], ['einst', 'gear', 'Einstellungen']].map(([id, ic, l]) =>
         h('button', { type: 'button', class: 'mp-foot-btn' + (this.extra === id ? ' on' : ''), title: l, 'aria-label': l, onclick: () => this.open(id) }, icon(ic, 22))));
@@ -13641,6 +13658,7 @@ function kmMenu(anchor, items) {
     while (pops.length > level) pops.pop().remove();
     const pop = h('div', { class: 'pop mp-pop km-menu' }, list.filter(Boolean).map((it) => {
       if (it.sep) return h('div', { class: 'km-msep' });
+      if (it.head) return h('div', { class: 'km-mhead' }, it.head);
       const b = h('button', { type: 'button', class: 'mp-pop-item' + (it.danger ? ' danger' : '') + (it.sub ? ' has-sub' : '') },
         h('span', { class: 'km-mchk' }, it.check ? icon('check', 16) : null), it.icon ? icon(it.icon, 19) : null, h('span', { class: 'km-ml' }, it.label), it.sub ? h('span', { class: 'km-mchev' }, icon('right', 15)) : null);
       b.addEventListener('click', () => {
@@ -14519,13 +14537,11 @@ function kmStudent(c, s, per0) {
       const T = trPut('schueler', s.name, 'aus ' + c.name, { cid: c.id, s, i }); c.students = c.students.filter((x) => x.id !== s.id); save('classes'); bus.emit('classes'); sh.close();
       toastUndo(s.name + ' entfernt', () => { trRestore(T).then(() => Mappe.drawMain()); });
     };
-    const menu = (e) => mpPop(e.currentTarget, [
-      ['edit', 'Schülerdaten bearbeiten', () => kmStudentEdit(c, s, draw)],
-      ['print', 'Schülerbericht drucken', () => kmReport(c, s, st.per === 'sj' ? 'sj' : 'hj')],
-      ['cake', 'Geburtstag eintragen', editGeb],
-      ['bell', 'Neue Erinnerung', () => remDialog(c.id, s.id).then(draw)],
-      ['edit', 'Notiz, Vorfall oder Lob', () => addNote()],
-      c.students.includes(s) ? ['trash', 'Aus der Klasse entfernen', remove, true] : null].filter(Boolean));
+    const menu = (e) => kmMenu(e.currentTarget, [
+      { icon: 'edit', label: 'Schülerdaten bearbeiten', fn: () => kmStudentEdit(c, s, draw) },
+      { icon: 'print', label: 'Schülerbericht', fn: () => kmReport(c, s, st.per === 'sj' ? 'sj' : 'hj') },
+      c.students.includes(s) ? { sep: true } : null,
+      c.students.includes(s) ? { icon: 'trash', label: 'Schüler:in aus Klasse entfernen', danger: true, fn: remove } : null]);
     const ava = kmAva(s, 76); ava.classList.add('ks-ava');
     const hero = h('div', { class: 'km-stam ks-hero' }, ava, h('div', { class: 'km-stn' }, h('small', 'Vorname:'), h('b', nm.first || 'nicht angegeben'), h('small', 'Nachname:'), h('b', nm.last)), h('span', { class: 'ks-cls' }, mpClassLabel(c)));
     const body = h('div', { class: 'km-shb ks-body ks-' + st.view });
@@ -14547,7 +14563,6 @@ function ksStamm({ c, s, I, body, draw, editGeb }) {
   const edit = h('button', { type: 'button', class: 'km-link', onclick: () => kmStudentEdit(c, s, draw) }, icon('edit', 16), 'Bearbeiten');
   const X = Object.entries(I.x || {});
   body.append(
-    h('div', { class: 'ks-top' }, edit),
     ksSec('Kontaktdaten', null, ksRows([ksRow('Telefon', I.tel, { href: tel(I.tel) }), ksRow('Handy', I.mob, { href: tel(I.mob) }), ksRow('E-Mail', I.mail, { href: I.mail ? 'mailto:' + I.mail : null }), ksRow('Eltern', I.eltern)])),
     ksSec('Adresse', null, ksRows([ksRow('Straße', I.str, { right: map }), ksRow('PLZ', I.plz), ksRow('Ort', I.ort)])),
     ksSec('Weitere Angaben', null, ksRows([
@@ -15340,6 +15355,129 @@ function spLive(body, c, m) {
   save();
   requestAnimationFrame(fit); new ResizeObserver(fit).observe(wrap);
 }
+
+/* ---------- v37: Abgleich mit der Klassenmappe, Runde 1 (Kopfzeile, Symbole, Erklärtexte) ---------- */
+Object.assign(ICONS, {
+  sidebar: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M9.5 4.5v15M5.5 8.5h2M5.5 11.5h2"/>',
+  folderplus: '<path d="M3.5 7a2 2 0 0 1 2-2H10l2 2.5h6.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 11v5.5M9.25 13.75h5.5"/>',
+  share: '<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M7.5 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1.5"/>',
+});
+
+/* Nr. 2: Werkzeuge nur als Symbol */
+kmToolsBtn = function (c) {
+  const items = [
+    ['widgets', 'Übersicht bearbeiten', () => { if (Mappe.tab !== 'uebersicht' || Mappe.extra) Mappe.open('uebersicht'); mpWidgetDialog2(); }],
+    ['seat', 'Sitzplan', () => Mappe.open('sitzplan')], ['team', 'Teams und Partner', () => Mappe.open('teams')], ['trophy', 'Turniere', () => Mappe.open('turniere')],
+    ['tally', 'Strichliste im Halbjahr', () => Mappe.open('striche')],
+    c && c.kind === 'gruppe' ? ['edit', 'Gruppe bearbeiten', () => mpGroupDialog(c)] : ['klassen', 'Namen bearbeiten', () => Mappe.open('klassen')]];
+  return kmIco('tools', 'Werkzeuge', (e) => mpPop(e.currentTarget, items), 'km-toolsi');
+};
+
+/* Nr. 11: kein großer Sicherungs-Kasten mehr, stattdessen ein Punkt am Symbol unten */
+kmBkWidget = () => null;
+const bkDue = () => { const a = bkAge(); return S.classes.some((c) => c.students.length) && (a == null || a >= BK_DAYS); };
+
+/* Nr. 3: Teilen in der Übersicht */
+function kmCsvExport(c) {
+  const q = (v) => { const t = String(v == null ? '' : v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const head = ['Nachname', 'Vorname', 'Geburtstag', 'Geschlecht', 'Telefon', 'Handy', 'E-Mail', 'Straße', 'PLZ', 'Ort', 'Gruppe'];
+  const rows = c.students.map((s) => {
+    const n = kmName(s), I = Vault.open() ? kmInfo(s.id) : {};
+    return [n.last, n.first, I.geb ? fmtDate(Date.parse(I.geb)) : '', I.sex ? SEX_L[I.sex] || I.sex : '', I.tel, I.mob, I.mail, I.str, I.plz, I.ort, I.grp].map(q).join(';');
+  });
+  saveBlob(new Blob(['\ufeff' + [head.join(';')].concat(rows).join('\r\n')], { type: 'text/csv;charset=utf-8' }), 'Klasse ' + c.name + '.csv');
+}
+function kmShareBtn(c) {
+  return kmIco('share', 'Teilen', (e) => kmMenu(e.currentTarget, [
+    { icon: 'print', label: 'Klassenliste als PDF', fn: () => kmPrintList(c) },
+    { icon: 'upload', label: 'CSV-Export', fn: () => kmCsvExport(c) }]));
+}
+
+/* Nr. 1, 4: Kopfzeile. Sitzplan, Teams, Turniere und Werkzeuge als Vollbild mit X, ohne Reiterleiste */
+Mappe.drawMain = ((orig) => function (...a) {
+  const r = orig.apply(this, a);
+  try {
+    const main = this.ui && this.ui.main, head = main && main.querySelector(':scope > .km-head'); if (!head) return r;
+    const c = curClass(), full = !!this.extra || MP_MORE.includes(this.tab);
+    head.classList.toggle('km-full', full);
+    const hl = head.querySelector('.km-hl'), hr = head.querySelector('.km-hr');
+    if (full) {
+      const back = hl.querySelector('.km-ico[aria-label="Zurück"], .km-ico[aria-label="Zur Übersicht"]');
+      if (back) back.replaceWith(kmIco('x', 'Schließen', () => { if (this.extra) { this.extra = null; this.draw(); } else this.open('uebersicht'); }));
+    } else {
+      const fold = hl.querySelector('.km-ico[aria-label="Notiz, Farbe und Namen"]'); if (fold) fold.remove();
+      if (innerWidth > 760) hl.prepend(kmIco('sidebar', document.body.classList.contains('mp-sideoff') ? 'Seitenleiste einblenden' : 'Seitenleiste ausblenden', () => {
+        const off = !document.body.classList.contains('mp-sideoff'); document.body.classList.toggle('mp-sideoff', off); Store.set('side.off', off); this.drawMain();
+      }, 'km-sidebtn'));
+      if (this.tab === 'uebersicht' && c && hr) { const t = hr.querySelector('.km-toolsi'); hr.insertBefore(kmShareBtn(c), t || null); }
+    }
+  } catch (e) { console.warn(e); }
+  return r;
+})(Mappe.drawMain);
+document.body.classList.toggle('mp-sideoff', !!Store.get('side.off', false));
+
+/* Nr. 6: zuletzt geändert, je Klasse */
+const clsMod = { get: (id) => (Store.get('cls.mod', {}) || {})[id], touch() { const c = curClass(); if (!c) return; const m = Store.get('cls.mod', {}) || {}; m[c.id] = Date.now(); Store.set('cls.mod', m); } };
+save = ((orig) => function (k) { const r = orig(k); if (k === 'classes' || k === 'plan') clsMod.touch(); return r; })(save);
+if (typeof Vault !== 'undefined' && Vault.save) Vault.save = ((orig) => function (...a) { const r = orig.apply(this, a); clsMod.touch(); return r; })(Vault.save);
+const fmtStamp = (t) => { const d = new Date(t); return fmtDate(t) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); };
+
+/* Suche über Klassen und Schüler (Nr. 5) */
+function kmSearch() {
+  const sh = kmSheet(() => {});
+  const inp = h('input', { class: 'inp km-sinp', type: 'search', placeholder: 'Suche', 'aria-label': 'Suche', autocomplete: 'off' });
+  const out = h('div', { class: 'km-sres' });
+  const draw = () => {
+    const q = fold(inp.value.trim()); out.replaceChildren();
+    if (!q) return;
+    const C = S.classes.filter((c) => fold(c.name).includes(q) || fold(mpClassLabel(c)).includes(q));
+    const P = []; S.classes.forEach((c) => c.students.forEach((s) => { if (fold(s.name).includes(q)) P.push({ c, s }); }));
+    const go = (c, fn) => { sh.close(); setClass(c.id); fn(); };
+    if (C.length) out.append(ksSec('Klassen', null, ksRows(C.map((c) => h('button', { type: 'button', class: 'ks-r ks-rb', onclick: () => go(c, () => Mappe.open('uebersicht')) }, h('span', { class: 'ks-v' }, mpClassLabel(c)), h('span', { class: 'ks-l2' }, c.students.length + ' Schüler:innen'))))));
+    if (P.length) out.append(ksSec('Schüler:innen', null, ksRows(P.slice(0, 80).map(({ c, s }) => { const n = kmName(s); return h('button', { type: 'button', class: 'ks-r ks-rb', onclick: () => go(c, () => { Mappe.open('schueler'); kmStudent(c, s); }) }, h('span', { class: 'ks-v' }, n.first ? n.last + ', ' + n.first : n.last), h('span', { class: 'ks-l2' }, mpClassLabel(c))); }))));
+    if (!C.length && !P.length) out.append(h('p', { class: 'km-calm' }, 'Keine Treffer.'));
+  };
+  inp.addEventListener('input', draw);
+  sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), 'Suche', null), h('div', { class: 'km-shb' }, inp, out));
+  setTimeout(() => inp.focus(), 60);
+}
+
+/* Seitenleiste: oben Neue Klasse und Suche, Klassenzeilen wie KM */
+Mappe.drawSide = ((orig) => function () {
+  orig.call(this);
+  const side = this.ui && this.ui.side; if (!side) return;
+  const top = side.querySelector('.mp-side-top');
+  if (top && !top.querySelector('.sd-topr')) top.append(h('span', { class: 'sd-topr' },
+    kmIco('search', 'Suche', () => kmSearch()), kmIco('folderplus', 'Neue Klasse', () => mpAddClass())));
+  const add = side.querySelector('#mpAddClass'); if (add) add.remove();
+  side.querySelectorAll('.mp-cls[data-cid]').forEach((b) => {
+    const c = S.classes.find((x) => x.id === b.dataset.cid); if (!c) return;
+    const t = b.querySelector('.mp-cls-t'), blue = t && t.querySelector('.mp-blue'); if (!blue) return;
+    blue.textContent = (c.kind === 'gruppe' ? 'Gruppe' : 'SJ ' + schoolYear()) + ' | Schüler:innen: ' + c.students.length;
+    const m = clsMod.get(c.id); if (m && !t.querySelector('.sd-mod')) t.append(h('span', { class: 'mp-dim sd-mod' }, fmtStamp(m)));
+  });
+  const sich = side.querySelector('.mp-foot-btn[aria-label="Sicherung"]'); if (sich) sich.classList.toggle('sd-due', bkDue());
+})(Mappe.drawSide);
+
+/* Nr. 8: ☰ in Abschnitten, ohne Doppelungen zur Leiste unten */
+Mappe.menu = function (anchor) {
+  kmMenu(anchor, [
+    { head: 'Klassendaten verwalten' },
+    { icon: 'upload', label: 'Daten importieren (CSV)', fn: () => kmImport({ done: () => { Mappe.drawSide(); Mappe.drawMain(); } }) },
+    { icon: 'box', label: 'Alle Klassen archivieren', fn: kmArchiveAll },
+    { icon: 'trash', label: 'Papierkorb', fn: () => this.open('papierkorb') },
+    { sep: true },
+    { icon: 'trash', label: 'Alle Klassen löschen', danger: true, fn: kmDeleteAll }]);
+};
+
+/* Nr. 39: leere Felder im Schülerblatt ausblenden */
+ksStamm = ((orig) => function (o) {
+  orig(o);
+  const b = o.body;
+  b.querySelectorAll('.ks-r').forEach((r) => { if (r.querySelector('.ks-nv')) r.remove(); });
+  b.querySelectorAll('.ks-sec').forEach((sec) => { const box = sec.querySelector('.ks-box'); if (!box || !box.children.length) sec.remove(); });
+  if (!b.querySelector('.ks-sec')) b.append(h('p', { class: 'km-calm' }, 'Noch keine Angaben.'));
+})(ksStamm);
 
 /* ---------- Start ---------- */
 (function init() {
