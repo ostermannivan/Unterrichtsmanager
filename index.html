@@ -9911,17 +9911,26 @@ function fachColor(name) {
   return col;
 }
 function setFachColor(name, col) { const k = fachKey(name); if (!k) return; fachRemember(name); S.settings.fachFarben = Object.assign({}, S.settings.fachFarben, { [k]: col }); save('settings'); bus.emit('fachfarben'); }
+/* Fächer, die gerade irgendwo stehen: Stundenplan, Notenbuch, Wochenplanung */
+function fachInUse() {
+  const set = new Set(), add = (n) => { const k = fachKey(n); if (k) set.add(k); };
+  try { Object.values(S.plan.cells || {}).forEach((c) => add(c && c.fach)); } catch (e) { /* egal */ }
+  try { if (typeof Vault !== 'undefined' && Vault.open() && Vault.data.classes) Object.values(Vault.data.classes).forEach((C) => ((C && C.faecher) || []).forEach((F) => add(F.name))); } catch (e) { /* egal */ }
+  try { if (typeof LP !== 'undefined') Object.values(LP.all()).forEach((e) => add(e && e.f)); } catch (e) { /* egal */ }
+  return set;
+}
 /* Name zur Farbe: die Fächer, die sie gerade tragen, sonst der vorgesehene Name */
 function farbLabel(c) {
   const C = String(c).toUpperCase(), m = S.settings.fachFarben || {}, n = S.settings.fachNamen || {};
   const fix = FACH_FARBEN.find((x) => x[1] === C); if (fix) return fix[0];
-  const fs = Object.keys(m).filter((k) => String(m[k]).toUpperCase() === C).map((k) => n[k] || k.charAt(0).toUpperCase() + k.slice(1));
+  const iu = fachInUse(), fs = Object.keys(m).filter((k) => iu.has(k) && String(m[k]).toUpperCase() === C).map((k) => n[k] || k.charAt(0).toUpperCase() + k.slice(1));
   return fs.length ? fs.join(', ') : FARB_NAME[C] || 'Freie Farbe';
 }
 /* Farbwahl: Pastell-Felder plus freie Farbe */
 function colorPicker(cur, onpick, palette = PASTELL) {
   const box = h('div', { class: 'cpick' }), isF = palette === PASTELL;
-  if (isF) { const extra = [...new Set(Object.values(S.settings.fachFarben || {}).map((c) => String(c).toUpperCase()))].filter((c) => /^#[0-9A-F]{6}$/.test(c) && !PASTELL.includes(c)); palette = PASTELL.concat(extra); }
+  /* Nur Ivans Fächer plus Farben von Fächern, die er wirklich eingetragen hat */
+  if (isF) { const own = FACH_FARBEN.map((x) => x[1]), m = S.settings.fachFarben || {}, inUse = fachInUse(), extra = [...new Set(Object.keys(m).filter((k) => inUse.has(k)).map((k) => String(m[k]).toUpperCase()))].filter((c) => /^#[0-9A-F]{6}$/.test(c) && !own.includes(c)); palette = own.concat(extra); }
   const paint = (v) => {
     const free = h('input', { type: 'color', class: 'cpick-free', value: /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#cccccc', 'aria-label': 'Eigene Farbe', title: 'Eigene Farbe' });
     free.addEventListener('input', () => { onpick(free.value); });
