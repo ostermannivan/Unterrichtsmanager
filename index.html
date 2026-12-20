@@ -2626,6 +2626,21 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
 .vl-row b{text-align:right;font-variant-numeric:tabular-nums;font-size:1.3em}
 .vl-n{color:var(--ink2);font-weight:600}
 @media (max-width:760px){.vl-body{grid-template-columns:1fr}.vl-left{max-width:300px;margin:0 auto}}
+.vl-head .seg{margin-right:4px}
+.vl-body.named{grid-template-columns:minmax(170px,21%) minmax(250px,31%) 1fr;gap:22px;align-items:start}
+.vl-roster{margin:0;padding:10px 12px 10px 34px;columns:2;column-gap:22px;font-size:.86rem;line-height:1.5;background:var(--bg);border-radius:14px;max-height:62vh;overflow:auto}
+.vl-roster li{break-inside:avoid;padding-left:2px}
+.vl-roster li::marker{color:var(--ink2);font-variant-numeric:tabular-nums;font-weight:600}
+.vl-who{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:-4px}
+.vl-who span{font-size:.78rem;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--ink)}
+@media (max-width:980px){.vl-body.named{grid-template-columns:minmax(180px,40%) 1fr}.vl-body.named .vl-roster{grid-column:1;grid-row:2}}
+
+.vl-n{display:flex;flex-direction:column;gap:10px}
+.vl-miss{display:flex;flex-direction:column;gap:6px}
+.vl-miss b{font-size:.85rem;color:var(--ink2)}
+.vl-miss .vl-who{margin:0}
+.vl-miss .vl-who span{background:var(--bg);color:var(--ink2)}
+.vl-roster li{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -7347,7 +7362,7 @@ registerTool({
         h('button', { type: 'button', class: 'btn small', onclick: () => { V.opts.forEach((o) => (o.n = 0)); VoteLive.reset(); sv_(); draw(); } }, icon('reset', 18), 'Auf null'),
         h('button', { type: 'button', class: 'btn small', onclick: () => {
           const c = curClass(); if (!c) return toast('Bitte oben zuerst eine Klasse wählen.');
-          const n = notesFor(c.id), line = fmtDate(Date.now()) + ' Abstimmung' + (V.q ? ' „' + V.q + '“' : '') + ': ' + V.opts.map((o) => o.l + ' ' + o.n).join(', ');
+          const n = notesFor(c.id), line = fmtDate(Date.now()) + ' Abstimmung' + (V.q ? ' „' + V.q + '“' : '') + ': ' + V.opts.map((o, i) => o.l + ' ' + o.n + (V.who && V.who[i] && V.who[i].length ? ' (' + V.who[i].join('; ') + ')' : '')).join(', ');
           n.text = (n.text ? n.text.replace(/\s+$/, '') + '\n' : '') + line; save('notes'); bus.emit('notes'); toast('Ergebnis steht in den Notizen der ' + c.name + '.');
         } }, icon('check', 18), 'In Notizen festhalten'))));
     const exitPane = exitTicket(); exitPane.hidden = true;
@@ -15448,7 +15463,7 @@ function zufWuerfel(body) {
 const VOTE_DB_DEFAULT = 'https://unterrichtsmanager-a1ecd-default-rtdb.europe-west1.firebasedatabase.app';
 const VOTE_PAGE = 'https://ostermannivan.github.io/Unterrichtsmanager/abstimmen.html';
 const VoteLive = {
-  es: null, room: null, votes: {}, V: null, sv: null, draw: null, ui: null,
+  es: null, room: null, votes: {}, V: null, sv: null, draw: null, ui: null, named: Store.get('vote.named', false), cid: Store.get('vote.cid', null),
   db() { return (Store.get('vote.db', '') || VOTE_DB_DEFAULT).replace(/\/+$/, ''); },
   url(p) { return this.db() + '/polls/' + this.room + (p || '') + '.json'; },
   async askDb() {
@@ -15458,7 +15473,15 @@ const VoteLive = {
     if (!/^https:\/\/[a-z0-9.-]+\.(firebasedatabase\.app|firebaseio\.com)$/i.test(u) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(u)) { toast('Das sieht nicht nach einer Firebase-Adresse aus.'); return false; }
     Store.set('vote.db', u); return true;
   },
-  payload() { return { q: this.V.q || '', opts: this.V.opts.map((o) => o.l), at: Date.now() }; },
+  payload() { const r = this.roster(); return { q: this.V.q || '', opts: this.V.opts.map((o) => o.l), at: Date.now(), named: !!(this.named && r.length), n: r.length }; },
+  /* Nummern aus der Klassenliste: nur die Nummer geht ins Netz, die Namen ordnet die App selbst zu */
+  cls() { return (this.cid && S.classes.find((c) => c.id === this.cid)) || curClass(); },
+  roster() { const c = this.cls(); return c ? c.students.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')) : []; },
+  async setNamed(on) {
+    this.named = on; Store.set('vote.named', on);
+    const c = curClass(); this.cid = c ? c.id : null; Store.set('vote.cid', this.cid);
+    await this.sync(); this.count(); if (this.ui) this.show();
+  },
   async start(V, sv, draw) {
     this.V = V; this.sv = sv; this.draw = draw;
     if (!this.db() && !(await this.askDb())) return;
@@ -15466,7 +15489,7 @@ const VoteLive = {
       const a = new Uint8Array(20); crypto.getRandomValues(a); this.room = [...a].map((b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
       try { const r = await fetch(this.url(), { method: 'PUT', body: JSON.stringify(this.payload()) }); if (!r.ok) throw new Error(r.status); }
       catch (e) { this.room = null; toast('Die Abstimmung ließ sich nicht starten. Stimmt die Adresse, und gibt es Internet?'); return; }
-      V.opts.forEach((o) => { o.n = 0; }); this.synced = JSON.stringify([V.q || '', V.opts.map((o) => o.l)]); sv(); Store.set('vote.live', this.room); this.listen();
+      const c0 = curClass(); this.cid = c0 ? c0.id : null; Store.set('vote.cid', this.cid); V.who = null; V.opts.forEach((o) => { o.n = 0; }); this.synced = JSON.stringify([V.q || '', V.opts.map((o) => o.l)]); sv(); Store.set('vote.live', this.room); this.listen();
     }
     this.show();
   },
@@ -15495,6 +15518,11 @@ const VoteLive = {
     const V = this.V; if (!V) return;
     V.opts.forEach((o) => { o.n = 0; });
     Object.values(this.votes).forEach((v) => { const i = parseInt(v, 10); if (V.opts[i]) V.opts[i].n++; });
+    if (this.named) {
+      const ro = this.roster(), who = V.opts.map(() => []);
+      Object.values(this.votes).forEach((v) => { const m = /^(\d+):(\d+)$/.exec(String(v)); if (m && who[+m[1]] && ro[+m[2] - 1]) who[+m[1]].push(ro[+m[2] - 1].name); });
+      V.who = who.map((l) => l.sort((a, b) => a.localeCompare(b, 'de')));
+    }
     this.sv(); this.draw(); this.drawLive();
   },
   changed() {
@@ -15503,7 +15531,7 @@ const VoteLive = {
     this.synced = k; clearTimeout(this.st); this.st = setTimeout(() => this.sync(), 400);
     if (this.ui) { const t = this.ui.querySelector('.vl-right h2'); if (t) t.textContent = this.V.q; this.drawLive(); }
   },
-  async reset() { if (!this.room) return; this.votes = {}; try { await fetch(this.url('/votes'), { method: 'DELETE' }); } catch (e) { /* offline */ } },
+  async reset() { if (this.V) this.V.who = null; if (!this.room) return; this.votes = {}; try { await fetch(this.url('/votes'), { method: 'DELETE' }); } catch (e) { /* offline */ } },
   async sync() { if (this.room) { try { await fetch(this.url(), { method: 'PATCH', body: JSON.stringify(this.payload()) }); } catch (e) { /* offline */ } } },
   link() { return VOTE_PAGE + '#' + (this.db() === VOTE_DB_DEFAULT ? '' : 'db=' + encodeURIComponent(this.db()) + '&') + 'r=' + this.room; },
   show() {
@@ -15512,10 +15540,13 @@ const VoteLive = {
     const bars = h('div', { class: 'vl-bars' }), n = h('div', { class: 'vl-n' });
     const panel = h('div', { class: 'vl-panel', role: 'dialog', 'aria-label': 'Live-Abstimmung' },
       h('div', { class: 'vl-head' }, h('b', 'Live-Abstimmung'), h('span', { class: 'vl-dot' }), h('span', { class: 'rt-fill' }),
+        curClass() && curClass().students.length ? seg([['anon', 'Anonym'], ['named', 'Mit Namen']], this.named ? 'named' : 'anon', (v) => this.setNamed(v === 'named')) : null,
         h('button', { type: 'button', class: 'btn small', onclick: () => { navigator.clipboard && navigator.clipboard.writeText(this.link()).then(() => toast('Link kopiert.')); } }, icon('copy', 18), 'Link'),
         h('button', { type: 'button', class: 'btn small danger', onclick: () => this.stop() }, icon('x', 18), 'Beenden'),
         h('button', { type: 'button', class: 'ibtn', title: 'Ausblenden', 'aria-label': 'Ausblenden', onclick: () => { this.ui.remove(); this.ui = null; } }, icon('down', 20))),
-      h('div', { class: 'vl-body' }, h('div', { class: 'vl-left' }, qr, h('small', 'Mit dem Handy scannen')), h('div', { class: 'vl-right' }, h('h2', this.V.q || ''), bars, n)));
+      h('div', { class: 'vl-body' + (this.named ? ' named' : '') }, h('div', { class: 'vl-left' }, qr, h('small', 'Mit dem Handy scannen')),
+        this.named ? h('ol', { class: 'vl-roster' }, this.roster().map((st) => h('li', st.name))) : null,
+        h('div', { class: 'vl-right' }, h('h2', this.V.q || ''), bars, n)));
     this.ui = h('div', { class: 'vl-back' }, panel);
     this.ui.addEventListener('pointerdown', (e) => { if (e.target === this.ui) { this.ui.remove(); this.ui = null; } });
     this.ui.bars = bars; this.ui.n = n;
@@ -15525,9 +15556,17 @@ const VoteLive = {
     if (!this.ui || !this.V) return;
     const COL = ['#1F6FD0', '#E8890C', '#2E9E5B', '#8B4FC6', '#D8433B', '#0E8C96'];
     const sum = this.V.opts.reduce((a, o) => a + o.n, 0), max = Math.max(1, ...this.V.opts.map((o) => o.n));
+    const who = this.named && this.V.who;
     this.ui.bars.replaceChildren(...this.V.opts.map((o, i) => h('div', { class: 'vl-row', style: `--c:${COL[i % COL.length]}` }, h('span', { class: 'vl-l' }, o.l),
-      h('div', { class: 'vl-bar' }, h('i', { style: `width:${(o.n / max) * 100}%` })), h('b', String(o.n)))));
-    this.ui.n.textContent = sum + (sum === 1 ? ' Stimme' : ' Stimmen');
+      h('div', { class: 'vl-bar' }, h('i', { style: `width:${(o.n / max) * 100}%` })), h('b', String(o.n)),
+      who && who[i] && who[i].length ? h('div', { class: 'vl-who' }, who[i].map((nm) => h('span', nm))) : null)));
+    const parts = [h('span', sum + (sum === 1 ? ' Stimme' : ' Stimmen'))];
+    if (who) {
+      const done = new Set(who.flat()), ab = Zufall.absentIds(), c = this.cls();
+      const miss = this.roster().filter((st) => !done.has(st.name) && !(c === curClass() && ab.includes(st.id))).map((st) => st.name);
+      if (miss.length) parts.push(h('div', { class: 'vl-miss' }, h('b', 'Noch nicht abgestimmt'), h('div', { class: 'vl-who' }, miss.map((nm) => h('span', nm)))));
+    }
+    this.ui.n.replaceChildren(...parts);
   },
   async stop(remote) {
     if (this.es) this.es.close(); this.es = null;

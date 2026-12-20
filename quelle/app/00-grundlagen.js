@@ -1973,7 +1973,7 @@ registerTool({
         h('button', { type: 'button', class: 'btn small', onclick: () => { V.opts.forEach((o) => (o.n = 0)); VoteLive.reset(); sv_(); draw(); } }, icon('reset', 18), 'Auf null'),
         h('button', { type: 'button', class: 'btn small', onclick: () => {
           const c = curClass(); if (!c) return toast('Bitte oben zuerst eine Klasse wählen.');
-          const n = notesFor(c.id), line = fmtDate(Date.now()) + ' Abstimmung' + (V.q ? ' „' + V.q + '“' : '') + ': ' + V.opts.map((o) => o.l + ' ' + o.n).join(', ');
+          const n = notesFor(c.id), line = fmtDate(Date.now()) + ' Abstimmung' + (V.q ? ' „' + V.q + '“' : '') + ': ' + V.opts.map((o, i) => o.l + ' ' + o.n + (V.who && V.who[i] && V.who[i].length ? ' (' + V.who[i].join('; ') + ')' : '')).join(', ');
           n.text = (n.text ? n.text.replace(/\s+$/, '') + '\n' : '') + line; save('notes'); bus.emit('notes'); toast('Ergebnis steht in den Notizen der ' + c.name + '.');
         } }, icon('check', 18), 'In Notizen festhalten'))));
     const exitPane = exitTicket(); exitPane.hidden = true;

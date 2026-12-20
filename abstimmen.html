@@ -29,6 +29,12 @@ h1:empty{display:none}
 .opt:disabled{opacity:.6}
 .state{min-height:24px;text-align:center;color:var(--ink2);font-weight:600}
 .state.ok{color:#2E9E5B}
+.ask{font-weight:600;color:var(--ink2)}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.num{-webkit-appearance:none;appearance:none;border:0;aspect-ratio:1;border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.num:active{transform:scale(.95)}
+.me{align-self:flex-start;-webkit-appearance:none;appearance:none;border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:.95rem;padding:6px 14px;border-radius:99px;cursor:pointer}
+.me span{color:#1F6FD0;margin-left:6px;font-weight:500}
 .msg{margin:auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--ink2)}
 .msg svg{width:64px;height:64px}
 .msg b{color:var(--ink);font-size:1.3rem}
@@ -55,12 +61,12 @@ h1:empty{display:none}
   var db = (hash.get('db') || DB_DEFAULT).replace(/\/+$/, '');
   var room = hash.get('r') || '';
   var okDb = /^https:\/\/[a-z0-9.-]+\.(firebasedatabase\.app|firebaseio\.com)$/i.test(db) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(db);
-  var data = null, mine = null, es = null, busy = false;
+  var data = null, mine = null, nr = null, es = null, busy = false, pick = false;
   var key = 'um-vote-' + room;
   var vid;
-  try { var st = JSON.parse(localStorage.getItem(key) || 'null'); if (st) { vid = st.vid; mine = st.v; } } catch (e) { /* privat */ }
+  try { var st = JSON.parse(localStorage.getItem(key) || 'null'); if (st) { vid = st.vid; mine = st.v; nr = st.nr || null; } } catch (e) { /* privat */ }
   if (!vid) { var a = new Uint8Array(16); crypto.getRandomValues(a); vid = Array.prototype.map.call(a, function (b) { return 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]; }).join(''); }
-  function keep() { try { localStorage.setItem(key, JSON.stringify({ vid: vid, v: mine })); } catch (e) { /* privat */ } }
+  function keep() { try { localStorage.setItem(key, JSON.stringify({ vid: vid, v: mine, nr: nr })); } catch (e) { /* privat */ } }
 
   function message(icon, title, text) {
     if (es) { es.close(); es = null; }
@@ -77,6 +83,25 @@ h1:empty{display:none}
     if (!data || !data.opts) return ended();
     $('q').textContent = data.q || '';
     var box = $('opts'); box.innerHTML = '';
+    var max = +data.n || 0;
+    if (data.named && max) {
+      if (nr && nr > max) nr = null;
+      if (!nr || pick) {
+        $('state').textContent = ''; $('state').className = 'state';
+        var lb = document.createElement('div'); lb.className = 'ask'; lb.textContent = 'Welche Nummer hast du?'; box.appendChild(lb);
+        var g = document.createElement('div'); g.className = 'nums';
+        for (var k = 1; k <= max; k++) (function (k) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'num'; b.textContent = k;
+          b.addEventListener('click', function () { nr = k; pick = false; keep(); if (mine != null) vote(+mine); else render(); });
+          g.appendChild(b);
+        })(k);
+        box.appendChild(g); return;
+      }
+      var me = document.createElement('button'); me.type = 'button'; me.className = 'me'; me.textContent = 'Nr. ' + nr;
+      var ch = document.createElement('span'); ch.textContent = 'Ändern'; me.appendChild(ch);
+      me.addEventListener('click', function () { pick = true; render(); });
+      box.appendChild(me);
+    }
     (data.opts || []).forEach(function (l, i) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'opt' + (String(i) === mine ? ' on' : '');
@@ -94,7 +119,8 @@ h1:empty{display:none}
   function vote(i) {
     if (busy) return; busy = true;
     var prev = mine; mine = String(i); render();
-    fetch(db + '/polls/' + room + '/votes/' + vid + '.json', { method: 'PUT', body: JSON.stringify(String(i)) })
+    var val = String(i) + (data && data.named && nr ? ':' + nr : '');
+    fetch(db + '/polls/' + room + '/votes/' + vid + '.json', { method: 'PUT', body: JSON.stringify(val) })
       .then(function (r) { if (!r.ok) throw new Error(r.status); keep(); if (navigator.vibrate) navigator.vibrate(12); })
       .catch(function () { mine = prev; render(); $('state').textContent = 'Das hat nicht geklappt. Bitte noch einmal tippen.'; $('state').className = 'state'; })
       .then(function () { busy = false; });
@@ -104,7 +130,7 @@ h1:empty{display:none}
   function apply(path, val, merge) {
     var parts = path.split('/').filter(Boolean);
     if (!parts.length) { data = merge ? Object.assign(data || {}, val || {}) : val; if (!merge && mine != null && !(data && data.votes && data.votes[vid] != null)) { mine = null; keep(); } return; }
-    if (parts[0] === 'votes') { if (mine != null && val == null && (parts.length === 1 || parts[1] === vid)) { mine = null; keep(); } return; }
+    if (parts[0] === 'votes') { if (mine != null && val == null && (parts.length === 1 || parts[1] === vid)) { mine = null; keep(); return true; } return false; }
     if (!data) data = {};
     var o = data;
     for (var i = 0; i < parts.length - 1; i++) { if (typeof o[parts[i]] !== 'object' || o[parts[i]] === null) o[parts[i]] = {}; o = o[parts[i]]; }
@@ -120,8 +146,8 @@ h1:empty{display:none}
     return;
   }
   es = new EventSource(db + '/polls/' + room + '.json');
-  es.addEventListener('put', function (e) { try { var d = JSON.parse(e.data); apply(d.path, d.data, false); render(); } catch (err) { /* */ } });
-  es.addEventListener('patch', function (e) { try { var d = JSON.parse(e.data); apply(d.path, d.data, true); render(); } catch (err) { /* */ } });
+  es.addEventListener('put', function (e) { try { var d = JSON.parse(e.data); if (apply(d.path, d.data, false) !== false) render(); } catch (err) { /* */ } });
+  es.addEventListener('patch', function (e) { try { var d = JSON.parse(e.data); if (apply(d.path, d.data, true) !== false) render(); } catch (err) { /* */ } });
   es.addEventListener('cancel', ended);
   es.addEventListener('auth_revoked', ended);
   es.onerror = function () { if (!data) { $('state').textContent = 'Verbindung wird aufgebaut'; } };
