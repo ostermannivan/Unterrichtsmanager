@@ -20,8 +20,10 @@ const VoteLive = {
   async setNamed(on) {
     this.named = on; Store.set('vote.named', on);
     const c = curClass(); this.cid = c ? c.id : null; Store.set('vote.cid', this.cid);
-    await this.sync(); this.count(); if (this.ui) this.show();
+    if (this.room) { await this.sync(); this.count(); }
   },
+  /* Wahl vor dem Start, neben »Live per QR-Code«; nach dem Beenden wieder anonym */
+  modeSeg() { const el = seg([['anon', 'Anonym'], ['named', 'Mit Namen']], this.named ? 'named' : 'anon', (v) => this.setNamed(v === 'named')); el.classList.add('vl-mode'); this.segEl = el; return el; },
   async start(V, sv, draw) {
     this.V = V; this.sv = sv; this.draw = draw;
     if (!this.db() && !(await this.askDb())) return;
@@ -92,7 +94,6 @@ const VoteLive = {
     const bars = h('div', { class: 'vl-bars' }), n = h('div', { class: 'vl-n' });
     const panel = h('div', { class: 'vl-panel', role: 'dialog', 'aria-label': 'Live-Abstimmung' },
       h('div', { class: 'vl-head' }, h('b', 'Live-Abstimmung'), h('span', { class: 'vl-dot' }), h('span', { class: 'rt-fill' }),
-        seg([['anon', 'Anonym'], ['named', 'Mit Namen']], this.named ? 'named' : 'anon', (v) => this.setNamed(v === 'named')),
         h('button', { type: 'button', class: 'btn small', onclick: () => { navigator.clipboard && navigator.clipboard.writeText(this.link()).then(() => toast('Link kopiert.')); } }, icon('copy', 18), 'Link'),
         h('button', { type: 'button', class: 'btn small danger', onclick: () => this.stop() }, icon('x', 18), 'Beenden'),
         h('button', { type: 'button', class: 'ibtn', title: 'Ausblenden', 'aria-label': 'Ausblenden', onclick: () => { this.ui.remove(); this.ui = null; } }, icon('down', 20))),
@@ -121,7 +122,7 @@ const VoteLive = {
   },
   async stop(remote) {
     if (this.es) this.es.close(); this.es = null;
-    const room = this.room; this.room = null; Store.set('vote.live', null);
+    const room = this.room; this.room = null; Store.set('vote.live', null); this.named = false; Store.set('vote.named', false); if (this.segEl) this.segEl.set('anon');
     if (this.ui) { this.ui.remove(); this.ui = null; }
     if (room && !remote) { try { await fetch(this.db() + '/polls/' + room + '.json', { method: 'DELETE' }); } catch (e) { /* */ } }
     toast('Abstimmung beendet. Das Ergebnis bleibt stehen.');

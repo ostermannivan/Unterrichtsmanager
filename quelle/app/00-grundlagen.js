@@ -1968,6 +1968,7 @@ registerTool({
         h('button', { type: 'button', class: 'chip', onclick: () => preset(['Stimme zu', 'Unentschieden', 'Stimme nicht zu']) }, 'Meinungsbild')),
       rows,
       h('div', { class: 'row between wrap' }, total, h('div', { class: 'row' },
+        VoteLive.modeSeg(),
         h('button', { type: 'button', class: 'btn small primary vote-live-btn', onclick: () => VoteLive.start(V, sv_, draw) }, icon('qr', 18), 'Live per QR-Code'),
         h('button', { type: 'button', class: 'btn small', onclick: () => { if (V.opts.length >= 6) return toast('Mehr als sechs Antworten werden unübersichtlich.'); V.opts.push({ l: 'Antwort ' + (V.opts.length + 1), n: 0 }); sv_(); draw(); } }, icon('plus', 18), 'Antwort'),
         h('button', { type: 'button', class: 'btn small', onclick: () => { V.opts.forEach((o) => (o.n = 0)); VoteLive.reset(); sv_(); draw(); } }, icon('reset', 18), 'Auf null'),
