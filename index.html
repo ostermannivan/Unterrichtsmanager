@@ -2773,6 +2773,43 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
 }
 .tg-solo{max-width:720px;margin:24px auto 0;width:100%}
 .cpick-br{flex-basis:100%;height:0}
+
+/* v55: Übersicht, Checklisten */
+.km-secplus{border:0;background:none;color:var(--mp-blue);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.km-secplus:hover{background:var(--mp-card)}
+.km-hadot{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--fc);color:#1C1C1E}
+.km-fab{width:64px;height:64px;grid-template-rows:auto auto;align-content:center;gap:1px}
+.km-fab small{font-size:10px;font-weight:600;line-height:1;color:var(--ink2)}
+.seg.plan-only{display:none!important}
+.chk-page{display:flex;flex-direction:column;gap:14px}
+.chk-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:4px 6px 0}
+.chk-ht{display:flex;flex-direction:column;gap:2px;min-width:0}
+.chk-ht h1{margin:0;font-size:30px;font-weight:700;line-height:1.15}
+.chk-ht span{color:var(--ink2);font-size:15px}
+.chk-prog{display:grid;grid-template-columns:auto auto;align-items:baseline;gap:2px 6px;min-width:180px}
+.chk-prog b{font-size:22px;font-variant-numeric:tabular-nums}
+.chk-prog span{color:var(--ink2);font-size:14px}
+.chk-prog i{grid-column:1/-1;display:block;height:6px;border-radius:3px;background:var(--mp-card2);overflow:hidden}
+.chk-prog i em{display:block;height:100%;border-radius:3px;background:var(--mp-blue);transition:width .3s}
+.chk-prog.done i em{background:#34C759}
+.chk-seg{display:flex;justify-content:center}
+.chk-row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:9px 14px;cursor:pointer}
+.chk-row+.chk-row{border-top:1px solid var(--mp-card2)}
+.chk-row:hover{background:var(--mp-hover2,rgba(0,0,0,.03))}
+.chk-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.chk-n b{font-weight:500;font-size:16px}
+.chk-n small{font-size:12px;color:var(--ink2)}
+.chk-box{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--mp-dot,#C7C7CC);display:grid;place-items:center;color:#fff;transition:background .15s,border-color .15s}
+.chk-row.on .chk-box{background:#34C759;border-color:#34C759}
+.chk-page.sitz{min-height:100%}
+.chk-sp{flex:1;min-height:420px;display:flex;flex-direction:column;gap:10px}
+.chk-wrap{flex:1;min-height:380px}
+.chk-unpl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.zg-chip.chk-on{background:#34C759;color:#fff}
+.km-title{position:relative}
+.km-tundo{position:absolute;right:0;top:2px;display:flex;gap:6px}
+.km-tundo .km-ico:disabled{opacity:.3}
+.chk-undo{position:static;margin-left:auto;align-self:center}
 </style>
 </head>
 <body>
@@ -8585,17 +8622,22 @@ registerTool({
 });
 
 /* Erinnerung zu einem Schüler anlegen (auch aus den Aufgaben heraus) */
-async function remDialog(cid, sid) {
+async function remDialog(cid, sid, edit) {
   if (!Vault.open()) { toast(Vault.isEnc() ? 'Bitte zuerst das Notenbuch entsperren.' : 'Das Notenbuch wird noch geladen.'); return; }
   let c = S.classes.find((x) => x.id === cid) || curClass();
   const kl = h('select', { class: 'inp', id: 'remKl' }, S.classes.map((x) => h('option', { value: x.id }, x.name))); if (c) kl.value = c.id;
-  const who = h('select', { class: 'inp', id: 'remWho' }), fill = () => { const cc = S.classes.find((x) => x.id === kl.value); who.replaceChildren(...(cc ? cc.students.map((s) => h('option', { value: s.id }, s.name)) : [])); if (sid) who.value = sid; };
+  /* Für die ganze Klasse ist vorausgewählt, einzelne Schüler darunter */
+  const who = h('select', { class: 'inp', id: 'remWho' }), fill = () => { const cc = S.classes.find((x) => x.id === kl.value); who.replaceChildren(h('option', { value: '' }, 'Ganze Klasse'), ...(cc ? cc.students.map((s) => h('option', { value: s.id }, s.name)) : [])); who.value = sid || ''; };
   kl.onchange = () => { sid = null; fill(); }; fill();
-  const t = h('input', { class: 'inp', id: 'remText', placeholder: 'z. B. Eltern wegen Hausaufgaben anrufen', 'data-focus': '' }), d = h('input', { class: 'inp', type: 'date', id: 'remDate', value: isoToday() }), tm = h('input', { class: 'inp', type: 'time', id: 'remTime' });
+  const t = h('input', { class: 'inp', id: 'remText', placeholder: 'z. B. Eltern wegen Hausaufgaben anrufen', 'data-focus': '', value: edit ? edit.t || '' : '' }), d = h('input', { class: 'inp', type: 'date', id: 'remDate', value: edit ? edit.d || '' : isoToday() }), tm = h('input', { class: 'inp', type: 'time', id: 'remTime', value: edit ? edit.time || '' : '' });
   let cal = Store.get('rem.cal', false); const calT = toggle('Zusätzlich im Kalender des iPads erinnern', cal, (v) => { cal = v; Store.set('rem.cal', v); }, 'remCal');
-  const ok = await Dialog.open({ title: 'Erinnerung zu einem Schüler', body: [h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Klasse'), kl), h('label', { class: 'field' }, h('span', 'Schüler'), who)), h('label', { class: 'field' }, h('span', 'Woran?'), t), h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Wann?'), d), h('label', { class: 'field' }, h('span', 'Uhrzeit (optional)'), tm)), calT], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Speichern', value: true, primary: true }] });
-  if (!ok || !t.value.trim() || !who.value) return;
-  const rr = { id: uid(), cid: kl.value, sid: who.value, d: d.value || '', time: tm.value || '', t: t.value.trim(), done: 0 }; Vault.data.rem.push(rr); Vault.save(); bus.emit('org');
+  const r = await Dialog.open({ title: edit ? 'Erinnerung' : 'Neue Erinnerung', body: [h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Klasse'), kl), h('label', { class: 'field' }, h('span', 'Für'), who)), h('label', { class: 'field' }, h('span', 'Woran?'), t), h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Wann?'), d), h('label', { class: 'field' }, h('span', 'Uhrzeit (wenn gewünscht)'), tm)), edit ? null : calT],
+    buttons: [edit ? { label: 'Löschen', value: 'del', danger: true } : null, edit && !edit.done ? { label: 'Erledigt', value: 'done' } : null, { label: 'Abbrechen', value: false }, { label: edit ? 'Sichern' : 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
+  if (edit && r === 'del') { const A = Vault.data.rem, i = A.indexOf(edit); if (i >= 0) A.splice(i, 1); const T = typeof trRem === 'function' ? trRem(edit) : null; Vault.save(); bus.emit('org'); toastUndo('Erinnerung gelöscht', () => { if (T) trTake(T); A.splice(Math.min(i, A.length), 0, edit); Vault.save(); bus.emit('org'); Mappe.drawMain(); }); return; }
+  if (edit && r === 'done') { edit.done = Date.now(); Vault.save(); bus.emit('org'); toast('Erledigt: ' + edit.t); return; }
+  if (r !== 'ok' || !t.value.trim()) return;
+  if (edit) { Object.assign(edit, { cid: kl.value, sid: who.value || '', d: d.value || '', time: tm.value || '', t: t.value.trim() }); Vault.save(); bus.emit('org'); return; }
+  const rr = { id: uid(), cid: kl.value, sid: who.value || '', d: d.value || '', time: tm.value || '', t: t.value.trim(), done: 0 }; Vault.data.rem.push(rr); Vault.save(); bus.emit('org');
   if (cal && rr.d) remToCal(rr);
 }
 
@@ -11408,15 +11450,16 @@ function kmUebersicht(body, c) {
     },
     checklisten() {
       const open = ORG.abgaben.filter((x) => x.cid === c.id && c.students.some((s) => !x.got[s.id]));
-      return open.length ? kmGroup('Offene Checklisten', open.map((x) => kmChkRow(c, x))) : null;
+      return kmGroup('Checklisten', open.map((x) => kmChkRow(c, x)), { empty: 'Keine offenen.', right: kmNewBtn('Neue Checkliste', async () => { const x = await mpChkNew(c); if (x) { Mappe.open('erinnern'); Mappe.sub = { kind: 'chk', id: x.id }; Mappe.drawMain(); } }) });
     },
     erinnerungen() {
       if (!vOpen) return kmGroup('Erinnerungen', [kmRow('lock', 'Das Notenbuch ist gesperrt', 'Zum Entsperren antippen', () => Mappe.open('noten'))]);
       const rows = due.map((x) => kmRow('letter', 'Elternbrief: ' + x.s.name, (x.level + 1) + '. Brief · ' + x.n + '× ' + BRIEF_TYP[x.typ].kurz + (x.fach ? ' in ' + x.fach : ''), () => Briefe.letter(x.c, x.s, x.typ, x.fach).then(() => Mappe.drawMain()), null, 'km-warn'))
         .concat(rems.map((r) => kmRemRow(c, r)));
-      return rows.length ? kmGroup('Erinnerungen', rows) : null;
+      return kmGroup('Erinnerungen', rows, { empty: 'Keine offenen.', right: kmNewBtn('Neue Erinnerung', () => remDialog(c.id, null).then(() => Mappe.drawMain())) });
     },
-    listen() { const L = Listen.of(c.id); return L.length ? kmGroup('Eintragungslisten', L.map((l) => kmListRow(c, l))) : null; },
+    listen() { const L = Listen.of(c.id); return kmGroup('Eintragungslisten', L.map((l) => kmListRow(c, l)), { empty: 'Noch keine.', right: kmNewBtn('Neue Eintragungsliste', () => Listen.edit(c, null).then((l) => { if (l && l.id) { Mappe.listSel = l.id; Mappe.open('erinnern'); Mappe.sub = { kind: 'list' }; } Mappe.drawMain(); })) }); },
+    hausaufgaben() { return kmHaWidget(c); },
     striche() {
       if (!vOpen) return null;
       const cnt = {}, fa = {};
@@ -11451,8 +11494,8 @@ function kmUebersicht(body, c) {
   body.append(h('div', { class: 'mp-scroll km-scroll' },
     h('div', { class: 'km-title' }, h('h1', mpClassLabel(c)), h('span', 'Schuljahr ' + schoolYear().replace('/', '/20') + ' · ' + P.label),
       note && !mpWidgetCfg().some((w) => w.id === 'notiz' && w.on) ? h('button', { type: 'button', class: 'mp-cnote', onclick: () => mpNoteDialog(c) }, icon('edit', 15), h('span', note.split('\n')[0])) : null),
-    secs, secs.length > 1 ? null : h('p', { class: 'km-calm' }, 'Bei ' + c.name + ' ist gerade nichts offen. Neues legst du unter »Erinnern« an.')),
-  h('button', { type: 'button', class: 'km-fab', title: 'Sitzplan', 'aria-label': 'Sitzplan öffnen', onclick: () => Mappe.open('sitzplan') }, icon('seat', 26)));
+    secs, secs.length > 1 ? null : h('p', { class: 'km-calm' }, 'Bei ' + c.name + ' ist gerade nichts offen.')),
+  h('button', { type: 'button', class: 'km-fab', 'aria-label': 'Sitzplan öffnen', onclick: () => Mappe.open('sitzplan') }, icon('seat', 24), h('small', 'Sitzplan')));
 }
 function kmChkRow0(c, x) {
   const n = mpChkDone(c, x), N = c.students.length;
@@ -11462,7 +11505,7 @@ function kmListRow0(c, l) { return kmRow('edit', l.t, Listen.countLabel(l), () =
 function kmRemRow0(c, r) {
   const s = c.students.find((x) => x.id === r.sid), late = r.d && r.d <= isoToday();
   const done = h('button', { type: 'button', class: 'mp-done', title: 'Erledigt', 'aria-label': 'Erledigt: ' + r.t, onclick: (e) => { e.stopPropagation(); mpRemDone(r); } }, icon('check', 18));
-  return kmRow('bell', r.t, [s ? s.name : '', r.d ? relDay(r.d) + (r.time ? ', ' + r.time + ' Uhr' : '') : ''].filter(Boolean).join(' · '), null, done, late ? 'km-late' : '');
+  return kmRow('bell', r.t, [s ? s.name : 'Ganze Klasse', r.d ? relDay(r.d) + (r.time ? ', ' + r.time + ' Uhr' : '') : ''].filter(Boolean).join(' · '), () => remDialog(c.id, r.sid || null, r).then(() => Mappe.drawMain()), done, late ? 'km-late' : '');
 }
 
 /* ---------- Schüler ---------- */
@@ -11566,10 +11609,10 @@ const KM_KB = [['fz', 'Fehlzeiten'], ['ha', 'Hausaufgaben'], ['mat', 'Material']
 /* ---------- Erinnern: Listen oder Erinnerungen ---------- */
 function kmErinnern(body, c) {
   const sub = Mappe.sub, back = () => { Mappe.sub = null; Mappe.drawMain(); };
-  if (sub && sub.kind === 'list') { Mappe.hl.append(h('button', { type: 'button', class: 'km-backbtn', onclick: back }, icon('back', 20), 'Erinnern')); mpListen(body, c); return; }
+  if (sub && sub.kind === 'list') { Mappe.hl.append(h('button', { type: 'button', class: 'km-backbtn', onclick: back }, icon('back', 20), 'Zurück')); mpListen(body, c); return; }
   if (sub && sub.kind === 'chk') {
     const x = ORG.abgaben.find((a) => a.id === sub.id && a.cid === c.id);
-    if (x) { Mappe.hl.append(h('button', { type: 'button', class: 'km-backbtn', onclick: back }, icon('back', 20), 'Erinnern')); mpChkView(body, c, x, back); const b = body.querySelector('.mp-back'); if (b) b.remove(); return; }
+    if (x) { Mappe.hl.append(h('button', { type: 'button', class: 'km-backbtn', onclick: back }, icon('back', 20), 'Zurück')); mpChkView(body, c, x, back); const b = body.querySelector('.mp-back'); if (b) b.remove(); return; }
     Mappe.sub = null;
   }
   const view = Store.get('km.erv', 'listen');
@@ -15321,7 +15364,7 @@ kmToolsBtn = function (c) {
   const items = [
     ['widgets', 'Übersicht bearbeiten', () => { if (Mappe.tab !== 'uebersicht' || Mappe.extra) Mappe.open('uebersicht'); mpWidgetDialog2(); }],
     ['seat', 'Sitzplan', () => Mappe.open('sitzplan')],
-    c && c.kind !== 'gruppe' ? ['eye', 'Einstufung (nur für dich)', () => { Mappe.showSt = c.id; Mappe.open('schueler'); }] : null,
+    c && c.kind !== 'gruppe' ? ['eye', 'Einstufung (nur für dich)', () => mpEinstufung(c)] : null,
     ['tally', 'Strichliste im Halbjahr', () => Mappe.open('striche')],
     c && c.kind === 'gruppe' ? ['edit', 'Gruppe bearbeiten', () => mpGroupDialog(c)] : ['klassen', 'Namen bearbeiten', () => Mappe.open('klassen')]].filter(Boolean);
   return kmIco('tools', 'Werkzeuge', (e) => mpPop(e.currentTarget, items), 'km-toolsi');
@@ -15783,7 +15826,7 @@ kmToolsBtn = function (c) {
   const items = [
     ['widgets', 'Übersicht bearbeiten', () => { if (Mappe.tab !== 'uebersicht' || Mappe.extra) Mappe.open('uebersicht'); mpWidgetDialog2(); }],
     ['seat', 'Sitzplan', () => Mappe.open('sitzplan')],
-    c && c.kind !== 'gruppe' ? ['eye', 'Einstufung (nur für dich)', () => { Mappe.showSt = c.id; Mappe.open('schueler'); }] : null,
+    c && c.kind !== 'gruppe' ? ['eye', 'Einstufung (nur für dich)', () => mpEinstufung(c)] : null,
     c && c.kind !== 'gruppe' ? ['swap', 'Nicht zusammen in einer Gruppe', () => apartDialog(c)] : null,
     ['tally', 'Strichliste im Halbjahr', () => Mappe.open('striche')],
     c && c.kind === 'gruppe' ? ['edit', 'Gruppe bearbeiten', () => mpGroupDialog(c)] : ['klassen', 'Namen bearbeiten', () => Mappe.open('klassen')]].filter(Boolean);
@@ -16174,6 +16217,124 @@ bus.on('lp', () => document.querySelectorAll('.tg-box').forEach((b) => { if (!do
     Store.set('ov.v52', true);
   }
 })();
+/* ===== v55: Übersicht wie die Klassenmappe, Checklisten mit Liste und Sitzplan, Erinnerungen für die ganze Klasse ===== */
+
+/* Einstufung: öffnet die Schülerliste mit den Einschätzungen (vorher wurde der Schalter beim Öffnen zurückgesetzt) */
+function mpEinstufung(c) { Mappe.open('schueler'); Mappe.showSt = c.id; Mappe.drawMain(); }
+
+/* Reiter »Erinnern« heißt jetzt »Listen«: Erinnerungen, Checklisten, Eintragungslisten und Notizen */
+(() => { const T = MP_TABS.find((t) => t[0] === 'erinnern'); if (T) T[1] = 'Listen'; })();
+
+/* Kleines Plus rechts neben einer Abschnittsüberschrift */
+function kmNewBtn(label, fn) { return h('button', { type: 'button', class: 'km-secplus', title: label, 'aria-label': label, onclick: fn }, icon('plus', 18)); }
+
+/* Übersicht: Hausaufgaben der letzten Stunden und fehlende Hausaufgaben heute */
+function kmHaWidget(c) {
+  if (!Vault.open()) return null;
+  const C = Vault.cls(c.id), today = isoToday(), from = wkAdd(today, -14), hat = C.hat || {};
+  const given = Object.keys(hat).map((k) => { const i = k.indexOf('|'); return { d: k.slice(0, i), f: k.slice(i + 1), t: hat[k] }; })
+    .filter((x) => x.d >= from && x.d <= wkAdd(today, 7)).sort((a, b) => (a.d < b.d ? 1 : -1)).slice(0, 4);
+  const miss = Vault.data.entries.filter((e) => e.cid === c.id && e.typ === 'ha' && e.d === today);
+  const open = () => { Store.set('km.kb', Object.assign({}, Store.get('km.kb', {}), { mode: 'ha' })); Mappe.kbDate = today; Mappe.open('kursbuch'); };
+  const rows = given.map((x) => kmRow(h('span', { class: 'km-hadot', style: `--fc:${fachColor(x.f) || '#C7C7CC'}` }, icon('home', 17)), x.t, x.f + ' · ' + relDay(x.d), open));
+  if (miss.length) rows.unshift(kmRow('home', 'Heute ' + miss.length + (miss.length === 1 ? ' Hausaufgabe fehlt' : ' Hausaufgaben fehlen'), [...new Set(miss.map((e) => (c.students.find((s) => s.id === e.sid) || {}).name).filter(Boolean))].join('; '), open, null, 'km-warn'));
+  return kmGroup('Hausaufgaben', rows, { empty: 'Keine eingetragen.', right: kmNewBtn('Hausaufgaben im Kursbuch', open) });
+}
+
+/* Übersicht: einmal neu ordnen. »Aktueller Unterricht« steckt jetzt in »Mein Tag«, Hausaufgaben kommen dazu. */
+(() => {
+  if (!MP_WIDGETS.some((w) => w[0] === 'hausaufgaben')) MP_WIDGETS.splice(MP_WIDGETS.findIndex((w) => w[0] === 'listen') + 1, 0, ['hausaufgaben', 'Hausaufgaben']);
+  const iu = MP_WDEF.indexOf('unterricht'); if (iu >= 0) MP_WDEF.splice(iu, 1);
+  if (!MP_WDEF.includes('hausaufgaben')) MP_WDEF.splice(MP_WDEF.indexOf('listen') + 1, 0, 'hausaufgaben');
+  if (!Store.get('ov.v55', false)) {
+    const st = Store.get('mp.widgets', null);
+    if (Array.isArray(st)) {
+      const u = st.find((x) => x.id === 'unterricht'), t = st.find((x) => x.id === 'tag'); if (u && t && t.on) u.on = false;
+      const want = ['checklisten', 'listen', 'erinnerungen'];
+      want.forEach((id) => { const x = st.find((y) => y.id === id); if (x) x.on = true; else st.push({ id, on: true }); });
+      if (!st.some((x) => x.id === 'hausaufgaben')) { const i = st.findIndex((x) => x.id === 'listen'); st.splice(i + 1, 0, { id: 'hausaufgaben', on: true }); }
+      Store.set('mp.widgets', st);
+    }
+    Store.set('ov.v55', true);
+  }
+})();
+
+/* Rückgängig und Wiederholen auch für Checklisten (liegen außerhalb des Notenbuchs) und in der Übersicht */
+Undo.snap = function () { return JSON.stringify({ v: Vault.data, o: ORG }); };
+Undo.go = function (d) {
+  if (!this.can(d) || !Vault.open()) return;
+  this.i += d;
+  const o = JSON.parse(this.list[this.i]), v = o.v || o;
+  this.busy = true;
+  try {
+    Object.keys(Vault.data).forEach((k) => delete Vault.data[k]); Object.assign(Vault.data, v); Vault.save();
+    if (o.o) { ORG = Object.assign({ todos: [], termine: [], abgaben: [] }, o.o); Store.set('org', ORG); bus.emit('org'); }
+  } finally { this.busy = false; }
+  if (this.redraw) this.redraw(); else if (Mappe.drawMain) Mappe.drawMain();
+  this.sync();
+};
+orgSave = ((orig) => function (...a) { const r = orig.apply(this, a); try { Undo.record(); } catch (e) { /* egal */ } return r; })(orgSave);
+kmUebersicht = ((orig) => function (body, c) {
+  const r = orig.call(this, body, c);
+  const t = body.querySelector('.km-title');
+  if (Vault.open() && t) { Undo.enter('ov:' + c.id, () => Mappe.drawMain()); t.append(h('div', { class: 'km-tundo' }, ...Undo.buttons(true))); }
+  return r;
+})(kmUebersicht);
+
+/* ---------- Checkliste abhaken: Liste von oben nach unten oder Sitzplan ---------- */
+mpChkView = function (body, c, x, back) {
+  const N = c.students.length, redo = () => Mappe.drawMain(), n = mpChkDone(c, x);
+  const view = Store.get('chk.view', 'liste');
+  const tog = (s) => { if (x.got[s.id]) delete x.got[s.id]; else x.got[s.id] = Date.now(); orgSave(); redo(); };
+  const menu = (e) => mpPop(e.currentTarget, [
+    ['edit', 'Umbenennen', async () => { const t = await Dialog.prompt('Name der Checkliste', x.t); if (t && t.trim()) { x.t = t.trim(); orgSave(); redo(); } }],
+    ['check', 'Alle abhaken', () => { c.students.forEach((s) => { if (!x.got[s.id]) x.got[s.id] = Date.now(); }); orgSave(); redo(); }],
+    ['undo', 'Alle wieder offen', () => { x.got = {}; orgSave(); redo(); }],
+    ['trash', 'Checkliste löschen', async () => { if (await Dialog.confirm('Die Checkliste „' + x.t + '“ löschen? Sie bleibt 30 Tage im Papierkorb.', 'Löschen', true)) { trPut('chk', x.t, 'Checkliste', x); ORG.abgaben = ORG.abgaben.filter((y) => y !== x); orgSave(); back(); } }, true]]);
+  if (Mappe.hr) Mappe.hr.append(kmIco('more', 'Mehr', menu));
+  Undo.enter('chk:' + x.id, redo);
+  const head = h('div', { class: 'chk-head' },
+    h('div', { class: 'chk-ht' }, h('h1', x.t), h('span', [c.name, x.due ? 'bis ' + fmtLong(x.due) : '', x.betrag].filter(Boolean).join(' · '))),
+    h('div', { class: 'km-tundo chk-undo' }, ...Undo.buttons(true)), h('div', { class: 'chk-prog' + (n >= N && N ? ' done' : '') }, h('b', n + ' von ' + N), h('span', 'erledigt'), h('i', h('em', { style: `width:${N ? Math.round((n / N) * 100) : 0}%` }))));
+  const segEl = h('div', { class: 'chk-seg' }, seg([['liste', 'Liste'], ['sitz', 'Sitzplan']], view, (v) => { Store.set('chk.view', v); redo(); }));
+  let main;
+  if (view === 'sitz') {
+    const m = mpData(c.id), z = m ? spSitz(m) : null, pos = z ? z.pos : {};
+    if (!z || !Object.keys(pos).length) main = h('div', { class: 'mp-empty' }, h('div', { class: 'mp-book' }, icon('seat', 50)), h('h2', 'Noch kein Sitzplan'), h('button', { type: 'button', class: 'btn primary', onclick: () => Mappe.open('sitzplan') }, 'Sitzplan anlegen'));
+    else {
+      const col = spColors(c, m), room = h('div', { class: 'sp-room live' }), wrap = h('div', { class: 'sp-wrap spl-wrap chk-wrap' }, room);
+      room.append(h('div', { class: 'sp-board' }, 'Tafel'), ...z.seats.map((p) => h('i', { class: 'sp-seat', style: `left:${p[0]}px;top:${p[1]}px` })),
+        ...c.students.filter((s) => pos[s.id]).map((s) => {
+          const el = spCardEl(s, col[s.id]); el.style.left = pos[s.id][0] + 'px'; el.style.top = pos[s.id][1] + 'px';
+          if (x.got[s.id]) { el.classList.add('spl-has'); el.append(h('em', { class: 'spl-badge ok' }, icon('check', 18))); }
+          el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', s.name + (x.got[s.id] ? ', erledigt' : ''));
+          el.addEventListener('click', () => tog(s));
+          el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(s); } });
+          return el;
+        }));
+      const fit = () => { const w = wrap.clientWidth - 2, hh = wrap.clientHeight - 2; if (!w || !hh) return; const k = Math.min(w / SP_W, hh / SP_H); room.style.transform = `scale(${k})`; room.style.left = Math.max(0, (w - SP_W * k) / 2) + 'px'; };
+      requestAnimationFrame(fit); new ResizeObserver(fit).observe(wrap);
+      const un = c.students.filter((s) => !pos[s.id]);
+      main = h('div', { class: 'chk-sp' }, wrap, un.length ? h('div', { class: 'chk-unpl' }, un.map((s) => h('button', { type: 'button', class: 'zg-chip' + (x.got[s.id] ? ' chk-on' : ''), onclick: () => tog(s) }, x.got[s.id] ? icon('check', 15) : null, s.name))) : null);
+    }
+  } else {
+    main = h('div', { class: 'mp-list km-list chk-list' }, c.students.map((s) => {
+      const on = !!x.got[s.id], at = on && typeof x.got[s.id] === 'number' && x.got[s.id] > 1e9 ? new Date(x.got[s.id]) : null;
+      return h('button', { type: 'button', class: 'chk-row' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => tog(s) },
+        avatar(s.name), h('span', { class: 'chk-n' }, h('b', s.name), on && at ? h('small', 'erledigt am ' + fmtDate(at.getTime())) : null),
+        h('span', { class: 'chk-box' }, on ? icon('check', 18) : null));
+    }));
+  }
+  body.append(h('div', { class: 'mp-scroll km-scroll chk-page' + (view === 'sitz' ? ' sitz' : '') }, head, segEl, main));
+};
+
+/* Stundenplan bearbeiten: nur der Stundenplan, ohne den alten Reiter »Heute« */
+Mappe.embed = ((orig) => function (box, id) {
+  orig.call(this, box, id);
+  if (id !== 'stdplan') return;
+  const b = [...toolById.heute.root.querySelectorAll('.seg button')].find((x) => x.textContent.trim() === 'Stundenplan');
+  const sg = b && b.closest('.seg'); if (sg) sg.classList.add('plan-only');
+})(Mappe.embed);
 /* ---------- Start ---------- */
 (function init() {
   const chip = $('#timerChip'); chip.prepend(icon('timer', 18)); chip.onclick = () => Shell.show('timer');

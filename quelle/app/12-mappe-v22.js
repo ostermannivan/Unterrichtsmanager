@@ -73,15 +73,16 @@ function kmUebersicht(body, c) {
     },
     checklisten() {
       const open = ORG.abgaben.filter((x) => x.cid === c.id && c.students.some((s) => !x.got[s.id]));
-      return open.length ? kmGroup('Offene Checklisten', open.map((x) => kmChkRow(c, x))) : null;
+      return kmGroup('Checklisten', open.map((x) => kmChkRow(c, x)), { empty: 'Keine offenen.', right: kmNewBtn('Neue Checkliste', async () => { const x = await mpChkNew(c); if (x) { Mappe.open('erinnern'); Mappe.sub = { kind: 'chk', id: x.id }; Mappe.drawMain(); } }) });
     },
     erinnerungen() {
       if (!vOpen) return kmGroup('Erinnerungen', [kmRow('lock', 'Das Notenbuch ist gesperrt', 'Zum Entsperren antippen', () => Mappe.open('noten'))]);
       const rows = due.map((x) => kmRow('letter', 'Elternbrief: ' + x.s.name, (x.level + 1) + '. Brief · ' + x.n + '× ' + BRIEF_TYP[x.typ].kurz + (x.fach ? ' in ' + x.fach : ''), () => Briefe.letter(x.c, x.s, x.typ, x.fach).then(() => Mappe.drawMain()), null, 'km-warn'))
         .concat(rems.map((r) => kmRemRow(c, r)));
-      return rows.length ? kmGroup('Erinnerungen', rows) : null;
+      return kmGroup('Erinnerungen', rows, { empty: 'Keine offenen.', right: kmNewBtn('Neue Erinnerung', () => remDialog(c.id, null).then(() => Mappe.drawMain())) });
     },
-    listen() { const L = Listen.of(c.id); return L.length ? kmGroup('Eintragungslisten', L.map((l) => kmListRow(c, l))) : null; },
+    listen() { const L = Listen.of(c.id); return kmGroup('Eintragungslisten', L.map((l) => kmListRow(c, l)), { empty: 'Noch keine.', right: kmNewBtn('Neue Eintragungsliste', () => Listen.edit(c, null).then((l) => { if (l && l.id) { Mappe.listSel = l.id; Mappe.open('erinnern'); Mappe.sub = { kind: 'list' }; } Mappe.drawMain(); })) }); },
+    hausaufgaben() { return kmHaWidget(c); },
     striche() {
       if (!vOpen) return null;
       const cnt = {}, fa = {};
@@ -116,8 +117,8 @@ function kmUebersicht(body, c) {
   body.append(h('div', { class: 'mp-scroll km-scroll' },
     h('div', { class: 'km-title' }, h('h1', mpClassLabel(c)), h('span', 'Schuljahr ' + schoolYear().replace('/', '/20') + ' · ' + P.label),
       note && !mpWidgetCfg().some((w) => w.id === 'notiz' && w.on) ? h('button', { type: 'button', class: 'mp-cnote', onclick: () => mpNoteDialog(c) }, icon('edit', 15), h('span', note.split('\n')[0])) : null),
-    secs, secs.length > 1 ? null : h('p', { class: 'km-calm' }, 'Bei ' + c.name + ' ist gerade nichts offen. Neues legst du unter »Erinnern« an.')),
-  h('button', { type: 'button', class: 'km-fab', title: 'Sitzplan', 'aria-label': 'Sitzplan öffnen', onclick: () => Mappe.open('sitzplan') }, icon('seat', 26)));
+    secs, secs.length > 1 ? null : h('p', { class: 'km-calm' }, 'Bei ' + c.name + ' ist gerade nichts offen.')),
+  h('button', { type: 'button', class: 'km-fab', 'aria-label': 'Sitzplan öffnen', onclick: () => Mappe.open('sitzplan') }, icon('seat', 24), h('small', 'Sitzplan')));
 }
 function kmChkRow0(c, x) {
   const n = mpChkDone(c, x), N = c.students.length;
@@ -127,7 +128,7 @@ function kmListRow0(c, l) { return kmRow('edit', l.t, Listen.countLabel(l), () =
 function kmRemRow0(c, r) {
   const s = c.students.find((x) => x.id === r.sid), late = r.d && r.d <= isoToday();
   const done = h('button', { type: 'button', class: 'mp-done', title: 'Erledigt', 'aria-label': 'Erledigt: ' + r.t, onclick: (e) => { e.stopPropagation(); mpRemDone(r); } }, icon('check', 18));
-  return kmRow('bell', r.t, [s ? s.name : '', r.d ? relDay(r.d) + (r.time ? ', ' + r.time + ' Uhr' : '') : ''].filter(Boolean).join(' · '), null, done, late ? 'km-late' : '');
+  return kmRow('bell', r.t, [s ? s.name : 'Ganze Klasse', r.d ? relDay(r.d) + (r.time ? ', ' + r.time + ' Uhr' : '') : ''].filter(Boolean).join(' · '), () => remDialog(c.id, r.sid || null, r).then(() => Mappe.drawMain()), done, late ? 'km-late' : '');
 }
 
 /* ---------- Schüler ---------- */
@@ -231,10 +232,10 @@ const KM_KB = [['fz', 'Fehlzeiten'], ['ha', 'Hausaufgaben'], ['mat', 'Material']
 /* ---------- Erinnern: Listen oder Erinnerungen ---------- */
 function kmErinnern(body, c) {
   const sub = Mappe.sub, back = () => { Mappe.sub = null; Mappe.drawMain(); };
-  if (sub && sub.kind === 'list') { Mappe.hl.append(h('button', { type: 'button', class: 'km-backbtn', onclick: back }, icon('back', 20), 'Erinnern')); mpListen(body, c); return; }
+  if (sub && sub.kind === 'list') { Mappe.hl.append(h('button', { type: 'button', class: 'km-backbtn', onclick: back }, icon('back', 20), 'Zurück')); mpListen(body, c); return; }
   if (sub && sub.kind === 'chk') {
     const x = ORG.abgaben.find((a) => a.id === sub.id && a.cid === c.id);
-    if (x) { Mappe.hl.append(h('button', { type: 'button', class: 'km-backbtn', onclick: back }, icon('back', 20), 'Erinnern')); mpChkView(body, c, x, back); const b = body.querySelector('.mp-back'); if (b) b.remove(); return; }
+    if (x) { Mappe.hl.append(h('button', { type: 'button', class: 'km-backbtn', onclick: back }, icon('back', 20), 'Zurück')); mpChkView(body, c, x, back); const b = body.querySelector('.mp-back'); if (b) b.remove(); return; }
     Mappe.sub = null;
   }
   const view = Store.get('km.erv', 'listen');

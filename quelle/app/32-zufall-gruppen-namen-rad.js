@@ -69,7 +69,7 @@ kmToolsBtn = function (c) {
   const items = [
     ['widgets', 'Übersicht bearbeiten', () => { if (Mappe.tab !== 'uebersicht' || Mappe.extra) Mappe.open('uebersicht'); mpWidgetDialog2(); }],
     ['seat', 'Sitzplan', () => Mappe.open('sitzplan')],
-    c && c.kind !== 'gruppe' ? ['eye', 'Einstufung (nur für dich)', () => { Mappe.showSt = c.id; Mappe.open('schueler'); }] : null,
+    c && c.kind !== 'gruppe' ? ['eye', 'Einstufung (nur für dich)', () => mpEinstufung(c)] : null,
     c && c.kind !== 'gruppe' ? ['swap', 'Nicht zusammen in einer Gruppe', () => apartDialog(c)] : null,
     ['tally', 'Strichliste im Halbjahr', () => Mappe.open('striche')],
     c && c.kind === 'gruppe' ? ['edit', 'Gruppe bearbeiten', () => mpGroupDialog(c)] : ['klassen', 'Namen bearbeiten', () => Mappe.open('klassen')]].filter(Boolean);

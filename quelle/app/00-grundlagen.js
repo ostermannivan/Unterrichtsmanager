@@ -3064,17 +3064,22 @@ registerTool({
 });
 
 /* Erinnerung zu einem Schüler anlegen (auch aus den Aufgaben heraus) */
-async function remDialog(cid, sid) {
+async function remDialog(cid, sid, edit) {
   if (!Vault.open()) { toast(Vault.isEnc() ? 'Bitte zuerst das Notenbuch entsperren.' : 'Das Notenbuch wird noch geladen.'); return; }
   let c = S.classes.find((x) => x.id === cid) || curClass();
   const kl = h('select', { class: 'inp', id: 'remKl' }, S.classes.map((x) => h('option', { value: x.id }, x.name))); if (c) kl.value = c.id;
-  const who = h('select', { class: 'inp', id: 'remWho' }), fill = () => { const cc = S.classes.find((x) => x.id === kl.value); who.replaceChildren(...(cc ? cc.students.map((s) => h('option', { value: s.id }, s.name)) : [])); if (sid) who.value = sid; };
+  /* Für die ganze Klasse ist vorausgewählt, einzelne Schüler darunter */
+  const who = h('select', { class: 'inp', id: 'remWho' }), fill = () => { const cc = S.classes.find((x) => x.id === kl.value); who.replaceChildren(h('option', { value: '' }, 'Ganze Klasse'), ...(cc ? cc.students.map((s) => h('option', { value: s.id }, s.name)) : [])); who.value = sid || ''; };
   kl.onchange = () => { sid = null; fill(); }; fill();
-  const t = h('input', { class: 'inp', id: 'remText', placeholder: 'z. B. Eltern wegen Hausaufgaben anrufen', 'data-focus': '' }), d = h('input', { class: 'inp', type: 'date', id: 'remDate', value: isoToday() }), tm = h('input', { class: 'inp', type: 'time', id: 'remTime' });
+  const t = h('input', { class: 'inp', id: 'remText', placeholder: 'z. B. Eltern wegen Hausaufgaben anrufen', 'data-focus': '', value: edit ? edit.t || '' : '' }), d = h('input', { class: 'inp', type: 'date', id: 'remDate', value: edit ? edit.d || '' : isoToday() }), tm = h('input', { class: 'inp', type: 'time', id: 'remTime', value: edit ? edit.time || '' : '' });
   let cal = Store.get('rem.cal', false); const calT = toggle('Zusätzlich im Kalender des iPads erinnern', cal, (v) => { cal = v; Store.set('rem.cal', v); }, 'remCal');
-  const ok = await Dialog.open({ title: 'Erinnerung zu einem Schüler', body: [h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Klasse'), kl), h('label', { class: 'field' }, h('span', 'Schüler'), who)), h('label', { class: 'field' }, h('span', 'Woran?'), t), h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Wann?'), d), h('label', { class: 'field' }, h('span', 'Uhrzeit (optional)'), tm)), calT], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Speichern', value: true, primary: true }] });
-  if (!ok || !t.value.trim() || !who.value) return;
-  const rr = { id: uid(), cid: kl.value, sid: who.value, d: d.value || '', time: tm.value || '', t: t.value.trim(), done: 0 }; Vault.data.rem.push(rr); Vault.save(); bus.emit('org');
+  const r = await Dialog.open({ title: edit ? 'Erinnerung' : 'Neue Erinnerung', body: [h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Klasse'), kl), h('label', { class: 'field' }, h('span', 'Für'), who)), h('label', { class: 'field' }, h('span', 'Woran?'), t), h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Wann?'), d), h('label', { class: 'field' }, h('span', 'Uhrzeit (wenn gewünscht)'), tm)), edit ? null : calT],
+    buttons: [edit ? { label: 'Löschen', value: 'del', danger: true } : null, edit && !edit.done ? { label: 'Erledigt', value: 'done' } : null, { label: 'Abbrechen', value: false }, { label: edit ? 'Sichern' : 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
+  if (edit && r === 'del') { const A = Vault.data.rem, i = A.indexOf(edit); if (i >= 0) A.splice(i, 1); const T = typeof trRem === 'function' ? trRem(edit) : null; Vault.save(); bus.emit('org'); toastUndo('Erinnerung gelöscht', () => { if (T) trTake(T); A.splice(Math.min(i, A.length), 0, edit); Vault.save(); bus.emit('org'); Mappe.drawMain(); }); return; }
+  if (edit && r === 'done') { edit.done = Date.now(); Vault.save(); bus.emit('org'); toast('Erledigt: ' + edit.t); return; }
+  if (r !== 'ok' || !t.value.trim()) return;
+  if (edit) { Object.assign(edit, { cid: kl.value, sid: who.value || '', d: d.value || '', time: tm.value || '', t: t.value.trim() }); Vault.save(); bus.emit('org'); return; }
+  const rr = { id: uid(), cid: kl.value, sid: who.value || '', d: d.value || '', time: tm.value || '', t: t.value.trim(), done: 0 }; Vault.data.rem.push(rr); Vault.save(); bus.emit('org');
   if (cal && rr.d) remToCal(rr);
 }
 
