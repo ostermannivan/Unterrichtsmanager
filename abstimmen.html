@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B3A40">
+<meta name="robots" content="noindex">
+<title>Abstimmung</title>
+<style>
+:root{--bg:#F2F2F7;--card:#FFFFFF;--ink:#111418;--ink2:#6B7177;--line:#E3E5E8;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1C1C1E;--ink:#F2F2F7;--ink2:#9A9AA1;--line:#2C2C2E}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 18px calc(env(safe-area-inset-bottom) + 28px);display:flex;flex-direction:column;gap:18px;min-height:100vh}
+.kicker{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:.85rem;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+.dot{width:8px;height:8px;border-radius:50%;background:#E5483D;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.35}}
+h1{margin:0;font-size:1.75rem;line-height:1.15;font-weight:700;overflow-wrap:anywhere}
+h1:empty{display:none}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{-webkit-appearance:none;appearance:none;border:0;width:100%;min-height:64px;padding:14px 18px;border-radius:18px;background:var(--card);color:var(--ink);font:inherit;font-size:1.15rem;font-weight:600;text-align:left;display:flex;align-items:center;gap:14px;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer;transition:transform .12s,background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+.opt:active{transform:scale(.98)}
+.opt .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:1rem}
+.opt .t{flex:1;overflow-wrap:anywhere}
+.opt .ck{flex:none;width:26px;height:26px;opacity:0;transition:opacity .2s}
+.opt.on{background:var(--c);color:#fff}
+.opt.on .n{background:rgba(255,255,255,.25)}
+.opt.on .ck{opacity:1}
+.opt:disabled{opacity:.6}
+.state{min-height:24px;text-align:center;color:var(--ink2);font-weight:600}
+.state.ok{color:#2E9E5B}
+.msg{margin:auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--ink2)}
+.msg svg{width:64px;height:64px}
+.msg b{color:var(--ink);font-size:1.3rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker" id="kick"><span class="dot"></span>Abstimmung</div>
+  <h1 id="q"></h1>
+  <div class="opts" id="opts"></div>
+  <div class="state" id="state" aria-live="polite"></div>
+  <div class="msg" id="msg" hidden></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  /* Muss zur Adresse in der App passen (VOTE_DB_DEFAULT). Ein Link kann mit #db=… eine andere Adresse mitbringen. */
+  var DB_DEFAULT = '';
+  var COL = ['#1F6FD0', '#E8890C', '#2E9E5B', '#8B4FC6', '#D8433B', '#0E8C96'];
+  var CHECK = '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var $ = function (id) { return document.getElementById(id); };
+  var hash = new URLSearchParams(location.hash.slice(1));
+  var db = (hash.get('db') || DB_DEFAULT).replace(/\/+$/, '');
+  var room = hash.get('r') || '';
+  var okDb = /^https:\/\/[a-z0-9.-]+\.(firebasedatabase\.app|firebaseio\.com)$/i.test(db) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(db);
+  var data = null, mine = null, es = null, busy = false;
+  var key = 'um-vote-' + room;
+  var vid;
+  try { var st = JSON.parse(localStorage.getItem(key) || 'null'); if (st) { vid = st.vid; mine = st.v; } } catch (e) { /* privat */ }
+  if (!vid) { var a = new Uint8Array(16); crypto.getRandomValues(a); vid = Array.prototype.map.call(a, function (b) { return 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]; }).join(''); }
+  function keep() { try { localStorage.setItem(key, JSON.stringify({ vid: vid, v: mine })); } catch (e) { /* privat */ } }
+
+  function message(icon, title, text) {
+    if (es) { es.close(); es = null; }
+    $('kick').hidden = true; $('q').textContent = ''; $('opts').innerHTML = ''; $('state').textContent = '';
+    var m = $('msg'); m.hidden = false; m.innerHTML = icon;
+    var b = document.createElement('b'); b.textContent = title; m.appendChild(b);
+    if (text) { var s = document.createElement('span'); s.textContent = text; m.appendChild(s); }
+  }
+  var ICON_END = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 12h8"/></svg>';
+  var ICON_ERR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6M12 16.5v.5"/></svg>';
+  function ended() { message(ICON_END, 'Die Abstimmung ist beendet.', 'Danke fürs Mitmachen!'); }
+
+  function render() {
+    if (!data || !data.opts) return ended();
+    $('q').textContent = data.q || '';
+    var box = $('opts'); box.innerHTML = '';
+    (data.opts || []).forEach(function (l, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'opt' + (String(i) === mine ? ' on' : '');
+      b.style.setProperty('--c', COL[i % COL.length]);
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = String.fromCharCode(65 + i);
+      var t = document.createElement('span'); t.className = 't'; t.textContent = l || ('Antwort ' + (i + 1));
+      if ((l || '').trim() !== n.textContent) b.appendChild(n); b.appendChild(t); b.insertAdjacentHTML('beforeend', CHECK);
+      b.addEventListener('click', function () { vote(i); });
+      box.appendChild(b);
+    });
+    if (mine != null && data.opts[+mine] !== undefined) { $('state').textContent = 'Abgestimmt'; $('state').className = 'state ok'; }
+    else { $('state').textContent = 'Tippe auf deine Antwort.'; $('state').className = 'state'; }
+  }
+
+  function vote(i) {
+    if (busy) return; busy = true;
+    var prev = mine; mine = String(i); render();
+    fetch(db + '/polls/' + room + '/votes/' + vid + '.json', { method: 'PUT', body: JSON.stringify(String(i)) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); keep(); if (navigator.vibrate) navigator.vibrate(12); })
+      .catch(function () { mine = prev; render(); $('state').textContent = 'Das hat nicht geklappt. Bitte noch einmal tippen.'; $('state').className = 'state'; })
+      .then(function () { busy = false; });
+  }
+
+  /* Firebase-Ereignisse (put/patch) auf den Stand anwenden */
+  function apply(path, val, merge) {
+    var parts = path.split('/').filter(Boolean);
+    if (!parts.length) { data = merge ? Object.assign(data || {}, val || {}) : val; if (!merge && mine != null && !(data && data.votes && data.votes[vid] != null)) { mine = null; keep(); } return; }
+    if (parts[0] === 'votes') { if (mine != null && val == null && (parts.length === 1 || parts[1] === vid)) { mine = null; keep(); } return; }
+    if (!data) data = {};
+    var o = data;
+    for (var i = 0; i < parts.length - 1; i++) { if (typeof o[parts[i]] !== 'object' || o[parts[i]] === null) o[parts[i]] = {}; o = o[parts[i]]; }
+    var last = parts[parts.length - 1];
+    if (merge && val && typeof val === 'object') o[last] = Object.assign(o[last] || {}, val);
+    else if (val == null) delete o[last]; else o[last] = val;
+    if (data.opts && !Array.isArray(data.opts)) data.opts = Object.keys(data.opts).sort(function (a, b) { return a - b; }).map(function (k) { return data.opts[k]; });
+  }
+
+  if (!okDb || !/^[a-z0-9]{16,}$/.test(room)) { message(ICON_ERR, 'Dieser Link funktioniert nicht.', 'Bitte den QR-Code noch einmal scannen.'); return; }
+  if (!window.EventSource) {
+    fetch(db + '/polls/' + room + '.json').then(function (r) { return r.json(); }).then(function (d) { data = d; render(); }).catch(function () { message(ICON_ERR, 'Keine Verbindung.', 'Bitte später noch einmal versuchen.'); });
+    return;
+  }
+  es = new EventSource(db + '/polls/' + room + '.json');
+  es.addEventListener('put', function (e) { try { var d = JSON.parse(e.data); apply(d.path, d.data, false); render(); } catch (err) { /* */ } });
+  es.addEventListener('patch', function (e) { try { var d = JSON.parse(e.data); apply(d.path, d.data, true); render(); } catch (err) { /* */ } });
+  es.addEventListener('cancel', ended);
+  es.addEventListener('auth_revoked', ended);
+  es.onerror = function () { if (!data) { $('state').textContent = 'Verbindung wird aufgebaut'; } };
+})();
+</script>
+</body>
+</html>

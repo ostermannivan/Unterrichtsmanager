@@ -566,9 +566,9 @@ function railDialog() {
   const apply = () => Shell.setRail([...list.children].map((c) => c.dataset.id));
   const move = (el, d) => { const sib = d < 0 ? el.previousElementSibling : el.nextElementSibling; if (!sib) return; if (d < 0) list.insertBefore(el, sib); else list.insertBefore(sib, el); apply(); };
   const row = (id) => {
-    if (id === '|') return h('div', { class: 'sort-div', 'data-id': '|' }, icon('more', 18), 'Ab hier unter »Mehr« (aufklappbar)');
+    if (id === '|') return h('div', { class: 'sort-div', 'data-id': '|' }, icon('more', 18), 'Unter »Mehr«');
     const t = toolById[id], grip = h('span', { class: 'sort-grip', title: 'Ziehen zum Verschieben' }, icon('grip', 22));
-    const el = h('div', { class: 'sort-row', 'data-id': id }, grip, icon(t.icon, 22), h('b', t.name), ibtn('up', 'Nach oben', () => move(el, -1)), ibtn('down', 'Nach unten', () => move(el, 1)));
+    const el = h('div', { class: 'sort-row', 'data-id': id }, grip, icon(t.icon, 22), h('b', t.short || t.name), ibtn('up', 'Nach oben', () => move(el, -1)), ibtn('down', 'Nach unten', () => move(el, 1)));
     /* Die Zeile wird erst beim Loslassen umgehängt, damit der Finger sie unterwegs nicht verliert */
     let drag = false, target;
     const mark = (n) => { $$('.drop', list).forEach((x) => x.classList.remove('drop')); list.classList.toggle('drop-end', drag && n === null); if (n) n.classList.add('drop'); };
@@ -584,7 +584,7 @@ function railDialog() {
   };
   const fill = (c) => list.replaceChildren(...[...c.main, '|', ...c.more].map(row));
   fill(cfg);
-  Dialog.open({ title: 'Werkzeugleiste anpassen', body: [h('p', { class: 'hint' }, 'Am Griff ziehen oder die Pfeile nutzen. Was unter der Trennlinie steht, erscheint aufklappbar unter »Mehr«. Die Leiste links ändert sich sofort.'), list,
+  Dialog.open({ title: 'Werkzeugleiste anpassen', body: [list,
     h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: () => { Store.set('rail', null); Shell.buildRail(); fill(Shell.railCfg()); } }, icon('reset', 18), 'Vorgeschlagene Reihenfolge'))], buttons: [{ label: 'Fertig', value: true, primary: true }] });
 }
 
@@ -990,33 +990,44 @@ registerTool({
           h('button', { type: 'button', class: 'btn primary big', onclick: roll }, icon('shuffle', 24), 'Auslosen')), grid);
         grid.append(h('p', { class: 'hint' }, 'Auslosen verteilt alle Anwesenden zufällig. Erneutes Tippen mischt neu.'));
       },
-      wuerfel() {
-        let n = Store.get('zufall.dice', 1);
-        const row = h('div', { class: 'zuf-dice' }), sum = h('div', { class: 'zuf-sum' });
-        const show = (vals) => { row.replaceChildren(...vals.map(dieFace)); sum.textContent = vals.length > 1 ? 'Summe ' + vals.reduce((a, b) => a + b, 0) : ''; };
-        const rnd = () => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 6));
-        const roll = () => { let i = 0; row.classList.add('rolling'); const iv = setInterval(() => { show(rnd()); if (++i > 9) { clearInterval(iv); row.classList.remove('rolling'); } }, 70); };
-        body.replaceChildren(row, sum, h('div', { class: 'row center' }, h('span', 'Würfel'), stepper(n, 1, 4, (v) => { n = v; Store.set('zufall.dice', v); show(rnd()); }), h('button', { type: 'button', class: 'btn primary big', onclick: roll }, icon('zufall', 24), 'Würfeln')));
-        show(rnd());
-      },
+      wuerfel() { zufWuerfel(body); },
       rad() {
         let custom = Store.get('zufall.radCustom', false), text = Store.get('zufall.radText', 'Aufgabe 1\nAufgabe 2\nAufgabe 3\nJoker'), ang = 0, spinning = false;
         const cv = h('canvas', { width: 720, height: 720, class: 'zuf-wheel' }), res = h('div', { class: 'zuf-res' });
         const COLS = ['#1F6FD0', '#E8890C', '#2E9E5B', '#D8433B', '#8B4FC6', '#0E8C96', '#C2417B', '#6B7F1E'];
         const items = () => (custom ? text.split('\n').map((s) => s.trim()).filter(Boolean) : Z.pool());
+        /* Rad mit Rand, Stiften, Glanz und Schatten, damit es räumlich wirkt */
         const paint = () => {
-          const it = items(), x = cv.getContext('2d'), R = 340, n = Math.max(1, it.length), a = (2 * Math.PI) / n;
-          x.clearRect(0, 0, 720, 720); x.save(); x.translate(360, 360); x.rotate(ang);
+          const it = items(), x = cv.getContext('2d'), R = 318, n = Math.max(1, it.length), a = (2 * Math.PI) / n;
+          x.clearRect(0, 0, 720, 720);
+          x.save(); x.translate(360, 372); x.beginPath(); x.ellipse(0, 0, R + 16, R + 10, 0, 0, 7); x.fillStyle = 'rgba(0,0,0,.16)'; x.filter = 'blur(14px)'; x.fill(); x.restore(); x.filter = 'none';
+          x.save(); x.translate(360, 360);
+          const rim = x.createLinearGradient(-R, -R, R, R); rim.addColorStop(0, '#5B6B70'); rim.addColorStop(0.5, '#2C3A3E'); rim.addColorStop(1, '#16211F');
+          x.beginPath(); x.arc(0, 0, R + 22, 0, 7); x.fillStyle = rim; x.fill();
+          x.rotate(ang);
           for (let i = 0; i < n; i++) {
             x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * a, (i + 1) * a); x.closePath();
-            x.fillStyle = COLS[i % COLS.length === 0 && i === n - 1 && n > 1 ? 1 : i % COLS.length]; x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke();
+            const col = COLS[i % COLS.length === 0 && i === n - 1 && n > 1 ? 1 : i % COLS.length];
+            const g = x.createRadialGradient(0, 0, R * 0.15, 0, 0, R); g.addColorStop(0, col); g.addColorStop(0.82, col); g.addColorStop(1, 'rgba(0,0,0,.25)');
+            x.fillStyle = col; x.fill(); x.fillStyle = g; x.fill();
+            x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 3; x.stroke();
             x.save(); x.rotate(i * a + a / 2); x.fillStyle = '#fff'; x.textAlign = 'right'; x.textBaseline = 'middle';
-            const fs = clamp(Math.floor((R * a) / 2.2), 13, 34); x.font = `600 ${fs}px ui-rounded, system-ui, sans-serif`;
-            let t = it[i] || ''; while (t.length > 3 && x.measureText(t).width > R - 80) t = t.slice(0, -2); if (t !== (it[i] || '')) t += '…';
-            x.fillText(t, R - 18, 0); x.restore();
+            x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 4; x.shadowOffsetY = 1;
+            let fs = clamp(Math.floor((R * a) / 2.2), 13, 34); const t = it[i] || '';
+            x.font = `700 ${fs}px ui-rounded, system-ui, sans-serif`;
+            while (fs > 11 && x.measureText(t).width > R - 84) { fs--; x.font = `700 ${fs}px ui-rounded, system-ui, sans-serif`; }
+            x.fillText(t, R - 20, 0); x.restore();
           }
-          x.beginPath(); x.arc(0, 0, 34, 0, 7); x.fillStyle = '#fff'; x.fill(); x.restore();
-          x.beginPath(); x.moveTo(360 - 22, 2); x.lineTo(360 + 22, 2); x.lineTo(360, 46); x.closePath(); x.fillStyle = '#12292B'; x.fill(); x.strokeStyle = '#FFFFFF'; x.lineWidth = 3; x.stroke();
+          for (let i = 0; i < n; i++) { x.save(); x.rotate(i * a); x.beginPath(); x.arc(R + 11, 0, 6, 0, 7); const pg = x.createRadialGradient(R + 9, -2, 1, R + 11, 0, 7); pg.addColorStop(0, '#FFFFFF'); pg.addColorStop(1, '#B8BEC2'); x.fillStyle = pg; x.fill(); x.restore(); }
+          x.rotate(-ang);
+          const gl = x.createLinearGradient(0, -R, 0, R * 0.2); gl.addColorStop(0, 'rgba(255,255,255,.28)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+          x.beginPath(); x.ellipse(0, -R * 0.38, R * 0.86, R * 0.58, 0, 0, 7); x.fillStyle = gl; x.fill();
+          const hub = x.createRadialGradient(-10, -12, 4, 0, 0, 44); hub.addColorStop(0, '#FFFFFF'); hub.addColorStop(0.6, '#DDE2E5'); hub.addColorStop(1, '#9AA4AA');
+          x.beginPath(); x.arc(0, 0, 42, 0, 7); x.fillStyle = hub; x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 10; x.fill(); x.shadowBlur = 0; x.restore();
+          x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 8; x.shadowOffsetY = 3;
+          const pt = x.createLinearGradient(338, 0, 382, 0); pt.addColorStop(0, '#2C3A3E'); pt.addColorStop(0.5, '#4F6166'); pt.addColorStop(1, '#16211F');
+          x.beginPath(); x.moveTo(360 - 24, 6); x.lineTo(360 + 24, 6); x.lineTo(360, 62); x.closePath(); x.fillStyle = pt; x.fill(); x.restore();
+          x.beginPath(); x.moveTo(360 - 24, 6); x.lineTo(360 + 24, 6); x.lineTo(360, 62); x.closePath(); x.strokeStyle = '#FFFFFF'; x.lineWidth = 3; x.stroke();
         };
         const spin = () => {
           const it = items(); if (spinning || it.length < 2) { if (it.length < 2) toast('Das Rad braucht mindestens zwei Einträge.'); return; }
@@ -1929,10 +1940,10 @@ function qrSvg(text) {
 /* ---------- Abstimmung ---------- */
 function notesFor(id) { if (!S.notes[id]) S.notes[id] = { text: '', hw: [] }; return S.notes[id]; }
 registerTool({
-  id: 'vote', name: 'Abstimmung und Blitzlicht', short: 'Abstimm.', icon: 'vote', group: 'extra',
+  id: 'vote', name: 'Abstimmung und Blitzlicht', short: 'Abstimmung', icon: 'vote', group: 'extra',
   create(root) {
     const V = Store.get('vote', { q: '', opts: [{ l: 'Ja', n: 0 }, { l: 'Nein', n: 0 }] });
-    const sv_ = () => Store.set('vote', V);
+    const sv_ = () => { Store.set('vote', V); VoteLive.changed(); };
     const rows = h('div', { class: 'vote-rows' }), total = h('div', { class: 'vote-total' });
     const COL = ['#1F6FD0', '#E8890C', '#2E9E5B', '#8B4FC6', '#D8433B', '#0E8C96'];
     const q = h('input', { class: 'inp big', id: 'voteQ', placeholder: 'Frage, z. B. Welche Lösung ist richtig?', value: V.q, oninput: (e) => { V.q = e.target.value; sv_(); } });
@@ -1957,8 +1968,9 @@ registerTool({
         h('button', { type: 'button', class: 'chip', onclick: () => preset(['Stimme zu', 'Unentschieden', 'Stimme nicht zu']) }, 'Meinungsbild')),
       rows,
       h('div', { class: 'row between wrap' }, total, h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'btn small primary vote-live-btn', onclick: () => VoteLive.start(V, sv_, draw) }, icon('qr', 18), 'Live per QR-Code'),
         h('button', { type: 'button', class: 'btn small', onclick: () => { if (V.opts.length >= 6) return toast('Mehr als sechs Antworten werden unübersichtlich.'); V.opts.push({ l: 'Antwort ' + (V.opts.length + 1), n: 0 }); sv_(); draw(); } }, icon('plus', 18), 'Antwort'),
-        h('button', { type: 'button', class: 'btn small', onclick: () => { V.opts.forEach((o) => (o.n = 0)); sv_(); draw(); } }, icon('reset', 18), 'Auf null'),
+        h('button', { type: 'button', class: 'btn small', onclick: () => { V.opts.forEach((o) => (o.n = 0)); VoteLive.reset(); sv_(); draw(); } }, icon('reset', 18), 'Auf null'),
         h('button', { type: 'button', class: 'btn small', onclick: () => {
           const c = curClass(); if (!c) return toast('Bitte oben zuerst eine Klasse wählen.');
           const n = notesFor(c.id), line = fmtDate(Date.now()) + ' Abstimmung' + (V.q ? ' „' + V.q + '“' : '') + ': ' + V.opts.map((o) => o.l + ' ' + o.n).join(', ');
@@ -1968,6 +1980,7 @@ registerTool({
     const tabs = seg([['vote', 'Abstimmung'], ['exit', 'Blitzlicht und Exit-Ticket']], 'vote', (v) => { votePane.hidden = v !== 'vote'; exitPane.hidden = v !== 'exit'; });
     root.append(h('div', { class: 'vote-wrap' }, h('div', { class: 'row vote-tabs' }, tabs), votePane, exitPane));
     bus.on('class', draw); draw();
+    VoteLive.resume(V, sv_, draw);
   },
 });
 
@@ -2265,7 +2278,7 @@ registerTool({
 
 /* ---------- Einstellungen ---------- */
 registerTool({
-  id: 'einst', name: 'Einstellungen', short: 'Einstell.', icon: 'gear', group: 'orga',
+  id: 'einst', name: 'Einstellungen', short: 'Einstellungen', icon: 'gear', group: 'orga',
   create(root) {
     const st = (label, key, hint, after) => h('div', { class: 'setting' }, toggle(label, S.settings[key], (v) => { S.settings[key] = v; save('settings'); if (after) after(); }, 'set-' + key), h('small', hint));
     root.append(h('div', { class: 'page' },
