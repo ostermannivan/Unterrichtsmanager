@@ -1,6 +1,6 @@
 
 /* ===================== v45: Live-Abstimmung per QR-Code (Firebase Realtime Database, nur anonyme Stimmen) ===================== */
-const VOTE_DB_DEFAULT = '';
+const VOTE_DB_DEFAULT = 'https://unterrichtsmanager-a1ecd-default-rtdb.europe-west1.firebasedatabase.app';
 const VOTE_PAGE = 'https://ostermannivan.github.io/Unterrichtsmanager/abstimmen.html';
 const VoteLive = {
   es: null, room: null, votes: {}, V: null, sv: null, draw: null, ui: null,
