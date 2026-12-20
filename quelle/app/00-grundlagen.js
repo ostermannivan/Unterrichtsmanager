@@ -965,96 +965,15 @@ registerTool({
       }
     };
     const views = {
-      name() {
-        const out = h('div', { class: 'zuf-name' }, '?');
-        const list = h('div', { class: 'chips zuf-drawn' });
-        const upd = () => list.replaceChildren(...Z.drawn.map((n) => h('span', { class: 'chip static' }, n)));
-        const go = h('button', { type: 'button', class: 'btn primary big', onclick: () => {
-          let pool = Z.pool(); if (Z.noRepeat) pool = pool.filter((n) => !Z.drawn.includes(n));
-          if (!pool.length) { toast('Alle waren schon dran. Es geht von vorn los.'); Z.drawn = []; upd(); pool = Z.pool(); }
-          const pick = pool[Math.floor(Math.random() * pool.length)], all = Z.pool();
-          go.disabled = true; let i = 0; out.classList.add('rolling');
-          const iv = setInterval(() => { out.textContent = all[Math.floor(Math.random() * all.length)]; if (++i > 12) { clearInterval(iv); out.textContent = pick; out.classList.remove('rolling'); go.disabled = false; Z.drawn.push(pick); upd(); } }, 70);
-        } }, icon('shuffle', 24), 'Ziehen');
-        body.replaceChildren(out, h('div', { class: 'row center' }, go, toggle('Niemand doppelt', Z.noRepeat, (v) => { Z.noRepeat = v; }, 'zufNoRep'), h('button', { type: 'button', class: 'btn small', onclick: () => { Z.drawn = []; upd(); out.textContent = '?'; } }, 'Von vorn')), list);
-        upd();
-      },
-      gruppen() {
-        let mode = Store.get('zufall.gmode', 'size'), val = Store.get('zufall.gval', 4);
-        const grid = h('div', { class: 'zuf-groups' });
-        const roll = () => {
-          const pf = teamPrefs(), ppl = presentPeople(curClass() && curClass().students.length ? curClass() : null, pf.kind), g = clamp(mode === 'size' ? Math.ceil(ppl.length / val) : val, 1, ppl.length || 1);
-          const groups = makeTeams(ppl, g, { balance: pf.balance && Vault.open() }).map((t) => t.map((p) => p.name));
-          grid.replaceChildren(...groups.map((gr, i) => h('div', { class: 'zuf-group', style: `--i:${i}` }, h('h3', (val === 2 && mode === 'size' ? 'Paar ' : 'Gruppe ') + (i + 1)), h('ul', gr.map((n) => h('li', n))))));
-        };
-        const st = stepper(val, 2, 12, (v) => { val = v; Store.set('zufall.gval', v); });
-        body.replaceChildren(h('div', { class: 'row center' }, seg([['size', 'Gruppengröße'], ['count', 'Anzahl Gruppen']], mode, (v) => { mode = v; Store.set('zufall.gmode', v); }), st,
-          h('button', { type: 'button', class: 'btn primary big', onclick: roll }, icon('shuffle', 24), 'Auslosen')), grid);
-        grid.append(h('p', { class: 'hint' }, 'Auslosen verteilt alle Anwesenden zufällig. Erneutes Tippen mischt neu.'));
-      },
+      name() { zufName(body); },
+      gruppen() { zufGruppen(body); },
       wuerfel() { zufWuerfel(body); },
-      rad() {
-        let custom = Store.get('zufall.radCustom', false), text = Store.get('zufall.radText', 'Aufgabe 1\nAufgabe 2\nAufgabe 3\nJoker'), ang = 0, spinning = false;
-        const cv = h('canvas', { width: 720, height: 720, class: 'zuf-wheel' }), res = h('div', { class: 'zuf-res' });
-        const COLS = ['#1F6FD0', '#E8890C', '#2E9E5B', '#D8433B', '#8B4FC6', '#0E8C96', '#C2417B', '#6B7F1E'];
-        const items = () => (custom ? text.split('\n').map((s) => s.trim()).filter(Boolean) : Z.pool());
-        /* Rad mit Rand, Stiften, Glanz und Schatten, damit es räumlich wirkt */
-        const paint = () => {
-          const it = items(), x = cv.getContext('2d'), R = 318, n = Math.max(1, it.length), a = (2 * Math.PI) / n;
-          x.clearRect(0, 0, 720, 720);
-          x.save(); x.translate(360, 372); x.beginPath(); x.ellipse(0, 0, R + 16, R + 10, 0, 0, 7); x.fillStyle = 'rgba(0,0,0,.16)'; x.filter = 'blur(14px)'; x.fill(); x.restore(); x.filter = 'none';
-          x.save(); x.translate(360, 360);
-          const rim = x.createLinearGradient(-R, -R, R, R); rim.addColorStop(0, '#5B6B70'); rim.addColorStop(0.5, '#2C3A3E'); rim.addColorStop(1, '#16211F');
-          x.beginPath(); x.arc(0, 0, R + 22, 0, 7); x.fillStyle = rim; x.fill();
-          x.rotate(ang);
-          for (let i = 0; i < n; i++) {
-            x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * a, (i + 1) * a); x.closePath();
-            const col = COLS[i % COLS.length === 0 && i === n - 1 && n > 1 ? 1 : i % COLS.length];
-            const g = x.createRadialGradient(0, 0, R * 0.15, 0, 0, R); g.addColorStop(0, col); g.addColorStop(0.82, col); g.addColorStop(1, 'rgba(0,0,0,.25)');
-            x.fillStyle = col; x.fill(); x.fillStyle = g; x.fill();
-            x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 3; x.stroke();
-            x.save(); x.rotate(i * a + a / 2); x.fillStyle = '#fff'; x.textAlign = 'right'; x.textBaseline = 'middle';
-            x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 4; x.shadowOffsetY = 1;
-            let fs = clamp(Math.floor((R * a) / 2.2), 13, 34); const t = custom || !(curClass() && curClass().students.length) ? it[i] || '' : wheelName(it[i]);
-            x.font = `700 ${fs}px ui-rounded, system-ui, sans-serif`;
-            while (fs > 11 && x.measureText(t).width > R - 20 - Math.max(64, (fs * 1.1) / a)) { fs--; x.font = `700 ${fs}px ui-rounded, system-ui, sans-serif`; }
-            x.fillText(t, R - 20, 0); x.restore();
-          }
-          for (let i = 0; i < n; i++) { x.save(); x.rotate(i * a); x.beginPath(); x.arc(R + 11, 0, 6, 0, 7); const pg = x.createRadialGradient(R + 9, -2, 1, R + 11, 0, 7); pg.addColorStop(0, '#FFFFFF'); pg.addColorStop(1, '#B8BEC2'); x.fillStyle = pg; x.fill(); x.restore(); }
-          x.rotate(-ang);
-          const gl = x.createLinearGradient(0, -R, 0, R * 0.2); gl.addColorStop(0, 'rgba(255,255,255,.28)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
-          x.beginPath(); x.ellipse(0, -R * 0.38, R * 0.86, R * 0.58, 0, 0, 7); x.fillStyle = gl; x.fill();
-          const hub = x.createRadialGradient(-10, -12, 4, 0, 0, 44); hub.addColorStop(0, '#FFFFFF'); hub.addColorStop(0.6, '#DDE2E5'); hub.addColorStop(1, '#9AA4AA');
-          x.beginPath(); x.arc(0, 0, 42, 0, 7); x.fillStyle = hub; x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 10; x.fill(); x.shadowBlur = 0; x.restore();
-          x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 8; x.shadowOffsetY = 3;
-          const pt = x.createLinearGradient(338, 0, 382, 0); pt.addColorStop(0, '#2C3A3E'); pt.addColorStop(0.5, '#4F6166'); pt.addColorStop(1, '#16211F');
-          x.beginPath(); x.moveTo(360 - 24, 6); x.lineTo(360 + 24, 6); x.lineTo(360, 62); x.closePath(); x.fillStyle = pt; x.fill(); x.restore();
-          x.beginPath(); x.moveTo(360 - 24, 6); x.lineTo(360 + 24, 6); x.lineTo(360, 62); x.closePath(); x.strokeStyle = '#FFFFFF'; x.lineWidth = 3; x.stroke();
-        };
-        const spin = () => {
-          const it = items(); if (spinning || it.length < 2) { if (it.length < 2) toast('Das Rad braucht mindestens zwei Einträge.'); return; }
-          spinning = true; res.textContent = '';
-          const from = ang, to = ang + Math.PI * 2 * (5 + Math.random() * 2) + Math.random() * Math.PI * 2, t0 = performance.now(), D = 4200;
-          const step = (t) => {
-            const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 4); ang = from + (to - from) * e; paint();
-            if (p < 1) return requestAnimationFrame(step);
-            spinning = false; ang %= Math.PI * 2;
-            const a = (2 * Math.PI) / it.length, at = ((-Math.PI / 2 - ang) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-            res.textContent = it[Math.floor(at / a)]; if (Timer.sound) Snd.ding();
-          };
-          requestAnimationFrame(step);
-        };
-        const ta = h('textarea', { class: 'inp', id: 'radText', rows: 6, placeholder: 'Ein Eintrag je Zeile', oninput: (e) => { text = e.target.value; Store.set('zufall.radText', text); paint(); } }); ta.value = text; ta.hidden = !custom;
-        cv.onclick = spin;
-        body.replaceChildren(h('div', { class: 'zuf-rad' }, h('div', { class: 'zuf-wheel-wrap' }, cv), h('div', { class: 'zuf-rad-side' }, res,
-          h('button', { type: 'button', class: 'btn primary big', onclick: spin }, 'Drehen'),
-          toggle('Eigene Einträge statt Namen', custom, (v) => { custom = v; Store.set('zufall.radCustom', v); ta.hidden = !v; paint(); }, 'radCustom'), ta)));
-        paint();
-      },
+      rad() { zufRad(body); },
     };
     const draw = () => views[tab]();
     root.append(h('div', { class: 'zufall' }, h('div', { class: 'row between wrap' }, tabs, src), body));
     bus.on('class', () => { Z.drawn = []; drawSrc(); draw(); });
+    bus.on('absent', () => { drawSrc(); if (tab !== 'wuerfel') draw(); });
     bus.on('classes', () => { drawSrc(); draw(); });
     drawSrc(); draw();
   },
