@@ -60,7 +60,7 @@ kmKursbuch = function (body, c) {
   /* Kopf: links Drucken (und Summe bei Fehlzeiten), rechts das Werkzeug */
   const dayE = E.filter((e) => ['ha', 'mat', 'vsp', 'fz'].includes(e.typ));
   Mappe.hl.append(kmIco('print', 'Tag drucken', () => printSheet([h('div', { class: 'el-print' }, h('h1', 'Kursbuch ' + c.name + ' · ' + dLong), h('table', h('thead', h('tr', h('th', 'Art'), h('th', 'Name'), h('th', 'Fach'), h('th', 'Notiz'))), h('tbody', dayE.map((e) => h('tr', h('td', NB_TYP[e.typ]), h('td', nameOf(e.sid)), h('td', e.fach || ''), h('td', [e.text, e.bem, e.typ === 'fz' ? { e: 'entschuldigt', u: 'unentschuldigt' }[e.st] || 'offen' : '', e.hs ? { u: 'unvollständig', n: 'nachgeholt' }[e.hs] : ''].filter(Boolean).join(' · ')))))))], false)));
-  if (mode === 'fz') Mappe.hl.append(kmIco('sigma', 'Fehlzeiten zusammengezählt', () => kmFzSum(c)));
+  if (mode === 'fz') Mappe.hl.append(kmIco('sigma', 'Abwesenheiten zusammengezählt', () => kmFzSum(c)));
   if (mode === 'ha' || mode === 'mat') Mappe.hl.append(kmIco('sigma', 'Einträge zusammengezählt', () => kmHaSum(c, mode)));
   if (mode === 'lp') Mappe.hr.append(kmIco('week', 'Wochenansicht', () => { WK.off = wkOffsetOf(date); Mappe.open('heute'); }));
   else Mappe.hr.append(kmIco(edit ? 'check' : 'edit', edit ? 'Fertig' : 'Eintragen', () => { Mappe.kbEdit = !edit; keep(); }, edit ? 'primary kb-tool' : 'kb-tool'));

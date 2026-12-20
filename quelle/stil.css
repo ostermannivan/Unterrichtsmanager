@@ -2483,3 +2483,19 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
 .tu-uwrap{display:flex;flex-direction:column;gap:10px;height:100%;min-height:0}
 .tu-usw{display:flex;justify-content:center}
 .tu-ubox{flex:1;min-height:0;overflow:auto}
+
+/* v42: Rückgängig/Wiederholen, Fach-Reiter mittig, Abschnitte in Menüs */
+.km-ico.km-undo:disabled,.btn.tm-undo:disabled{opacity:.35;cursor:default;background:var(--mp-card)}
+.btn.tm-undo{width:40px;padding:0;justify-content:center}
+.km-msep{height:6px;margin:5px -6px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.spl-slot{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:10px;min-height:52px}
+.spl-slot>.kb-ftabs,.spl-slot>.km-fline{grid-column:2;flex:none;margin:0}
+.spl-slot>.spl-sel{grid-column:3;justify-self:end;max-width:100%;flex-direction:column;gap:0}
+.spl-slot>.spl-sel:only-child{grid-column:2;justify-self:center;flex-direction:row;gap:10px}
+.spl-slot>.spl-sel>svg{position:absolute;right:10px;top:50%;translate:0 -50%}
+.spl-slot>.spl-sel{position:relative;padding-right:32px}
+.spl-slot>.spl-sel:only-child>svg{position:static;translate:none}
+.spl-slot>.spl-sel:only-child{padding-right:14px}
+.spl-slot>.spl-sel>b+small::before{content:none}
+.spl-slot>.spl-sel:only-child>b+small::before{content:"· "}
+.spl-slot>.spl-sel>b,.spl-slot>.spl-sel>small{white-space:nowrap}

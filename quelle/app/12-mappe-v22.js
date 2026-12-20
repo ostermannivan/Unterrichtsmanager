@@ -12,9 +12,10 @@
 function kmIco(ic, label, fn, cls) { return h('button', { type: 'button', class: 'km-ico' + (cls ? ' ' + cls : ''), title: label, 'aria-label': label, onclick: fn }, typeof ic === 'string' ? icon(ic, 22) : ic); }
 /* Auswahl unten in der Mitte, wie in der Klassenmappe */
 function kmPick(label, opts, val, onchange) {
-  const sel = h('select', { class: 'km-sel', 'aria-label': label }, opts.map(([v, l]) => h('option', { value: v }, l)));
+  const list = opts.filter((o) => Array.isArray(o));
+  const sel = h('select', { class: 'km-sel', 'aria-label': label }, opts.map((o) => (Array.isArray(o) ? h('option', { value: o[0] }, o[1]) : h('hr'))));
   sel.value = val; sel.addEventListener('change', () => onchange(sel.value));
-  return h('label', { class: 'km-pick' }, sel, h('span', { class: 'km-pick-l' }, (opts.find((o) => o[0] === val) || opts[0])[1]), icon('down', 16));
+  return h('label', { class: 'km-pick' }, sel, h('span', { class: 'km-pick-l' }, (list.find((o) => o[0] === val) || list[0])[1]), icon('down', 16));
 }
 function kmBottom(...picks) { return h('div', { class: 'km-bottom' }, picks.filter(Boolean)); }
 function kmGroup(title, rows, opts = {}) {
@@ -257,6 +258,6 @@ function kmErinnern(body, c) {
       ...kmRemGroups(c, open),
       done.length ? h('details', { class: 'mp-donebox' }, h('summary', 'Erledigte Erinnerungen (' + done.length + ')'), h('div', { class: 'mp-list km-list' }, done.slice(0, 30).map((r) => kmSwRemDone(undo(r), c, r)))) : null];
   }
-  body.append(h('div', { class: 'mp-scroll km-scroll' }, secs.filter(Boolean)), kmBottom(kmPick('Was zeigen?', [['listen', 'Listen'], ['erinnerungen', 'Erinnerungen'], ['notizen', 'Notizen']], view, (v) => { Store.set('km.erv', v); Mappe.drawMain(); })));
+  body.append(h('div', { class: 'mp-scroll km-scroll' }, secs.filter(Boolean)), kmBottom(kmPick('Was zeigen?', [['erinnerungen', 'Erinnerungen'], ['listen', 'Listen'], ['notizen', 'Notizen']], view, (v) => { Store.set('km.erv', v); Mappe.drawMain(); })));
 }
 

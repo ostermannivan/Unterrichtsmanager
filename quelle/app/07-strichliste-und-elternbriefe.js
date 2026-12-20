@@ -200,7 +200,7 @@ function mpStriche(body, c) {
   const head = h('div', { class: 'st-head' },
     seg([['ha', 'Hausaufgaben'], ['mat', 'Material'], ['vsp', 'Verspätet']], ui.typ, (v) => { ui.typ = v; redo(); }),
     ui.typ !== 'vsp' ? h('div', { class: 'chips' }, [['*', 'Alle Fächer']].concat(faecher.map((f) => [f, f])).map(([v, l]) => h('button', { type: 'button', class: 'chip' + (v !== '*' ? ' fach-chip' : '') + (ui.fach === v ? ' on' : ''), style: v !== '*' ? `--fc:${fachColor(v)}` : null, onclick: () => { ui.fach = v; redo(); } }, v !== '*' ? h('i', { class: 'fach-dot' }) : null, l))) : null,
-    h('div', { class: 'row wrap' }, h('label', { class: 'field inline' }, h('span', 'Neue Striche am'), h('input', { class: 'inp small', type: 'date', id: 'stDate', value: ui.date, onchange: (e) => { ui.date = e.target.value || isoToday(); Store.set('striche.ui', ui); } })),
+    h('div', { class: 'row wrap' }, h('label', { class: 'field inline' }, h('span', 'Datum für neue Striche'), h('input', { class: 'inp small', type: 'date', id: 'stDate', value: ui.date, onchange: (e) => { ui.date = e.target.value || isoToday(); Store.set('striche.ui', ui); } })),
       ui.typ !== 'vsp' && addFach ? h('span', { class: 'mp-dim' }, 'für ' + addFach) : null, seg([['hj', 'Halbjahr'], ['sj', 'Schuljahr']], ui.per, (v) => { ui.per = v; redo(); })));
   const tools = h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn small', onclick: () => Briefe.settings().then(redo) }, icon('gear', 18), 'Briefe und Grenzen'));
   body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, tools), head,

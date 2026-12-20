@@ -214,7 +214,7 @@ function kmPrintZeugnis(c, P, withAvg) {
 }
 
 /* ---------- Kursbuch: Arten wie in der Klassenmappe, Planungen, Fehlzeiten-Summe ---------- */
-KM_KB.splice(0, KM_KB.length, ['m', 'Mitarbeit'], ['lp', 'Planungen'], ['mat', 'Arbeitsmaterial'], ['ha', 'Hausaufgaben'], ['fz', 'Fehlzeiten'], ['hj', 'Strichliste (Halbjahr)']);
+KM_KB.splice(0, KM_KB.length, ['fz', 'Abwesenheit'], ['ha', 'Hausaufgaben'], ['mat', 'Arbeitsmaterial'], ['lp', 'Planungen'], ['hj', 'Strichliste (Halbjahr)'], '-', ['m', 'Mitarbeit']);
 function kmFzSum(c) {
   let per = 'sj';
   const sh = kmSheet(() => {});
@@ -228,9 +228,9 @@ function kmFzSum(c) {
     const rows = list.map((s, i) => { const e = days(s.id, 'e'), u = days(s.id, 'u'), of = days(s.id, 'offen'), v = vsp(s.id);
       return h('div', { class: 'km-row fz-row' }, h('span', { class: 'km-ric' }, kmAva(s, 34)), h('span', { class: 'km-rt' }, h('b', (o.num ? (i + 1) + '. ' : '') + kmShowName(s, o)), of ? h('small', of + (of === 1 ? ' Tag noch offen' : ' Tage noch offen')) : null),
         stat('clock', 'v', v + '×', 'verspätet'), stat('clock', 'e', e + (e === 1 ? ' Tag' : ' Tage'), 'entschuldigt'), stat('clock', 'u', u + (u === 1 ? ' Tag' : ' Tage'), 'unentschuldigt')); });
-    const print = () => printSheet([h('div', { class: 'el-print' }, h('h1', 'Fehlzeiten ' + mpClassLabel(c) + ' · ' + P.label), h('table', h('thead', h('tr', h('th', 'Nr.'), h('th', 'Name'), h('th', 'Verspätet'), h('th', 'Entschuldigt'), h('th', 'Unentschuldigt'), h('th', 'Offen'))),
+    const print = () => printSheet([h('div', { class: 'el-print' }, h('h1', 'Abwesenheiten ' + mpClassLabel(c) + ' · ' + P.label), h('table', h('thead', h('tr', h('th', 'Nr.'), h('th', 'Name'), h('th', 'Verspätet'), h('th', 'Entschuldigt'), h('th', 'Unentschuldigt'), h('th', 'Offen'))),
       h('tbody', list.map((s, i) => h('tr', h('td', String(i + 1)), h('td', kmShowName(s, o)), h('td', String(vsp(s.id))), h('td', String(days(s.id, 'e'))), h('td', String(days(s.id, 'u'))), h('td', String(days(s.id, 'offen'))))))))], false);
-    sh.box.replaceChildren(kmSheetHead(kmIco('down', 'Schließen', sh.close), h('div', { class: 'km-shtitle' }, h('h2', 'Fehlzeiten-Einträge'), h('small', 'Summierte Einträge · ' + P.label)), kmIco('print', 'Drucken', print)),
+    sh.box.replaceChildren(kmSheetHead(kmIco('down', 'Schließen', sh.close), h('div', { class: 'km-shtitle' }, h('h2', 'Abwesenheiten'), h('small', 'Summierte Einträge · ' + P.label)), kmIco('print', 'Drucken', print)),
       h('div', { class: 'km-shb' }, h('div', { class: 'row', style: 'justify-content:center' }, seg([['sj', 'Schuljahr'], ['h1', '1. Halbjahr'], ['h2', '2. Halbjahr']], per, (v) => { per = v; draw(); })),
         h('div', { class: 'mp-list km-list fz-list' }, rows.length ? rows : h('div', { class: 'km-none' }, 'Noch keine Namen.'))));
   };

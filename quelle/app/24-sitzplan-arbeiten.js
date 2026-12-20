@@ -3,7 +3,8 @@ Object.assign(ICONS, {
   unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 7.7-1.5M12 14.5v2"/>',
   note: '<path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>',
 });
-const SPL_MODES = [['fz', 'Fehlzeiten', 'clock'], ['ha', 'Hausaufgaben', 'book'], ['mat', 'Materialien', 'folder'], ['notiz', 'Notizen', 'note'], ['chk', 'Checklisten', 'todo'], ['bew', 'Bewertung', 'grade']];
+/* Reihenfolge wie gewünscht, Bewertung abgesetzt (kommt fast jede Stunde vor) */
+const SPL_MODES = [['fz', 'Abwesenheit', 'clock'], ['ha', 'Hausaufgaben', 'book'], ['mat', 'Materialien', 'folder'], ['chk', 'Checklisten', 'todo'], ['notiz', 'Notizen', 'note'], ['bew', 'Bewertung', 'grade']];
 
 /* Schloss: gesperrt = arbeiten, offen = Tische und Plätze bearbeiten */
 Mappe.open = ((orig) => function (id) { if (id !== 'sitzplan') this.spEdit = false; return orig.apply(this, arguments); })(Mappe.open);
@@ -36,7 +37,7 @@ function spLive(body, c, m) {
 
   /* Kopf: Auswahl in der Mitte, Schloss rechts */
   const cur = SPL_MODES.find((x) => x[0] === mode);
-  const titleBtn = h('button', { type: 'button', class: 'spl-title', 'aria-label': 'Was eintragen? Jetzt: ' + cur[1], onclick: (e) => mpPop(e.currentTarget, SPL_MODES.map(([k, l, ic]) => [k === mode ? 'check' : ic, l, () => { ui.mode = k; redo(); }])) }, icon(cur[2], 18), h('span', cur[1]), icon('down', 16));
+  const titleBtn = h('button', { type: 'button', class: 'spl-title', 'aria-label': 'Was eintragen? Jetzt: ' + cur[1], onclick: (e) => kmMenu(e.currentTarget, SPL_MODES.flatMap(([k, l, ic]) => [k === 'bew' ? { sep: true } : null, { label: l, icon: ic, check: k === mode, fn: () => { ui.mode = k; redo(); } }]).filter(Boolean)) }, icon(cur[2], 18), h('span', cur[1]), icon('down', 16));
   Mappe.hr.append(kmIco('lock', 'Sitzplan bearbeiten', () => { Mappe.spEdit = true; Mappe.drawMain(); }, 'sp-lock'));
 
   /* Einträge des Tages */
@@ -145,7 +146,7 @@ function spLive(body, c, m) {
   let bar = null;
   if (needF) bar = C.faecher.length ? h('div', { class: 'kb-ftabs' }, C.faecher.map((G) => h('button', { type: 'button', class: 'kb-ftab' + (F === G ? ' on' : '') + (lesF.includes(G) ? ' les' : ''), onclick: () => chooseF(G) }, G.name))) : h('div', { class: 'km-fline' }, h('button', { type: 'button', class: 'kb-fnew', onclick: async () => { const G = await kmAddFach(c); if (G) chooseF(G); else redo(); } }, icon('plus', 14), 'Fach anlegen'));
   let sel = null;
-  if (mode === 'bew' && F) sel = h('button', { type: 'button', class: 'spl-sel' + (B ? ' on' : ''), onclick: (e) => bewMenu(e.currentTarget) }, B ? [h('b', (B.t || nbKat(F, B.kat).name) + ' vom ' + kmDate(B.d)), h('small', nbKat(F, B.kat).name + ' · ' + Object.keys(B.n).length + ' von ' + c.students.length + ' benotet')] : h('b', 'Bewertung auswählen oder erstellen'), icon('down', 16));
+  if (mode === 'bew' && F) sel = h('button', { type: 'button', class: 'spl-sel' + (B ? ' on' : ''), onclick: (e) => bewMenu(e.currentTarget) }, B ? [h('b', (B.t || nbKat(F, B.kat).name) + ' vom ' + kmDate(B.d)), h('small', nbKat(F, B.kat).name + ' · ' + Object.keys(B.n).length + ' von ' + c.students.length + ' benotet')] : h('b', 'Bewertung auswählen'), icon('down', 16));
   if (mode === 'chk') sel = h('button', { type: 'button', class: 'spl-sel' + (X ? ' on' : ''), onclick: (e) => chkMenu(e.currentTarget) }, X ? [h('b', X.t), h('small', mpChkDone(c, X) + ' von ' + c.students.length + ' erledigt')] : h('b', 'Checkliste auswählen oder anlegen'), icon('down', 16));
   const unplaced = c.students.filter((s) => !pos[s.id]).length;
 

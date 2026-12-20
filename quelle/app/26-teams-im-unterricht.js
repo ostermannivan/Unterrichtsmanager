@@ -1,10 +1,10 @@
 /* ---------- v40: Rückmeldungen vom 20.12. morgens ---------- */
 
-/* Sitzplan-Karten: oben der Nachname, darunter in einer Zeile der Vorname */
+/* Sitzplan-Karten: oben fett der Vorname, darunter in einer Zeile der Nachname */
 spCardEl = function (s, col) {
   const n = kmName(s);
   return h('div', { class: 'sp-card', 'data-id': s.id, style: `--c:${col};--ci:${spInk(col)}` }, h('b', initials(s.name)),
-    h('span', { class: 'sp-nm' }, h('i', n.last), n.first ? h('em', n.first) : null));
+    h('span', { class: 'sp-nm' }, h('i', n.first || n.last), n.first ? h('em', n.last) : null));
 };
 
 /* Notizen: Fach wählbar, sonst allgemein */
@@ -118,7 +118,8 @@ function tmSetup(box, c, done) {
       const sitz = Store.get('sitz.show', null);
       if (sitz) {
         const cl = S.classes.find((x) => x.id === sitz) || c, m = cl && mpData(cl.id);
-        const head = h('div', { class: 'row between wrap tm-head' }, h('h2', 'Sitzplan'), h('button', { type: 'button', class: 'btn small', onclick: () => { Store.set('sitz.show', null); draw(); } }, icon('team', 18), 'Zu den Teams'));
+        if (cl) Undo.enter('sp:' + cl.id, draw);
+        const head = h('div', { class: 'row between wrap tm-head' }, h('h2', 'Sitzplan'), h('div', { class: 'row' }, ...Undo.buttons(), h('button', { type: 'button', class: 'btn small', onclick: () => { Store.set('sitz.show', null); draw(); } }, icon('team', 18), 'Zu den Teams')));
         if (!cl || !m || !Object.keys(m.sitz.pos).length) { body.replaceChildren(head, emptyState('seat', 'Noch kein Sitzplan', 'Den Sitzplan legst du in der Mappe an.')); return; }
         const room = spRoomStatic(cl, m, 'sp-room show'), wrap = h('div', { class: 'sp-wrap big' }, room);
         body.replaceChildren(head, wrap);

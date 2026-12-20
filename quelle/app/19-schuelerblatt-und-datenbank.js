@@ -125,7 +125,7 @@ Mappe.embed = ((orig) => function (box, id) {
 })(Mappe.embed);
 
 /* ---------- Schülerblatt wie in der Klassenmappe: Auswahl oben in der Mitte ---------- */
-const KS_VIEWS = [['stamm', 'Stammdaten', 'person'], ['fz', 'Fehlzeiten', 'clock'], ['ha', 'Hausaufgaben', 'book'], ['mat', 'Materialien', 'box'], ['notiz', 'Notizen', 'edit'], ['noten', 'Noten', 'grade']];
+const KS_VIEWS = [['stamm', 'Stammdaten', 'person'], ['fz', 'Abwesenheit', 'clock'], ['ha', 'Hausaufgaben', 'book'], ['mat', 'Materialien', 'box'], ['notiz', 'Notizen', 'edit'], ['noten', 'Noten', 'grade']];
 const KS_HS = { ha: { f: 'fehlende Hausaufgaben', u: 'unvollständige Hausaufgaben', n: 'nachgeholte Hausaufgaben', F: 'Fehlende Hausaufgaben', U: 'Unvollständige Hausaufgaben', N: 'Nachgeholte Hausaufgaben', nl: 'nachgeholt' },
   mat: { f: 'fehlende Materialien', u: 'unvollständige Materialien', n: 'nachgezeigte Materialien', F: 'Fehlende Materialien', U: 'Unvollständige Materialien', N: 'Nachgezeigte Materialien', nl: 'nachgezeigt' } };
 const ksKurz = (f) => { if (!f) return 'Allg.'; const t = String(f).trim(); const k0 = kmFachKurz(t); if (k0) return k0; return t.charAt(0).toUpperCase() + t.slice(1, 2).toLowerCase(); };
@@ -151,7 +151,7 @@ function kmStudent(c, s, per0) {
     const E = Vault.data.entries.filter((e) => e.cid === c.id && e.sid === s.id);
     const cur = KS_VIEWS.find((v) => v[0] === st.view);
     const setView = (v) => { st.view = v; st.tab = '*'; Store.set('km.sview', v); draw(); };
-    const titleBtn = h('button', { type: 'button', class: 'ks-title', 'aria-label': 'Ansicht wählen: ' + cur[1], onclick: (e) => kmMenu(e.currentTarget, KS_VIEWS.map(([v, l, ic]) => ({ label: l, icon: ic, check: st.view === v, fn: () => setView(v) }))) }, h('h2', cur[1]), icon('down', 16));
+    const titleBtn = h('button', { type: 'button', class: 'ks-title', 'aria-label': 'Ansicht wählen: ' + cur[1], onclick: (e) => kmMenu(e.currentTarget, KS_VIEWS.flatMap(([v, l, ic]) => [v === 'noten' ? { sep: true } : null, { label: l, icon: ic, check: st.view === v, fn: () => setView(v) }]).filter(Boolean)) }, h('h2', cur[1]), icon('down', 16));
     const editGeb = async () => {
       const d = h('input', { class: 'inp', type: 'date', id: 'kmGeb', value: I.geb || '' });
       const r = await Dialog.open({ title: 'Geburtstag von ' + natName(s.name), body: [d], buttons: [I.geb ? { label: 'Entfernen', value: 'del', danger: true } : null, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
@@ -227,8 +227,8 @@ function ksFz({ C, E, st, draw, body, del }) {
   body.append(viewSeg);
   if (st.fzv === 'cal') { body.append(ksCal(fz.concat(vs), st, draw)); return; }
   body.append(tabs,
-    ksSec('Unentschuldigte Fehlzeiten', line(U, 'unentschuldigte'), card(U, 'red')),
-    ksSec('Entschuldigte Fehlzeiten', line(Ee, 'entschuldigte'), card(Ee, 'yellow')),
+    ksSec('Unentschuldigt abwesend', line(U, 'unentschuldigte'), card(U, 'red')),
+    ksSec('Entschuldigt abwesend', line(Ee, 'entschuldigte'), card(Ee, 'yellow')),
     O.length ? ksSec('Noch nicht entschieden', line(O, 'offene'), card(O, 'grey')) : null,
     ksSec('Verspätungen', Vs.length + (Vs.length === 1 ? ' Verspätung' : ' Verspätungen') + (mins ? ' und ' + mins + ' Minuten' : ''),
       Vs.length ? ksCards(Vs, (e) => kmDate(e.d), (e) => ksKurz(e.fach) + ' | ' + (e.text || 'verspätet'), (el, e) => mpPop(el, [['trash', 'Löschen', () => del(e), true]]), 'blue') : null));
