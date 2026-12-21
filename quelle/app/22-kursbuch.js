@@ -7,9 +7,6 @@
   if ((ios && pwa) || /[?&]iospwa\b/.test(location.search)) document.documentElement.classList.add('ios-pwa');
 })();
 
-/* Bearbeiten endet, sobald du das Kursbuch verlässt */
-Mappe.open = ((orig) => function (id) { if (id !== 'kursbuch') this.kbEdit = false; return orig.apply(this, arguments); })(Mappe.open);
-
 /* ---------- Kursbuch: erst die Übersicht, Eintragen über das Werkzeug oben rechts ---------- */
 const KB_EMPTY = 'Noch keine.';
 function kmKursbuch(body, c) {

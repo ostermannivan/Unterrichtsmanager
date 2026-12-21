@@ -238,9 +238,3 @@ function kmFzSum(c) {
   draw();
 }
 
-/* ---------- Namen bearbeiten in der Mappe einhängen ---------- */
-Mappe.embed = ((orig) => function (box, id) {
-  if (id === 'klassen') { const c = curClass(); if (c && c.kind !== 'gruppe') { this.hideEmbedded(); kmNamen(box, c); return; } }
-  orig.call(this, box, id);
-})(Mappe.embed);
-

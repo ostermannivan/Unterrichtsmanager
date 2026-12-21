@@ -162,7 +162,6 @@ function tuOpenAdmin() { Store.set('tu.ui', 'admin'); Turnier.view = 'turnier'; 
 /* ---------- Mappe: Teams und Turniere raus, Einstufung bleibt im Hintergrund ---------- */
 MP_TABS.splice(0, MP_TABS.length, ...MP_TABS.filter(([v]) => v !== 'teams' && v !== 'turniere'));
 MP_MORE.splice(0, MP_MORE.length, 'sitzplan');
-Mappe.open = ((orig) => function (id, ...a) { if (id === 'teams') { Mode.set('unterricht', 'teams'); return; } if (id === 'turniere') { tuOpenAdmin(); return; } return orig.call(this, id, ...a); })(Mappe.open);
 /* Namen in Teams immer »Nachname, Vorname« */
 function teamsPublish(c, teams, kind) {
   const nm = (p) => { const n = nameSplit(p.name); return n.first ? (n.last || p.name) + ', ' + n.first : p.name; };

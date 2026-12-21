@@ -348,10 +348,6 @@ Mappe.drawSide = ((orig) => function () {
     h('button', { type: 'button', class: 'mp-cls ka-open' + (this.extra === 'klarchiv' ? ' on' : ''), onclick: () => this.open('klarchiv') }, h('span', { class: 'ka-ico' }, icon('box', 22)), h('span', { class: 'mp-cls-t' }, h('b', 'Archivierte Klassen'), h('span', { class: 'mp-blue' }, n ? n + (n === 1 ? ' Klasse' : ' Klassen') : 'Noch keine'))));
   const empty = side.querySelector('.mp-classes > .mp-dim.pad'); if (empty) empty.textContent = 'Noch keine Klassen.';
 })(Mappe.drawSide);
-Mappe.embed = ((orig) => function (box, id) {
-  if (id === 'klarchiv') { this.hideEmbedded(); kmArchView(box); return; }
-  orig.call(this, box, id);
-})(Mappe.embed);
 BACKUP_KEYS.push('klarchiv');
 
 /* ---------- Schüler-Liste: Adresse und Telefon als Detail, nach Wohnort sortieren ---------- */

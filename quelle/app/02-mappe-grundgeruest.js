@@ -5,17 +5,36 @@ const MP_TOOLS = { heute: 'Stundenplan und Notizen', klassen: 'Klassenlisten', a
 const Mappe = {
   tab: Store.get('mappe.tab', 'uebersicht'), extra: null, root: null, ui: null, embedded: null,
   open(id) {
-    this.showSt = null;
+    /* Teams und Turniere gibt es nur im Unterricht */
+    if (id === 'teams') { Mode.set('unterricht', 'teams'); return; }
+    if (id === 'turniere') { tuOpenAdmin(); return; }
+    if (id !== 'sitzplan') this.spEdit = false;
+    if (id !== 'kursbuch') this.kbEdit = false;
+    this.showSt = null; this.sub = null;
+    if (id === 'striche') { Store.set('kb.view', 'hj'); id = 'kursbuch'; }
+    if (id === 'listen') { this.sub = { kind: 'list' }; id = 'erinnern'; }
     if (MP_TABS.some((t) => t[0] === id)) { this.tab = id; this.extra = null; }
-    else if (id === 'noten') { this.tab = 'noten'; this.extra = null; }
-    else if (id === 'aufgaben') { this.tab = 'erinnern'; this.extra = null; }
     else if (id === 'mappe') this.extra = null;
     else this.extra = id;
     Store.set('mappe.tab', this.tab);
     if (this.root) this.draw();
   },
   hideEmbedded() { const t = this.embedded; this.embedded = null; if (t && t.onHide) t.onHide(); },
+  /* Eingebettete Seiten: eigene Ansichten oder ein Werkzeug */
   embed(box, id) {
+    const views = { heute: wkView, papierkorb: trView, klarchiv: kmArchView, sdb: sdbView };
+    if (views[id]) { this.hideEmbedded(); views[id](box); return; }
+    if (id === 'klassen') { const c = curClass(); if (c && c.kind !== 'gruppe') { this.hideEmbedded(); kmNamen(box, c); return; } }
+    if (id === 'stdplan') {
+      this.embedTool(box, 'heute');
+      const b = [...toolById.heute.root.querySelectorAll('.seg button')].find((x) => x.textContent.trim() === 'Stundenplan'); if (b && !b.classList.contains('on')) b.click();
+      const hl = this.ui.main.querySelector('.km-hl'); if (hl) hl.replaceChildren(kmIco('back', 'Zurück zur Woche', () => this.open('heute')));
+      const sg = b && b.closest('.seg'); if (sg) sg.classList.add('plan-only');
+      return;
+    }
+    this.embedTool(box, id);
+  },
+  embedTool(box, id) {
     const t = toolById[id]; Shell.ensure(t);
     if (this.embedded !== t) this.hideEmbedded();
     box.replaceChildren(t.root); this.embedded = t; if (t.onShow) t.onShow();

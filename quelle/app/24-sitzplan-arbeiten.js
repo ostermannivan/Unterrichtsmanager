@@ -6,8 +6,6 @@ Object.assign(ICONS, {
 /* Reihenfolge wie gewünscht, Bewertung abgesetzt (kommt fast jede Stunde vor) */
 const SPL_MODES = [['fz', 'Abwesenheit', 'clock'], ['ha', 'Hausaufgaben', 'book'], ['mat', 'Materialien', 'folder'], ['chk', 'Checklisten', 'todo'], ['notiz', 'Notizen', 'note'], ['bew', 'Bewertung', 'grade']];
 
-/* Schloss: gesperrt = arbeiten, offen = Tische und Plätze bearbeiten */
-Mappe.open = ((orig) => function (id) { if (id !== 'sitzplan') this.spEdit = false; return orig.apply(this, arguments); })(Mappe.open);
 /* Sitzplan in der Mappe: gesperrt = arbeiten, offen = bearbeiten; Rückgängig gilt für beides */
 function mpSitzplan(body, c) {
   const m = mpData(c.id);

@@ -41,10 +41,3 @@ function kmHaWidget(c) {
 })();
 
 
-/* Stundenplan bearbeiten: nur der Stundenplan, ohne den alten Reiter »Heute« */
-Mappe.embed = ((orig) => function (box, id) {
-  orig.call(this, box, id);
-  if (id !== 'stdplan') return;
-  const b = [...toolById.heute.root.querySelectorAll('.seg button')].find((x) => x.textContent.trim() === 'Stundenplan');
-  const sg = b && b.closest('.seg'); if (sg) sg.classList.add('plan-only');
-})(Mappe.embed);

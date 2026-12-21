@@ -119,11 +119,6 @@ function sdbView(box) {
   };
   box.replaceChildren(scroll); draw();
 }
-Mappe.embed = ((orig) => function (box, id) {
-  if (id === 'sdb') { this.hideEmbedded(); sdbView(box); return; }
-  orig.call(this, box, id);
-})(Mappe.embed);
-
 /* ---------- Schülerblatt wie in der Klassenmappe: Auswahl oben in der Mitte ---------- */
 const KS_VIEWS = [['stamm', 'Stammdaten', 'person'], ['fz', 'Abwesenheit', 'clock'], ['ha', 'Hausaufgaben', 'book'], ['mat', 'Materialien', 'box'], ['notiz', 'Notizen', 'edit'], ['noten', 'Noten', 'grade']];
 const KS_HS = { ha: { f: 'fehlende Hausaufgaben', u: 'unvollständige Hausaufgaben', n: 'nachgeholte Hausaufgaben', F: 'Fehlende Hausaufgaben', U: 'Unvollständige Hausaufgaben', N: 'Nachgeholte Hausaufgaben', nl: 'nachgeholt' },

@@ -37,16 +37,6 @@ const kmDate = (iso) => (iso ? iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + 
 function kmSheetHead(left, title, right) { return h('div', { class: 'km-shh' }, h('div', { class: 'km-hl' }, left || null), typeof title === 'string' ? h('h2', title) : title, h('div', { class: 'km-hr' }, right || null)); }
 
 /* ---------- Kopfzeile und Seiten ---------- */
-Mappe.open = function (id) {
-  this.showSt = null; this.sub = null;
-  if (id === 'striche') { Store.set('kb.view', 'hj'); id = 'kursbuch'; }
-  if (id === 'listen') { this.sub = { kind: 'list' }; id = 'erinnern'; }
-  if (MP_TABS.some((t) => t[0] === id)) { this.tab = id; this.extra = null; }
-  else if (id === 'mappe') this.extra = null;
-  else this.extra = id;
-  Store.set('mappe.tab', this.tab);
-  if (this.root) this.draw();
-};
 bus.on('vault', () => { if (Mappe.ui && !Mappe.extra && ['noten', 'kursbuch', 'erinnern'].includes(Mappe.tab)) Mappe.drawMain(); });
 /* Unterseiten (Sitzplan, Strichliste, Listen) brauchen keinen eigenen großen Titel mehr */
 function mpOpenStudent(c, s) { kmStudent(c, s); }

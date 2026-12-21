@@ -455,18 +455,6 @@ function wkPrint(mon) {
   printSheet([h('div', { class: 'el-print wk-print' }, h('h1', 'Wochenplanung, KW ' + wkKw(mon)), h('p', wkRange(mon)), tbl)], 'land');
 }
 
-/* Wochenansicht in der Mappe einhängen */
-Mappe.embed = ((orig) => function (box, id) {
-  if (id === 'heute') { this.hideEmbedded(); wkView(box); return; }
-  if (id === 'papierkorb') { this.hideEmbedded(); trView(box); return; }
-  if (id === 'stdplan') {
-    orig.call(this, box, 'heute');
-    const b = [...toolById.heute.root.querySelectorAll('.seg button')].find((x) => x.textContent.trim() === 'Stundenplan'); if (b && !b.classList.contains('on')) b.click();
-    const hl = this.ui.main.querySelector('.km-hl'); if (hl) hl.replaceChildren(kmIco('back', 'Zurück zur Woche', () => this.open('heute')));
-    return;
-  }
-  orig.call(this, box, id);
-})(Mappe.embed);
 Mappe.drawSide = ((orig) => function () {
   orig.call(this);
   const b = this.ui && this.ui.side && this.ui.side.querySelector('.mp-foot-btn[aria-label="Stundenplan"]');
