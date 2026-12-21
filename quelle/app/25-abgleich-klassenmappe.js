@@ -9,7 +9,6 @@ Object.assign(ICONS, {
 /* Nr. 2: Werkzeuge nur als Symbol */
 
 /* Nr. 11: kein großer Sicherungs-Kasten mehr, stattdessen ein Punkt am Symbol unten */
-kmBkWidget = () => null;
 const bkDue = () => { const a = bkAge(); return S.classes.some((c) => c.students.length) && (a == null || a >= BK_DAYS); };
 
 /* Nr. 3: Teilen in der Übersicht */
@@ -119,21 +118,21 @@ const KMSET = () => Object.assign({ sj: '08-01', hj2: '02-01', calc: 'hj', w1: 5
 const kmSet = (k, v) => { const x = KMSET(); x[k] = v; Store.set('km.set', x); };
 
 /* Nr. 17: Beginn des Schuljahrs und des 2. Halbjahrs einstellbar */
-nbPeriod = function (kind) {
+function nbPeriod(kind) {
   const o = KMSET(), today = isoToday(), y = +today.slice(0, 4);
   const sj = today.slice(5) >= o.sj ? y : y - 1, a = sj + '-' + o.sj, b = sj + 1 + '-' + o.sj;
   const mid = (o.hj2 >= o.sj ? sj : sj + 1) + '-' + o.hj2;
   if (kind === 'sj') return { a, b, label: 'Schuljahr ' + sj + '/' + String(sj + 1).slice(2) };
   if (today < mid) return { a, b: mid, label: '1. Halbjahr' };
   return { a: mid, b, label: '2. Halbjahr' };
-};
-kmPer = function (key) {
+}
+function kmPer(key) {
   const o = KMSET(), sj = nbPeriod('sj'), y = +sj.a.slice(0, 4), mid = (o.hj2 >= o.sj ? y : y + 1) + '-' + o.hj2;
   if (key === 'h1') return { a: sj.a, b: mid, label: '1. Halbjahr' };
   if (key === 'h2') return { a: mid, b: sj.b, label: '2. Halbjahr' };
   return { a: sj.a, b: sj.b, label: 'Gesamtes Schuljahr' };
-};
-schoolYear = function () { const a = nbPeriod('sj').a, y = +a.slice(0, 4); return y + '/' + String(y + 1).slice(2); };
+}
+function schoolYear() { const a = nbPeriod('sj').a, y = +a.slice(0, 4); return y + '/' + String(y + 1).slice(2); }
 
 /* Nr. 18: Ganzjahresschnitt mit Gewichtung der Halbjahre */
 nbCalc = ((orig) => function (C, F, sid, P) {
@@ -280,7 +279,7 @@ function kmZeugSheet(c, fid, per, after) {
 function kmFachKurz(name) {
   try { if (typeof Vault === 'undefined' || !Vault.open() || !name) return ''; const c = curClass(); const C = c && Vault.cls(c.id); const F = C && C.faecher.find((x) => fold(x.name) === fold(name)); return (F && F.kurz) || ''; } catch (e) { return ''; }
 }
-kmAddFach = async function (c) {
+async function kmAddFach(c) {
   const C = Vault.cls(c.id);
   const n = h('input', { class: 'inp', id: 'nfName', placeholder: 'z. B. Mathematik', 'data-focus': '' }), k = h('input', { class: 'inp', id: 'nfKurz', maxlength: 3, placeholder: 'Ma' });
   n.addEventListener('input', () => { if (!k.dataset.own) k.value = n.value.trim().slice(0, 2); });
@@ -291,7 +290,7 @@ kmAddFach = async function (c) {
   if (!F) { F = { id: uid(), name: n.value.trim(), w: Object.assign({}, NB_PRESET[nbPreset(n.value)]) }; nbKats(F, C); C.faecher.push(F); }
   if (k.value.trim()) F.kurz = k.value.trim().slice(0, 3);
   Vault.save(); await kmNb().editFach(c, C, F); Mappe.drawMain(); return F;
-};
+}
 
 /* ---------- Runde 5: Kursbuch ---------- */
 /* Nr. 62: Verspätung in Minuten aus der Uhrzeit */

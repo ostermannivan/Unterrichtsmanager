@@ -1,7 +1,5 @@
 
 'use strict';
-/* Diese Funktionen werden in späteren Dateien vollständig festgelegt. */
-let kmAddFach, kmBkWidget, kmKursbuch, kmPer, kmToolsBtn, nbPeriod, schoolYear, spCardEl, spLayout, teamsPublish;
 /* ---------- Helfer ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));

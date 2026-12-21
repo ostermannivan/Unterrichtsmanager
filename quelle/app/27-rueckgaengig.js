@@ -51,13 +51,6 @@ mpSitzplan = ((orig) => function (body, c) {
   Mappe.hr.prepend(...Undo.buttons(true));
 })(mpSitzplan);
 
-/* Kursbuch beim Eintragen */
-kmKursbuch = ((orig) => function (body, c) {
-  const r = orig.call(this, body, c);
-  if (Mappe.kbEdit && Vault.open() && Mappe.hr) { Undo.enter('kb:' + c.id, () => Mappe.drawMain()); Mappe.hr.prepend(...Undo.buttons(true)); }
-  return r;
-})(kmKursbuch);
-
 /* Tastatur: ⌘Z und ⇧⌘Z, solange die Pfeile zu sehen sind und nicht in ein Feld geschrieben wird */
 document.addEventListener('keydown', (e) => {
   if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || e.altKey) return;

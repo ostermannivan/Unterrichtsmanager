@@ -65,7 +65,7 @@ async function apartDialog(c) {
   await Dialog.open({ title: 'Nicht zusammen in einer Gruppe', wide: true, body: [list, h('div', { class: 'sp-radd ap-add' }, a, h('span', { class: 'mp-dim' }, 'und'), b, h('button', { type: 'button', class: 'btn primary', id: 'apAdd', onclick: add }, icon('plus', 18), 'Hinzufügen'))],
     buttons: [{ label: 'Fertig', value: true, primary: true }] });
 }
-kmToolsBtn = function (c) {
+function kmToolsBtn(c) {
   const items = [
     ['widgets', 'Übersicht bearbeiten', () => { if (Mappe.tab !== 'uebersicht' || Mappe.extra) Mappe.open('uebersicht'); mpWidgetDialog2(); }],
     ['seat', 'Sitzplan', () => Mappe.open('sitzplan')],
@@ -74,7 +74,7 @@ kmToolsBtn = function (c) {
     ['tally', 'Strichliste im Halbjahr', () => Mappe.open('striche')],
     c && c.kind === 'gruppe' ? ['edit', 'Gruppe bearbeiten', () => mpGroupDialog(c)] : ['klassen', 'Namen bearbeiten', () => Mappe.open('klassen')]].filter(Boolean);
   return kmIco('tools', 'Werkzeuge', (e) => mpPop(e.currentTarget, items), 'km-toolsi');
-};
+}
 
 /* ---------- Gemeinsames: Namen der Klasse als Chips ---------- */
 const ZG_COLS = ['#1F6FD0', '#E8890C', '#2E9E5B', '#D8433B', '#8B4FC6', '#0E8C96', '#C2417B', '#6B7F1E', '#B8860B', '#3B5BDB', '#2B8A3E', '#A61E4D'];

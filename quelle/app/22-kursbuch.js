@@ -12,7 +12,7 @@ Mappe.open = ((orig) => function (id) { if (id !== 'kursbuch') this.kbEdit = fal
 
 /* ---------- Kursbuch: erst die Übersicht, Eintragen über das Werkzeug oben rechts ---------- */
 const KB_EMPTY = 'Noch keine.';
-kmKursbuch = function (body, c) {
+function kmKursbuch(body, c) {
   const ui = Object.assign({ mode: 'fz', fach: {} }, Store.get('km.kb', {}));
   if (Store.get('kb.view', null)) { ui.mode = 'hj'; Store.set('kb.view', null); }
   if (!KM_KB.some(([v]) => v === ui.mode)) ui.mode = 'fz';
@@ -128,7 +128,9 @@ kmKursbuch = function (body, c) {
     secs.filter(Boolean),
     null), pick);
   saveUi();
-};
+  /* Beim Eintragen: Rückgängig und Wiederholen */
+  if (Mappe.kbEdit && Vault.open() && Mappe.hr) { Undo.enter('kb:' + c.id, () => Mappe.drawMain()); Mappe.hr.prepend(...Undo.buttons(true)); }
+}
 
 function kbBem(e, after) {
   Dialog.prompt('Bemerkung', e.bem || '', { placeholder: 'z. B. Arzttermin' }).then((v) => { if (v == null) return; const t = v.trim(); if (t) e.bem = t; else delete e.bem; Vault.save(); after(); });

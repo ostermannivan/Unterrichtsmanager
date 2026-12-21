@@ -19,7 +19,7 @@ function spFreeSpot(seats, cells) {
 }
 /* Reihen von vorne nach hinten: mit Abstand, wenn genug Platz ist */
 const spRows = (need, gap) => { const a = []; if (gap && need * 2 - 1 <= SP_GR) { for (let i = 0; i < need; i++) a.push(SP_GR - 1 - 2 * i); } else { for (let i = 0; i < Math.min(need, SP_GR); i++) a.push(SP_GR - 1 - i); } return a; };
-spLayout = function (kind, n) {
+function spLayout(kind, n) {
   n = Math.max(1, n || 1);
   const out = [], add = (c, r) => out.push(spCell(c, r));
   if (kind === 'einzel') { /* versetzt wie bei einer Klassenarbeit */
@@ -50,7 +50,7 @@ spLayout = function (kind, n) {
   }
   const seen = new Set();
   return out.filter((p) => { const k = p.join(','); if (seen.has(k)) return false; seen.add(k); return true; });
-};
+}
 /* Vorne ist jetzt unten an der Tafel */
 spDepth = ((orig) => function (list) { const d = orig(list); return (p) => 1 - d(p); })(spDepth);
 

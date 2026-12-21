@@ -1,11 +1,11 @@
 /* ---------- v40: Rückmeldungen vom 20.12. morgens ---------- */
 
 /* Sitzplan-Karten: oben fett der Vorname, darunter in einer Zeile der Nachname */
-spCardEl = function (s, col) {
+function spCardEl(s, col) {
   const n = kmName(s);
   return h('div', { class: 'sp-card', 'data-id': s.id, style: `--c:${col};--ci:${spInk(col)}` }, h('b', initials(s.name)),
     h('span', { class: 'sp-nm' }, h('i', n.first || n.last), n.first ? h('em', n.last) : null));
-};
+}
 
 /* Notizen: Fach wählbar, sonst allgemein */
 function kmFachSel(C, cur) {
@@ -162,21 +162,12 @@ function tuOpenAdmin() { Store.set('tu.ui', 'admin'); Turnier.view = 'turnier'; 
 /* ---------- Mappe: Teams und Turniere raus, Einstufung bleibt im Hintergrund ---------- */
 MP_TABS.splice(0, MP_TABS.length, ...MP_TABS.filter(([v]) => v !== 'teams' && v !== 'turniere'));
 MP_MORE.splice(0, MP_MORE.length, 'sitzplan');
-kmToolsBtn = function (c) {
-  const items = [
-    ['widgets', 'Übersicht bearbeiten', () => { if (Mappe.tab !== 'uebersicht' || Mappe.extra) Mappe.open('uebersicht'); mpWidgetDialog2(); }],
-    ['seat', 'Sitzplan', () => Mappe.open('sitzplan')],
-    c && c.kind !== 'gruppe' ? ['eye', 'Einstufung (nur für dich)', () => mpEinstufung(c)] : null,
-    ['tally', 'Strichliste im Halbjahr', () => Mappe.open('striche')],
-    c && c.kind === 'gruppe' ? ['edit', 'Gruppe bearbeiten', () => mpGroupDialog(c)] : ['klassen', 'Namen bearbeiten', () => Mappe.open('klassen')]].filter(Boolean);
-  return kmIco('tools', 'Werkzeuge', (e) => mpPop(e.currentTarget, items), 'km-toolsi');
-};
 Mappe.open = ((orig) => function (id, ...a) { if (id === 'teams') { Mode.set('unterricht', 'teams'); return; } if (id === 'turniere') { tuOpenAdmin(); return; } return orig.call(this, id, ...a); })(Mappe.open);
 /* Namen in Teams immer »Nachname, Vorname« */
-teamsPublish = function (c, teams, kind) {
+function teamsPublish(c, teams, kind) {
   const nm = (p) => { const n = nameSplit(p.name); return n.first ? (n.last || p.name) + ', ' + n.first : p.name; };
   const out = teams.map((t, i) => ({ name: 'Team ' + BAND[i % BAND.length][1], color: BAND[i % BAND.length][0], members: t.map(nm) }));
   Store.set('teams.last', { cid: c ? c.id : null, cname: c ? c.name : '', kind, at: Date.now(), teams: out }); bus.emit('teams');
   return out;
-};
+}
 
