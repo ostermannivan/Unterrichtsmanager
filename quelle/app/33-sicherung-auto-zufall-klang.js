@@ -63,10 +63,8 @@ const AutoBk = {
   async run(manual) {
     if (this.running) return null; this.running = true;
     try {
-      const prev = Store.get('bk.last', 0);
-      const b = await makeBackup();
       /* Diese Kopie liegt im selben Browser: die Erinnerung an eine Sicherungsdatei bleibt bestehen */
-      Store.set('bk.last', prev);
+      const b = await makeBackup();
       b.auto = true;
       const json = JSON.stringify(b), day = isoToday();
       await DB.put('autobk', { id: day, at: Date.now(), size: json.length, data: json });

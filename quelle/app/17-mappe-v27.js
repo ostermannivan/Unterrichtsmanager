@@ -84,6 +84,9 @@ function kmSection(s, o) {
 }
 function kmDetail(s, o) {
   const I = sInfo(s.id);
+  if (o.det === 'adr') return kmAdr(I);
+  if (o.det === 'tel') return I.tel || I.mob ? 'Telefon: ' + [I.tel, I.mob].filter(Boolean).join(', ') : '';
+  if (o.det === 'mail') return I.mail || '';
   if (o.det === 'ort') return I.ort ? 'Wohnort: ' + I.ort : '';
   if (o.det === 'grp') return I.grp ? 'Gruppe: ' + I.grp : '';
   return I.geb ? 'Geburtstag: ' + kmDate(I.geb) : '';
@@ -167,14 +170,7 @@ async function kmPasteNames(c, done) {
 /* ---------- CSV: Namen mit Geburtstag, Geschlecht, Wohnort und Gruppe ---------- */
 
 /* ---------- Noten: Farben und Fächerliste wie in der Klassenmappe ---------- */
-const KM_KC = { s: '#F4C7C7', m: '#CDE8C3', f: '#C9D6EE' };
-const KAT_OLD = ['#BFD8C2', '#F2D7A7', '#C9D6EE'];
 KAT_COLORS.splice(0, 3, KM_KC.s, KM_KC.m, KM_KC.f);
-nbKats = ((orig) => function (F, C) {
-  const K = orig(F, C);
-  K.forEach((k) => { if (KM_KC[k.id] && (KAT_OLD.includes(k.farbe) || Object.values(KM_KC).includes(k.farbe)) && k.farbe !== KM_KC[k.id]) k.farbe = KM_KC[k.id]; });
-  return K;
-})(nbKats);
 function kmNoten(body, c) {
   const C = Vault.cls(c.id), per = Store.get('km.nper', 'cur'), P = per === 'cur' ? nbPeriod('hj') : kmPer(per);
   Mappe.hl.append(kmIco('print', 'Drucken: Notenübersicht oder Zeugnisnoten', (e) => kmMenu(e.currentTarget, [

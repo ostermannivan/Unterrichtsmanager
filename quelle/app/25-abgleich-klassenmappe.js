@@ -51,8 +51,6 @@ Mappe.drawMain = ((orig) => function (...a) {
 document.body.classList.toggle('mp-sideoff', !!Store.get('side.off', false));
 
 /* Nr. 6: zuletzt geändert, je Klasse */
-const clsMod = { get: (id) => (Store.get('cls.mod', {}) || {})[id], touch() { const c = curClass(); if (!c) return; const m = Store.get('cls.mod', {}) || {}; m[c.id] = Date.now(); Store.set('cls.mod', m); } };
-save = ((orig) => function (k) { const r = orig(k); if (k === 'classes' || k === 'plan') clsMod.touch(); return r; })(save);
 if (typeof Vault !== 'undefined' && Vault.save) Vault.save = ((orig) => function (...a) { const r = orig.apply(this, a); clsMod.touch(); return r; })(Vault.save);
 const fmtStamp = (t) => { const d = new Date(t); return fmtDate(t) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); };
 
@@ -104,15 +102,6 @@ Mappe.menu = function (anchor) {
     { icon: 'trash', label: 'Alle Klassen löschen', danger: true, fn: kmDeleteAll }]);
 };
 
-/* Nr. 39: leere Felder im Schülerblatt ausblenden */
-ksStamm = ((orig) => function (o) {
-  orig(o);
-  const b = o.body;
-  b.querySelectorAll('.ks-r').forEach((r) => { if (r.querySelector('.ks-nv')) r.remove(); });
-  b.querySelectorAll('.ks-sec').forEach((sec) => { const box = sec.querySelector('.ks-box'); if (!box || !box.children.length) sec.remove(); });
-  if (!b.querySelector('.ks-sec')) b.append(h('p', { class: 'km-calm' }, 'Noch keine Angaben.'));
-})(ksStamm);
-
 /* ---------- Runde 2: Einstellungen wie in der Klassenmappe (Nr. 12 bis 19) ---------- */
 const KMSET = () => Object.assign({ sj: '08-01', hj2: '02-01', calc: 'hj', w1: 50, w2: 50, hideGeb: false, blank: false, gebHint: true, gebTime: '07:30', autoFach: true, vspAuto: true, smallCards: false }, Store.get('km.set', {}));
 const kmSet = (k, v) => { const x = KMSET(); x[k] = v; Store.set('km.set', x); };
@@ -145,14 +134,7 @@ nbCalc = ((orig) => function (C, F, sid, P) {
 })(nbCalc);
 
 /* Nr. 16: im PDF leere Felder statt Strich */
-printSheet = ((orig) => function (kids, mode) {
-  if (KMSET().blank) kids.forEach((k) => { if (k && k.querySelectorAll) k.querySelectorAll('td').forEach((td) => { if (/^[–\-\/]$/.test(td.textContent.trim())) td.textContent = ''; }); });
-  return orig(kids, mode);
-})(printSheet);
-
 /* Nr. 13: Geburtstage ausblenden */
-kmGebWidget = ((orig) => function (c) { return KMSET().hideGeb ? null : orig(c); })(kmGebWidget);
-
 /* Nr. 19: Hinweis am Geburtstag, ab der eingestellten Uhrzeit */
 (() => {
   const check = () => {

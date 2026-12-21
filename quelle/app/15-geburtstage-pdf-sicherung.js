@@ -239,6 +239,7 @@ async function domPdf(kids, opt = {}) {
   } finally { host.remove(); }
 }
 function printSheet(kids, mode) {
+  if (KMSET().blank) kids.forEach((k) => { if (k && k.querySelectorAll) k.querySelectorAll('td').forEach((td) => { if (/^[–\-\/]$/.test(td.textContent.trim())) td.textContent = ''; }); });
   const first = kids.map((k) => (k && k.querySelector ? (k.matches('h1') ? k : k.querySelector('h1')) : null)).find(Boolean);
   const title = first ? first.textContent.trim() : 'Druck';
   pdfPreview(domPdf(kids, { land: !!mode }), pdfName(title), title, !!mode);
@@ -305,6 +306,7 @@ function gebWhen(x) {
   return 'am ' + GEB_DAYS[d.getDay()] + ', ' + dm + ', wird ' + x.age;
 }
 function kmGebWidget(c) {
+  if (KMSET().hideGeb) return null;
   if (!Vault.open() || !c.students.length) return null;
   const any = c.students.some((s) => kmGeb(s.id));
   const menu = (e) => mpPop(e.currentTarget, [['upload', 'Geburtstage eintragen', () => gebImport(c)], any ? ['cal', 'In den iPad-Kalender', () => gebCalendar(c)] : null]);
@@ -423,7 +425,6 @@ async function gebImport(c) {
 
 /* ---------- F: Sicherung ---------- */
 const BK_DAYS = 14;
-makeBackup = ((orig) => async function () { const b = await orig(); Store.set('bk.last', Date.now()); return b; })(makeBackup);
 function bkAge() { const t = Store.get('bk.last', 0); return t ? Math.floor((Date.now() - t) / 864e5) : null; }
 /* Wiederherstellen: zeigt vorher, was in der Datei steckt */
 async function bkConfirm(b) {

@@ -21,9 +21,10 @@ const SP_TABLE = ['#CFE3CF', '#F6DDB3', '#D3DDF2', '#F4CCCB', '#E2D5EE', '#CDE7F
 const spAdj = (a, b) => { const dx = Math.abs(a[0] - b[0]), dy = Math.abs(a[1] - b[1]); return (dy <= SP_CH * 0.6 && dx <= SP_CW + 24) || (dx <= SP_CW + 24 && dy <= SP_CH + 12); };
 const spNear = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 175;
 /* Rang von vorne (0) bis hinten (1) über alle Plätze */
+/* Tiefe 0 = vorne; vorne ist unten an der Tafel */
 function spDepth(list) {
   const ys = [...new Set(list.map((p) => Math.round(p[1] / 20) * 20))].sort((a, b) => a - b);
-  return (p) => (ys.length < 2 ? 0 : Math.max(0, ys.indexOf(Math.round(p[1] / 20) * 20)) / (ys.length - 1));
+  return (p) => 1 - (ys.length < 2 ? 0 : Math.max(0, ys.indexOf(Math.round(p[1] / 20) * 20)) / (ys.length - 1));
 }
 /* Tische = zusammenhängende Plätze, für die Farbe »nach Tisch« */
 function spClusters(points) {
@@ -33,6 +34,13 @@ function spClusters(points) {
 }
 function spSitz(m) {
   const z = m.sitz; z.pos = z.pos || {}; z.seats = z.seats || []; z.farben = z.farben || {}; z.pin = z.pin || {}; z.rules = z.rules || []; z.saved = z.saved || []; z.colorMode = z.colorMode || 'bunt';
+  /* Alte Pläne einmalig ins Raster legen */
+  if (!z.grid) {
+    const r = spToGrid(z.seats, z.pos); z.seats = r.seats; Object.keys(z.pos).forEach((k) => delete z.pos[k]); Object.assign(z.pos, r.pos);
+    (z.saved || []).forEach((pl) => { const q = spToGrid(pl.seats, pl.pos); pl.seats = q.seats; pl.pos = q.pos; });
+    z.grid = 1;
+    try { if (Vault.open()) Vault.save(); } catch (e) { /* später */ }
+  }
   return z;
 }
 /* Kartenfarbe je nach Einstellung */

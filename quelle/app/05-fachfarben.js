@@ -88,6 +88,9 @@ const KAT_PRESETS = [
   ['Sport 20 / 80', [['Theorie', 'TH', 20], ['Praxis', 'PR', 80]]],
   ['Gleich verteilt 50 / 50', [['Schriftlich', 'KA', 50], ['Mündlich', 'MÜ', 50]]],
 ];
+/* Kategorie-Farben wie in der Klassenmappe; alte Standardfarben werden ersetzt */
+const KM_KC = { s: '#F4C7C7', m: '#CDE8C3', f: '#C9D6EE' };
+const KAT_OLD = ['#BFD8C2', '#F2D7A7', '#C9D6EE'];
 function nbKats(F, C) {
   if (!Array.isArray(F.kats) || !F.kats.length) {
     const w = F.w || { s: 50, m: 50, f: 0 }, used = new Set(C ? C.bew.filter((b) => b.fid === F.id).map((b) => b.kat) : []);
@@ -95,6 +98,7 @@ function nbKats(F, C) {
     if (!F.kats.length) F.kats = [{ id: 'm', name: 'Mündlich', kurz: 'MÜ', farbe: KAT_COLORS[1], w: 100 }];
   }
   if (C) C.bew.forEach((b) => { if (b.fid === F.id && !F.kats.some((k) => k.id === b.kat)) { const d = KAT_DEF[b.kat]; F.kats.push({ id: b.kat, name: d ? d[0] : 'Weitere', kurz: d ? d[1] : 'WE', farbe: KAT_COLORS[F.kats.length % KAT_COLORS.length], w: 0 }); } });
+  F.kats.forEach((k) => { if (KM_KC[k.id] && (KAT_OLD.includes(k.farbe) || Object.values(KM_KC).includes(k.farbe)) && k.farbe !== KM_KC[k.id]) k.farbe = KM_KC[k.id]; });
   return F.kats;
 }
 const nbKat = (F, id) => (F.kats || []).find((k) => k.id === id) || { id, name: (KAT_DEF[id] || ['Weitere'])[0], kurz: (KAT_DEF[id] || ['', 'WE'])[1], farbe: '#E5E5EA', w: 0 };

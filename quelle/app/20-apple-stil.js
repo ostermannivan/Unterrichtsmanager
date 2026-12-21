@@ -33,11 +33,6 @@ Dialog.open = function ({ title, body, buttons, wide }) {
 /* Menü oben links: nur, was es unten in der Leiste und in der Seitenleiste nicht schon gibt */
 
 /* Notentabelle ohne Fach: gleich die Fächerliste mit »Fach hinzufügen« */
-kmNotenTabelle = ((orig) => function (body, c) {
-  if (!Vault.cls(c.id).faecher.length) { Store.set('km.nview', 'faecher'); kmNoten(body, c); return; }
-  orig(body, c);
-})(kmNotenTabelle);
-
 /* Schülerblatt, Noten: zuerst alle Fächer im Überblick, dann jedes Fach einzeln */
 ksNoten = ((one) => function (o) {
   const { s, C, st, draw, body } = o;

@@ -109,12 +109,12 @@ function hasStrength(c, kind) { return !!c && Vault.open() && c.students.some((s
 function makeTeams(people, g, opts = {}) {
   g = clamp(g, 1, Math.max(1, people.length));
   const teams = Array.from({ length: g }, () => []);
-  if (!opts.balance) { shuffled(people).forEach((p, i) => teams[i % g].push(p)); return teams; }
+  if (!opts.balance) { shuffled(people).forEach((p, i) => teams[i % g].push(p)); return fixApart(teams, apartAll()); }
   const mix = (ts) => shuffled(ts.map((t) => shuffled(t)));
   const list = shuffled(people).map((p) => ({ p, k: p.st + (Math.random() - 0.5) * 0.6 })).sort((a, b) => b.k - a.k).map((x) => x.p);
   if (opts.pairs === 'aehnlich' && g === Math.ceil(people.length / 2)) {
     list.forEach((p, i) => teams[Math.floor(i / 2)].push(p));
-    return mix(teams);
+    return fixApart(mix(teams), apartAll());
   }
   list.forEach((p, i) => { const r = Math.floor(i / g), j = i % g; teams[r % 2 ? g - 1 - j : j].push(p); });
   const sum = (t) => t.reduce((a, p) => a + p.st, 0);
@@ -131,7 +131,7 @@ function makeTeams(people, g, opts = {}) {
     const t = teams[best.a][best.i]; teams[best.a][best.i] = teams[best.b][best.j]; teams[best.b][best.j] = t;
   }
   /* Reihenfolge in jedem Team mischen: Wer zuerst steht, sagt nichts über die Stärke */
-  return mix(teams);
+  return fixApart(mix(teams), apartAll());
 }
 /* Anwesenheit für heute: »fehlt« (ids) und »kann nicht mitmachen« (out, z. B. verletzt oder krank) */
 Object.assign(Zufall, {

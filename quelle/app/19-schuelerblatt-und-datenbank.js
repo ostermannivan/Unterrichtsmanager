@@ -205,6 +205,10 @@ function ksStamm({ c, s, I, body, draw, editGeb }) {
       ksRow('Geschlecht', I.sex ? SEX_L[I.sex] || I.sex : ''), ksRow('Gruppe', I.grp), ksRow('Bemerkung', I.notiz),
       c.kind === 'gruppe' && s.from ? ksRow('Herkunft', mpFromName(s)) : null].filter(Boolean))),
     ksSec('Zusatzfelder', null, X.length ? ksRows(X.map(([l, v]) => ksRow(l, v))) : h('p', { class: 'ks-line' }, 'Noch keine.')));
+  /* Leere Felder ausblenden */
+  body.querySelectorAll('.ks-r').forEach((r) => { if (r.querySelector('.ks-nv')) r.remove(); });
+  body.querySelectorAll('.ks-sec').forEach((sec) => { const box = sec.querySelector('.ks-box'); if (!box || !box.children.length) sec.remove(); });
+  if (!body.querySelector('.ks-sec')) body.append(h('p', { class: 'km-calm' }, 'Noch keine Angaben.'));
 }
 
 /* Fehlzeiten */

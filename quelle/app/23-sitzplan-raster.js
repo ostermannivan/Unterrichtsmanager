@@ -51,9 +51,6 @@ function spLayout(kind, n) {
   const seen = new Set();
   return out.filter((p) => { const k = p.join(','); if (seen.has(k)) return false; seen.add(k); return true; });
 }
-/* Vorne ist jetzt unten an der Tafel */
-spDepth = ((orig) => function (list) { const d = orig(list); return (p) => 1 - d(p); })(spDepth);
-
 /* Alte Pläne (Tafel oben, frei gesetzt) einmalig umrechnen: spiegeln und ins Raster legen */
 function spToGrid(seats, pos) {
   const used = new Set(), map = new Map();
@@ -72,14 +69,4 @@ function spToGrid(seats, pos) {
   });
   return { seats: ns, pos: np };
 }
-spSitz = ((orig) => function (m) {
-  const z = orig(m);
-  if (!z.grid) {
-    const r = spToGrid(z.seats, z.pos); z.seats = r.seats; Object.keys(z.pos).forEach((k) => delete z.pos[k]); Object.assign(z.pos, r.pos);
-    (z.saved || []).forEach((pl) => { const q = spToGrid(pl.seats, pl.pos); pl.seats = q.seats; pl.pos = q.pos; });
-    z.grid = 1;
-    try { if (Vault.open()) Vault.save(); } catch (e) { /* später */ }
-  }
-  return z;
-})(spSitz);
 

@@ -54,14 +54,6 @@ Undo.go = function (d) {
   if (this.redraw) this.redraw(); else if (Mappe.drawMain) Mappe.drawMain();
   this.sync();
 };
-orgSave = ((orig) => function (...a) { const r = orig.apply(this, a); try { Undo.record(); } catch (e) { /* egal */ } return r; })(orgSave);
-kmUebersicht = ((orig) => function (body, c) {
-  const r = orig.call(this, body, c);
-  const t = body.querySelector('.km-title');
-  if (Vault.open() && t) { Undo.enter('ov:' + c.id, () => Mappe.drawMain()); t.append(h('div', { class: 'km-tundo' }, ...Undo.buttons(true))); }
-  return r;
-})(kmUebersicht);
-
 /* ---------- Checkliste abhaken: Liste von oben nach unten oder Sitzplan ---------- */
 mpChkView = function (body, c, x, back) {
   const N = c.students.length, redo = () => Mappe.drawMain(), n = mpChkDone(c, x);

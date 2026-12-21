@@ -120,6 +120,8 @@ function kmUebersicht(body, c) {
       note && !mpWidgetCfg().some((w) => w.id === 'notiz' && w.on) ? h('button', { type: 'button', class: 'mp-cnote', onclick: () => mpNoteDialog(c) }, icon('edit', 15), h('span', note.split('\n')[0])) : null),
     secs, secs.length > 1 ? null : h('p', { class: 'km-calm' }, 'Bei ' + c.name + ' ist gerade nichts offen.')),
   h('button', { type: 'button', class: 'km-fab', 'aria-label': 'Sitzplan öffnen', onclick: () => Mappe.open('sitzplan') }, icon('seat', 24), h('small', 'Sitzplan')));
+  const tt = body.querySelector('.km-title');
+  if (Vault.open() && tt) { Undo.enter('ov:' + c.id, () => Mappe.drawMain()); tt.append(h('div', { class: 'km-tundo' }, ...Undo.buttons(true))); }
 }
 function kmChkRow0(c, x) {
   const n = mpChkDone(c, x), N = c.students.length;
@@ -162,6 +164,7 @@ async function kmNewBew(c, F) {
   if (b) kmFach(c, F.id, null, b.id);
 }
 function kmNotenTabelle(body, c) {
+  if (!Vault.cls(c.id).faecher.length) { Store.set('km.nview', 'faecher'); kmNoten(body, c); return; }
   const t = kmNb(); if (t.openTab) t.openTab('noten');
   Mappe.hr.append(kmIco('plus', 'Neue Bewertung', () => kmNewBew(c, null)));
   const box = h('div', { class: 'mp-embed km-tab' }); body.append(box);

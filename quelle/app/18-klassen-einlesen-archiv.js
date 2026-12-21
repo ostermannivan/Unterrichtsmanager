@@ -355,11 +355,3 @@ Mappe.embed = ((orig) => function (box, id) {
 BACKUP_KEYS.push('klarchiv');
 
 /* ---------- Schüler-Liste: Adresse und Telefon als Detail, nach Wohnort sortieren ---------- */
-kmDetail = ((orig) => function (s, o) {
-  const I = sInfo(s.id);
-  if (o.det === 'adr') return kmAdr(I);
-  if (o.det === 'tel') return I.tel || I.mob ? 'Telefon: ' + [I.tel, I.mob].filter(Boolean).join(', ') : '';
-  if (o.det === 'mail') return I.mail || '';
-  return orig(s, o);
-})(kmDetail);
-

@@ -42,8 +42,6 @@ function fixApart(teams, pairs) {
   }
   return teams;
 }
-makeTeams = ((orig) => function (people, g, opts = {}) { return fixApart(orig(people, g, opts), apartAll()); })(makeTeams);
-
 async function apartDialog(c) {
   const m = mpData(c.id); if (!m) return toast('Bitte zuerst die Mappe entsperren.');
   const ids = new Set(c.students.map((s) => s.id));

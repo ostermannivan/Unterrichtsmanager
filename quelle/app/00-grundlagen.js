@@ -370,7 +370,9 @@ const S = {
   notes: Store.get('notes', {}),
   settings: Object.assign({ autoClass: true, wake: false, fingerDraw: false }, Store.get('settings', {})),
 };
-function save(k) { Store.set(k, S[k]); }
+/* Zuletzt geändert je Klasse (für die Sortierung der Klassenliste) */
+const clsMod = { get: (id) => (Store.get('cls.mod', {}) || {})[id], touch() { const c = curClass(); if (!c) return; const m = Store.get('cls.mod', {}) || {}; m[c.id] = Date.now(); Store.set('cls.mod', m); } };
+function save(k) { Store.set(k, S[k]); if (k === 'classes' || k === 'plan') clsMod.touch(); }
 function curClass() { return S.classes.find((c) => c.id === S.currentClass) || null; }
 function className(id) { const c = S.classes.find((x) => x.id === id); return c ? c.name : ''; }
 function setClass(id) { S.currentClass = id || null; save('currentClass'); bus.emit('class'); }
@@ -2236,7 +2238,7 @@ registerTool({
         h('section', { class: 'card' }, h('h2', 'Sicherung'),
           h('p', 'Alle Daten liegen nur im Browser dieses Geräts. Eine Sicherungsdatei schützt vor Verlust und bringt Klassenlisten, Stundenplan, Notizen, Mindmaps und Tafelbilder auf ein zweites Gerät.'),
           h('div', { class: 'row wrap' },
-            h('button', { type: 'button', class: 'btn primary', onclick: async () => { try { const b = await makeBackup(); await saveBlob(new Blob([JSON.stringify(b)], { type: 'application/json' }), 'Unterrichtsmanager-Sicherung-' + Zufall.today() + '.json'); } catch (e) { toast('Die Sicherung konnte nicht erstellt werden.'); } } }, icon('download', 20), 'Sicherung speichern'),
+            h('button', { type: 'button', class: 'btn primary', onclick: async () => { try { const b = await makeBackup(); await saveBlob(new Blob([JSON.stringify(b)], { type: 'application/json' }), 'Unterrichtsmanager-Sicherung-' + Zufall.today() + '.json'); Store.set('bk.last', Date.now()); } catch (e) { toast('Die Sicherung konnte nicht erstellt werden.'); } } }, icon('download', 20), 'Sicherung speichern'),
             h('button', { type: 'button', class: 'btn', onclick: async () => {
               const f = await pickFiles('.json,application/json', false); if (!f.length) return;
               try { const b = JSON.parse(await readAsText(f[0])); if (b.app !== 'unterrichtsmanager') throw new Error('format');
@@ -3370,7 +3372,7 @@ async function kdbDialog(P, fname) {
 
 /* ---------- Aufgaben: To-dos, Termine & Fristen, Abgaben, Erinnerungen zu Schülern ---------- */
 let ORG = Object.assign({ todos: [], termine: [], abgaben: [] }, Store.get('org', {}));
-function orgSave() { Store.set('org', ORG); bus.emit('org'); }
+function orgSave() { Store.set('org', ORG); bus.emit('org'); try { Undo.record(); } catch (e) { /* Rückgängig noch nicht bereit */ } }
 bus.on('data', () => { ORG = Object.assign({ todos: [], termine: [], abgaben: [] }, Store.get('org', {})); bus.emit('org'); });
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
 const dayDiff = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(isoToday() + 'T12:00:00')) / 864e5);
