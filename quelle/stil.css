@@ -2834,3 +2834,14 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
 .bd-hasmenu[data-ek="l"].on::before{width:8px;height:8px}
 .bd-chsnd.off{opacity:.55}
 .zk{pointer-events:none}
+
+/* Tägliche Sicherung für iCloud Drive: schwebender Hinweis, nur in der Mappe */
+.icl-tip{position:fixed;left:50%;transform:translateX(-50%);bottom:max(22px,calc(env(safe-area-inset-bottom) + 10px));z-index:80;display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:var(--mp-pop,var(--surface));color:var(--ink);box-shadow:var(--mp-pshadow,var(--shadow));animation:iclIn .28s cubic-bezier(.2,.8,.2,1)}
+body:not(.m-mappe) .icl-tip{display:none}
+.icl-go{display:flex;align-items:center;gap:8px;border:0;background:var(--brand);color:#fff;font:inherit;font-weight:600;font-size:15px;padding:9px 16px 9px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.icl-go:active{transform:scale(.96)}
+.icl-x{width:34px;height:34px;border:0;border-radius:50%;background:none;color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.icl-x:hover{background:var(--mp-hover2,var(--soft))}
+body.m-mappe.icl-show #toasts{bottom:max(80px,calc(env(safe-area-inset-bottom) + 68px))}
+@keyframes iclIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.icl-tip{animation:none}}

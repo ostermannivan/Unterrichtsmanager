@@ -98,6 +98,57 @@ setInterval(() => AutoBk.check(), 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) AutoBk.check(); });
 setTimeout(() => AutoBk.check(), 8000);
 
+/* ---------- Tägliche Sicherung für iCloud Drive: ein Tipp, nur in der Mappe sichtbar ---------- */
+const ICloudTip = {
+  get on() { return Store.get('icl.on', true); },
+  el: null, file: null, fileAt: 0,
+  name(day) { return 'Unterrichtsmanager-Sicherung-' + day + '.json'; },
+  due(now = new Date()) {
+    const day = isoToday();
+    return this.on && now.getHours() >= AutoBk.hour && Store.get('icl.day', '') !== day && Store.get('icl.skip', '') !== day && S.classes.some((c) => c.students.length);
+  },
+  /* Die Datei wird vorher gebaut, damit das Teilen direkt beim Tippen startet (Safari verlangt das);
+     solange der Hinweis steht, wird sie alle fünf Minuten erneuert */
+  async prepare() {
+    const day = isoToday(), json = JSON.stringify(await makeBackup());
+    this.file = new File([json], this.name(day), { type: 'application/json' });
+    this.fileDay = day; this.fileAt = Date.now();
+  },
+  async check() {
+    if (!this.due()) return this.hide();
+    if (this.busy || (this.el && Date.now() - this.fileAt < 300000)) return;
+    this.busy = true;
+    try { await this.prepare(); } catch (e) { console.error(e); return; } finally { this.busy = false; }
+    if (this.due() && !this.el) this.show();
+  },
+  done() { Store.set('icl.day', isoToday()); Store.set('bk.last', Date.now()); this.hide(); toast('Sicherung abgelegt'); },
+  store() {
+    const f = this.file;
+    if (!f || this.fileDay !== isoToday()) { this.hide(); return this.check(); }
+    if (IS_IOS && navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f] }).then(() => this.done(), (e) => { if (!e || e.name !== 'AbortError') toast('Die Sicherung konnte nicht abgelegt werden.'); });
+      return;
+    }
+    saveBlob(f, f.name).then(() => this.done());
+  },
+  show() {
+    const lbl = IS_IOS ? 'Sicherung in iCloud ablegen' : 'Sicherung als Datei speichern';
+    this.el = h('div', { class: 'icl-tip', role: 'status' },
+      h('button', { type: 'button', class: 'icl-go', onclick: () => this.store() }, icon('cloudup', 20), h('span', lbl)),
+      h('button', { type: 'button', class: 'icl-x', title: 'Heute nicht', 'aria-label': 'Heute nicht', onclick: () => { Store.set('icl.skip', isoToday()); this.hide(); } }, icon('x', 16)));
+    document.body.append(this.el); document.body.classList.add('icl-show');
+  },
+  hide() {
+    if (!this.el) return;
+    const el = this.el; this.el = null; document.body.classList.remove('icl-show');
+    if (el.animate && !KM_REDUCE()) el.animate([{ opacity: 1, transform: 'translateX(-50%)' }, { opacity: 0, transform: 'translate(-50%,12px)' }], { duration: 180 }).finished.then(() => el.remove(), () => el.remove());
+    else el.remove();
+  },
+};
+setInterval(() => ICloudTip.check(), 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ICloudTip.check(); });
+setTimeout(() => ICloudTip.check(), 9000);
+
 function abkSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 function autoBkCard() {
   const list = h('div', { class: 'abk-list' });
@@ -125,7 +176,8 @@ function autoBkCard() {
     h('div', { class: 'abk-set' },
       toggle('Täglich sichern', AutoBk.on, (v) => { Store.set('abk.on', v); AutoBk.check(); }, 'abkOn'),
       h('label', { class: 'field inline' }, h('span', 'ab'), hourSel),
-      IS_IOS ? null : toggle('Zusätzlich als Datei speichern', AutoBk.file, (v) => Store.set('abk.file', v), 'abkFile')),
+      IS_IOS ? null : toggle('Zusätzlich als Datei speichern', AutoBk.file, (v) => Store.set('abk.file', v), 'abkFile'),
+      toggle(IS_IOS ? 'Täglich an iCloud erinnern' : 'Täglich an die Datei erinnern', ICloudTip.on, (v) => { Store.set('icl.on', v); ICloudTip.check(); }, 'iclOn')),
     list,
     h('p', { class: 'hint' }, 'Die letzten ' + AutoBk.KEEP + ' Tage bleiben auf diesem Gerät. Gegen Verlust des Geräts hilft nur die Sicherungsdatei.'));
   bus.on('autobk', () => { if (card.isConnected) draw(); });
