@@ -35,13 +35,14 @@ const Mappe = {
   },
   draw() { this.drawSide(); this.drawMain(); },
   menu(anchor) {
-    const items = [['klassen', 'klassen', 'Klassen und Namen verwalten'], ['heute', 'heute', 'Stundenplan und Notizen'], ['aufgaben', 'todo', 'Aufgaben und Termine'], ['import', 'upload', 'Klassenmappe-Datei einlesen'], ['archiv', 'archiv', 'Archiv und Sicherung'], ['einst', 'gear', 'Einstellungen']];
-    const pop = h('div', { class: 'pop mp-pop' }, items.map(([id, ic, l]) => h('button', { type: 'button', class: 'mp-pop-item', onclick: () => { close(); if (id === 'import') { Store.set('nb.ui', Object.assign(Store.get('nb.ui', {}), { tab: 'import' })); const t = toolById.noten; if (t.openTab) t.openTab('import'); this.open('noten'); } else this.open(id); } }, icon(ic, 20), l)));
-    const close = () => { pop.remove(); document.removeEventListener('pointerdown', out, true); };
-    const out = (e) => { if (!pop.contains(e.target)) close(); };
-    document.body.append(pop); const r = anchor.getBoundingClientRect(); pop.style.left = r.left + 'px'; pop.style.top = r.bottom + 8 + 'px';
-    setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
-  },
+  kmMenu(anchor, [
+    { head: 'Klassendaten verwalten' },
+    { icon: 'upload', label: 'Daten importieren (CSV)', fn: () => kmImport({ done: () => { Mappe.drawSide(); Mappe.drawMain(); } }) },
+    { icon: 'box', label: 'Alle Klassen archivieren', fn: kmArchiveAll },
+    { icon: 'trash', label: 'Papierkorb', fn: () => this.open('papierkorb') },
+    { sep: true },
+    { icon: 'trash', label: 'Alle Klassen löschen', danger: true, fn: kmDeleteAll }]);
+},
   nextLesson(c) {
     const now = new Date(), d = now.getDay() - 1, mins = now.getHours() * 60 + now.getMinutes();
     const nm = fold(c.name);

@@ -91,16 +91,6 @@ Mappe.drawSide = ((orig) => function () {
   const sich = side.querySelector('.mp-foot-btn[aria-label="Sicherung"]'); if (sich) sich.classList.toggle('sd-due', bkDue());
 })(Mappe.drawSide);
 
-/* Nr. 8: ☰ in Abschnitten, ohne Doppelungen zur Leiste unten */
-Mappe.menu = function (anchor) {
-  kmMenu(anchor, [
-    { head: 'Klassendaten verwalten' },
-    { icon: 'upload', label: 'Daten importieren (CSV)', fn: () => kmImport({ done: () => { Mappe.drawSide(); Mappe.drawMain(); } }) },
-    { icon: 'box', label: 'Alle Klassen archivieren', fn: kmArchiveAll },
-    { icon: 'trash', label: 'Papierkorb', fn: () => this.open('papierkorb') },
-    { sep: true },
-    { icon: 'trash', label: 'Alle Klassen löschen', danger: true, fn: kmDeleteAll }]);
-};
 
 /* ---------- Runde 2: Einstellungen wie in der Klassenmappe (Nr. 12 bis 19) ---------- */
 const KMSET = () => Object.assign({ sj: '08-01', hj2: '02-01', calc: 'hj', w1: 50, w2: 50, hideGeb: false, blank: false, gebHint: true, gebTime: '07:30', autoFach: true, vspAuto: true, smallCards: false }, Store.get('km.set', {}));

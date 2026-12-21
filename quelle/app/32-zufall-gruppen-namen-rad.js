@@ -6,14 +6,6 @@ function mpAbsentToday(cid) {
   const d = Zufall.today();
   return [...new Set(Vault.data.entries.filter((e) => e.cid === cid && e.typ === 'fz' && e.d === d).map((e) => e.sid))];
 }
-Object.assign(Zufall, {
-  absentOf(cid) { const a = this.dayOf(cid), ids = a ? a.ids || [] : [], here = a ? a.here || [] : []; return [...new Set([...ids, ...mpAbsentToday(cid).filter((x) => !here.includes(x))])]; },
-  absentIds() { const c = curClass(); return c ? this.absentOf(c.id) : []; },
-  setDay(cid, ids, out) {
-    ids = [...ids]; const here = mpAbsentToday(cid).filter((x) => !ids.includes(x));
-    this.absent[cid] = { date: this.today(), ids, out: [...out], here }; Store.set('absent', this.absent); this.drawn = []; bus.emit('absent');
-  },
-});
 
 /* ---------- Wer soll nicht zusammenarbeiten? Steht nur in der Mappe (verschlüsselt) ---------- */
 function apartAll() { return Vault.open() && Vault.data.mappe ? Object.values(Vault.data.mappe).flatMap((m) => (m && m.apart) || []) : []; }

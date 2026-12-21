@@ -39,14 +39,6 @@ ZS.knock = function (freq, vol, dur, t = 0) {
   g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(0.0005, s + dur);
   o.connect(f).connect(g).connect(c.destination); o.start(s); o.stop(s + dur + 0.02);
 };
-/* Stift am Glücksrad: weiches »tock«, höchstens alle 45 ms, wird beim Ausrollen etwas tiefer */
-ZS.peg = function (speed) {
-  if (!this.ok()) return;
-  const now = performance.now(); if (now - (this._pegT || 0) < 45) return; this._pegT = now;
-  const v = 0.05 + 0.05 * (1 - speed);
-  this.knock(560 + speed * 160, v, 0.05);
-  Snd.noise(0, 0.012, v * 0.35, 'lowpass', 1800, 0.7);
-};
 
 /* ===== v57: W4, W8, W10, W12 und W20 als echte Körper, die sich im Raum drehen (wie der W6) ===== */
 const P3 = {

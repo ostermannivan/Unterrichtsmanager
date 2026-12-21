@@ -4,7 +4,7 @@
    Wird anderswo gespeichert, beginnt die Liste neu, damit nie fremde Änderungen zurückgenommen werden. */
 const Undo = {
   ctx: null, list: [], i: -1, busy: false, max: 40, redraw: null,
-  snap() { return JSON.stringify(Vault.data); },
+  snap() { return JSON.stringify({ v: Vault.data, o: ORG }); },
   reset() { this.ctx = null; this.list = []; this.i = -1; this.redraw = null; },
   enter(ctx, redraw) {
     if (!Vault.open()) { this.reset(); return; }
@@ -23,14 +23,17 @@ const Undo = {
   },
   can(d) { return !!this.ctx && (d < 0 ? this.i > 0 : this.i < this.list.length - 1); },
   go(d) {
-    if (!this.can(d) || !Vault.open()) return;
-    this.i += d;
-    const o = JSON.parse(this.list[this.i]);
-    this.busy = true;
-    try { Object.keys(Vault.data).forEach((k) => delete Vault.data[k]); Object.assign(Vault.data, o); Vault.save(); } finally { this.busy = false; }
-    if (this.redraw) this.redraw(); else if (Mappe.drawMain) Mappe.drawMain();
-    this.sync();
-  },
+  if (!this.can(d) || !Vault.open()) return;
+  this.i += d;
+  const o = JSON.parse(this.list[this.i]), v = o.v || o;
+  this.busy = true;
+  try {
+    Object.keys(Vault.data).forEach((k) => delete Vault.data[k]); Object.assign(Vault.data, v); Vault.save();
+    if (o.o) { ORG = Object.assign({ todos: [], termine: [], abgaben: [] }, o.o); Store.set('org', ORG); bus.emit('org'); }
+  } finally { this.busy = false; }
+  if (this.redraw) this.redraw(); else if (Mappe.drawMain) Mappe.drawMain();
+  this.sync();
+},
   sync() { document.querySelectorAll('.km-undo,.tm-undo').forEach((b) => { b.disabled = !this.can(+b.dataset.d); }); },
   /* Mappe: runde Symbole wie im Kopf, Unterricht: kleine Knöpfe */
   buttons(round) {

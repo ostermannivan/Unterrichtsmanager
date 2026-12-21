@@ -275,9 +275,6 @@ async function pdfPreview(src, name, title, land) {
     stage.replaceChildren(...pages); pages.forEach((p) => kmEnter(p, 6));
   } catch (e) { console.warn(e); stage.replaceChildren(h('div', { class: 'pdfv-wait' }, 'Die Vorschau lässt sich hier nicht zeigen. Die PDF selbst ist fertig.')); }
 }
-Briefe.printLetter = async function (c, s, typ, o) {
-  pdfPreview(briefPdf(c, s, typ, o), pdfName('Elternbrief ' + natName(s.name) + ' ' + (o.datum || isoToday())), 'Elternbrief: ' + s.name);
-};
 
 /* ---------- C: Geburtstage ---------- */
 const GEB_DAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];

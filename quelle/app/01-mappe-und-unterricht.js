@@ -136,9 +136,12 @@ function makeTeams(people, g, opts = {}) {
 /* Anwesenheit für heute: »fehlt« (ids) und »kann nicht mitmachen« (out, z. B. verletzt oder krank) */
 Object.assign(Zufall, {
   dayOf(cid) { const a = this.absent[cid]; return a && a.date === this.today() ? a : null; },
-  absentOf(cid) { const a = this.dayOf(cid); return a ? a.ids || [] : []; },
+  absentOf(cid) { const a = this.dayOf(cid), ids = a ? a.ids || [] : [], here = a ? a.here || [] : []; return [...new Set([...ids, ...mpAbsentToday(cid).filter((x) => !here.includes(x))])]; },
   outOf(cid) { const a = this.dayOf(cid); return a ? a.out || [] : []; },
-  setDay(cid, ids, out) { this.absent[cid] = { date: this.today(), ids: [...ids], out: [...out] }; Store.set('absent', this.absent); this.drawn = []; bus.emit('absent'); },
+  setDay(cid, ids, out) {
+    ids = [...ids]; const here = mpAbsentToday(cid).filter((x) => !ids.includes(x));
+    this.absent[cid] = { date: this.today(), ids, out: [...out], here }; Store.set('absent', this.absent); this.drawn = []; bus.emit('absent');
+  },
 });
 /* Wer spielt heute mit? Ohne Fehlende und ohne alle, die nicht mitmachen können. Die Stärke bleibt intern. */
 function presentPeople(c, kind) {

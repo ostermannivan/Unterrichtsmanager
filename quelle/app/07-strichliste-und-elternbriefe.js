@@ -84,11 +84,9 @@ const Briefe = {
         h('p', { class: 'hb-p' }, 'Ich habe die vorstehende Mitteilung zur Kenntnis genommen und mit meinem Kind besprochen.' + (BRIEF_TYP[typ].box ? ' Einem Termin zur Nacharbeit – sofern oben angegeben – stimme ich zu.' : '')),
         h('div', { class: 'hb-two' }, line('', 'Datum', 'hb-d'), line('', 'Unterschrift Erziehungsberechtigte/r', 'hb-u'))));
   },
-  printLetter(c, s, typ, o) {
-    const one = this.half(c, s, typ, o);
-    if (o.zwei) printSheet([h('div', { class: 'hb-sheet' }, one, this.half(c, s, typ, o))], 'rot');
-    else printSheet([h('div', { class: 'hb-sheet single' }, one)], false);
-  },
+  async printLetter(c, s, typ, o) {
+  pdfPreview(briefPdf(c, s, typ, o), pdfName('Elternbrief ' + natName(s.name) + ' ' + (o.datum || isoToday())), 'Elternbrief: ' + s.name);
+},
   async letter(c, s, typ, fach) {
     if (!Vault.open()) return toast('Bitte zuerst das Notenbuch entsperren.');
     const groups = this.groups(c.id, s.id, typ), g = groups.find((x) => x.fach === (fach || '')) || groups[0] || { fach: fach || '', items: [] };

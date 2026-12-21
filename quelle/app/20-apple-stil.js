@@ -1,34 +1,5 @@
 /* ===================== v30: aufgeräumt und mehr wie eine Apple-App ===================== */
 
-/* Dialoge wie auf dem iPad: Formulare mit »Abbrechen« links und »Sichern« rechts oben, kurze Fragen als Hinweisfenster */
-Dialog.open = function ({ title, body, buttons, wide }) {
-  return new Promise((resolve) => {
-    let done = false;
-    const close = (v) => { if (done) return; done = true; back.remove(); document.removeEventListener('keydown', onKey, true); resolve(v); };
-    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(undefined); } };
-    const defs = buttons || [{ label: 'Schließen', value: true, primary: true }];
-    const mk = (b) => h('button', { type: 'button', class: 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''), onclick: () => close(typeof b.value === 'function' ? b.value() : b.value) }, b.label);
-    const bodyEl = h('div', { class: 'modal-body' }, body);
-    const form = !!wide || !!bodyEl.querySelector('input:not([type=checkbox]):not([type=radio]),textarea,select,.seg,canvas');
-    let box;
-    if (form) {
-      const cancel = defs.find((b) => !b.primary && !b.danger && /^(abbrechen|schließen|zurück|nein)$/i.test(b.label)) || null;
-      const prim = defs.find((b) => b.primary) || null;
-      const rest = defs.filter((b) => b !== cancel && b !== prim);
-      const nav = h('div', { class: 'ios-nav' }, h('div', { class: 'ios-l' }, cancel ? mk(cancel) : null), title ? h('h2', title) : h('span'), h('div', { class: 'ios-r' }, prim ? mk(prim) : null));
-      box = h('div', { class: 'modal ios-form' + (wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title || null }, nav, bodyEl, rest.length ? h('div', { class: 'modal-btns ios-x' }, rest.map(mk)) : null);
-    } else {
-      const order = defs.slice().sort((a, b) => (a.primary || a.danger ? 1 : 0) - (b.primary || b.danger ? 1 : 0));
-      box = h('div', { class: 'modal ios-alert', role: 'alertdialog', 'aria-modal': 'true' }, title ? h('h2', title) : null, bodyEl, h('div', { class: 'modal-btns ios-ab' + (order.length > 2 ? ' stack' : '') }, order.map(mk)));
-    }
-    const back = h('div', { class: 'modal-back', onpointerdown: (e) => { if (e.target === back) close(undefined); } }, box);
-    box._close = close;
-    document.body.append(back);
-    document.addEventListener('keydown', onKey, true);
-    const f = box.querySelector('[data-focus]') || box.querySelector('.modal-body input:not([type=checkbox]), .modal-body textarea');
-    if (f) setTimeout(() => { f.focus(); if (f.select && f.type !== 'date' && f.type !== 'time') f.select(); }, 40);
-  });
-};
 
 /* Menü oben links: nur, was es unten in der Leiste und in der Seitenleiste nicht schon gibt */
 

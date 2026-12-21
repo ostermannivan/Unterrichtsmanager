@@ -182,22 +182,35 @@ function toast(msg, ms = 2600) {
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, ms);
 }
 const Dialog = {
+  /* Wie auf dem iPad: Formulare mit »Abbrechen« links und »Sichern« rechts oben, kurze Fragen als Hinweisfenster */
   open({ title, body, buttons, wide }) {
-    return new Promise((resolve) => {
-      let done = false;
-      const close = (v) => { if (done) return; done = true; back.remove(); document.removeEventListener('keydown', onKey, true); resolve(v); };
-      const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(undefined); } };
-      const btns = (buttons || [{ label: 'Schließen', value: true, primary: true }]).map((b) =>
-        h('button', { type: 'button', class: 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''), onclick: () => close(typeof b.value === 'function' ? b.value() : b.value) }, b.label));
-      const box = h('div', { class: 'modal' + (wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true' }, title && h('h2', title), h('div', { class: 'modal-body' }, body), h('div', { class: 'modal-btns' }, btns));
-      const back = h('div', { class: 'modal-back', onpointerdown: (e) => { if (e.target === back) close(undefined); } }, box);
-      box._close = close;
-      document.body.append(back);
-      document.addEventListener('keydown', onKey, true);
-      const f = box.querySelector('[data-focus]') || box.querySelector('.modal-body input, .modal-body textarea');
-      if (f) setTimeout(() => { f.focus(); if (f.select && f.type !== 'date' && f.type !== 'time') f.select(); }, 40);
-    });
-  },
+  return new Promise((resolve) => {
+    let done = false;
+    const close = (v) => { if (done) return; done = true; back.remove(); document.removeEventListener('keydown', onKey, true); resolve(v); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(undefined); } };
+    const defs = buttons || [{ label: 'Schließen', value: true, primary: true }];
+    const mk = (b) => h('button', { type: 'button', class: 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''), onclick: () => close(typeof b.value === 'function' ? b.value() : b.value) }, b.label);
+    const bodyEl = h('div', { class: 'modal-body' }, body);
+    const form = !!wide || !!bodyEl.querySelector('input:not([type=checkbox]):not([type=radio]),textarea,select,.seg,canvas');
+    let box;
+    if (form) {
+      const cancel = defs.find((b) => !b.primary && !b.danger && /^(abbrechen|schließen|zurück|nein)$/i.test(b.label)) || null;
+      const prim = defs.find((b) => b.primary) || null;
+      const rest = defs.filter((b) => b !== cancel && b !== prim);
+      const nav = h('div', { class: 'ios-nav' }, h('div', { class: 'ios-l' }, cancel ? mk(cancel) : null), title ? h('h2', title) : h('span'), h('div', { class: 'ios-r' }, prim ? mk(prim) : null));
+      box = h('div', { class: 'modal ios-form' + (wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title || null }, nav, bodyEl, rest.length ? h('div', { class: 'modal-btns ios-x' }, rest.map(mk)) : null);
+    } else {
+      const order = defs.slice().sort((a, b) => (a.primary || a.danger ? 1 : 0) - (b.primary || b.danger ? 1 : 0));
+      box = h('div', { class: 'modal ios-alert', role: 'alertdialog', 'aria-modal': 'true' }, title ? h('h2', title) : null, bodyEl, h('div', { class: 'modal-btns ios-ab' + (order.length > 2 ? ' stack' : '') }, order.map(mk)));
+    }
+    const back = h('div', { class: 'modal-back', onpointerdown: (e) => { if (e.target === back) close(undefined); } }, box);
+    box._close = close;
+    document.body.append(back);
+    document.addEventListener('keydown', onKey, true);
+    const f = box.querySelector('[data-focus]') || box.querySelector('.modal-body input:not([type=checkbox]), .modal-body textarea');
+    if (f) setTimeout(() => { f.focus(); if (f.select && f.type !== 'date' && f.type !== 'time') f.select(); }, 40);
+  });
+},
   alert(msg, title) { return Dialog.open({ title, body: h('p', msg) }); },
   confirm(msg, okLabel = 'OK', danger = false, title) {
     return Dialog.open({ title, body: h('p', msg), buttons: [{ label: 'Abbrechen', value: false }, { label: okLabel, value: true, primary: !danger, danger }] }).then((v) => !!v);
@@ -830,17 +843,23 @@ const Auftrag = {
   tpl: Store.get('auftrag.tpl', []), ui: null,
   save() { Store.set('auftrag', this.d); this.show(); },
   show() {
-    const u = this.ui; if (!u) return; const d = this.d;
-    const lines = d.text.split('\n').map((l) => l.trim()).filter(Boolean);
-    u.view.replaceChildren(
-      h('h1', d.titel || 'Arbeitsauftrag'),
-      h('div', { class: 'auf-text' }, lines.length > 1 ? h('ol', lines.map((l) => h('li', l.replace(/^\d+[.)]\s*/, '')))) : h('p', lines[0] || '')),
-      h('div', { class: 'auf-badges' },
-        h('div', { class: 'auf-badge' }, peopleIcon(SOZIAL[d.sozial][1]), h('span', SOZIAL[d.sozial][0])),
-        d.min > 0 && h('button', { type: 'button', class: 'auf-badge time', title: 'Timer mit dieser Zeit starten', onclick: () => { Timer.start(d.min * 60); toast('Timer läuft: ' + d.min + ' Minuten'); } }, icon('timer', 44), h('span', d.min + ' Minuten'), h('small', 'Timer starten')),
-        h('div', { class: 'auf-badge' }, volIcon(LAUT[d.laut][1]), h('span', LAUT[d.laut][0]))),
-      d.fertig ? h('div', { class: 'auf-fertig' }, h('b', 'Fertig?'), ' ', d.fertig) : null);
-  },
+  const u = this.ui; if (!u) return; const d = this.d;
+  const lines = d.text.split('\n').map((l) => l.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean);
+  const c = curClass(), li = lessonInfo();
+  const sub = [c && mpClassLabel(c), li.cur && li.cur.p.label + '. Stunde'].filter(Boolean).join(' · ');
+  const many = lines.length > 1;
+  u.view.className = 'auf-view as' + (lines.length > 4 ? ' dense' : '');
+  u.view.replaceChildren(
+    h('div', { class: 'rt-deco', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
+    h('header', { class: 'as-head' }, h('span', { class: 'rt-hic as-hic' }, icon('auftrag', 44)),
+      h('div', { class: 'rt-ht' }, h('h1', d.titel || 'Arbeitsauftrag'), sub ? h('p', sub) : null),
+      d.min > 0 ? h('button', { type: 'button', class: 'rt-timer as-timer', title: 'Timer starten', onclick: () => { Timer.start(d.min * 60); toast('Timer läuft: ' + d.min + ' Minuten'); } }, icon('timer', 24), h('span', d.min + ' min')) : null),
+    h('div', { class: 'as-steps' + (many ? '' : ' one'), style: `--r:${Math.ceil(lines.length / 2)}` }, lines.length ? lines.map((l, i) => h('div', { class: 'as-step', style: `--c:${RIT_COL[i % RIT_COL.length]}` }, many ? h('span', { class: 'as-num' }, String(i + 1)) : null, h('span', { class: 'as-text' }, l))) : h('div', { class: 'as-step' }, h('span', { class: 'as-text' }, ' '))),
+    h('div', { class: 'as-foot' },
+      h('div', { class: 'as-pill' }, h('span', { class: 'as-pic', style: '--c:#4A7FD6' }, peopleIcon(SOZIAL[d.sozial][1], 26)), h('b', SOZIAL[d.sozial][0])),
+      h('div', { class: 'as-pill' }, h('span', { class: 'as-pic', style: '--c:#8A6BD6' }, volIcon(LAUT[d.laut][1], 24)), h('b', LAUT[d.laut][0])),
+      d.fertig ? h('div', { class: 'as-fertig' }, h('span', { class: 'as-pic', style: '--c:#3BA36B' }, icon('check', 24)), h('span', h('b', 'Fertig? '), d.fertig)) : null));
+},
 };
 registerTool({
   id: 'auftrag', name: 'Arbeitsauftrag', short: 'Auftrag', icon: 'auftrag', group: 'fuehrung',
@@ -893,7 +912,7 @@ registerTool({
 const Zufall = {
   absent: Store.get('absent', {}), n: Store.get('zufall.n', 24), drawn: [], noRepeat: true,
   today() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); },
-  absentIds() { const c = curClass(); if (!c) return []; const a = this.absent[c.id]; return a && a.date === this.today() ? a.ids : []; },
+  absentIds() { const c = curClass(); return c ? this.absentOf(c.id) : []; },
   pool() {
     const c = curClass();
     if (c && c.students.length) { const ab = this.absentIds(); return c.students.filter((s) => !ab.includes(s.id)).map((s) => natName(s.name)); }
