@@ -34,15 +34,6 @@ async function mpNoteDialog(c) {
   const ok = await Dialog.open({ title: 'Notiz zu ' + mpClassLabel(c), body: [ta], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Speichern', value: true, primary: true }] });
   if (ok) { n.text = ta.value; save('notes'); Mappe.drawMain(); }
 }
-async function mpColorDialog(c) {
-  const v = await Dialog.open({ title: 'Farbe für ' + c.name, body: h('div', { class: 'mp-colors' }, FOLDER.map((col) => h('button', { type: 'button', class: 'mp-cpick', style: `--c:${col}`, 'aria-label': 'Farbe', onclick: (e) => e.target.closest('.modal')._close(col) }))), buttons: [{ label: 'Abbrechen', value: null }] });
-  if (v) { c.farbe = v; save('classes'); bus.emit('classes'); Mappe.drawMain(); }
-}
-function mpClassMenu(anchor, c) {
-  const grp = c.kind === 'gruppe';
-  mpPop(anchor, [['edit', 'Notiz zur Klasse', () => mpNoteDialog(c)], ['palette', 'Farbe des Ordners', () => mpColorDialog(c)],
-    grp ? ['edit', 'Gruppe bearbeiten', () => mpGroupDialog(c)] : ['klassen', 'Namen bearbeiten', () => Mappe.open('klassen')]]);
-}
 
 const mpRemDone = (r) => { r.done = Date.now(); Vault.save(); bus.emit('org'); toast('Erledigt: ' + r.t); Mappe.drawMain(); };
 const mpChkDone = (c, x) => c.students.filter((s) => x.got[s.id]).length;

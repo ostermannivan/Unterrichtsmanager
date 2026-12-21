@@ -38,8 +38,6 @@ function kmSheetHead(left, title, right) { return h('div', { class: 'km-shh' }, 
 
 /* ---------- Kopfzeile und Seiten ---------- */
 bus.on('vault', () => { if (Mappe.ui && !Mappe.extra && ['noten', 'kursbuch', 'erinnern'].includes(Mappe.tab)) Mappe.drawMain(); });
-/* Unterseiten (Sitzplan, Strichliste, Listen) brauchen keinen eigenen großen Titel mehr */
-function mpOpenStudent(c, s) { kmStudent(c, s); }
 
 /* ---------- Übersicht ---------- */
 function kmUebersicht(body, c) {

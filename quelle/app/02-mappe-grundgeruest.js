@@ -224,18 +224,6 @@ function dots(v, onset, label) {
   paint(v || 0); return el;
 }
 const ST_HINT = '1 = eher schwach, 5 = sehr stark. Leer zählt als mittel. Die Werte bleiben in der Mappe: Sie erscheinen nirgends an der Tafel, auch nicht als Reihenfolge in den Teams.';
-function mpSchueler(body, c) {
-  const showSt = Mappe.showSt === c.id, grp = c.kind === 'gruppe';
-  const rows = c.students.map((s, i) => h('div', { class: 'mp-srow' },
-    h('button', { type: 'button', class: 'mp-sname', onclick: () => mpOpenStudent(c, s), title: 'Im Notenbuch öffnen' }, avatar(s.name), h('span', h('b', (i + 1) + '. ' + s.name), grp && s.from ? h('span', { class: 'mp-dim' }, mpFromName(s)) : null)),
-    showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Sport'), dots(stGet(c.id, s.id, 'sp'), (v) => stSet(c.id, s.id, 'sp', v), 'Einschätzung Sport')) : null,
-    showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Allgemein'), dots(stGet(c.id, s.id, 'al'), (v) => stSet(c.id, s.id, 'al', v), 'Einschätzung allgemein')) : null));
-  const stBtn = h('button', { type: 'button', class: 'btn small' + (showSt ? ' primary' : ''), onclick: () => { Mappe.showSt = showSt ? null : c.id; Mappe.drawMain(); } }, icon(showSt ? 'check' : 'eye', 18), showSt ? 'Fertig' : 'Einschätzungen');
-  const edit = grp ? h('button', { type: 'button', class: 'btn small', onclick: () => mpGroupDialog(c) }, icon('edit', 18), 'Gruppe bearbeiten') : h('button', { type: 'button', class: 'btn small', onclick: () => Mappe.open('klassen') }, icon('edit', 18), 'Namen bearbeiten');
-  body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, h('div', { class: 'row wrap' }, stBtn, edit)),
-    showSt ? h('p', { class: 'mp-dim mp-note' }, 'Einschätzung für ausgeglichene Teams. ' + ST_HINT + (grp ? ' In einer Gruppe gelten die Werte aus der Herkunftsklasse.' : '')) : null,
-    c.students.length ? h('div', { class: 'mp-list' }, rows) : h('p', { class: 'mp-dim' }, 'Hier stehen noch keine Namen.')));
-}
 
 /* ---------- Gruppen aus mehreren Klassen (z. B. Sport) ---------- */
 function mpFromName(s) { const oc = s.from && S.classes.find((x) => x.id === s.from[0]); return oc ? 'aus ' + oc.name : ''; }
