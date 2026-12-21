@@ -1,4 +1,135 @@
-/* ---------- v16: Lautstärke-Regler (Tacho von Grün über Gelb nach Rot) und Arbeitsformen ---------- */
+/* ---------- Lautstärkeampel: Tacho von Grün über Gelb nach Rot, Arbeitsformen mit eigenen Grenzen ---------- */
+const Ampel = {
+  on: false, level: 0, state: 'g', yTh: Store.get('ampel.y', 45), rTh: Store.get('ampel.r', 65), sens: Store.get('ampel.sens', 50),
+  sound: Store.get('ampel.sound', false), redCount: 0, upT: 0, downT: 0, last: 0, ui: null, stream: null, an: null, buf: null, raf: 0,
+  log: [], logStart: 0, acc: 0,
+  async start() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { Dialog.alert('Dieser Browser gibt das Mikrofon nicht frei. Die Ampel lässt sich von Hand schalten: Lampe antippen.', 'Mikrofon nicht verfügbar'); return; }
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    } catch (e) {
+      try { this.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { Dialog.alert(micErrorText(e2), 'Kein Mikrofon'); return; }
+    }
+    try {
+      const ctx = Snd.unlock(); if (ctx.state !== 'running' && ctx.resume) await ctx.resume().catch(() => {});
+      const src = ctx.createMediaStreamSource(this.stream);
+      this.an = ctx.createAnalyser(); this.an.fftSize = 2048; this.buf = new Float32Array(this.an.fftSize);
+      src.connect(this.an);
+      this.on = true; this.last = performance.now(); this.setState('g');
+      this.loop(); this.draw();
+    } catch (e) { this.stream.getTracks().forEach((t) => t.stop()); this.stream = null; Dialog.alert('Der Ton vom Mikrofon ließ sich nicht auswerten' + (e && e.name ? ' (' + e.name + ').' : '.'), 'Kein Mikrofon'); }
+  },
+  stop() {
+    this.on = false; cancelAnimationFrame(this.raf);
+    if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
+    this.stream = null; this.an = null; this.level = 0; this.draw();
+  },
+  setState(s) {
+    if (s === this.state) return;
+    const was = this.state; this.state = s;
+    if (s === 'r' && was !== 'r') { this.redCount++; if (this.sound) Snd.ding(); }
+    this.draw();
+  },
+  loop() {
+    if (!this.on) return;
+    this.raf = requestAnimationFrame(() => this.loop());
+    const now = performance.now(), dt = Math.min(200, now - this.last); this.last = now;
+    this.an.getFloatTimeDomainData(this.buf);
+    let sum = 0; for (let i = 0; i < this.buf.length; i++) sum += this.buf[i] * this.buf[i];
+    const db = 20 * Math.log10(Math.sqrt(sum / this.buf.length) + 1e-7);
+    const lvl = clamp(((db + 62) / 52) * 100 + (this.sens - 50) * 0.7, 0, 100);
+    this.level += (lvl - this.level) * (lvl > this.level ? 0.3 : 0.06);
+    const rank = { g: 0, y: 1, r: 2 }, target = this.level >= this.rTh ? 'r' : this.level >= this.yTh ? 'y' : 'g';
+    if (rank[target] > rank[this.state]) { this.upT += dt; this.downT = 0; if (this.upT > 450) { this.upT = 0; this.setState(target); } }
+    else if (rank[target] < rank[this.state]) { this.downT += dt; this.upT = 0; if (this.downT > 1800) { this.downT = 0; this.setState(target); } }
+    else { this.upT = 0; this.downT = 0; }
+    this.acc += dt;
+    if (this.acc >= 1000) { this.acc -= 1000; if (!this.log.length) this.logStart = Date.now(); this.log.push([Math.round(this.level), this.state]); if (this.log.length > 14400) this.log.shift(); if (this.log.length % 2 === 0 || this.log.length < 4) this.drawLog(); }
+    this.drawLevel();
+  },
+  logStats() { const n = this.log.length, c = { g: 0, y: 0, r: 0 }; this.log.forEach((s) => c[s[1]]++); return { n, c, pct: (k) => (n ? Math.round((c[k] / n) * 100) : 0) }; },
+  logText() { const s = this.logStats(); return 'Lautstärke (' + Math.max(1, Math.round(s.n / 60)) + ' min): grün ' + s.pct('g') + ' %, gelb ' + s.pct('y') + ' %, rot ' + s.pct('r') + ' %, ' + this.redCount + '× rot'; },
+  drawLog() {
+    const u = this.ui; if (!u || !u.chart.isConnected) return;
+    const st = this.logStats(), cv = u.chart, dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(50, cv.clientWidth), H = cv.clientHeight || 110;
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const x = cv.getContext('2d'), css = getComputedStyle(document.documentElement), col = (v) => css.getPropertyValue(v).trim();
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+    const COL = { g: col('--ok'), y: col('--warn'), r: col('--bad') }, band = 12, ph = H - band - 4, n = st.n;
+    x.fillStyle = col('--soft'); x.fillRect(0, 0, W, ph);
+    if (n) {
+      const cols = Math.min(n, Math.floor(W)), cw = W / cols; x.beginPath(); x.moveTo(0, ph);
+      for (let i = 0; i < cols; i++) {
+        const a = Math.floor((i * n) / cols), b = Math.max(a + 1, Math.floor(((i + 1) * n) / cols)); let mx = 0, worst = 'g';
+        for (let j = a; j < b; j++) { mx = Math.max(mx, this.log[j][0]); if (this.log[j][1] === 'r' || (this.log[j][1] === 'y' && worst === 'g')) worst = this.log[j][1]; }
+        x.lineTo(i * cw, ph - (mx / 100) * ph); x.lineTo((i + 1) * cw, ph - (mx / 100) * ph);
+        x.save(); x.fillStyle = COL[worst]; x.fillRect(i * cw, H - band, cw + 0.6, band); x.restore();
+      }
+      x.lineTo(W, ph); x.closePath(); x.fillStyle = col('--brand'); x.globalAlpha = 0.55; x.fill(); x.globalAlpha = 1;
+    }
+    x.setLineDash([6, 5]); x.lineWidth = 1.5;
+    [[this.yTh, COL.y], [this.rTh, COL.r]].forEach(([t, c]) => { x.strokeStyle = c; x.beginPath(); x.moveTo(0, ph - (t / 100) * ph); x.lineTo(W, ph - (t / 100) * ph); x.stroke(); });
+    x.setLineDash([]);
+    const mmss = (s) => Math.floor(s / 60) + ':' + pad2(s % 60), d = new Date(this.logStart);
+    u.logInfo.textContent = n ? 'seit ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' Uhr, ' + mmss(n) + ' min aufgezeichnet' : 'Sobald das Mikrofon läuft, entsteht hier der Verlauf der Stunde.';
+    u.logChips.replaceChildren(...(n ? [['g', 'Grün'], ['y', 'Gelb'], ['r', 'Rot']].map(([k, l]) => h('span', { class: 'chip static log-chip', style: `--c:${COL[k]}` }, h('i'), l + ' ' + st.pct(k) + ' % (' + mmss(st.c[k]) + ')')) : []));
+  },
+  drawLevel() { AmpGauge.drawNeedle(); },
+  draw() {
+    const dot = $('#ampelDot');
+    if (dot) { dot.hidden = !this.on; dot.dataset.s = this.state; }
+    AmpGauge.draw();
+    const u = this.ui; if (!u) return;
+    u.light.dataset.s = this.state;
+    u.mic.replaceChildren(icon('mic', 22), this.on ? 'Mikrofon aus' : 'Mikrofon ein');
+    u.mic.classList.toggle('primary', !this.on);
+    u.count.textContent = this.redCount + '×';
+    u.word.textContent = { g: 'Gute Arbeitslautstärke', y: 'Es wird lauter', r: 'Zu laut' }[this.state];
+    this.drawLog();
+  },
+};
+registerTool({
+  id: 'ampel', name: 'Lautstärkeampel', short: 'Ampel', icon: 'ampel', group: 'fuehrung',
+  create(root) {
+    const lamp = (s, label) => h('button', { type: 'button', class: 'lamp lamp-' + s, title: label + ' von Hand schalten', onclick: () => { if (Ampel.on) return toast('Bei eingeschaltetem Mikrofon schaltet die Ampel selbst.'); Ampel.setState(s); } });
+    const light = h('div', { class: 'ampel-light' }, lamp('r', 'Rot'), lamp('y', 'Gelb'), lamp('g', 'Grün'));
+    const g = AmpGauge.build(); AmpGauge.ui = g;
+    const formName = h('div', { class: 'ag-form' });
+    const gaugeBox = h('div', { class: 'ag-box' }, g.svg, formName, h('div', { class: 'ag-scale' }, h('span', 'leise'), h('span', 'laut')));
+    const mic = h('button', { type: 'button', class: 'btn big', onclick: () => (Ampel.on ? Ampel.stop() : Ampel.start()) });
+    const range = (label, id, val, on) => {
+      const out = h('output', String(val));
+      const inp = h('input', { type: 'range', min: 3, max: 98, step: 1, id });
+      inp.value = val; inp.addEventListener('input', () => { out.textContent = inp.value; on(+inp.value); });
+      return [h('label', { class: 'range', for: id }, h('span', label), inp, out), inp, out];
+    };
+    const [rSens] = range('Empfindlichkeit', 'ampSens', Ampel.sens, (v) => { Ampel.sens = v; Store.set('ampel.sens', v); });
+    const [rY, inY, outY] = range('Gelb ab', 'ampY', Ampel.yTh, (v) => AmpGauge.setTh(Math.min(v, Ampel.rTh - 4), Ampel.rTh, true));
+    const [rR, inR, outR] = range('Rot ab', 'ampR', Ampel.rTh, (v) => AmpGauge.setTh(Ampel.yTh, Math.max(v, Ampel.yTh + 4), true));
+    const count = h('b', { class: 'ampel-count' }, '0×');
+    const word = h('div', { class: 'ampel-word' });
+    const forms = h('div', { class: 'chips ag-forms' });
+    const fine = h('details', { class: 'ag-fine' }, h('summary', 'Feineinstellung'), rSens, rY, rR,
+      toggle('Ton bei Rot', Ampel.sound, (v) => { Ampel.sound = v; Store.set('ampel.sound', v); if (v) Snd.ding(); }, 'ampSound'));
+    const side = h('div', { class: 'ampel-side' }, word, mic,
+      h('div', { class: 'ag-sec' }, h('b', 'Arbeitsform'), forms),
+      h('p', { class: 'hint' }, 'Gelb und Rot lassen sich direkt am Regler verschieben. Die Grenzen merkt sich die gewählte Arbeitsform.'),
+      fine,
+      h('div', { class: 'row between' }, h('span', 'Rot in dieser Stunde: ', count), h('button', { type: 'button', class: 'btn small', onclick: () => { Ampel.redCount = 0; Ampel.draw(); } }, 'Auf null')),
+      h('button', { type: 'button', class: 'btn', onclick: () => Shell.show('szene') }, icon('scene', 20), 'Als Tier-Szene zeigen'));
+    const chart = h('canvas', { class: 'log-chart', role: 'img', 'aria-label': 'Verlauf der Lautstärke' }), logInfo = h('span', { class: 'hint' }), logChips = h('div', { class: 'chips' });
+    const logPanel = h('section', { class: 'card ampel-log' }, h('div', { class: 'row between wrap' }, h('div', { class: 'row wrap' }, h('h2', 'Lärmverlauf'), logInfo), h('div', { class: 'row' },
+      h('button', { type: 'button', class: 'btn small', onclick: () => { Ampel.log = []; Ampel.redCount = 0; Ampel.draw(); } }, icon('reset', 18), 'Neu beginnen'),
+      h('button', { type: 'button', class: 'btn small', onclick: () => { const c = curClass(); if (!Ampel.log.length) return toast('Es ist noch nichts aufgezeichnet.'); if (!c) return toast('Bitte oben zuerst eine Klasse wählen.'); const n = notesFor(c.id); const f = AmpForm.get(); n.text = (n.text ? n.text.replace(/\s+$/, '') + '\n' : '') + fmtDate(Date.now()) + ' ' + (f ? f.name + ', ' : '') + Ampel.logText(); save('notes'); bus.emit('notes'); toast('Der Verlauf steht in den Notizen der ' + c.name + '.'); } }, icon('check', 18), 'In Notizen festhalten'))), chart, logChips);
+    root.append(h('div', { class: 'ampel-wrap' }, h('div', { class: 'ampel ampel2' }, light, gaugeBox, side), logPanel));
+    Ampel.ui = { light, mic, count, word, chart, logInfo, logChips, forms, formName, inY, outY, inR, outR };
+    new ResizeObserver(() => Ampel.drawLog()).observe(chart);
+    AmpGauge.drawForms();
+    Ampel.draw();
+  },
+});
+
+/* Arbeitsformen mit eigenen Grenzen für Gelb und Rot */
 const AMP_FORMEN_STD = [
   { id: 'still', name: 'Stillarbeit', y: 28, r: 42 },
   { id: 'einzel', name: 'Einzelarbeit', y: 38, r: 54 },
@@ -99,52 +230,9 @@ const AmpGauge = {
   },
 };
 
-(() => {
-  const d0 = Ampel.draw, l0 = Ampel.drawLevel;
-  Ampel.draw = function () { d0.call(this); AmpGauge.draw(); };
-  Ampel.drawLevel = function () { l0.call(this); AmpGauge.drawNeedle(); };
-  /* Gewählte Arbeitsform beim Start übernehmen */
-  const f = AmpForm.get(); if (f) { Ampel.yTh = f.y; Ampel.rTh = f.r; }
-})();
+/* Gewählte Arbeitsform beim Start übernehmen */
+(() => { const f = AmpForm.get(); if (f) { Ampel.yTh = f.y; Ampel.rTh = f.r; } })();
 
-toolById.ampel.create = function (root) {
-  const lamp = (s, label) => h('button', { type: 'button', class: 'lamp lamp-' + s, title: label + ' von Hand schalten', onclick: () => { if (Ampel.on) return toast('Bei eingeschaltetem Mikrofon schaltet die Ampel selbst.'); Ampel.setState(s); } });
-  const light = h('div', { class: 'ampel-light' }, lamp('r', 'Rot'), lamp('y', 'Gelb'), lamp('g', 'Grün'));
-  const g = AmpGauge.build(); AmpGauge.ui = g;
-  const formName = h('div', { class: 'ag-form' });
-  const gaugeBox = h('div', { class: 'ag-box' }, g.svg, formName, h('div', { class: 'ag-scale' }, h('span', 'leise'), h('span', 'laut')));
-  const mic = h('button', { type: 'button', class: 'btn big', onclick: () => (Ampel.on ? Ampel.stop() : Ampel.start()) });
-  const range = (label, id, val, on) => {
-    const out = h('output', String(val));
-    const inp = h('input', { type: 'range', min: 3, max: 98, step: 1, id });
-    inp.value = val; inp.addEventListener('input', () => { out.textContent = inp.value; on(+inp.value); });
-    return [h('label', { class: 'range', for: id }, h('span', label), inp, out), inp, out];
-  };
-  const [rSens] = range('Empfindlichkeit', 'ampSens', Ampel.sens, (v) => { Ampel.sens = v; Store.set('ampel.sens', v); });
-  const [rY, inY, outY] = range('Gelb ab', 'ampY', Ampel.yTh, (v) => AmpGauge.setTh(Math.min(v, Ampel.rTh - 4), Ampel.rTh, true));
-  const [rR, inR, outR] = range('Rot ab', 'ampR', Ampel.rTh, (v) => AmpGauge.setTh(Ampel.yTh, Math.max(v, Ampel.yTh + 4), true));
-  const count = h('b', { class: 'ampel-count' }, '0×');
-  const word = h('div', { class: 'ampel-word' });
-  const forms = h('div', { class: 'chips ag-forms' });
-  const fine = h('details', { class: 'ag-fine' }, h('summary', 'Feineinstellung'), rSens, rY, rR,
-    toggle('Ton bei Rot', Ampel.sound, (v) => { Ampel.sound = v; Store.set('ampel.sound', v); if (v) Snd.ding(); }, 'ampSound'));
-  const side = h('div', { class: 'ampel-side' }, word, mic,
-    h('div', { class: 'ag-sec' }, h('b', 'Arbeitsform'), forms),
-    h('p', { class: 'hint' }, 'Gelb und Rot lassen sich direkt am Regler verschieben. Die Grenzen merkt sich die gewählte Arbeitsform.'),
-    fine,
-    h('div', { class: 'row between' }, h('span', 'Rot in dieser Stunde: ', count), h('button', { type: 'button', class: 'btn small', onclick: () => { Ampel.redCount = 0; Ampel.draw(); } }, 'Auf null')),
-    h('button', { type: 'button', class: 'btn', onclick: () => Shell.show('szene') }, icon('scene', 20), 'Als Tier-Szene zeigen'));
-  const chart = h('canvas', { class: 'log-chart', role: 'img', 'aria-label': 'Verlauf der Lautstärke' }), logInfo = h('span', { class: 'hint' }), logChips = h('div', { class: 'chips' });
-  const logPanel = h('section', { class: 'card ampel-log' }, h('div', { class: 'row between wrap' }, h('div', { class: 'row wrap' }, h('h2', 'Lärmverlauf'), logInfo), h('div', { class: 'row' },
-    h('button', { type: 'button', class: 'btn small', onclick: () => { Ampel.log = []; Ampel.redCount = 0; Ampel.draw(); } }, icon('reset', 18), 'Neu beginnen'),
-    h('button', { type: 'button', class: 'btn small', onclick: () => { const c = curClass(); if (!Ampel.log.length) return toast('Es ist noch nichts aufgezeichnet.'); if (!c) return toast('Bitte oben zuerst eine Klasse wählen.'); const n = notesFor(c.id); const f = AmpForm.get(); n.text = (n.text ? n.text.replace(/\s+$/, '') + '\n' : '') + fmtDate(Date.now()) + ' ' + (f ? f.name + ', ' : '') + Ampel.logText(); save('notes'); bus.emit('notes'); toast('Der Verlauf steht in den Notizen der ' + c.name + '.'); } }, icon('check', 18), 'In Notizen festhalten'))), chart, logChips);
-  root.append(h('div', { class: 'ampel-wrap' }, h('div', { class: 'ampel ampel2' }, light, gaugeBox, side), logPanel));
-  /* fill, my und mr bleiben unsichtbar: der Regler ersetzt den alten Pegelbalken */
-  Ampel.ui = { light, fill: h('div'), my: h('div'), mr: h('div'), mic, count, word, chart, logInfo, logChips, forms, formName, inY, outY, inR, outR };
-  new ResizeObserver(() => Ampel.drawLog()).observe(chart);
-  AmpGauge.drawForms();
-  Ampel.draw();
-};
 
 /* Einmalig: Teams aus einer selbst sortierten Leiste ins Menü »Mehr« verschieben */
 (() => {
@@ -154,59 +242,4 @@ toolById.ampel.create = function (root) {
   Store.set('rail.v16', true);
 })();
 
-
-/* Die Leise-Szene gehört zur Ampel: kein eigener Knopf in der Leiste, geöffnet wird sie über »Als Tier-Szene zeigen« */
-(() => {
-  const cfg0 = Shell.railCfg;
-  Shell.railCfg = function () { const c = cfg0.call(this); c.main = c.main.filter((x) => x !== 'szene'); c.more = c.more.filter((x) => x !== 'szene'); return c; };
-  const ref0 = Shell.refresh;
-  Shell.refresh = function () {
-    ref0.call(this);
-    const a = this.panes[this.active] && this.panes[this.active].tool;
-    if (a && a.id === 'szene') document.querySelectorAll('.rail-btn[data-tool="ampel"]').forEach((b) => b.classList.add('on'));
-  };
-})();
-
-
-/* v18: Tiere bewegen sich lebendiger (Laufen mit Hüpfen, Flügelschlag, Schwimmen) und machen zwischendurch etwas */
-const SZ_FLAP = ['🦉', '🕊️', '🐦', '🦋', '🐝', '🦜', '🦇', '🐞'];
-(() => {
-  const spawn0 = Szene.spawn, loop0 = Szene.loop, cel0 = Szene.celebrate;
-  const kind = (a, txt) => (!a.fly ? 'k-ground' : SZ_FLAP.includes(txt) ? 'k-flap' : Szene.key === 'meer' || (Szene.key === 'auto' && szeneAuto() === 'meer') || ['🐠', '🐟', '🐡', '🐬', '🐳', '🦈'].includes(txt) ? 'k-swim' : 'k-float');
-  Szene.spawn = function () {
-    const n = this.animals.length; spawn0.call(this);
-    if (this.animals.length > n) { const a = this.animals[this.animals.length - 1]; a.kind = kind(a, a.el.textContent); a.el.classList.add(a.kind); a.busyUntil = performance.now() + 3800; }
-  };
-  const act = (a, cls, ms) => { a.el.classList.add(cls); a.busyUntil = performance.now() + ms + 200; setTimeout(() => a.el.classList.remove(cls), ms); };
-  const wander = (a) => {
-    const dx = (4 + Math.random() * 12) * (Math.random() < 0.5 ? -1 : 1);
-    const nx = clamp(a.x + dx, 6, 94), dist = Math.abs(nx - a.x); if (dist < 2) return;
-    let ny = a.y; if (a.fly) ny = clamp(a.y + (Math.random() - 0.5) * 14, 6, 40);
-    const t = Math.max(1.1, dist * (a.fly ? 0.12 : 0.2));
-    a.el.classList.toggle('flip', nx > a.x);
-    a.el.style.transition = `left ${t}s ease-in-out, top ${t}s ease-in-out`;
-    a.el.classList.add('walk'); a.el.style.left = nx + '%'; a.el.style.top = ny + '%';
-    a.x = nx; a.y = ny; a.busyUntil = performance.now() + t * 1000 + 300;
-    setTimeout(() => { a.el.classList.remove('walk'); a.el.style.transition = ''; }, t * 1000);
-  };
-  Szene.idleT = 0;
-  Szene.loop = function () {
-    loop0.call(this);
-    if (!this.raf || this.state !== 'g' || !this.animals.length) return;
-    const now = performance.now(); if (!this.idleNext) this.idleNext = now + 1500;
-    if (now < this.idleNext) return;
-    this.idleNext = now + 900 + Math.random() * 2200 / Math.max(1, Math.sqrt(this.animals.length) / 2);
-    const free = this.animals.filter((a) => !(a.busyUntil > now) && !a.el.classList.contains('flee')); if (!free.length) return;
-    const a = free[Math.floor(Math.random() * free.length)], r = Math.random();
-    if (a.kind === 'k-ground') { if (r < 0.35) wander(a); else if (r < 0.6) act(a, 'a-hop', 700); else if (r < 0.8) act(a, 'a-peck', 900); else { a.el.classList.toggle('flip'); a.busyUntil = now + 1200; } }
-    else if (a.kind === 'k-float') { if (r < 0.6) wander(a); else act(a, 'a-spin', 1200); }
-    else { if (r < 0.75) wander(a); else { a.el.classList.toggle('flip'); a.busyUntil = now + 1000; } }
-  };
-  Szene.celebrate = function () {
-    cel0.call(this);
-    this.animals.forEach((a, i) => { a.el.style.setProperty('--cd', (i * 0.08).toFixed(2) + 's'); act(a, 'a-cheer', 2400 + i * 80); });
-  };
-})();
-
-(() => { const f0 = Szene.flee; Szene.flee = function () { this.animals.forEach((a) => { a.el.style.transition = ''; a.el.classList.remove('walk', 'a-hop', 'a-peck', 'a-spin'); }); f0.call(this); }; })();
 

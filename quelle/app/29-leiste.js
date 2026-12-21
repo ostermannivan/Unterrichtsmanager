@@ -1,16 +1,6 @@
 
 /* ===================== v45: Werkzeugleiste selbst anordnen ===================== */
 /* Im Menü »⋯« ganz unten »Leiste anpassen«, außerdem lange auf ein Werkzeug drücken */
-Shell.fitRail = ((orig) => function (...a) {
-  const r = orig.apply(this, a);
-  if (this.moreBox && this.moreBtn) {
-    const items = [...this.moreBox.children];
-    if (items.length) this.moreBox.append(h('div', { class: 'rail-pop-sep' }));
-    this.moreBox.append(h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-edit', onclick: () => { this.closeMore(); railDialog(); } }, icon('grip', 19), h('span', 'Leiste anpassen')));
-    this.moreBtn.hidden = false;
-  }
-  return r;
-})(Shell.fitRail);
 (() => {
   let t = null, sx = 0, sy = 0, fired = false;
   const stop = () => { clearTimeout(t); t = null; };

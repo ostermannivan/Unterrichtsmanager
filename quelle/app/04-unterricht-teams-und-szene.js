@@ -59,6 +59,7 @@ function szeneAuto() {
   if (m <= 8) return 'sommer';
   return 'herbst';
 }
+const SZ_FLAP = ['🦉', '🕊️', '🐦', '🦋', '🐝', '🦜', '🦇', '🐞'];
 const Szene = {
   key: Store.get('szene.key', 'auto'), goal: Store.get('szene.goal', 10), tempo: Store.get('szene.tempo', 'mittel'),
   animals: [], come: 0, scared: 0, quietT: 0, last: 0, raf: 0, ui: null, state: 'g', parts: [], won: false, stats: { come: 0, flee: 0 },
@@ -85,11 +86,13 @@ const Szene = {
     const el = h('span', { class: 'sz-a' + (fly ? ' fly' : ''), style: `left:${fromLeft ? -12 : 112}%;top:${y}%;font-size:${size}vmin;z-index:${Math.round(y)}` }, h('i', { style: `animation-delay:${(-Math.random() * 3).toFixed(2)}s` }, e));
     el.classList.toggle('flip', fromLeft); u.layer.append(el);
     const a = { el, x, y, fly }; this.animals.push(a);
+    a.kind = this.kind(a, e); el.classList.add(a.kind); a.busyUntil = performance.now() + 3800;
     requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('walk'); el.style.left = x + '%'; setTimeout(() => el.classList.remove('walk'), 3600); }));
     this.stats.come++; this.drawHud();
     if (!this.won && this.animals.length >= this.goal) { this.won = true; Snd.play('tusch'); this.celebrate(); }
   },
   flee() {
+    this.animals.forEach((a) => { a.el.style.transition = ''; a.el.classList.remove('walk', 'a-hop', 'a-peck', 'a-spin'); });
     if (!this.animals.length) return;
     this.stats.flee += this.animals.length;
     this.animals.forEach((a) => { const left = a.x < 50; a.el.classList.remove('nervous'); a.el.classList.add('flee'); a.el.classList.toggle('flip', !left); a.el.style.left = (left ? -15 : 115) + '%'; if (a.fly) a.el.style.top = '-15%'; setTimeout(() => a.el.remove(), 1200); });
@@ -99,6 +102,37 @@ const Szene = {
     const u = this.ui; if (!u) return;
     const box = h('div', { class: 'sz-win' }, h('b', 'Geschafft!'), h('span', this.goal + ' Tiere sind da. So leise war es richtig gut.'));
     u.stage.append(box); setTimeout(() => box.classList.add('out'), 5200); setTimeout(() => box.remove(), 6000);
+    this.animals.forEach((a, i) => { a.el.style.setProperty('--cd', (i * 0.08).toFixed(2) + 's'); this.act(a, 'a-cheer', 2400 + i * 80); });
+  },
+  /* Tiere bewegen sich lebendig: Laufen mit Hüpfen, Flügelschlag, Schwimmen */
+  kind(a, txt) {
+    if (!a.fly) return 'k-ground';
+    if (SZ_FLAP.includes(txt)) return 'k-flap';
+    return this.key === 'meer' || (this.key === 'auto' && szeneAuto() === 'meer') || ['🐠', '🐟', '🐡', '🐬', '🐳', '🦈'].includes(txt) ? 'k-swim' : 'k-float';
+  },
+  act(a, cls, ms) { a.el.classList.add(cls); a.busyUntil = performance.now() + ms + 200; setTimeout(() => a.el.classList.remove(cls), ms); },
+  wander(a) {
+    const dx = (4 + Math.random() * 12) * (Math.random() < 0.5 ? -1 : 1);
+    const nx = clamp(a.x + dx, 6, 94), dist = Math.abs(nx - a.x); if (dist < 2) return;
+    let ny = a.y; if (a.fly) ny = clamp(a.y + (Math.random() - 0.5) * 14, 6, 40);
+    const t = Math.max(1.1, dist * (a.fly ? 0.12 : 0.2));
+    a.el.classList.toggle('flip', nx > a.x);
+    a.el.style.transition = `left ${t}s ease-in-out, top ${t}s ease-in-out`;
+    a.el.classList.add('walk'); a.el.style.left = nx + '%'; a.el.style.top = ny + '%';
+    a.x = nx; a.y = ny; a.busyUntil = performance.now() + t * 1000 + 300;
+    setTimeout(() => { a.el.classList.remove('walk'); a.el.style.transition = ''; }, t * 1000);
+  },
+  /* Zwischendurch macht ein Tier etwas */
+  idle() {
+    if (this.state !== 'g' || !this.animals.length) return;
+    const now = performance.now(); if (!this.idleNext) this.idleNext = now + 1500;
+    if (now < this.idleNext) return;
+    this.idleNext = now + 900 + Math.random() * 2200 / Math.max(1, Math.sqrt(this.animals.length) / 2);
+    const free = this.animals.filter((a) => !(a.busyUntil > now) && !a.el.classList.contains('flee')); if (!free.length) return;
+    const a = free[Math.floor(Math.random() * free.length)], r = Math.random();
+    if (a.kind === 'k-ground') { if (r < 0.35) this.wander(a); else if (r < 0.6) this.act(a, 'a-hop', 700); else if (r < 0.8) this.act(a, 'a-peck', 900); else { a.el.classList.toggle('flip'); a.busyUntil = now + 1200; } }
+    else if (a.kind === 'k-float') { if (r < 0.6) this.wander(a); else this.act(a, 'a-spin', 1200); }
+    else { if (r < 0.75) this.wander(a); else { a.el.classList.toggle('flip'); a.busyUntil = now + 1000; } }
   },
   setState(s) {
     if (s === this.state) return; const was = this.state; this.state = s;
@@ -125,6 +159,7 @@ const Szene = {
     if (this.state === 'g') { this.quietT += dt; if (this.quietT >= this.interval()) { this.quietT = 0; this.spawn(); } }
     u.lvl.style.width = (Ampel.on ? Ampel.level : 0).toFixed(1) + '%';
     this.drawParts(dt);
+    this.idle();
   },
   drawParts(dt) {
     const u = this.ui, sc = this.scene(), cv = u.cv; if (!sc.part || sc.part === 'sun') return;

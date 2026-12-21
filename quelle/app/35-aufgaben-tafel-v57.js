@@ -188,49 +188,6 @@ function solidDie(sides, col) {
 /* Würfeln: alle Würfel drehen sich zur gewürfelten Zahl, wie beim W6 */
 polyDie = solidDie;
 
-/* ===== v57: Mikrofon wieder frei ===== */
-/* Seit v40 steht die Audio-Sitzung auf »playback«, damit Töne trotz Stummschalter klingen. Damit gibt Safari das Mikrofon
-   aber nicht frei. Solange ein Mikrofon läuft, steht die Sitzung deshalb auf »play-and-record«. */
-const MicSession = {
-  n: 0,
-  type() { return this.n ? 'play-and-record' : 'playback'; },
-  apply() { try { if (navigator.audioSession && navigator.audioSession.type !== this.type()) navigator.audioSession.type = this.type(); } catch (e) { /* älteres iPadOS */ } },
-};
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-  navigator.mediaDevices.getUserMedia = async function (c) {
-    MicSession.n++; MicSession.apply();
-    let s; try { s = await gum(c); } catch (e) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); throw e; }
-    let live = s.getTracks().length;
-    s.getTracks().forEach((t) => { const st = t.stop.bind(t); let done = false; t.stop = () => { st(); if (done) return; done = true; if (--live <= 0) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); } }; });
-    return s;
-  };
-}
-/* Klare Meldung, warum das Mikrofon nicht läuft */
-function micErrorText(e) {
-  const n = e && e.name;
-  if (n === 'NotAllowedError' || n === 'SecurityError') return 'Das Mikrofon ist für diese Seite gesperrt. Am iPad: Einstellungen › Apps › Safari › Mikrofon › Fragen oder Erlauben. Am Mac in Safari: Einstellungen › Websites › Mikrofon.';
-  if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Es wurde kein Mikrofon gefunden.';
-  if (n === 'NotReadableError' || n === 'AbortError') return 'Das Mikrofon wird gerade von einer anderen App benutzt. Bitte die andere App schließen und noch einmal versuchen.';
-  return 'Das Mikrofon ließ sich nicht starten' + (n ? ' (' + n + ').' : '.');
-}
-Ampel.start = async function () {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { Dialog.alert('Dieser Browser gibt das Mikrofon nicht frei. Die Ampel lässt sich von Hand schalten: Lampe antippen.', 'Mikrofon nicht verfügbar'); return; }
-  try {
-    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-  } catch (e) {
-    try { this.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { Dialog.alert(micErrorText(e2), 'Kein Mikrofon'); return; }
-  }
-  try {
-    const ctx = Snd.unlock(); if (ctx.state !== 'running' && ctx.resume) await ctx.resume().catch(() => {});
-    const src = ctx.createMediaStreamSource(this.stream);
-    this.an = ctx.createAnalyser(); this.an.fftSize = 2048; this.buf = new Float32Array(this.an.fftSize);
-    src.connect(this.an);
-    this.on = true; this.last = performance.now(); this.setState('g');
-    this.loop(); this.draw();
-  } catch (e) { this.stream.getTracks().forEach((t) => t.stop()); this.stream = null; Dialog.alert('Der Ton vom Mikrofon ließ sich nicht auswerten' + (e && e.name ? ' (' + e.name + ').' : '.'), 'Kein Mikrofon'); }
-};
-
 /* ===== v57: Tafel ===== */
 ICONS.chalk = '<path d="M5.5 15.5 15 6l3 3-9.5 9.5z"/><path d="M5.5 15.5 4 20l4.5-1.5"/><path d="M12 9l3 3" opacity=".5"/>';
 ICONS.compass2 = '<circle cx="12" cy="4.5" r="1.6"/><path d="M11.4 6 7 20M12.6 6 17 20"/>';

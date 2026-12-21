@@ -282,10 +282,37 @@ const canvasBlob = (c, type, q) => new Promise((res) => c.toBlob(res, type, q));
 function safeName(s) { return (s || 'Unbenannt').replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 60) || 'Unbenannt'; }
 function fmtDate(ts) { const d = new Date(ts); return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`; }
 
+/* ---------- Audio-Sitzung und Mikrofon ---------- */
+/* Die Audio-Sitzung steht auf »playback«, damit Töne am iPad trotz Stummschalter klingen. Damit gibt Safari das Mikrofon
+   aber nicht frei. Solange ein Mikrofon läuft, steht die Sitzung deshalb auf »play-and-record«. */
+const MicSession = {
+  n: 0,
+  type() { return this.n ? 'play-and-record' : 'playback'; },
+  apply() { try { if (navigator.audioSession && navigator.audioSession.type !== this.type()) navigator.audioSession.type = this.type(); } catch (e) { /* älteres iPadOS */ } },
+};
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+  navigator.mediaDevices.getUserMedia = async function (c) {
+    MicSession.n++; MicSession.apply();
+    let s; try { s = await gum(c); } catch (e) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); throw e; }
+    let live = s.getTracks().length;
+    s.getTracks().forEach((t) => { const st = t.stop.bind(t); let done = false; t.stop = () => { st(); if (done) return; done = true; if (--live <= 0) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); } }; });
+    return s;
+  };
+}
+/* Klare Meldung, warum das Mikrofon nicht läuft */
+function micErrorText(e) {
+  const n = e && e.name;
+  if (n === 'NotAllowedError' || n === 'SecurityError') return 'Das Mikrofon ist für diese Seite gesperrt. Am iPad: Einstellungen › Apps › Safari › Mikrofon › Fragen oder Erlauben. Am Mac in Safari: Einstellungen › Websites › Mikrofon.';
+  if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Es wurde kein Mikrofon gefunden.';
+  if (n === 'NotReadableError' || n === 'AbortError') return 'Das Mikrofon wird gerade von einer anderen App benutzt. Bitte die andere App schließen und noch einmal versuchen.';
+  return 'Das Mikrofon ließ sich nicht starten' + (n ? ' (' + n + ').' : '.');
+}
+
 /* ---------- Ton ---------- */
 const Snd = {
   ctx: null,
-  unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { /* kein Ton */ } return this.ctx; },
+  unlock() { MicSession.apply(); try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { /* kein Ton */ } return this.ctx; },
   tone(freq, start, dur, vol = 0.25, type = 'sine') {
     const c = this.ctx; if (!c) return;
     const o = c.createOscillator(), g = c.createGain();
@@ -306,8 +333,14 @@ const Snd = {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.01, dur / 3)); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     src.connect(f).connect(g).connect(c.destination); src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.05);
   },
+  /* Ton erst abspielen, wenn das iPad die Audio-Ausgabe aufgeweckt hat */
   play(name) {
-    this.unlock(); const T = (f, s, d, v, ty) => this.tone(f, s, d, v, ty);
+    const c = this.unlock();
+    if (c && c.state !== 'running' && c.resume) c.resume().then(() => this.playNow(name)).catch(() => this.playNow(name));
+    else this.playNow(name);
+  },
+  playNow(name) {
+    const T = (f, s, d, v, ty) => this.tone(f, s, d, v, ty);
     switch (name) {
       case 'gong': [[98, 0.34], [147.5, 0.2], [196.4, 0.16], [262, 0.1], [331, 0.07]].forEach(([f, v]) => T(f, 0, 3.8, v)); this.noise(0, 0.25, 0.12, 'lowpass', 500); break;
       case 'glocke': this.ding(); break;
@@ -321,6 +354,8 @@ const Snd = {
     }
   },
 };
+/* Die erste Berührung weckt die Audio-Ausgabe */
+(() => { const first = () => { Snd.unlock(); document.removeEventListener('pointerdown', first, true); }; document.addEventListener('pointerdown', first, true); })();
 const SOUNDS = [['gong', 'Gong'], ['glocke', 'Glocke'], ['ruhe', 'Ruhesignal'], ['richtig', 'Richtig'], ['falsch', 'Falsch'], ['applaus', 'Applaus'], ['trommel', 'Trommelwirbel'], ['tusch', 'Tusch'], ['countdown', '3 – 2 – 1']];
 
 const bus = { m: {}, on(ev, fn) { (this.m[ev] = this.m[ev] || []).push(fn); }, emit(ev, d) { (this.m[ev] || []).forEach((f) => { try { f(d); } catch (e) { console.error(e); } }); } };
@@ -439,22 +474,61 @@ const Shell = {
     this.refresh();
   },
   /* Leiste nach Einsatzhäufigkeit: das Wichtigste oben, Selteneres aufklappbar unter »Mehr«. Die Reihenfolge lässt sich anpassen. */
-  RAIL_DEFAULT: { main: ['tafel', 'timer', 'ampel', 'szene', 'praes', 'auftrag', 'mindmap', 'zufall', 'rituale'], more: ['teams', 'turnier', 'sport', 'qr', 'vote'] },
+  RAIL_DEFAULT: { main: ['tafel', 'timer', 'ampel', 'praes', 'auftrag', 'mindmap', 'zufall', 'rituale'], more: ['teams', 'turnier', 'sport', 'qr', 'vote'] },
   railCfg() {
-    const st = Store.get('rail', null), d = this.RAIL_DEFAULT, ok = (a) => (Array.isArray(a) ? a.filter((id, i) => toolById[id] && id !== 'einst' && !Mode.MAPPE.includes(id) && a.indexOf(id) === i) : []);
+    const st = Store.get('rail', null), d = this.RAIL_DEFAULT, ok = (a) => (Array.isArray(a) ? a.filter((id, i) => toolById[id] && id !== 'einst' && id !== 'szene' && !Mode.MAPPE.includes(id) && a.indexOf(id) === i) : []);
     const cfg = st ? { main: ok(st.main), more: ok(st.more).filter((id) => !st.main.includes(id)) } : { main: ok(d.main), more: ok(d.more) };
-    Tools.forEach((t) => { if (t.id !== 'einst' && !Mode.MAPPE.includes(t.id) && !cfg.main.includes(t.id) && !cfg.more.includes(t.id)) (d.more.includes(t.id) ? cfg.more : cfg.main).push(t.id); });
+    Tools.forEach((t) => { if (t.id !== 'einst' && t.id !== 'szene' && !Mode.MAPPE.includes(t.id) && !cfg.main.includes(t.id) && !cfg.more.includes(t.id)) (d.more.includes(t.id) ? cfg.more : cfg.main).push(t.id); });
     return cfg;
   },
   buildRail() {
     const rail = $('#rail'), cfg = this.railCfg();
-    const btn = (id) => { const t = toolById[id]; return h('button', { class: 'rail-btn', 'data-tool': t.id, type: 'button', title: t.name, onclick: () => this.show(t.id) }, icon(t.icon, 22), h('span', t.short || t.name)); };
-    this.moreIds = cfg.more;
-    this.moreBox = h('div', { class: 'rail-more', id: 'railMore', hidden: !Store.get('moreOpen', false) }, cfg.more.map(btn));
-    this.moreBtn = h('button', { class: 'rail-btn rail-more-btn', type: 'button', title: 'Weitere Werkzeuge', 'aria-controls': 'railMore', onclick: () => this.setMore(this.moreBox.hidden) }, icon('more', 22), h('span', 'Mehr'));
-    rail.replaceChildren(...cfg.main.map(btn), h('div', { class: 'rail-sep' }), this.moreBtn, this.moreBox, h('div', { class: 'rail-fill' }), btn('einst'));
+    const btn = (id, cls) => {
+      const t = toolById[id];
+      return h('button', { class: 'rail-btn' + (cls ? ' ' + cls : ''), 'data-tool': t.id, type: 'button', title: t.name, onclick: () => { this.closeMore(); this.show(t.id); } }, icon(t.icon, 19), h('span', t.short || t.name));
+    };
+    this.cfgMain = cfg.main; this.cfgMore = cfg.more;
+    this.moreIds = cfg.more.slice();
+    this.mainBtns = cfg.main.map((id) => btn(id));
+    if (this.moreBox) this.moreBox.remove();
+    this.moreBox = h('div', { class: 'pop rail-more', id: 'railMore', hidden: true });
+    this.moreBtn = h('button', { class: 'rail-btn rail-more-btn', type: 'button', title: 'Weitere Werkzeuge', 'aria-controls': 'railMore', 'aria-expanded': 'false', onclick: () => this.setMore(this.moreBox.hidden) }, icon('more', 19), h('span', 'Mehr'));
+    this.railTools = h('div', { class: 'rail-tools' }, this.mainBtns);
+    this.einstBtn = btn('einst', 'rail-einst');
+    /* Einstellungen gibt es in der Mappe; im Unterricht (an der Tafel) braucht es den Knopf nicht */
+    this.einstBtn.hidden = true;
+    rail.replaceChildren(this.railTools, this.moreBtn, h('div', { class: 'rail-fill' }), this.einstBtn);
+    document.body.append(this.moreBox);
+    this.btnFn = btn;
+    this.fitRail();
+    if (!this.railRO && window.ResizeObserver) { this.railRO = new ResizeObserver(() => this.fitRail()); this.railRO.observe(rail); }
     if (this.panes.length && this.panes[0].tool) this.refresh();
   },
+  /* Was nicht in die Leiste passt, wandert ins Menü »Mehr«; ganz unten steht »Leiste anpassen« */
+  fitRail() {
+    const rail = $('#rail'); if (!rail || !this.mainBtns) return;
+    const W = rail.clientWidth; if (!W) return;
+    this.mainBtns.forEach((b) => { b.hidden = false; });
+    const cs = getComputedStyle(rail), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const reserve = 128 + this.einstBtn.offsetWidth + 12;
+    const avail = W - pad - reserve;
+    let used = 0; const over = [];
+    this.mainBtns.forEach((b, i) => {
+      used += b.offsetWidth + 2;
+      if (used > avail) { b.hidden = true; over.push(this.cfgMain[i]); }
+    });
+    this.overIds = over;
+    this.moreIds = over.concat(this.cfgMore);
+    const items = [];
+    over.forEach((id) => items.push(this.btnFn(id, 'rail-pop-btn')));
+    if (over.length && this.cfgMore.length) items.push(h('div', { class: 'rail-pop-sep' }));
+    this.cfgMore.forEach((id) => items.push(this.btnFn(id, 'rail-pop-btn')));
+    if (items.length) items.push(h('div', { class: 'rail-pop-sep' }));
+    items.push(h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-edit', onclick: () => { this.closeMore(); railDialog(); } }, icon('grip', 19), h('span', 'Leiste anpassen')));
+    this.moreBox.replaceChildren(...items);
+    if (this.panes.length && this.panes[0].tool) this.refresh();
+  },
+  closeMore() { if (this.moreBox && !this.moreBox.hidden) this.setMore(false); },
   setRail(order) { const i = order.indexOf('|'); Store.set('rail', { main: order.slice(0, i < 0 ? order.length : i), more: i < 0 ? [] : order.slice(i + 1) }); this.buildRail(); },
   applyTheme() {
     const mp = typeof Mode !== 'undefined' && Mode.cur === 'mappe';
@@ -465,7 +539,20 @@ const Shell = {
     if (typeof Mode !== 'undefined') Mode.paintTheme(dark);
     bus.emit('theme');
   },
-  setMore(open) { this.moreBox.hidden = !open; Store.set('moreOpen', open); this.refresh(); if (open) this.moreBox.scrollIntoView({ block: 'nearest' }); },
+  setMore(open) {
+    this.moreBox.hidden = !open;
+    if (open) {
+      const r = this.moreBtn.getBoundingClientRect();
+      this.moreBox.style.top = Math.round(r.bottom + 6) + 'px';
+      const left = Math.min(Math.round(r.left), window.innerWidth - 250);
+      this.moreBox.style.left = Math.max(8, left) + 'px';
+      if (!this._moreOut) {
+        this._moreOut = (e) => { if (!this.moreBox.hidden && !this.moreBox.contains(e.target) && !this.moreBtn.contains(e.target)) this.setMore(false); };
+        document.addEventListener('pointerdown', this._moreOut, true);
+      }
+    }
+    this.refresh();
+  },
   setActive(i) { if (!this.split) i = 0; if (i !== this.active) { this.active = i; this.refresh(); } },
   isActive(tool) { return this.panes[this.active].tool === tool; },
   isShown(tool) { return this.panes[0].tool === tool || (this.split && this.panes[1].tool === tool); },
@@ -493,9 +580,13 @@ const Shell = {
       btn.classList.toggle('on', !!a && btn.dataset.tool === a.id);
       btn.classList.toggle('on2', !!b && btn.dataset.tool === b.id);
     });
-    const inMore = [a, b].some((t) => t && this.moreIds.includes(t.id));
-    this.moreBtn.classList.toggle('open', !this.moreBox.hidden); this.moreBtn.classList.toggle('has', inMore && this.moreBox.hidden);
+    /* Tier-Szene gehört zur Ampel */
+    if (a && a.id === 'szene') $$('.rail-btn[data-tool="ampel"]').forEach((btn) => btn.classList.add('on'));
+    /* Steht das aktive Werkzeug im Menü »Mehr«, ist der Knopf markiert */
+    this.moreBtn.classList.toggle('on', !!a && this.moreIds.includes(a.id));
+    this.moreBtn.classList.toggle('open', !this.moreBox.hidden);
     this.moreBtn.setAttribute('aria-expanded', String(!this.moreBox.hidden));
+    if (!this.moreBtn.querySelector('.rail-caret')) this.moreBtn.append(h('span', { class: 'rail-caret', 'aria-hidden': 'true' }, '▾'));
     this.panes.forEach((p, i) => p.el.classList.toggle('active', this.split && i === this.active));
     $('#toolTitle').textContent = a ? a.name : '';
     Store.set('lastTools', [this.panes[0].tool && this.panes[0].tool.id, this.panes[1].tool && this.panes[1].tool.id]);
@@ -718,132 +809,6 @@ registerTool({
   },
 });
 setInterval(() => Timer.tick(), 200);
-
-/* ---------- Lautstärkeampel ---------- */
-const Ampel = {
-  on: false, level: 0, state: 'g', yTh: Store.get('ampel.y', 45), rTh: Store.get('ampel.r', 65), sens: Store.get('ampel.sens', 50),
-  sound: Store.get('ampel.sound', false), redCount: 0, upT: 0, downT: 0, last: 0, ui: null, stream: null, an: null, buf: null, raf: 0,
-  log: [], logStart: 0, acc: 0,
-  async start() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      Dialog.alert('Dieser Browser gibt das Mikrofon hier nicht frei. Das Mikrofon funktioniert, wenn die App über eine https-Adresse geöffnet wird (oder in Chrome direkt aus der Datei). Bis dahin lässt sich die Ampel von Hand schalten: einfach eine Lampe antippen.', 'Mikrofon nicht verfügbar');
-      return;
-    }
-    try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      const ctx = Snd.unlock();
-      const src = ctx.createMediaStreamSource(this.stream);
-      this.an = ctx.createAnalyser(); this.an.fftSize = 2048; this.buf = new Float32Array(this.an.fftSize);
-      src.connect(this.an);
-      this.on = true; this.last = performance.now(); this.setState('g');
-      this.loop(); this.draw();
-    } catch (e) {
-      Dialog.alert('Der Zugriff auf das Mikrofon wurde nicht erlaubt. Bitte in den Browser-Einstellungen für diese Seite freigeben. Bis dahin lässt sich die Ampel von Hand schalten: einfach eine Lampe antippen.', 'Kein Mikrofon');
-    }
-  },
-  stop() {
-    this.on = false; cancelAnimationFrame(this.raf);
-    if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
-    this.stream = null; this.an = null; this.level = 0; this.draw();
-  },
-  setState(s) {
-    if (s === this.state) return;
-    const was = this.state; this.state = s;
-    if (s === 'r' && was !== 'r') { this.redCount++; if (this.sound) Snd.ding(); }
-    this.draw();
-  },
-  loop() {
-    if (!this.on) return;
-    this.raf = requestAnimationFrame(() => this.loop());
-    const now = performance.now(), dt = Math.min(200, now - this.last); this.last = now;
-    this.an.getFloatTimeDomainData(this.buf);
-    let sum = 0; for (let i = 0; i < this.buf.length; i++) sum += this.buf[i] * this.buf[i];
-    const db = 20 * Math.log10(Math.sqrt(sum / this.buf.length) + 1e-7);
-    const lvl = clamp(((db + 62) / 52) * 100 + (this.sens - 50) * 0.7, 0, 100);
-    this.level += (lvl - this.level) * (lvl > this.level ? 0.3 : 0.06);
-    const rank = { g: 0, y: 1, r: 2 }, target = this.level >= this.rTh ? 'r' : this.level >= this.yTh ? 'y' : 'g';
-    if (rank[target] > rank[this.state]) { this.upT += dt; this.downT = 0; if (this.upT > 450) { this.upT = 0; this.setState(target); } }
-    else if (rank[target] < rank[this.state]) { this.downT += dt; this.upT = 0; if (this.downT > 1800) { this.downT = 0; this.setState(target); } }
-    else { this.upT = 0; this.downT = 0; }
-    this.acc += dt;
-    if (this.acc >= 1000) { this.acc -= 1000; if (!this.log.length) this.logStart = Date.now(); this.log.push([Math.round(this.level), this.state]); if (this.log.length > 14400) this.log.shift(); if (this.log.length % 2 === 0 || this.log.length < 4) this.drawLog(); }
-    this.drawLevel();
-  },
-  logStats() { const n = this.log.length, c = { g: 0, y: 0, r: 0 }; this.log.forEach((s) => c[s[1]]++); return { n, c, pct: (k) => (n ? Math.round((c[k] / n) * 100) : 0) }; },
-  logText() { const s = this.logStats(); return 'Lautstärke (' + Math.max(1, Math.round(s.n / 60)) + ' min): grün ' + s.pct('g') + ' %, gelb ' + s.pct('y') + ' %, rot ' + s.pct('r') + ' %, ' + this.redCount + '× rot'; },
-  drawLog() {
-    const u = this.ui; if (!u || !u.chart.isConnected) return;
-    const st = this.logStats(), cv = u.chart, dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(50, cv.clientWidth), H = cv.clientHeight || 110;
-    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    const x = cv.getContext('2d'), css = getComputedStyle(document.documentElement), col = (v) => css.getPropertyValue(v).trim();
-    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
-    const COL = { g: col('--ok'), y: col('--warn'), r: col('--bad') }, band = 12, ph = H - band - 4, n = st.n;
-    x.fillStyle = col('--soft'); x.fillRect(0, 0, W, ph);
-    if (n) {
-      const cols = Math.min(n, Math.floor(W)), cw = W / cols; x.beginPath(); x.moveTo(0, ph);
-      for (let i = 0; i < cols; i++) {
-        const a = Math.floor((i * n) / cols), b = Math.max(a + 1, Math.floor(((i + 1) * n) / cols)); let mx = 0, worst = 'g';
-        for (let j = a; j < b; j++) { mx = Math.max(mx, this.log[j][0]); if (this.log[j][1] === 'r' || (this.log[j][1] === 'y' && worst === 'g')) worst = this.log[j][1]; }
-        x.lineTo(i * cw, ph - (mx / 100) * ph); x.lineTo((i + 1) * cw, ph - (mx / 100) * ph);
-        x.save(); x.fillStyle = COL[worst]; x.fillRect(i * cw, H - band, cw + 0.6, band); x.restore();
-      }
-      x.lineTo(W, ph); x.closePath(); x.fillStyle = col('--brand'); x.globalAlpha = 0.55; x.fill(); x.globalAlpha = 1;
-    }
-    x.setLineDash([6, 5]); x.lineWidth = 1.5;
-    [[this.yTh, COL.y], [this.rTh, COL.r]].forEach(([t, c]) => { x.strokeStyle = c; x.beginPath(); x.moveTo(0, ph - (t / 100) * ph); x.lineTo(W, ph - (t / 100) * ph); x.stroke(); });
-    x.setLineDash([]);
-    const mmss = (s) => Math.floor(s / 60) + ':' + pad2(s % 60), d = new Date(this.logStart);
-    u.logInfo.textContent = n ? 'seit ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' Uhr, ' + mmss(n) + ' min aufgezeichnet' : 'Sobald das Mikrofon läuft, entsteht hier der Verlauf der Stunde.';
-    u.logChips.replaceChildren(...(n ? [['g', 'Grün'], ['y', 'Gelb'], ['r', 'Rot']].map(([k, l]) => h('span', { class: 'chip static log-chip', style: `--c:${COL[k]}` }, h('i'), l + ' ' + st.pct(k) + ' % (' + mmss(st.c[k]) + ')')) : []));
-  },
-  drawLevel() { const u = this.ui; if (u && u.fill.isConnected) u.fill.style.height = this.level.toFixed(1) + '%'; },
-  draw() {
-    const dot = $('#ampelDot');
-    if (dot) { dot.hidden = !this.on; dot.dataset.s = this.state; }
-    const u = this.ui; if (!u) return;
-    u.light.dataset.s = this.state;
-    u.mic.replaceChildren(icon('mic', 22), this.on ? 'Mikrofon aus' : 'Mikrofon ein');
-    u.mic.classList.toggle('primary', !this.on);
-    u.count.textContent = this.redCount + '×';
-    u.my.style.bottom = this.yTh + '%'; u.mr.style.bottom = this.rTh + '%';
-    u.word.textContent = { g: 'Gute Arbeitslautstärke', y: 'Es wird lauter', r: 'Zu laut' }[this.state];
-    this.drawLevel(); this.drawLog();
-  },
-};
-registerTool({
-  id: 'ampel', name: 'Lautstärkeampel', short: 'Ampel', icon: 'ampel', group: 'fuehrung',
-  create(root) {
-    const lamp = (s, label) => h('button', { type: 'button', class: 'lamp lamp-' + s, title: label + ' von Hand schalten', onclick: () => { if (Ampel.on) return toast('Bei eingeschaltetem Mikrofon schaltet die Ampel selbst.'); Ampel.setState(s); } });
-    const light = h('div', { class: 'ampel-light' }, lamp('r', 'Rot'), lamp('y', 'Gelb'), lamp('g', 'Grün'));
-    const fill = h('div', { class: 'meter-fill' }), my = h('div', { class: 'meter-mark y' }), mr = h('div', { class: 'meter-mark r' });
-    const meter = h('div', { class: 'meter', title: 'Aktueller Pegel' }, fill, my, mr);
-    const mic = h('button', { type: 'button', class: 'btn big', onclick: () => (Ampel.on ? Ampel.stop() : Ampel.start()) });
-    const range = (label, id, val, on) => {
-      const out = h('output', String(val));
-      const inp = h('input', { type: 'range', min: 5, max: 95, step: 1, id });
-      inp.value = val; inp.addEventListener('input', () => { out.textContent = inp.value; on(+inp.value); });
-      return h('label', { class: 'range', for: id }, h('span', label), inp, out);
-    };
-    const count = h('b', { class: 'ampel-count' }, '0×');
-    const word = h('div', { class: 'ampel-word' });
-    const side = h('div', { class: 'ampel-side' }, word, mic,
-      range('Empfindlichkeit', 'ampSens', Ampel.sens, (v) => { Ampel.sens = v; Store.set('ampel.sens', v); }),
-      range('Gelb ab', 'ampY', Ampel.yTh, (v) => { Ampel.yTh = v; Store.set('ampel.y', v); Ampel.draw(); }),
-      range('Rot ab', 'ampR', Ampel.rTh, (v) => { Ampel.rTh = v; Store.set('ampel.r', v); Ampel.draw(); }),
-      toggle('Ton bei Rot', Ampel.sound, (v) => { Ampel.sound = v; Store.set('ampel.sound', v); if (v) Snd.ding(); }, 'ampSound'),
-      h('div', { class: 'row between' }, h('span', 'Rot in dieser Stunde: ', count), h('button', { type: 'button', class: 'btn small', onclick: () => { Ampel.redCount = 0; Ampel.draw(); } }, 'Auf null')),
-      h('p', { class: 'hint' }, 'Ohne Mikrofon: Lampe antippen und die Ampel von Hand schalten.'),
-      h('button', { type: 'button', class: 'btn', onclick: () => Shell.show('szene') }, icon('scene', 20), 'Als Tier-Szene zeigen'));
-    const chart = h('canvas', { class: 'log-chart', role: 'img', 'aria-label': 'Verlauf der Lautstärke' }), logInfo = h('span', { class: 'hint' }), logChips = h('div', { class: 'chips' });
-    const logPanel = h('section', { class: 'card ampel-log' }, h('div', { class: 'row between wrap' }, h('div', { class: 'row wrap' }, h('h2', 'Lärmverlauf'), logInfo), h('div', { class: 'row' },
-      h('button', { type: 'button', class: 'btn small', onclick: () => { Ampel.log = []; Ampel.redCount = 0; Ampel.draw(); } }, icon('reset', 18), 'Neu beginnen'),
-      h('button', { type: 'button', class: 'btn small', onclick: () => { const c = curClass(); if (!Ampel.log.length) return toast('Es ist noch nichts aufgezeichnet.'); if (!c) return toast('Bitte oben zuerst eine Klasse wählen.'); const n = notesFor(c.id); n.text = (n.text ? n.text.replace(/\s+$/, '') + '\n' : '') + fmtDate(Date.now()) + ' ' + Ampel.logText(); save('notes'); bus.emit('notes'); toast('Der Verlauf steht in den Notizen der ' + c.name + '.'); } }, icon('check', 18), 'In Notizen festhalten'))), chart, logChips);
-    root.append(h('div', { class: 'ampel-wrap' }, h('div', { class: 'ampel' }, light, meter, side), logPanel));
-    Ampel.ui = { light, fill, my, mr, mic, count, word, chart, logInfo, logChips };
-    new ResizeObserver(() => Ampel.drawLog()).observe(chart);
-    Ampel.draw();
-  },
-});
 
 /* ---------- Arbeitsauftrag ---------- */
 const SOZIAL = { ea: ['Einzelarbeit', 1], pa: ['Partnerarbeit', 2], ga: ['Gruppenarbeit', 4], pl: ['Plenum', 6] };

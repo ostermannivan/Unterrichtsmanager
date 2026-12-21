@@ -19,20 +19,6 @@ async function spNoteDialog(s, e, C, F0) {
   return ok ? { t: ta.value.trim(), fach: fs.value } : null;
 }
 
-/* Töne: auf dem iPad auch ohne Mikrofon und bei Stummschalter hörbar, Ton erst nach dem Aufwecken abspielen */
-(() => {
-  const setSession = () => { try { const t = typeof MicSession !== 'undefined' && MicSession.n ? 'play-and-record' : 'playback'; if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) { /* älteres iPadOS */ } };
-  const orig = Snd.play.bind(Snd), uo = Snd.unlock.bind(Snd);
-  Snd.unlock = function () { setSession(); return uo(); };
-  Snd.play = function (name) {
-    const c = this.unlock();
-    if (c && c.state !== 'running' && c.resume) { c.resume().then(() => orig(name)).catch(() => orig(name)); return; }
-    orig(name);
-  };
-  const first = () => { Snd.unlock(); document.removeEventListener('pointerdown', first, true); };
-  document.addEventListener('pointerdown', first, true);
-})();
-
 /* Beschreibung beim Darüberfahren (Maus oder Apple Pencil) für Symbole ohne Text */
 (() => {
   let tip = null, timer = null, cur = null;
