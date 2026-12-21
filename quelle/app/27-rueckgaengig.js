@@ -44,14 +44,6 @@ const Undo = {
     return [mk(-1, 'undo', 'Rückgängig'), mk(1, 'redo', 'Wiederholen')];
   },
 };
-/* Sitzplan in der Mappe (Arbeiten und Bearbeiten teilen sich die Liste) */
-mpSitzplan = ((orig) => function (body, c) {
-  orig(body, c);
-  if (!mpData(c.id) || !Mappe.hr) return;
-  Undo.enter('sp:' + c.id, () => Mappe.drawMain());
-  Mappe.hr.prepend(...Undo.buttons(true));
-})(mpSitzplan);
-
 /* Tastatur: ⌘Z und ⇧⌘Z, solange die Pfeile zu sehen sind und nicht in ein Feld geschrieben wird */
 document.addEventListener('keydown', (e) => {
   if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || e.altKey) return;

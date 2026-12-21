@@ -5,14 +5,15 @@
 
 /* Notentabelle ohne Fach: gleich die Fächerliste mit »Fach hinzufügen« */
 /* Schülerblatt, Noten: zuerst alle Fächer im Überblick, dann jedes Fach einzeln */
-ksNoten = ((one) => function (o) {
+/* Noten im Schülerblatt: erst alle Fächer, ein Fach antippen zeigt dessen Noten */
+function ksNoten(o) {
   const { s, C, st, draw, body } = o;
   if (!C.faecher.length) { body.append(h('p', { class: 'km-calm' }, 'Noch kein Fach angelegt.')); return; }
   if (st.fid == null) st.fid = '*';
   const n = C.faecher.length, pos = st.fid === '*' ? -1 : C.faecher.findIndex((x) => x.id === st.fid);
   const go = (k) => { let i = pos + k; if (i < -1) i = n - 1; if (i >= n) i = -1; st.fid = i < 0 ? '*' : C.faecher[i].id; st.kat = '*'; draw(); };
   if (st.fid !== '*' && pos >= 0) {
-    one(o);
+    ksNotenFach(o);
     const head = body.querySelector('.ks-fach');
     if (head) { head.querySelector('.km-ico[aria-label="Fach davor"]').replaceWith(kmIco('back', 'Fach davor', () => go(-1), 'sm')); head.querySelector('.km-ico[aria-label="Nächstes Fach"]').replaceWith(kmIco('right', 'Nächstes Fach', () => go(1), 'sm'));
       head.before(h('button', { type: 'button', class: 'km-link ks-allf', onclick: () => { st.fid = '*'; draw(); } }, icon('back', 16), 'Alle Fächer')); }
@@ -33,5 +34,5 @@ ksNoten = ((one) => function (o) {
   });
   body.append(head, per, h('div', { class: 'ks-fcards' }, cards),
     h('p', { class: 'ks-hint' }, 'Ein Fach antippen für den Notenverlauf und alle Bewertungen. Der Durchschnitt oben ist der Mittelwert der Zeugnisnoten aller Fächer.'));
-})(ksNoten);
+}
 

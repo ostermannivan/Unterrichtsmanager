@@ -113,16 +113,6 @@ function kmPer(key) {
 }
 function schoolYear() { const a = nbPeriod('sj').a, y = +a.slice(0, 4); return y + '/' + String(y + 1).slice(2); }
 
-/* Nr. 18: Ganzjahresschnitt mit Gewichtung der Halbjahre */
-nbCalc = ((orig) => function (C, F, sid, P) {
-  const r = orig(C, F, sid, P), o = KMSET();
-  if (o.calc !== 'gj' || !P || P.label !== '2. Halbjahr') return r;
-  const r1 = orig(C, F, sid, kmPer('h1'));
-  if (r1.z == null || r.z == null) return r;
-  const w1 = +o.w1 || 0, w2 = +o.w2 || 0; if (!(w1 + w2)) return r;
-  return Object.assign({}, r, { z: (r1.z * w1 + r.z * w2) / (w1 + w2), z2: r.z });
-})(nbCalc);
-
 /* Nr. 16: im PDF leere Felder statt Strich */
 /* Nr. 13: Geburtstage ausblenden */
 /* Nr. 19: Hinweis am Geburtstag, ab der eingestellten Uhrzeit */
@@ -205,13 +195,20 @@ function kmFromSdb(c) {
 }
 
 /* ---------- Runde 4: Noten ---------- */
-/* Nr. 51: Zeugnisnote je Kind festlegen, Vorschlag aus dem Schnitt */
 const kmPerKey = (P) => (!P ? null : P.label === '1. Halbjahr' ? 'h1' : P.label === '2. Halbjahr' ? 'h2' : /Schuljahr/.test(P.label) ? 'sj' : null);
-nbCalc = ((orig) => function (C, F, sid, P) {
-  const r = orig(C, F, sid, P), k = kmPerKey(P), v = k && C.zeug && C.zeug[F.id] && C.zeug[F.id][k] && C.zeug[F.id][k][sid];
+/* Zeugnisnote je Fach und Kind: Schnitt im Zeitraum; im 2. Halbjahr wahlweise Ganzjahresschnitt mit Gewichtung der Halbjahre (Nr. 18).
+   Eine festgelegte Zeugnisnote gilt vor dem Schnitt, der dann als Vorschlag zAuto bleibt (Nr. 51). */
+function nbCalc(C, F, sid, P) {
+  let r = nbSchnitt(C, F, sid, P);
+  const o = KMSET(), w1 = +o.w1 || 0, w2 = +o.w2 || 0;
+  if (o.calc === 'gj' && P && P.label === '2. Halbjahr' && r.z != null && w1 + w2) {
+    const r1 = nbSchnitt(C, F, sid, kmPer('h1'));
+    if (r1.z != null) r = Object.assign({}, r, { z: (r1.z * w1 + r.z * w2) / (w1 + w2), z2: r.z });
+  }
+  const k = kmPerKey(P), v = k && C.zeug && C.zeug[F.id] && C.zeug[F.id][k] && C.zeug[F.id][k][sid];
   const g = v ? parseGrade(v) : null;
   return g ? Object.assign({}, r, { zAuto: r.z, z: g.v, zFix: v }) : r;
-})(nbCalc);
+}
 function kmZeugSheet(c, fid, per, after) {
   const sh = kmSheet(() => { if (after) after(); });
   const C = Vault.cls(c.id), F = C.faecher.find((x) => x.id === fid); if (!F) return;

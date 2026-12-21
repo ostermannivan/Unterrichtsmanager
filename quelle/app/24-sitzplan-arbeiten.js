@@ -8,15 +8,17 @@ const SPL_MODES = [['fz', 'Abwesenheit', 'clock'], ['ha', 'Hausaufgaben', 'book'
 
 /* Schloss: gesperrt = arbeiten, offen = Tische und Plätze bearbeiten */
 Mappe.open = ((orig) => function (id) { if (id !== 'sitzplan') this.spEdit = false; return orig.apply(this, arguments); })(Mappe.open);
-mpSitzplan = ((orig) => function (body, c) {
+/* Sitzplan in der Mappe: gesperrt = arbeiten, offen = bearbeiten; Rückgängig gilt für beides */
+function mpSitzplan(body, c) {
   const m = mpData(c.id);
   if (!m || Mappe.spEdit) {
-    orig(body, c);
+    spEditor(body, c);
     if (m && Mappe.hr) Mappe.hr.append(kmIco('unlock', 'Fertig, Sitzplan sperren', () => { Mappe.spEdit = false; Mappe.drawMain(); }, 'primary sp-lock'));
-    return;
-  }
-  spLive(body, c, m);
-})(mpSitzplan);
+  } else spLive(body, c, m);
+  if (!mpData(c.id) || !Mappe.hr) return;
+  Undo.enter('sp:' + c.id, () => Mappe.drawMain());
+  Mappe.hr.prepend(...Undo.buttons(true));
+}
 
 function spLive(body, c, m) {
   const z = spSitz(m), pos = z.pos, C = Vault.cls(c.id);

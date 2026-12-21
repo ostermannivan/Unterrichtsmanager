@@ -2965,7 +2965,8 @@ const isoToday = () => { const d = new Date(); return d.getFullYear() + '-' + pa
 const fmtD = (iso) => (iso ? iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' : '');
 const inP = (iso, P) => !!iso && iso >= P.a && iso < P.b;
 /* Durchschnitt einer Kategorie und Zeugnisnote nach Gewichtung; eine fehlende fachspezifische Note zählt zum Mündlichen */
-function nbCalc(C, F, sid, P) {
+/* Schnitt je Kategorie und gewichteter Gesamtschnitt z im Zeitraum P (die Zeugnisnote rechnet nbCalc) */
+function nbSchnitt(C, F, sid, P) {
   const K = nbKats(F, C), out = {};
   K.forEach((k) => {
     let sw = 0, sg = 0;

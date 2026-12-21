@@ -138,7 +138,8 @@ async function spRulesDialog(c, m, preA) {
 /* Drucken: ein eigenes Blatt, alles andere wird beim Drucken ausgeblendet */
 function spPrint(c, m) { printSheet([h('h1', 'Sitzplan ' + c.name), h('p', 'Stand: ' + new Date().toLocaleDateString('de-DE')), h('div', { class: 'ps-room' }, spRoomStatic(c, m, 'sp-room print'))], true); }
 
-function mpSitzplan(body, c) {
+/* Sitzplan bearbeiten: Tische, Plätze, Farben, Regeln */
+function spEditor(body, c) {
   const m = mpData(c.id); if (!m) { body.append(h('div', { class: 'mp-scroll' }, mpTitle(c), mpCard('Sitzplan', [mpRow('lock', 'Das Notenbuch ist gesperrt', 'Der Sitzplan liegt geschützt im Notenbuch. Zum Entsperren antippen', () => Mappe.open('noten'))]))); return; }
   const z = spSitz(m), pos = z.pos;
   Object.keys(pos).forEach((k) => { if (!c.students.find((s) => s.id === k)) delete pos[k]; });

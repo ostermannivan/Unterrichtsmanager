@@ -286,7 +286,8 @@ function ksNotiz({ c, s, E, draw, body, addNote, del }) {
 }
 
 /* Noten mit Verlauf */
-function ksNoten({ c, s, C, st, draw, body }) {
+/* Noten eines Fachs mit Verlauf und allen Bewertungen */
+function ksNotenFach({ c, s, C, st, draw, body }) {
   if (!C.faecher.length) { body.append(h('p', { class: 'km-calm' }, 'Noch kein Fach angelegt.')); return; }
   let F = C.faecher.find((x) => x.id === st.fid) || C.faecher[0]; st.fid = F.id;
   const i = C.faecher.indexOf(F), go = (k) => { const n = C.faecher.length; st.fid = C.faecher[(i + k + n) % n].id; st.kat = '*'; draw(); };
