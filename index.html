@@ -2873,6 +2873,23 @@ body.mp-light .ios-group{background:#fff}
 .bd-inkseg{display:flex;gap:2px;padding:2px;margin-left:4px;border-radius:10px;background:var(--soft)}
 .bd-inkseg .ibtn{width:34px;height:32px;border-radius:8px}
 .bd-inkseg .ibtn.on{background:var(--surface);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+/* Würfel: Bühne immer volle Breite, Würfelreihe wird nicht gestaucht (Größe kommt aus fit) */
+.d3-stage{align-self:stretch;width:100%}
+.d3-row{flex-shrink:0}
+.d3-top{flex-shrink:0}
+/* Fächer der Klasse */
+.ios-gh{font-size:.8125rem;text-transform:uppercase;letter-spacing:.02em;color:var(--ink2);margin:18px 16px 6px}
+.ios-gh:first-child{margin-top:2px}
+.ff-dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.ff-name{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;font:inherit;color:var(--ink);text-align:left;min-height:50px;cursor:pointer;padding:0}
+.ff-name span{flex:1;font-size:1.0625rem;font-weight:500}
+.ff-name small{color:var(--ink2);font-size:.875rem}
+.ff-name .ic{color:var(--ink2);opacity:.6}
+.ff-none{color:var(--ink2)}
+.ff-add{border:0;background:none;font:inherit;color:var(--ink);width:100%;text-align:left;cursor:pointer}
+.ff-plus{flex:none;width:22px;height:22px;border-radius:50%;background:#34C759;color:#fff;display:grid;place-items:center}
+.ff-plus .ic{width:15px;height:15px;stroke-width:2.6}
+.ff-src{color:var(--ink2);font-size:.8125rem;padding-right:8px}
 </style>
 </head>
 <body>
@@ -6579,7 +6596,10 @@ registerTool({
 const BFONT = 'ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const INK = ['#12292B', '#1F6FD0', '#D8433B', '#2E9E5B', '#E8890C', '#8B4FC6', '#FFFFFF'];
 const BRANCH = ['#1F6FD0', '#D8433B', '#2E9E5B', '#E8890C', '#8B4FC6', '#0E8C96', '#C2417B'];
-const BGS = [['blank', 'Weiß'], ['karo', 'Karos'], ['linien', 'Linien'], ['koord', 'Koordinatensystem'], ['tafel', 'Tafelgrün']];
+/* 40 Einheiten = 1 cm (Lineal, Geodreieck, Koordinaten); feine Karos wie im Mathe-Heft: 2 Kästchen pro Zentimeter */
+const BGS = [['blank', 'Weiß'], ['karo', 'Karos (1 cm)'], ['karo5', 'Karos (5 mm)'], ['linien', 'Linien'], ['koord', 'Koordinatensystem (1 cm)'], ['koord5', 'Koordinatensystem (5 mm)'], ['tafel', 'Tafelgrün']];
+const BG_GRID = { karo: 40, koord: 40, karo5: 20, koord5: 20 };
+const isKoord = (bg) => bg === 'koord' || bg === 'koord5';
 const r1 = (n) => Math.round(n * 10) / 10;
 const _mctx = document.createElement('canvas').getContext('2d');
 function wrapText(text, font, maxW) {
@@ -6609,6 +6629,8 @@ function strokeEl(s) {
   return sv('g', { opacity: 0.93 }, sv('path', { d, fill: 'none', stroke: s.c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.88 }),
     sv('path', { d, fill: 'none', stroke: `url(#bd-grain-${s.kg === 'l' ? 'l' : 'd'})`, 'stroke-width': w + 0.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
 }
+/* Strich während des Schreibens nachführen: Kreide besteht aus zwei Pfaden in einer Gruppe */
+function setStrokeD(el, d) { if (el.tagName === 'g') for (const p of el.children) p.setAttribute('d', d); else el.setAttribute('d', d); }
 function distSeg(px, py, ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
   const t = l2 ? clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1) : 0;
@@ -6672,8 +6694,8 @@ class Board {
         h('button', { type: 'button', class: 'btn small', onclick: () => this.openDialog() }, icon('folder', 18), 'Öffnen'),
         h('button', { type: 'button', class: 'btn small', onclick: () => this.exportDialog() }, icon('download', 18), 'Export')));
     this.defs = sv('defs');
-    const pat = (id, kids) => sv('pattern', { id: this.pid + '-' + id, width: 40, height: 40, patternUnits: 'userSpaceOnUse' }, sv('rect', { width: 40, height: 40, fill: '#FFFFFF' }), kids);
-    this.defs.append(pat('karo', sv('path', { d: 'M40 0H0V40', fill: 'none', stroke: '#C5D3DF', 'stroke-width': 1 })), pat('linien', sv('path', { d: 'M0 39.5H40', fill: 'none', stroke: '#B9C9D8', 'stroke-width': 1 })));
+    const pat = (id, kids, g = 40) => sv('pattern', { id: this.pid + '-' + id, width: g, height: g, patternUnits: 'userSpaceOnUse' }, sv('rect', { width: g, height: g, fill: '#FFFFFF' }), kids);
+    this.defs.append(pat('karo', sv('path', { d: 'M40 0H0V40', fill: 'none', stroke: '#C5D3DF', 'stroke-width': 1 })), pat('karo5', sv('path', { d: 'M20 0H0V20', fill: 'none', stroke: '#C9D6E1', 'stroke-width': 0.8 }), 20), pat('linien', sv('path', { d: 'M0 39.5H40', fill: 'none', stroke: '#B9C9D8', 'stroke-width': 1 })));
     this.bgRect = sv('rect', { x: -60000, y: -60000, width: 120000, height: 120000, fill: '#FFFFFF' });
     this.axes = sv('g', { 'font-family': BFONT, 'font-size': 13, fill: '#12292B', stroke: 'none' });
     const ax = sv('path', { d: 'M-1040 0H1040M0 840V-840M1040 0l-12-6v12zM0-840l-6 12h12z', stroke: '#12292B', 'stroke-width': 2, fill: '#12292B' });
@@ -6880,8 +6902,8 @@ class Board {
   }
   applyBg() {
     const bg = this.doc.bg || 'blank';
-    this.bgRect.setAttribute('fill', bg === 'blank' ? '#FFFFFF' : bg === 'tafel' ? '#1F4A3D' : `url(#${this.pid}-${bg === 'koord' ? 'karo' : bg})`);
-    this.axes.setAttribute('display', bg === 'koord' ? 'inline' : 'none');
+    this.bgRect.setAttribute('fill', bg === 'blank' ? '#FFFFFF' : bg === 'tafel' ? '#1F4A3D' : `url(#${this.pid}-${bg === 'koord' ? 'karo' : bg === 'koord5' ? 'karo5' : bg})`);
+    this.axes.setAttribute('display', isKoord(bg) ? 'inline' : 'none');
     this.stage.dataset.bg = bg;
   }
   applyView() {
@@ -7144,7 +7166,7 @@ class Board {
     } else if (mode === 'eraser') { A.type = 'erase'; A.changed = this.eraseAt(wx, wy); }
     else if (mode === 'laser') { A.type = 'laser'; this.laser.add(wx, wy); }
     else if (mode === 'cover') A.type = 'coverdraw';
-    else if (mode === 'circle') { A.type = 'circle'; const g = (this.doc.bg === 'karo' || this.doc.bg === 'koord') ? 40 : 0; A.cx = g && Math.abs(wx - Math.round(wx / g) * g) < 11 ? Math.round(wx / g) * g : r1(wx); A.cy = g && Math.abs(wy - Math.round(wy / g) * g) < 11 ? Math.round(wy / g) * g : r1(wy); A.r = 0; }
+    else if (mode === 'circle') { A.type = 'circle'; const g = BG_GRID[this.doc.bg] || 0; A.cx = g && Math.abs(wx - Math.round(wx / g) * g) < Math.min(11, g * 0.3) ? Math.round(wx / g) * g : r1(wx); A.cy = g && Math.abs(wy - Math.round(wy / g) * g) < Math.min(11, g * 0.3) ? Math.round(wy / g) * g : r1(wy); A.r = 0; }
     else if (mode === 'node' || mode === 'text') A.type = 'place';
     else if (this.connectFrom) {
       const hit = this.hit(wx, wy), from = this.connectFrom; this.connectFrom = null; this.hint('');
@@ -7181,7 +7203,7 @@ class Board {
     if (!A.moved && Math.hypot(dxs, dys) > (A.ptype === 'mouse' ? 3 : 8)) { A.moved = true; if (A.type === 'move') this.ctx.hidden = true; }
     const [wx, wy] = this.toWorld(e.clientX, e.clientY);
     if (A.type === 'pan') { if (A.moved) { this.view.tx = A.tx + dxs; this.view.ty = A.ty + dys; this.applyView(); } }
-    else if (A.type === 'draw' && A.snap) { const q = this.snapPt(A.snap, wx, wy); A.stroke.pts = [A.stroke.pts[0], q]; A.el.setAttribute('d', strokePath(A.stroke.pts)); }
+    else if (A.type === 'draw' && A.snap) { const q = this.snapPt(A.snap, wx, wy); A.stroke.pts = [A.stroke.pts[0], q]; setStrokeD(A.el, strokePath(A.stroke.pts)); }
     else if (A.type === 'inst-move') { A.inst.x = r1(A.ix + wx - A.wx); A.inst.y = r1(A.iy + wy - A.wy); this.renderInst(); }
     else if (A.type === 'inst-rot') { let d = ((A.r0 + Math.atan2(wy - A.inst.y, wx - A.inst.x) - A.a0) * 180) / Math.PI; const sn = Math.round(d / 15) * 15; if (Math.abs(d - sn) < 2) d = sn; A.inst.rot = (d * Math.PI) / 180; this.renderInst(); }
     else if (A.type === 'laser') this.laser.add(wx, wy);
@@ -7195,7 +7217,7 @@ class Board {
     else if (A.type === 'draw') {
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
       for (const ev of evs.length ? evs : [e]) { const [x, y] = this.toWorld(ev.clientX, ev.clientY), l = A.stroke.pts[A.stroke.pts.length - 1]; if (Math.hypot(x - l[0], y - l[1]) * this.view.k >= 1.5) A.stroke.pts.push([r1(x), r1(y)]); }
-      A.el.setAttribute('d', strokePath(A.stroke.pts));
+      setStrokeD(A.el, strokePath(A.stroke.pts));
     } else if (A.type === 'erase') { if (this.eraseAt(wx, wy)) A.changed = true; }
     else if (A.type === 'move') { if (A.moved) { for (const it of A.items) { it.o.x = r1(it.x + wx - A.wx); it.o.y = r1(it.y + wy - A.wy); this.place(it.o); } this.renderLinks(); this.renderSel(); } }
     else if (A.type === 'resize') { A.moved = true; const o = A.o; o.w = r1(Math.max(40, A.w0 + (wx - A.wx))); o.h = o.type === 'cover' ? r1(Math.max(30, A.h0 + (wy - A.wy))) : r1((o.w * A.h0) / A.w0); this.mount(o); this.renderLinks(); this.renderSel(); }
@@ -7314,7 +7336,7 @@ class Board {
     const bb = this.contentBB(48), sc = Math.min(2.5, maxSide / Math.max(bb.w, bb.h)), W = Math.max(2, Math.round(bb.w * sc)), H = Math.max(2, Math.round(bb.h * sc));
     const out = sv('svg', { width: W, height: H, viewBox: `${r1(bb.x)} ${r1(bb.y)} ${r1(bb.w)} ${r1(bb.h)}` });
     out.append(this.defs.cloneNode(true), sv('rect', { x: bb.x, y: bb.y, width: bb.w, height: bb.h, fill: this.bgRect.getAttribute('fill') }));
-    if (this.doc.bg === 'koord') out.append(this.axes.cloneNode(true));
+    if (isKoord(this.doc.bg)) out.append(this.axes.cloneNode(true));
     for (const k of ['img', 'edges', 'nodes', 'ink', 'cover']) out.append(this.L[k].cloneNode(true));
     const img = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(out)));
     const c = h('canvas', { width: W, height: H }), x = c.getContext('2d');
@@ -7437,7 +7459,7 @@ Object.assign(Board.prototype, {
     for (let i = -520; i <= 520; i++) { const x = i / 20, y = f(x); if (!isFinite(y) || Math.abs(y) > 21 || (py != null && Math.abs(y - py) > 12)) { flush(); py = null; continue; } cur.push([r1(x * 40), r1(-y * 40)]); py = y; }
     flush();
     if (!strokes.length) return toast('Zwischen −20 und 20 hat diese Funktion keinen sichtbaren Punkt.');
-    if (this.doc.bg !== 'koord') { this.doc.bg = 'koord'; this.bgSel.value = 'koord'; if (this.color === '#FFFFFF') this.setColor(INK[0]); strokes.forEach((s) => { if (s.c === '#FFFFFF') s.c = INK[0]; }); }
+    if (!isKoord(this.doc.bg)) { this.doc.bg = 'koord'; this.bgSel.value = 'koord'; if (this.color === '#FFFFFF') this.setColor(INK[0]); strokes.forEach((s) => { if (s.c === '#FFFFFF') s.c = INK[0]; }); }
     const o = { id: uid(), type: 'ink', x: 0, y: 0, strokes }, vis = strokes.flatMap((s) => s.pts).filter((p) => Math.abs(p[0]) < 300 && Math.abs(p[1]) < 240), lp = vis.length ? vis[Math.floor(vis.length * 0.8)] : strokes[0].pts[0];
     const lab = { id: uid(), type: 'node', style: 'plain', size: 22, x: r1(lp[0] + 90), y: r1(lp[1] - 26), text: 'f(x) = ' + this.lastFn.replace(/^\s*(f\(x\)|y)\s*=\s*/i, ''), color: strokes[0].c };
     this.addObj(o); this.addObj(lab); this.doc.links.push({ id: uid(), a: o.id, b: lab.id, hid: 1 }); this.lastInk = null;
@@ -10966,7 +10988,7 @@ Mappe.tabMenu = function (anchor, list) {
   document.addEventListener('pointermove', (e) => { if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) stop(); }, true);
   ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, stop, true));
   document.addEventListener('click', (e) => { if (fired && e.target.closest && e.target.closest('#rail')) { e.stopPropagation(); e.preventDefault(); fired = false; } }, true);
-  document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('#rail .rail-btn[data-tool]')) e.preventDefault(); }, true);
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('#rail .rail-btn[data-tool]')) { e.preventDefault(); stop(); Shell.closeMore(); railDialog(); } }, true);
 })();
 /* ---------- Lautstärkeampel: Tacho von Grün über Gelb nach Rot, Arbeitsformen mit eigenen Grenzen ---------- */
 const Ampel = {
@@ -12137,6 +12159,21 @@ function kmSwCloseAll(except) { if (kmSwCur && kmSwCur.wrap !== except) kmSwCur.
   document.addEventListener('scroll', () => { if (kmSwCur && !kmSwCur.drag()) kmSwCur.close(); }, true);
 })();
 
+/* ---------- Rechtsklick (Mac) bzw. Zwei-Finger-Tipp: Menü mit den Aktionen des Elements ----------
+   Ein Element meldet seine Aktionen über el._ctx = () => [Menüeinträge wie bei kmMenu]. */
+function kmCtx(el, fn) { el._ctx = fn; return el; }
+function kmCtxMenu(x, y, items) {
+  const a = h('div', { style: `position:fixed;left:${x}px;top:${y - 8}px;width:0;height:0` }); document.body.append(a);
+  kmMenu(a, items); setTimeout(() => a.remove(), 0);
+}
+document.addEventListener('contextmenu', (e) => {
+  const t = e.target; if (!t.closest || t.closest('input, textarea, select, [contenteditable="true"]')) return;
+  let el = t; while (el && el !== document.body && !el._ctx) el = el.parentElement;
+  if (!el || !el._ctx) return;
+  const items = el._ctx(); if (!items || !items.filter((x) => x && !x.sep).length) return;
+  e.preventDefault(); kmSwCloseAll(); kmCtxMenu(e.clientX, e.clientY, items);
+});
+
 function toastUndo(msg, undo, ms = 6000) {
   let gone = false;
   const t = h('div', { class: 'toast toast-u' }, h('span', msg));
@@ -12158,6 +12195,14 @@ function kmSwipe(row, opt = {}) {
   const L = h('div', { class: 'km-sw-l' }, lead.map((a, i) => mk(a, i === 0)));
   const R = h('div', { class: 'km-sw-r' }, trail.map((a, i) => mk(a, i === 0)).reverse());
   const wrap = h('div', { class: 'km-swipe' + (opt.cls ? ' ' + opt.cls : '') }, L, R, front);
+  /* Rechtsklick: dieselben Aktionen als Menü (siehe kmCtxMenu) */
+  wrap._ctx = () => [
+    ...(opt.ctx || []).map((a) => ({ icon: a.icon, label: a.label, fn: a.run })),
+    ...(opt.ctx && opt.ctx.length ? [{ sep: true }] : []),
+    ...lead.map((a) => ({ icon: a.icon, label: a.label, fn: a.run })),
+    ...trail.filter((a) => !a.destructive).map((a) => ({ icon: a.icon, label: a.label, fn: a.run })),
+    ...(trail.some((a) => a.destructive) ? [{ sep: true }] : []),
+    ...trail.filter((a) => a.destructive).map((a) => ({ icon: a.icon, label: a.label, fn: a.run, danger: true }))];
   let x = 0, sx = 0, sy = 0, base = 0, mode = null, pid = null, wasOpen = false, lastX = 0, lastT = 0, vel = 0, eat = false, wheelT = null, busy = false;
   const W = () => front.offsetWidth || 320;
   const openW = (dir) => (dir > 0 ? lead : trail).reduce((t, a) => t + swW(a), 0);
@@ -12336,6 +12381,7 @@ function kmSwStudent(showSt, c, s, row) {
   const vault = () => { if (Vault.open()) return true; toast('Bitte zuerst das Notenbuch entsperren.'); Mappe.open('noten'); return false; };
   return kmSwipe(row, {
     cls: 'km-sw-stud',
+    ctx: [{ label: 'Bearbeiten', icon: 'edit', run: () => kmStudentEdit(c, s, () => Mappe.drawMain()) }],
     lead: [{ label: 'Notiz', icon: 'edit', color: 'blue', run: () => { if (vault()) kmQuickNote(c, s); } }],
     trail: [
       { label: 'Erinnerung', icon: 'bell', color: 'orange', run: () => { if (vault()) remDialog(c.id, s.id).then(() => Mappe.drawMain()); } },
@@ -13586,20 +13632,59 @@ function kmNoten(body, c) {
   Mappe.hl.append(kmIco('print', 'Drucken: Notenübersicht oder Zeugnisnoten', (e) => kmMenu(e.currentTarget, [
     { label: 'Notenübersicht', sub: [{ label: 'Notenliste ohne Details', fn: () => kmPrintNoten(c, P) }, { label: 'Notenliste mit Details', fn: () => kmPrintNotenDetail(c, P) }] },
     { label: 'Zeugnisnoten', sub: [{ label: 'Zeugnisnoten ohne Schnitt', fn: () => kmPrintZeugnis(c, P, false) }, { label: 'Zeugnisnoten mit Schnitt', fn: () => kmPrintZeugnis(c, P, true) }] }])));
-  Mappe.hr.append(kmIco('plus', 'Neue Bewertung', () => kmNewBew(c, null)));
+  Mappe.hr.append(kmIco('plus', 'Neu', (e) => kmMenu(e.currentTarget, [
+    { icon: 'grade', label: 'Neue Bewertung', fn: () => kmNewBew(c, null) },
+    { icon: 'edit', label: 'Fächer der Klasse', fn: () => kmFaecherDialog(c) }])));
   const blocks = C.faecher.map((F) => {
     const K = nbKats(F, C), tw = K.reduce((a, k) => a + (k.w || 0), 0);
     const zAll = kmAvg(c.students.map((s) => nbCalc(C, F, s.id, P).z));
     const kAvg = (k) => kmAvg(c.students.map((s) => nbCalc(C, F, s.id, P)[k.id]));
-    return h('button', { type: 'button', class: 'km-fach km27', onclick: () => kmFach(c, F.id, per === 'cur' ? kmCurH() : per) },
+    return kmCtx(h('button', { type: 'button', class: 'km-fach km27', onclick: () => kmFach(c, F.id, per === 'cur' ? kmCurH() : per) },
       h('div', { class: 'km-fh' }, h('span', { class: 'km-fn' }, h('b', F.name), h('small', '[ ' + K.map((k) => (tw ? Math.round((k.w / tw) * 100) : 0) + ' %').join(' | ') + ' ]')), h('span', { class: 'km-fz' }, 'Ø ' + (fmtG(zAll) || '–'))),
-      h('div', { class: 'km-kats' }, K.map((k) => { const v = kAvg(k); return h('span', { class: 'km-kat', style: `--kc:${k.farbe}` }, h('small', k.name), h('b', 'Ø ' + (v == null ? '–' : fmtG(v)))); })));
+      h('div', { class: 'km-kats' }, K.map((k) => { const v = kAvg(k); return h('span', { class: 'km-kat', style: `--kc:${k.farbe}` }, h('small', k.name), h('b', 'Ø ' + (v == null ? '–' : fmtG(v)))); }))), () => [
+      { icon: 'grade', label: 'Neue Bewertung', fn: () => kmNewBew(c, F) },
+      { icon: 'gear', label: 'Fach, Farbe und Gewichtung', fn: async () => { await kmNb().editFach(c, C, F); Mappe.drawMain(); } },
+      { icon: 'edit', label: 'Fächer der Klasse', fn: () => kmFaecherDialog(c) }]);
   });
   body.append(h('div', { class: 'mp-scroll km-scroll km-noten' },
-    blocks.length ? blocks : h('p', { class: 'km-calm' }, 'Noch kein Fach. Lege eins an.'),
-    h('button', { type: 'button', class: 'km-addrow', onclick: () => kmAddFach(c) }, icon('plus', 18), 'Fach hinzufügen')),
+    blocks.length ? blocks : h('p', { class: 'km-calm' }, 'Noch kein Fach.'),
+    h('button', { type: 'button', class: 'km-addrow', onclick: () => kmFaecherDialog(c) }, icon('edit', 18), 'Fächer der Klasse')),
   kmBottom(kmPick('Zeitraum', [['cur', nbPeriod('hj').label + ' (jetzt)'], ['h1', '1. Halbjahr'], ['h2', '2. Halbjahr'], ['sj', 'Gesamtes Schuljahr']], per, (v) => { Store.set('km.nper', v); Mappe.drawMain(); }),
     kmPick('Ansicht', [['faecher', 'Fächerliste'], ['tabelle', 'Notentabelle']], 'faecher', (v) => { Store.set('km.nview', v); Mappe.drawMain(); })));
+}
+/* Fächer einer Klasse an einem Ort: vorhandene antippen zum Bearbeiten, am Griff sortieren;
+   Vorschläge aus dem Stundenplan dieser Klasse und aus den eigenen Fächern mit einem Tipp hinzufügen */
+function kmPlanFaecher(c) {
+  const nm = fold(c.name), seen = new Map();
+  Object.values(S.plan.cells || {}).forEach((x) => { if (x && x.fach && fold(x.klasse || '') === nm && !seen.has(fachKey(x.fach))) seen.set(fachKey(x.fach), x.fach.trim()); });
+  return [...seen.values()];
+}
+async function kmFaecherDialog(c) {
+  const C = Vault.cls(c.id), box = h('div', { class: 'ff-box' });
+  const add = (name) => {
+    if (C.faecher.some((F) => fachKey(F.name) === fachKey(name))) return;
+    const F = { id: uid(), name, kurz: name.slice(0, 2), w: Object.assign({}, NB_PRESET[nbPreset(name)]) }; nbKats(F, C); C.faecher.push(F); Vault.save(); draw();
+  };
+  const dot = (name) => h('i', { class: 'ff-dot', style: `--c:${fachColor(name)}` });
+  const draw = () => {
+    const have = new Set(C.faecher.map((F) => fachKey(F.name))), plan = kmPlanFaecher(c);
+    const sug = [...plan.map((n) => [n, true]), ...FACH_FARBEN.map((f) => [f[0], false])].filter(([n], i, a) => !have.has(fachKey(n)) && a.findIndex(([m]) => fachKey(m) === fachKey(n)) === i);
+    const list = h('div', { class: 'ios-group' });
+    list.append(...(C.faecher.length ? C.faecher.map((F, i) => {
+      const grip = h('span', { class: 'wg-grip', title: 'Ziehen zum Verschieben', 'aria-label': 'Verschieben' }, icon('lines', 22));
+      const row = h('div', { class: 'wg-row ff-row' }, dot(F.name),
+        h('button', { type: 'button', class: 'ff-name', onclick: async () => { await kmNb().editFach(c, C, F); draw(); } }, h('span', F.name), F.kurz ? h('small', F.kurz) : null, icon('right', 16)), grip);
+      dragReorder(grip, row, { axis: 'y', items: () => [...list.children], drop: (from, to) => { moveIn(C.faecher, from, to); Vault.save(); draw(); } });
+      void i; return row;
+    }) : [h('div', { class: 'wg-row' }, h('span', { class: 'wg-name ff-none' }, 'Noch kein Fach.'))]));
+    const sugList = h('div', { class: 'ios-group' }, ...sug.map(([n, fromPlan]) => h('button', { type: 'button', class: 'wg-row ff-add', onclick: () => add(n) },
+      h('span', { class: 'ff-plus' }, icon('plus', 16)), dot(n), h('span', { class: 'wg-name' }, n), fromPlan ? h('small', { class: 'ff-src' }, 'Stundenplan') : null)),
+      h('button', { type: 'button', class: 'wg-row ff-add', onclick: async () => { await kmAddFach(c); draw(); } }, h('span', { class: 'ff-plus' }, icon('plus', 16)), h('span', { class: 'wg-name' }, 'Anderes Fach')));
+    box.replaceChildren(h('div', { class: 'ios-gh' }, 'In dieser Klasse'), list, h('div', { class: 'ios-gh' }, 'Hinzufügen'), sugList);
+  };
+  draw();
+  await Dialog.open({ title: 'Fächer von ' + c.name, sheet: true, body: [box], buttons: [{ label: 'Fertig', value: true, primary: true }] });
+  Mappe.drawMain();
 }
 const zRound = (z) => (z == null ? '' : String(Math.min(6, Math.max(1, Math.round(z)))));
 function kmPrintNotenDetail(c, P) {
@@ -15531,19 +15616,34 @@ function zufWuerfel(body) {
     dice = Array.from({ length: n }, () => (sides === 6 ? cubeDie() : solidDie(sides, col)));
     row.replaceChildren(...dice); row.style.setProperty('--n', n); fit();
   };
-  /* Größe aus dem verfügbaren Platz: Würfel ragen in 3D über ihr Feld hinaus, daher Abstand mit einrechnen */
+  /* Größe aus dem verfügbaren Platz: für jede mögliche Zeilenzahl die größte Würfelgröße suchen, bei der
+     Würfel, Draufsicht daneben und Leiste unten ohne Scrollen hineinpassen (Würfel ragen in 3D über ihr Feld hinaus) */
   let last = '';
   const fit = (force) => {
-    const W = body.clientWidth, H = body.clientHeight; if (!W) return;
+    const ctl = body.querySelector('.d3-ctl'), cs = getComputedStyle(body);
+    const W = body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 8;
+    /* Höhe aus dem sichtbaren Werkzeugbereich, nicht aus dem Inhalt (der Bereich wächst sonst mit den Würfeln) */
+    const sc = body.closest('.tool'), bodyH = sc ? Math.min(body.clientHeight, sc.clientHeight - (body.getBoundingClientRect().top - sc.getBoundingClientRect().top) - 26) : body.clientHeight;
+    const H = bodyH - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (ctl ? ctl.offsetHeight : 60) - 40 - (n > 1 ? 34 : 0);
+    if (W <= 0) return;
     const key = W + 'x' + H + ':' + n + ':' + sides; if (key === last && !force) return; last = key;
-    const ctl = body.querySelector('.d3-ctl'), st = { clientWidth: (W - 20) * 0.78, clientHeight: H - (ctl ? ctl.offsetHeight + 30 : 90) };
-    const k = sides === 6 ? 1.45 : 1.2, gap = sides === 6 ? 0.55 : 0.3;
-    const perRow = n <= 3 || (sides !== 6 && st.clientWidth / n > 150) ? n : Math.ceil(n / 2), rows = Math.ceil(n / perRow);
-    const w = (st.clientWidth * 0.92) / (perRow * k + (perRow - 1) * gap), hh = (st.clientHeight - 70) / (rows * (k + 0.6));
-    row.style.setProperty('--s', Math.round(Math.max(56, Math.min(190, w, hh))) + 'px');
-    row.style.setProperty('--g', Math.round(Math.max(56, Math.min(190, w, hh)) * (gap + k - 1)) + 'px');
-    row.style.maxWidth = Math.ceil(perRow * Math.min(190, w, hh) * (k + gap)) + 'px';
-    const sz = Math.max(56, Math.min(190, w, hh)); top.style.setProperty('--t', Math.round(Math.max(54, Math.min(96, sz * (n > 3 ? 0.42 : 0.55)))) + 'px'); top.style.marginLeft = Math.round(sz * 0.3) + 'px'; top.style.setProperty('--cols', perRow);
+    const k = sides === 6 ? 1.45 : 1.2, gap = sides === 6 ? 0.55 : 0.3, mainGap = Math.min(70, Math.max(20, W * 0.05));
+    const tSize = (sz) => Math.round(Math.max(40, Math.min(96, sz * (n > 3 ? 0.42 : 0.55))));
+    let best = null;
+    for (let rows = 1; rows <= n; rows++) {
+      const per = Math.ceil(n / rows); if (rows > 1 && Math.ceil(n / (rows - 1)) === per) continue;
+      for (let sz = 190; sz >= 44; sz -= 2) {
+        const G = sz * (gap + k - 1), t = tSize(sz), tr = Math.ceil(n / per);
+        const rowW = per * sz + (per - 1) * G + 20, rowH = (rows * sz + (rows - 1) * 0.8 * G + G) * 1.06;
+        const topW = per * t + (per - 1) * 12 + 28 + sz * 0.3, topH = tr * t + (tr - 1) * 12 + 28;
+        if (rowW + mainGap + topW <= W && Math.max(rowH, topH) <= H) { if (!best || sz > best.sz) best = { sz, per }; break; }
+      }
+    }
+    if (!best) best = { sz: 44, per: Math.ceil(n / 2) };
+    const { sz, per } = best, G = Math.round(sz * (gap + k - 1));
+    row.style.setProperty('--s', sz + 'px'); row.style.setProperty('--g', G + 'px');
+    row.style.maxWidth = Math.ceil(per * sz + (per - 1) * G + 24) + 'px';
+    top.style.setProperty('--t', tSize(sz) + 'px'); top.style.marginLeft = Math.round(sz * 0.3) + 'px'; top.style.setProperty('--cols', per);
   };
   if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(() => fit())).observe(body);
   const rnd = () => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * sides));
@@ -15753,6 +15853,7 @@ function kmToolsBtn(c) {
   const items = [
     ['widgets', 'Übersicht bearbeiten', () => { if (Mappe.tab !== 'uebersicht' || Mappe.extra) Mappe.open('uebersicht'); mpWidgetDialog2(); }],
     ['seat', 'Sitzplan', () => Mappe.open('sitzplan')],
+    c ? ['edit', 'Fächer der Klasse', () => (Vault.open() ? kmFaecherDialog(c) : Mappe.open('noten'))] : null,
     c && c.kind !== 'gruppe' ? ['eye', 'Einstufung (nur für dich)', () => mpEinstufung(c)] : null,
     c && c.kind !== 'gruppe' ? ['swap', 'Nicht zusammen in einer Gruppe', () => apartDialog(c)] : null,
     ['tally', 'Strichliste im Halbjahr', () => Mappe.open('striche')],
@@ -15802,7 +15903,9 @@ function zufGruppen(body) {
     const layer = h('div', { class: 'zg-layer' }); document.body.append(layer);
     const lis = []; const maxLen = Math.max(...groups.map((g) => g.length));
     for (let r = 0; r < maxLen; r++) groups.forEach((g, gi) => { if (g[r]) lis.push([grid.querySelector(`.zg-card:nth-child(${gi + 1}) li:nth-child(${r + 1})`), gi]); });
-    const step = Math.max(22, Math.min(60, 1400 / Math.max(1, lis.length)));
+    const step = Math.max(22, Math.min(60, 1400 / Math.max(1, lis.length))), FLY = 640;
+    /* Klang im Takt der Karten: alle Anschläge werden vorab auf der Audio-Uhr geplant, genau zur Landung */
+    ZS.deal(lis.map((x, k) => (k * step + FLY) / 1000));
     lis.forEach(([li, gi], k) => {
       if (!li) return;
       const to = li.getBoundingClientRect(), f = from.get(li.dataset.k) || { left: btnR.left + btnR.width / 2 - 40, top: btnR.top, width: 80, height: btnR.height };
@@ -15810,8 +15913,8 @@ function zufGruppen(body) {
       const fly = h('div', { class: 'zg-fly', style: `left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;--c:${ZG_COLS[gi % ZG_COLS.length]}` }, li.textContent);
       layer.append(fly);
       const an = fly.animate([{ transform: `translate(${f.left - to.left}px,${f.top - to.top}px) scale(1)`, opacity: 1 }, { transform: `translate(${(f.left - to.left) / 2}px,${(f.top - to.top) / 2 - 40}px) scale(1.12)`, offset: 0.45 }, { transform: 'none', opacity: 1 }],
-        { duration: 640, delay: k * step, easing: 'cubic-bezier(.25,.8,.25,1)', fill: 'backwards' });
-      an.onfinish = () => { li.style.opacity = ''; li.classList.add('land'); fly.remove(); ZS.pop(k); };
+        { duration: FLY, delay: k * step, easing: 'cubic-bezier(.25,.8,.25,1)', fill: 'backwards' });
+      an.onfinish = () => { li.style.opacity = ''; li.classList.add('land'); fly.remove(); };
     });
     setTimeout(() => layer.remove(), lis.length * step + 900);
   };
@@ -15821,7 +15924,7 @@ function zufGruppen(body) {
     const g = clamp(mode === 'size' ? Math.ceil(ppl.length / val) : val, 1, ppl.length);
     const groups = makeTeams(ppl, g, { balance: pf.balance && Vault.open() }).map((t) => t.map((p) => byId.get(p.id || p.name) || { id: p.id || p.name, name: p.name }));
     Z.groups = { cid: c ? c.id : null, day: Z.today(), mode, val, ids: groups.map((t) => t.map((p) => p.id)) };
-    ZS.whoosh(); show(groups, true); const nL = groups.reduce((a, t) => a + t.length, 0); setTimeout(() => { zufConfetti(grid, 0.5); }, reduceMotion() ? 50 : Math.min(2100, nL * Math.max(22, Math.min(60, 1400 / Math.max(1, nL))) + 650));
+    show(groups, true); const nL = groups.reduce((a, t) => a + t.length, 0); setTimeout(() => { zufConfetti(grid, 0.5); }, reduceMotion() ? 50 : Math.min(2100, nL * Math.max(22, Math.min(60, 1400 / Math.max(1, nL))) + 650));
   };
   const go = h('button', { type: 'button', class: 'btn primary big', onclick: roll }, icon('shuffle', 24), h('span', 'Auslosen'));
   const back = h('button', { type: 'button', class: 'btn small', hidden: true, onclick: () => { Z.groups = null; grid.hidden = true; pool.hidden = false; back.hidden = true; go.lastChild.textContent = 'Auslosen'; paintPool(); } }, icon('reset', 18), 'Alle Namen');
@@ -15999,9 +16102,13 @@ const ZS = {
     while (t < dur) { Snd.noise(t, 0.03, 0.07 + Math.random() * 0.06, 'bandpass', 1500 + Math.random() * 2200, 2.5); t += step * (0.6 + Math.random() * 0.8); }
   },
   clack(n = 1) { if (!this.ok()) return; for (let i = 0; i < Math.min(n, 4); i++) { Snd.noise(i * 0.06, 0.07, 0.22, 'bandpass', 900 + i * 150, 1.4); Snd.tone(180 + i * 20, i * 0.06, 0.08, 0.12, 'triangle'); } },
-  /* Karten fliegen los */
-  whoosh() { if (!this.ok()) return; const c = Snd.ctx; if (!c) return; Snd.noise(0, 0.5, 0.12, 'bandpass', 700, 0.7); Snd.noise(0.12, 0.45, 0.08, 'bandpass', 1600, 0.9); },
   pop(k) { if (!this.ok() || k % 2) return; Snd.tone(620 + (k % 8) * 55, 0, 0.07, 0.06, 'sine'); },
+  /* Gruppen: kurzes Anheben aller Karten, dann je Karte ein leises Ablegen genau beim Landen (Zeiten in Sekunden ab jetzt) */
+  deal(times) {
+    if (!this.ok() || !times.length) return;
+    Snd.noise(0, 0.22, 0.05, 'bandpass', 1300, 0.8);
+    times.forEach((t, k) => { this.knock(820 + ((k * 37) % 5) * 28, 0.075, 0.045, t); Snd.noise(t, 0.018, 0.025, 'highpass', 3000, 0.7); });
+  },
 };
 function zufSoundBtn() {
   const b = h('button', { type: 'button', class: 'ibtn zuf-snd', title: 'Klänge ein oder aus', 'aria-label': 'Klänge ein oder aus' });
@@ -16252,9 +16359,11 @@ function kmAufgWidget(c) {
   const undoable = (msg, act, back) => { act(); orgSave(); redraw(); toastUndo(msg, () => { back(); orgSave(); redraw(); }); };
   const delFrom = (key, x) => { const i = ORG[key].indexOf(x); undoable(key === 'todos' ? 'To-do gelöscht' : 'Termin gelöscht', () => { ORG[key] = ORG[key].filter((y) => y !== x); }, () => { if (!ORG[key].includes(x)) ORG[key].splice(Math.max(0, i), 0, x); }); };
   const swEv = (row, x) => kmSwipe(row, {
+    ctx: [{ label: 'Bearbeiten', icon: 'edit', run: () => terminDialog(x).then((r) => { if (r) redraw(); }) }],
     lead: [{ label: 'Ausblenden', icon: 'eye', color: 'grey', run: () => undoable('Ausgeblendet: ' + x.t, () => { x.hid = 1; }, () => { delete x.hid; }) }],
     trail: [{ label: 'Löschen', icon: 'trash', color: 'red', destructive: true, run: () => delFrom('termine', x) }] });
   const swTd = (row, x) => kmSwipe(row, {
+    ctx: [{ label: 'Bearbeiten', icon: 'edit', run: () => todoDialog(x).then((r) => { if (r) redraw(); }) }],
     lead: [{ label: 'Erledigt', icon: 'check', color: 'green', run: () => undoable('Erledigt: ' + x.t, () => { x.done = Date.now(); }, () => { x.done = 0; }) }],
     trail: [{ label: 'Löschen', icon: 'trash', color: 'red', destructive: true, run: () => delFrom('todos', x) }] });
   const rows = [

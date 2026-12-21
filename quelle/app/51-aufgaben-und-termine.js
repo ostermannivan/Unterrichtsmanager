@@ -12,9 +12,11 @@ function kmAufgWidget(c) {
   const undoable = (msg, act, back) => { act(); orgSave(); redraw(); toastUndo(msg, () => { back(); orgSave(); redraw(); }); };
   const delFrom = (key, x) => { const i = ORG[key].indexOf(x); undoable(key === 'todos' ? 'To-do gelöscht' : 'Termin gelöscht', () => { ORG[key] = ORG[key].filter((y) => y !== x); }, () => { if (!ORG[key].includes(x)) ORG[key].splice(Math.max(0, i), 0, x); }); };
   const swEv = (row, x) => kmSwipe(row, {
+    ctx: [{ label: 'Bearbeiten', icon: 'edit', run: () => terminDialog(x).then((r) => { if (r) redraw(); }) }],
     lead: [{ label: 'Ausblenden', icon: 'eye', color: 'grey', run: () => undoable('Ausgeblendet: ' + x.t, () => { x.hid = 1; }, () => { delete x.hid; }) }],
     trail: [{ label: 'Löschen', icon: 'trash', color: 'red', destructive: true, run: () => delFrom('termine', x) }] });
   const swTd = (row, x) => kmSwipe(row, {
+    ctx: [{ label: 'Bearbeiten', icon: 'edit', run: () => todoDialog(x).then((r) => { if (r) redraw(); }) }],
     lead: [{ label: 'Erledigt', icon: 'check', color: 'green', run: () => undoable('Erledigt: ' + x.t, () => { x.done = Date.now(); }, () => { x.done = 0; }) }],
     trail: [{ label: 'Löschen', icon: 'trash', color: 'red', destructive: true, run: () => delFrom('todos', x) }] });
   const rows = [

@@ -181,20 +181,59 @@ function kmNoten(body, c) {
   Mappe.hl.append(kmIco('print', 'Drucken: Notenübersicht oder Zeugnisnoten', (e) => kmMenu(e.currentTarget, [
     { label: 'Notenübersicht', sub: [{ label: 'Notenliste ohne Details', fn: () => kmPrintNoten(c, P) }, { label: 'Notenliste mit Details', fn: () => kmPrintNotenDetail(c, P) }] },
     { label: 'Zeugnisnoten', sub: [{ label: 'Zeugnisnoten ohne Schnitt', fn: () => kmPrintZeugnis(c, P, false) }, { label: 'Zeugnisnoten mit Schnitt', fn: () => kmPrintZeugnis(c, P, true) }] }])));
-  Mappe.hr.append(kmIco('plus', 'Neue Bewertung', () => kmNewBew(c, null)));
+  Mappe.hr.append(kmIco('plus', 'Neu', (e) => kmMenu(e.currentTarget, [
+    { icon: 'grade', label: 'Neue Bewertung', fn: () => kmNewBew(c, null) },
+    { icon: 'edit', label: 'Fächer der Klasse', fn: () => kmFaecherDialog(c) }])));
   const blocks = C.faecher.map((F) => {
     const K = nbKats(F, C), tw = K.reduce((a, k) => a + (k.w || 0), 0);
     const zAll = kmAvg(c.students.map((s) => nbCalc(C, F, s.id, P).z));
     const kAvg = (k) => kmAvg(c.students.map((s) => nbCalc(C, F, s.id, P)[k.id]));
-    return h('button', { type: 'button', class: 'km-fach km27', onclick: () => kmFach(c, F.id, per === 'cur' ? kmCurH() : per) },
+    return kmCtx(h('button', { type: 'button', class: 'km-fach km27', onclick: () => kmFach(c, F.id, per === 'cur' ? kmCurH() : per) },
       h('div', { class: 'km-fh' }, h('span', { class: 'km-fn' }, h('b', F.name), h('small', '[ ' + K.map((k) => (tw ? Math.round((k.w / tw) * 100) : 0) + ' %').join(' | ') + ' ]')), h('span', { class: 'km-fz' }, 'Ø ' + (fmtG(zAll) || '–'))),
-      h('div', { class: 'km-kats' }, K.map((k) => { const v = kAvg(k); return h('span', { class: 'km-kat', style: `--kc:${k.farbe}` }, h('small', k.name), h('b', 'Ø ' + (v == null ? '–' : fmtG(v)))); })));
+      h('div', { class: 'km-kats' }, K.map((k) => { const v = kAvg(k); return h('span', { class: 'km-kat', style: `--kc:${k.farbe}` }, h('small', k.name), h('b', 'Ø ' + (v == null ? '–' : fmtG(v)))); }))), () => [
+      { icon: 'grade', label: 'Neue Bewertung', fn: () => kmNewBew(c, F) },
+      { icon: 'gear', label: 'Fach, Farbe und Gewichtung', fn: async () => { await kmNb().editFach(c, C, F); Mappe.drawMain(); } },
+      { icon: 'edit', label: 'Fächer der Klasse', fn: () => kmFaecherDialog(c) }]);
   });
   body.append(h('div', { class: 'mp-scroll km-scroll km-noten' },
-    blocks.length ? blocks : h('p', { class: 'km-calm' }, 'Noch kein Fach. Lege eins an.'),
-    h('button', { type: 'button', class: 'km-addrow', onclick: () => kmAddFach(c) }, icon('plus', 18), 'Fach hinzufügen')),
+    blocks.length ? blocks : h('p', { class: 'km-calm' }, 'Noch kein Fach.'),
+    h('button', { type: 'button', class: 'km-addrow', onclick: () => kmFaecherDialog(c) }, icon('edit', 18), 'Fächer der Klasse')),
   kmBottom(kmPick('Zeitraum', [['cur', nbPeriod('hj').label + ' (jetzt)'], ['h1', '1. Halbjahr'], ['h2', '2. Halbjahr'], ['sj', 'Gesamtes Schuljahr']], per, (v) => { Store.set('km.nper', v); Mappe.drawMain(); }),
     kmPick('Ansicht', [['faecher', 'Fächerliste'], ['tabelle', 'Notentabelle']], 'faecher', (v) => { Store.set('km.nview', v); Mappe.drawMain(); })));
+}
+/* Fächer einer Klasse an einem Ort: vorhandene antippen zum Bearbeiten, am Griff sortieren;
+   Vorschläge aus dem Stundenplan dieser Klasse und aus den eigenen Fächern mit einem Tipp hinzufügen */
+function kmPlanFaecher(c) {
+  const nm = fold(c.name), seen = new Map();
+  Object.values(S.plan.cells || {}).forEach((x) => { if (x && x.fach && fold(x.klasse || '') === nm && !seen.has(fachKey(x.fach))) seen.set(fachKey(x.fach), x.fach.trim()); });
+  return [...seen.values()];
+}
+async function kmFaecherDialog(c) {
+  const C = Vault.cls(c.id), box = h('div', { class: 'ff-box' });
+  const add = (name) => {
+    if (C.faecher.some((F) => fachKey(F.name) === fachKey(name))) return;
+    const F = { id: uid(), name, kurz: name.slice(0, 2), w: Object.assign({}, NB_PRESET[nbPreset(name)]) }; nbKats(F, C); C.faecher.push(F); Vault.save(); draw();
+  };
+  const dot = (name) => h('i', { class: 'ff-dot', style: `--c:${fachColor(name)}` });
+  const draw = () => {
+    const have = new Set(C.faecher.map((F) => fachKey(F.name))), plan = kmPlanFaecher(c);
+    const sug = [...plan.map((n) => [n, true]), ...FACH_FARBEN.map((f) => [f[0], false])].filter(([n], i, a) => !have.has(fachKey(n)) && a.findIndex(([m]) => fachKey(m) === fachKey(n)) === i);
+    const list = h('div', { class: 'ios-group' });
+    list.append(...(C.faecher.length ? C.faecher.map((F, i) => {
+      const grip = h('span', { class: 'wg-grip', title: 'Ziehen zum Verschieben', 'aria-label': 'Verschieben' }, icon('lines', 22));
+      const row = h('div', { class: 'wg-row ff-row' }, dot(F.name),
+        h('button', { type: 'button', class: 'ff-name', onclick: async () => { await kmNb().editFach(c, C, F); draw(); } }, h('span', F.name), F.kurz ? h('small', F.kurz) : null, icon('right', 16)), grip);
+      dragReorder(grip, row, { axis: 'y', items: () => [...list.children], drop: (from, to) => { moveIn(C.faecher, from, to); Vault.save(); draw(); } });
+      void i; return row;
+    }) : [h('div', { class: 'wg-row' }, h('span', { class: 'wg-name ff-none' }, 'Noch kein Fach.'))]));
+    const sugList = h('div', { class: 'ios-group' }, ...sug.map(([n, fromPlan]) => h('button', { type: 'button', class: 'wg-row ff-add', onclick: () => add(n) },
+      h('span', { class: 'ff-plus' }, icon('plus', 16)), dot(n), h('span', { class: 'wg-name' }, n), fromPlan ? h('small', { class: 'ff-src' }, 'Stundenplan') : null)),
+      h('button', { type: 'button', class: 'wg-row ff-add', onclick: async () => { await kmAddFach(c); draw(); } }, h('span', { class: 'ff-plus' }, icon('plus', 16)), h('span', { class: 'wg-name' }, 'Anderes Fach')));
+    box.replaceChildren(h('div', { class: 'ios-gh' }, 'In dieser Klasse'), list, h('div', { class: 'ios-gh' }, 'Hinzufügen'), sugList);
+  };
+  draw();
+  await Dialog.open({ title: 'Fächer von ' + c.name, sheet: true, body: [box], buttons: [{ label: 'Fertig', value: true, primary: true }] });
+  Mappe.drawMain();
 }
 const zRound = (z) => (z == null ? '' : String(Math.min(6, Math.max(1, Math.round(z)))));
 function kmPrintNotenDetail(c, P) {

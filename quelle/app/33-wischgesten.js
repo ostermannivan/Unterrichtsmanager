@@ -11,6 +11,21 @@ function kmSwCloseAll(except) { if (kmSwCur && kmSwCur.wrap !== except) kmSwCur.
   document.addEventListener('scroll', () => { if (kmSwCur && !kmSwCur.drag()) kmSwCur.close(); }, true);
 })();
 
+/* ---------- Rechtsklick (Mac) bzw. Zwei-Finger-Tipp: Menü mit den Aktionen des Elements ----------
+   Ein Element meldet seine Aktionen über el._ctx = () => [Menüeinträge wie bei kmMenu]. */
+function kmCtx(el, fn) { el._ctx = fn; return el; }
+function kmCtxMenu(x, y, items) {
+  const a = h('div', { style: `position:fixed;left:${x}px;top:${y - 8}px;width:0;height:0` }); document.body.append(a);
+  kmMenu(a, items); setTimeout(() => a.remove(), 0);
+}
+document.addEventListener('contextmenu', (e) => {
+  const t = e.target; if (!t.closest || t.closest('input, textarea, select, [contenteditable="true"]')) return;
+  let el = t; while (el && el !== document.body && !el._ctx) el = el.parentElement;
+  if (!el || !el._ctx) return;
+  const items = el._ctx(); if (!items || !items.filter((x) => x && !x.sep).length) return;
+  e.preventDefault(); kmSwCloseAll(); kmCtxMenu(e.clientX, e.clientY, items);
+});
+
 function toastUndo(msg, undo, ms = 6000) {
   let gone = false;
   const t = h('div', { class: 'toast toast-u' }, h('span', msg));
@@ -32,6 +47,14 @@ function kmSwipe(row, opt = {}) {
   const L = h('div', { class: 'km-sw-l' }, lead.map((a, i) => mk(a, i === 0)));
   const R = h('div', { class: 'km-sw-r' }, trail.map((a, i) => mk(a, i === 0)).reverse());
   const wrap = h('div', { class: 'km-swipe' + (opt.cls ? ' ' + opt.cls : '') }, L, R, front);
+  /* Rechtsklick: dieselben Aktionen als Menü (siehe kmCtxMenu) */
+  wrap._ctx = () => [
+    ...(opt.ctx || []).map((a) => ({ icon: a.icon, label: a.label, fn: a.run })),
+    ...(opt.ctx && opt.ctx.length ? [{ sep: true }] : []),
+    ...lead.map((a) => ({ icon: a.icon, label: a.label, fn: a.run })),
+    ...trail.filter((a) => !a.destructive).map((a) => ({ icon: a.icon, label: a.label, fn: a.run })),
+    ...(trail.some((a) => a.destructive) ? [{ sep: true }] : []),
+    ...trail.filter((a) => a.destructive).map((a) => ({ icon: a.icon, label: a.label, fn: a.run, danger: true }))];
   let x = 0, sx = 0, sy = 0, base = 0, mode = null, pid = null, wasOpen = false, lastX = 0, lastT = 0, vel = 0, eat = false, wheelT = null, busy = false;
   const W = () => front.offsetWidth || 320;
   const openW = (dir) => (dir > 0 ? lead : trail).reduce((t, a) => t + swW(a), 0);
@@ -210,6 +233,7 @@ function kmSwStudent(showSt, c, s, row) {
   const vault = () => { if (Vault.open()) return true; toast('Bitte zuerst das Notenbuch entsperren.'); Mappe.open('noten'); return false; };
   return kmSwipe(row, {
     cls: 'km-sw-stud',
+    ctx: [{ label: 'Bearbeiten', icon: 'edit', run: () => kmStudentEdit(c, s, () => Mappe.drawMain()) }],
     lead: [{ label: 'Notiz', icon: 'edit', color: 'blue', run: () => { if (vault()) kmQuickNote(c, s); } }],
     trail: [
       { label: 'Erinnerung', icon: 'bell', color: 'orange', run: () => { if (vault()) remDialog(c.id, s.id).then(() => Mappe.drawMain()); } },

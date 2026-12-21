@@ -31,5 +31,5 @@ Mappe.tabMenu = function (anchor, list) {
   document.addEventListener('pointermove', (e) => { if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) stop(); }, true);
   ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, stop, true));
   document.addEventListener('click', (e) => { if (fired && e.target.closest && e.target.closest('#rail')) { e.stopPropagation(); e.preventDefault(); fired = false; } }, true);
-  document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('#rail .rail-btn[data-tool]')) e.preventDefault(); }, true);
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('#rail .rail-btn[data-tool]')) { e.preventDefault(); stop(); Shell.closeMore(); railDialog(); } }, true);
 })();

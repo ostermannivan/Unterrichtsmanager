@@ -31,9 +31,13 @@ const ZS = {
     while (t < dur) { Snd.noise(t, 0.03, 0.07 + Math.random() * 0.06, 'bandpass', 1500 + Math.random() * 2200, 2.5); t += step * (0.6 + Math.random() * 0.8); }
   },
   clack(n = 1) { if (!this.ok()) return; for (let i = 0; i < Math.min(n, 4); i++) { Snd.noise(i * 0.06, 0.07, 0.22, 'bandpass', 900 + i * 150, 1.4); Snd.tone(180 + i * 20, i * 0.06, 0.08, 0.12, 'triangle'); } },
-  /* Karten fliegen los */
-  whoosh() { if (!this.ok()) return; const c = Snd.ctx; if (!c) return; Snd.noise(0, 0.5, 0.12, 'bandpass', 700, 0.7); Snd.noise(0.12, 0.45, 0.08, 'bandpass', 1600, 0.9); },
   pop(k) { if (!this.ok() || k % 2) return; Snd.tone(620 + (k % 8) * 55, 0, 0.07, 0.06, 'sine'); },
+  /* Gruppen: kurzes Anheben aller Karten, dann je Karte ein leises Ablegen genau beim Landen (Zeiten in Sekunden ab jetzt) */
+  deal(times) {
+    if (!this.ok() || !times.length) return;
+    Snd.noise(0, 0.22, 0.05, 'bandpass', 1300, 0.8);
+    times.forEach((t, k) => { this.knock(820 + ((k * 37) % 5) * 28, 0.075, 0.045, t); Snd.noise(t, 0.018, 0.025, 'highpass', 3000, 0.7); });
+  },
 };
 function zufSoundBtn() {
   const b = h('button', { type: 'button', class: 'ibtn zuf-snd', title: 'Klänge ein oder aus', 'aria-label': 'Klänge ein oder aus' });

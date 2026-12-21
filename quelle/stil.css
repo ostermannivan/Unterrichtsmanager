@@ -2859,3 +2859,20 @@ body.mp-light .ios-group{background:#fff}
 .bd-inkseg{display:flex;gap:2px;padding:2px;margin-left:4px;border-radius:10px;background:var(--soft)}
 .bd-inkseg .ibtn{width:34px;height:32px;border-radius:8px}
 .bd-inkseg .ibtn.on{background:var(--surface);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+/* Würfel: Bühne immer volle Breite, Würfelreihe wird nicht gestaucht (Größe kommt aus fit) */
+.d3-stage{align-self:stretch;width:100%}
+.d3-row{flex-shrink:0}
+.d3-top{flex-shrink:0}
+/* Fächer der Klasse */
+.ios-gh{font-size:.8125rem;text-transform:uppercase;letter-spacing:.02em;color:var(--ink2);margin:18px 16px 6px}
+.ios-gh:first-child{margin-top:2px}
+.ff-dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.ff-name{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;font:inherit;color:var(--ink);text-align:left;min-height:50px;cursor:pointer;padding:0}
+.ff-name span{flex:1;font-size:1.0625rem;font-weight:500}
+.ff-name small{color:var(--ink2);font-size:.875rem}
+.ff-name .ic{color:var(--ink2);opacity:.6}
+.ff-none{color:var(--ink2)}
+.ff-add{border:0;background:none;font:inherit;color:var(--ink);width:100%;text-align:left;cursor:pointer}
+.ff-plus{flex:none;width:22px;height:22px;border-radius:50%;background:#34C759;color:#fff;display:grid;place-items:center}
+.ff-plus .ic{width:15px;height:15px;stroke-width:2.6}
+.ff-src{color:var(--ink2);font-size:.8125rem;padding-right:8px}

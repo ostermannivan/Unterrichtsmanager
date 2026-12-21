@@ -2,7 +2,10 @@
 const BFONT = 'ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const INK = ['#12292B', '#1F6FD0', '#D8433B', '#2E9E5B', '#E8890C', '#8B4FC6', '#FFFFFF'];
 const BRANCH = ['#1F6FD0', '#D8433B', '#2E9E5B', '#E8890C', '#8B4FC6', '#0E8C96', '#C2417B'];
-const BGS = [['blank', 'Weiß'], ['karo', 'Karos'], ['linien', 'Linien'], ['koord', 'Koordinatensystem'], ['tafel', 'Tafelgrün']];
+/* 40 Einheiten = 1 cm (Lineal, Geodreieck, Koordinaten); feine Karos wie im Mathe-Heft: 2 Kästchen pro Zentimeter */
+const BGS = [['blank', 'Weiß'], ['karo', 'Karos (1 cm)'], ['karo5', 'Karos (5 mm)'], ['linien', 'Linien'], ['koord', 'Koordinatensystem (1 cm)'], ['koord5', 'Koordinatensystem (5 mm)'], ['tafel', 'Tafelgrün']];
+const BG_GRID = { karo: 40, koord: 40, karo5: 20, koord5: 20 };
+const isKoord = (bg) => bg === 'koord' || bg === 'koord5';
 const r1 = (n) => Math.round(n * 10) / 10;
 const _mctx = document.createElement('canvas').getContext('2d');
 function wrapText(text, font, maxW) {
@@ -32,6 +35,8 @@ function strokeEl(s) {
   return sv('g', { opacity: 0.93 }, sv('path', { d, fill: 'none', stroke: s.c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.88 }),
     sv('path', { d, fill: 'none', stroke: `url(#bd-grain-${s.kg === 'l' ? 'l' : 'd'})`, 'stroke-width': w + 0.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
 }
+/* Strich während des Schreibens nachführen: Kreide besteht aus zwei Pfaden in einer Gruppe */
+function setStrokeD(el, d) { if (el.tagName === 'g') for (const p of el.children) p.setAttribute('d', d); else el.setAttribute('d', d); }
 function distSeg(px, py, ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
   const t = l2 ? clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1) : 0;
@@ -95,8 +100,8 @@ class Board {
         h('button', { type: 'button', class: 'btn small', onclick: () => this.openDialog() }, icon('folder', 18), 'Öffnen'),
         h('button', { type: 'button', class: 'btn small', onclick: () => this.exportDialog() }, icon('download', 18), 'Export')));
     this.defs = sv('defs');
-    const pat = (id, kids) => sv('pattern', { id: this.pid + '-' + id, width: 40, height: 40, patternUnits: 'userSpaceOnUse' }, sv('rect', { width: 40, height: 40, fill: '#FFFFFF' }), kids);
-    this.defs.append(pat('karo', sv('path', { d: 'M40 0H0V40', fill: 'none', stroke: '#C5D3DF', 'stroke-width': 1 })), pat('linien', sv('path', { d: 'M0 39.5H40', fill: 'none', stroke: '#B9C9D8', 'stroke-width': 1 })));
+    const pat = (id, kids, g = 40) => sv('pattern', { id: this.pid + '-' + id, width: g, height: g, patternUnits: 'userSpaceOnUse' }, sv('rect', { width: g, height: g, fill: '#FFFFFF' }), kids);
+    this.defs.append(pat('karo', sv('path', { d: 'M40 0H0V40', fill: 'none', stroke: '#C5D3DF', 'stroke-width': 1 })), pat('karo5', sv('path', { d: 'M20 0H0V20', fill: 'none', stroke: '#C9D6E1', 'stroke-width': 0.8 }), 20), pat('linien', sv('path', { d: 'M0 39.5H40', fill: 'none', stroke: '#B9C9D8', 'stroke-width': 1 })));
     this.bgRect = sv('rect', { x: -60000, y: -60000, width: 120000, height: 120000, fill: '#FFFFFF' });
     this.axes = sv('g', { 'font-family': BFONT, 'font-size': 13, fill: '#12292B', stroke: 'none' });
     const ax = sv('path', { d: 'M-1040 0H1040M0 840V-840M1040 0l-12-6v12zM0-840l-6 12h12z', stroke: '#12292B', 'stroke-width': 2, fill: '#12292B' });
@@ -303,8 +308,8 @@ class Board {
   }
   applyBg() {
     const bg = this.doc.bg || 'blank';
-    this.bgRect.setAttribute('fill', bg === 'blank' ? '#FFFFFF' : bg === 'tafel' ? '#1F4A3D' : `url(#${this.pid}-${bg === 'koord' ? 'karo' : bg})`);
-    this.axes.setAttribute('display', bg === 'koord' ? 'inline' : 'none');
+    this.bgRect.setAttribute('fill', bg === 'blank' ? '#FFFFFF' : bg === 'tafel' ? '#1F4A3D' : `url(#${this.pid}-${bg === 'koord' ? 'karo' : bg === 'koord5' ? 'karo5' : bg})`);
+    this.axes.setAttribute('display', isKoord(bg) ? 'inline' : 'none');
     this.stage.dataset.bg = bg;
   }
   applyView() {
@@ -567,7 +572,7 @@ class Board {
     } else if (mode === 'eraser') { A.type = 'erase'; A.changed = this.eraseAt(wx, wy); }
     else if (mode === 'laser') { A.type = 'laser'; this.laser.add(wx, wy); }
     else if (mode === 'cover') A.type = 'coverdraw';
-    else if (mode === 'circle') { A.type = 'circle'; const g = (this.doc.bg === 'karo' || this.doc.bg === 'koord') ? 40 : 0; A.cx = g && Math.abs(wx - Math.round(wx / g) * g) < 11 ? Math.round(wx / g) * g : r1(wx); A.cy = g && Math.abs(wy - Math.round(wy / g) * g) < 11 ? Math.round(wy / g) * g : r1(wy); A.r = 0; }
+    else if (mode === 'circle') { A.type = 'circle'; const g = BG_GRID[this.doc.bg] || 0; A.cx = g && Math.abs(wx - Math.round(wx / g) * g) < Math.min(11, g * 0.3) ? Math.round(wx / g) * g : r1(wx); A.cy = g && Math.abs(wy - Math.round(wy / g) * g) < Math.min(11, g * 0.3) ? Math.round(wy / g) * g : r1(wy); A.r = 0; }
     else if (mode === 'node' || mode === 'text') A.type = 'place';
     else if (this.connectFrom) {
       const hit = this.hit(wx, wy), from = this.connectFrom; this.connectFrom = null; this.hint('');
@@ -604,7 +609,7 @@ class Board {
     if (!A.moved && Math.hypot(dxs, dys) > (A.ptype === 'mouse' ? 3 : 8)) { A.moved = true; if (A.type === 'move') this.ctx.hidden = true; }
     const [wx, wy] = this.toWorld(e.clientX, e.clientY);
     if (A.type === 'pan') { if (A.moved) { this.view.tx = A.tx + dxs; this.view.ty = A.ty + dys; this.applyView(); } }
-    else if (A.type === 'draw' && A.snap) { const q = this.snapPt(A.snap, wx, wy); A.stroke.pts = [A.stroke.pts[0], q]; A.el.setAttribute('d', strokePath(A.stroke.pts)); }
+    else if (A.type === 'draw' && A.snap) { const q = this.snapPt(A.snap, wx, wy); A.stroke.pts = [A.stroke.pts[0], q]; setStrokeD(A.el, strokePath(A.stroke.pts)); }
     else if (A.type === 'inst-move') { A.inst.x = r1(A.ix + wx - A.wx); A.inst.y = r1(A.iy + wy - A.wy); this.renderInst(); }
     else if (A.type === 'inst-rot') { let d = ((A.r0 + Math.atan2(wy - A.inst.y, wx - A.inst.x) - A.a0) * 180) / Math.PI; const sn = Math.round(d / 15) * 15; if (Math.abs(d - sn) < 2) d = sn; A.inst.rot = (d * Math.PI) / 180; this.renderInst(); }
     else if (A.type === 'laser') this.laser.add(wx, wy);
@@ -618,7 +623,7 @@ class Board {
     else if (A.type === 'draw') {
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
       for (const ev of evs.length ? evs : [e]) { const [x, y] = this.toWorld(ev.clientX, ev.clientY), l = A.stroke.pts[A.stroke.pts.length - 1]; if (Math.hypot(x - l[0], y - l[1]) * this.view.k >= 1.5) A.stroke.pts.push([r1(x), r1(y)]); }
-      A.el.setAttribute('d', strokePath(A.stroke.pts));
+      setStrokeD(A.el, strokePath(A.stroke.pts));
     } else if (A.type === 'erase') { if (this.eraseAt(wx, wy)) A.changed = true; }
     else if (A.type === 'move') { if (A.moved) { for (const it of A.items) { it.o.x = r1(it.x + wx - A.wx); it.o.y = r1(it.y + wy - A.wy); this.place(it.o); } this.renderLinks(); this.renderSel(); } }
     else if (A.type === 'resize') { A.moved = true; const o = A.o; o.w = r1(Math.max(40, A.w0 + (wx - A.wx))); o.h = o.type === 'cover' ? r1(Math.max(30, A.h0 + (wy - A.wy))) : r1((o.w * A.h0) / A.w0); this.mount(o); this.renderLinks(); this.renderSel(); }
@@ -737,7 +742,7 @@ class Board {
     const bb = this.contentBB(48), sc = Math.min(2.5, maxSide / Math.max(bb.w, bb.h)), W = Math.max(2, Math.round(bb.w * sc)), H = Math.max(2, Math.round(bb.h * sc));
     const out = sv('svg', { width: W, height: H, viewBox: `${r1(bb.x)} ${r1(bb.y)} ${r1(bb.w)} ${r1(bb.h)}` });
     out.append(this.defs.cloneNode(true), sv('rect', { x: bb.x, y: bb.y, width: bb.w, height: bb.h, fill: this.bgRect.getAttribute('fill') }));
-    if (this.doc.bg === 'koord') out.append(this.axes.cloneNode(true));
+    if (isKoord(this.doc.bg)) out.append(this.axes.cloneNode(true));
     for (const k of ['img', 'edges', 'nodes', 'ink', 'cover']) out.append(this.L[k].cloneNode(true));
     const img = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(out)));
     const c = h('canvas', { width: W, height: H }), x = c.getContext('2d');
@@ -860,7 +865,7 @@ Object.assign(Board.prototype, {
     for (let i = -520; i <= 520; i++) { const x = i / 20, y = f(x); if (!isFinite(y) || Math.abs(y) > 21 || (py != null && Math.abs(y - py) > 12)) { flush(); py = null; continue; } cur.push([r1(x * 40), r1(-y * 40)]); py = y; }
     flush();
     if (!strokes.length) return toast('Zwischen −20 und 20 hat diese Funktion keinen sichtbaren Punkt.');
-    if (this.doc.bg !== 'koord') { this.doc.bg = 'koord'; this.bgSel.value = 'koord'; if (this.color === '#FFFFFF') this.setColor(INK[0]); strokes.forEach((s) => { if (s.c === '#FFFFFF') s.c = INK[0]; }); }
+    if (!isKoord(this.doc.bg)) { this.doc.bg = 'koord'; this.bgSel.value = 'koord'; if (this.color === '#FFFFFF') this.setColor(INK[0]); strokes.forEach((s) => { if (s.c === '#FFFFFF') s.c = INK[0]; }); }
     const o = { id: uid(), type: 'ink', x: 0, y: 0, strokes }, vis = strokes.flatMap((s) => s.pts).filter((p) => Math.abs(p[0]) < 300 && Math.abs(p[1]) < 240), lp = vis.length ? vis[Math.floor(vis.length * 0.8)] : strokes[0].pts[0];
     const lab = { id: uid(), type: 'node', style: 'plain', size: 22, x: r1(lp[0] + 90), y: r1(lp[1] - 26), text: 'f(x) = ' + this.lastFn.replace(/^\s*(f\(x\)|y)\s*=\s*/i, ''), color: strokes[0].c };
     this.addObj(o); this.addObj(lab); this.doc.links.push({ id: uid(), a: o.id, b: lab.id, hid: 1 }); this.lastInk = null;

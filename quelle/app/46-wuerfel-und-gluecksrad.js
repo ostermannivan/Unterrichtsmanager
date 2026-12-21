@@ -187,19 +187,34 @@ function zufWuerfel(body) {
     dice = Array.from({ length: n }, () => (sides === 6 ? cubeDie() : solidDie(sides, col)));
     row.replaceChildren(...dice); row.style.setProperty('--n', n); fit();
   };
-  /* Größe aus dem verfügbaren Platz: Würfel ragen in 3D über ihr Feld hinaus, daher Abstand mit einrechnen */
+  /* Größe aus dem verfügbaren Platz: für jede mögliche Zeilenzahl die größte Würfelgröße suchen, bei der
+     Würfel, Draufsicht daneben und Leiste unten ohne Scrollen hineinpassen (Würfel ragen in 3D über ihr Feld hinaus) */
   let last = '';
   const fit = (force) => {
-    const W = body.clientWidth, H = body.clientHeight; if (!W) return;
+    const ctl = body.querySelector('.d3-ctl'), cs = getComputedStyle(body);
+    const W = body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 8;
+    /* Höhe aus dem sichtbaren Werkzeugbereich, nicht aus dem Inhalt (der Bereich wächst sonst mit den Würfeln) */
+    const sc = body.closest('.tool'), bodyH = sc ? Math.min(body.clientHeight, sc.clientHeight - (body.getBoundingClientRect().top - sc.getBoundingClientRect().top) - 26) : body.clientHeight;
+    const H = bodyH - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (ctl ? ctl.offsetHeight : 60) - 40 - (n > 1 ? 34 : 0);
+    if (W <= 0) return;
     const key = W + 'x' + H + ':' + n + ':' + sides; if (key === last && !force) return; last = key;
-    const ctl = body.querySelector('.d3-ctl'), st = { clientWidth: (W - 20) * 0.78, clientHeight: H - (ctl ? ctl.offsetHeight + 30 : 90) };
-    const k = sides === 6 ? 1.45 : 1.2, gap = sides === 6 ? 0.55 : 0.3;
-    const perRow = n <= 3 || (sides !== 6 && st.clientWidth / n > 150) ? n : Math.ceil(n / 2), rows = Math.ceil(n / perRow);
-    const w = (st.clientWidth * 0.92) / (perRow * k + (perRow - 1) * gap), hh = (st.clientHeight - 70) / (rows * (k + 0.6));
-    row.style.setProperty('--s', Math.round(Math.max(56, Math.min(190, w, hh))) + 'px');
-    row.style.setProperty('--g', Math.round(Math.max(56, Math.min(190, w, hh)) * (gap + k - 1)) + 'px');
-    row.style.maxWidth = Math.ceil(perRow * Math.min(190, w, hh) * (k + gap)) + 'px';
-    const sz = Math.max(56, Math.min(190, w, hh)); top.style.setProperty('--t', Math.round(Math.max(54, Math.min(96, sz * (n > 3 ? 0.42 : 0.55)))) + 'px'); top.style.marginLeft = Math.round(sz * 0.3) + 'px'; top.style.setProperty('--cols', perRow);
+    const k = sides === 6 ? 1.45 : 1.2, gap = sides === 6 ? 0.55 : 0.3, mainGap = Math.min(70, Math.max(20, W * 0.05));
+    const tSize = (sz) => Math.round(Math.max(40, Math.min(96, sz * (n > 3 ? 0.42 : 0.55))));
+    let best = null;
+    for (let rows = 1; rows <= n; rows++) {
+      const per = Math.ceil(n / rows); if (rows > 1 && Math.ceil(n / (rows - 1)) === per) continue;
+      for (let sz = 190; sz >= 44; sz -= 2) {
+        const G = sz * (gap + k - 1), t = tSize(sz), tr = Math.ceil(n / per);
+        const rowW = per * sz + (per - 1) * G + 20, rowH = (rows * sz + (rows - 1) * 0.8 * G + G) * 1.06;
+        const topW = per * t + (per - 1) * 12 + 28 + sz * 0.3, topH = tr * t + (tr - 1) * 12 + 28;
+        if (rowW + mainGap + topW <= W && Math.max(rowH, topH) <= H) { if (!best || sz > best.sz) best = { sz, per }; break; }
+      }
+    }
+    if (!best) best = { sz: 44, per: Math.ceil(n / 2) };
+    const { sz, per } = best, G = Math.round(sz * (gap + k - 1));
+    row.style.setProperty('--s', sz + 'px'); row.style.setProperty('--g', G + 'px');
+    row.style.maxWidth = Math.ceil(per * sz + (per - 1) * G + 24) + 'px';
+    top.style.setProperty('--t', tSize(sz) + 'px'); top.style.marginLeft = Math.round(sz * 0.3) + 'px'; top.style.setProperty('--cols', per);
   };
   if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(() => fit())).observe(body);
   const rnd = () => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * sides));
