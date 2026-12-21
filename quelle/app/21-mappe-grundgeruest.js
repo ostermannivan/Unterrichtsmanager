@@ -89,7 +89,8 @@ const Mappe = {
         h('span', { class: 'mp-cls-t' }, h('b', mpClassLabel(c)), h('span', { class: 'mp-blue' }, (grp ? 'Gruppe' : 'SJ ' + schoolYear()) + ' | Schüler:innen: ' + c.students.length),
           nl && nl.now ? h('span', { class: 'mp-dim now' }, nl.txt) : grp ? h('span', { class: 'mp-dim' }, mpGroupFrom(c)) : null,
           m ? h('span', { class: 'mp-dim sd-mod' }, fmtStamp(m)) : null));
-      kmLongPress(b, () => kmClassMenu(b, c));
+      /* Klassen: lange drücken und ziehen = verschieben, lange drücken und loslassen = Menü (wie bei iOS) */
+      if (grp || edit) kmLongPress(b, () => kmClassMenu(b, c)); else sdLongDrag(b, () => kmClassMenu(b, c), () => this.sideOrder());
       return b;
     };
     const klassen = S.classes.filter((c) => c.kind !== 'gruppe'), gruppen = S.classes.filter((c) => c.kind === 'gruppe'), A = KA.all();
@@ -140,13 +141,17 @@ const Mappe = {
         const up = () => {
           grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up);
           row.classList.remove('sd-drag'); row.style.transform = '';
-          const ids = rows().map((r) => r.dataset.cid), kl = ids.map((id) => S.classes.find((c) => c.id === id)).filter(Boolean);
-          const rest = S.classes.filter((c) => !kl.includes(c));
-          S.classes = kl.concat(rest); Store.set('cls.manual', true); save('classes'); bus.emit('classes');
+          this.sideOrder();
         };
         grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
       });
     });
+  },
+  /* Reihenfolge der Klassen aus der Seitenleiste übernehmen */
+  sideOrder() {
+    const list = this.ui && this.ui.side && this.ui.side.querySelector('.mp-classes'); if (!list) return;
+    const kl = [...list.querySelectorAll('.mp-cls.kl')].map((r) => S.classes.find((c) => c.id === r.dataset.cid)).filter(Boolean);
+    S.classes = kl.concat(S.classes.filter((c) => !kl.includes(c))); Store.set('cls.manual', true); save('classes'); bus.emit('classes');
   },
   drawMain() { this.drawPage(); this.drawHead(); this.enterPage(); },
   /* Kopfzeile mit Reitern und die Seite (Klasse, Werkzeug oder Übersicht) */
@@ -340,3 +345,38 @@ function mpTeams(body, c) {
     c.students.length ? [attend, ctr, resBox] : h('p', { class: 'mp-dim' }, 'Hier stehen noch keine Namen.')));
 }
 
+
+/* Langes Drücken auf eine Klasse: hebt sie an. Ziehen verschiebt sie, Loslassen ohne Ziehen öffnet das Menü */
+function sdLongDrag(row, onMenu, onDrop) {
+  let st = null, eat = false;
+  const list = () => row.parentNode, rows = () => [...list().querySelectorAll('.mp-cls.kl')];
+  const move = (e) => {
+    if (!st || e.pointerId !== st.id) return;
+    if (!st.armed) { if (Math.hypot(e.clientX - st.x, e.clientY - st.y) > 8) { clearTimeout(st.t); off(); st = null; } return; }
+    e.preventDefault();
+    if (!st.drag) { if (Math.abs(e.clientY - st.y) < 5) return; st.drag = true; row.classList.add('sd-drag'); }
+    row.style.transform = `translateY(${e.clientY - st.y}px)`;
+    const R = rows(), i = R.indexOf(row), mid = row.getBoundingClientRect().top + row.offsetHeight / 2, prev = R[i - 1], next = R[i + 1];
+    if (prev && mid < prev.getBoundingClientRect().top + prev.offsetHeight / 2) { const h0 = prev.offsetHeight; prev.before(row); st.y -= h0; }
+    else if (next && mid > next.getBoundingClientRect().top + next.offsetHeight / 2) { const h0 = next.offsetHeight; next.after(row); st.y += h0; }
+    row.style.transform = `translateY(${e.clientY - st.y}px)`;
+  };
+  const end = (e) => {
+    if (!st || (e && e.pointerId !== st.id)) return; clearTimeout(st.t); off();
+    const s = st; st = null; row.classList.remove('sd-lift', 'sd-drag'); row.style.transform = '';
+    if (!s.armed) return;
+    eat = true; setTimeout(() => { eat = false; }, 400);
+    if (s.drag) onDrop(); else if (!e || e.type !== 'pointercancel') onMenu();
+  };
+  const off = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); };
+  row.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    st = { id: e.pointerId, x: e.clientX, y: e.clientY, armed: false, drag: false };
+    st.t = setTimeout(() => { if (!st) return; st.armed = true; row.classList.add('sd-lift'); if (navigator.vibrate) navigator.vibrate(10); }, 450);
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  });
+  /* Während des Ziehens nicht die Liste rollen */
+  row.addEventListener('touchmove', (e) => { if (st && st.armed) e.preventDefault(); }, { passive: false });
+  row.addEventListener('click', (e) => { if (eat) { e.stopImmediatePropagation(); e.preventDefault(); eat = false; } }, true);
+  row.addEventListener('contextmenu', (e) => { e.preventDefault(); if (st) { clearTimeout(st.t); off(); st = null; row.classList.remove('sd-lift'); } onMenu(); });
+}

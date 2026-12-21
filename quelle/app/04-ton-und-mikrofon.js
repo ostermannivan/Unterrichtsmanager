@@ -26,6 +26,89 @@ function micErrorText(e) {
 }
 
 /* ---------- Ton ---------- */
+/* Klänge als fertig berechnete Puffer: realistischer als einzelne Oszillatoren. Jede Funktion liefert [links, rechts] */
+const SND_PEAK = [['glocke', 0.7], ['klangschale', 0.62], ['falsch', 0.6], ['applaus', 0.9], ['trommel', 0.8]];
+const SND_GEN = {
+  _mk(sr, sec) { const n = Math.ceil(sr * sec); return [new Float32Array(n), new Float32Array(n)]; },
+  /* Zustandsvariablen-Filter (Bandpass), für Klatscher und Trommelsaiten */
+  _svf(freq, q, sr) { const d = 1 / q, f = Math.min(2 * Math.sin(Math.PI * Math.min(freq, sr / 6) / sr), (2 - d) * 0.85); let lo = 0, bp = 0; return (x) => { const hi = x - lo - d * bp; bp += f * hi; lo += f * bp; return bp; }; },
+  /* Echte Glocke: Teiltöne einer Kirchen-/Handglocke mit Schwebung und Anschlag */
+  glocke(sr) {
+    const [L, R] = this._mk(sr, 5), f0 = 587;
+    const P = [[0.501, 0.30, 4.5], [1, 0.55, 3.6], [1.183, 0.42, 2.9], [1.506, 0.22, 2.3], [2, 0.60, 2.7], [2.514, 0.18, 1.5], [2.662, 0.20, 1.3], [3.011, 0.16, 1.1], [4.166, 0.10, 0.7], [5.433, 0.06, 0.45]];
+    for (const [r, a0, T] of P) for (const [dt, pan, g] of [[-0.45, 0.35, 1], [0.45, -0.35, 0.45]]) {
+      const a = a0 * g * 1.38;
+      const w = 2 * Math.PI * (f0 * r + dt) / sr, ph = Math.random() * 6.28;
+      for (let i = 0; i < L.length; i++) { const t = i / sr, v = a * 0.5 * Math.exp(-t / T) * Math.sin(w * i + ph) * Math.min(1, t / 0.0015); L[i] += v * (1 - pan * 0.5); R[i] += v * (1 + pan * 0.5); }
+    }
+    const hp = this._svf(4200, 0.9, sr); for (let i = 0; i < sr * 0.02; i++) { const v = hp(Math.random() * 2 - 1) * 0.5 * Math.exp(-i / sr / 0.004); L[i] += v; R[i] += v; }
+    return [L, R];
+  },
+  /* Klangschale: wenige tiefe Teiltöne, jeder doppelt mit leichter Schwebung, sehr langer Nachklang, weicher Schlägel */
+  klangschale(sr) {
+    const [L, R] = this._mk(sr, 9), f0 = 247;
+    const P = [[1, 1.0, 8.5, 1.1], [2.72, 0.42, 5.5, 2.3], [5.17, 0.16, 3.4, 3.1], [8.2, 0.06, 2.0, 4.0]];
+    for (const [r, a0, T, beat] of P) for (const [dt, pan, g] of [[-beat / 2, 0.3, 1], [beat / 2, -0.3, 0.4]]) {
+      const a = a0 * g * 1.43;
+      const w = 2 * Math.PI * (f0 * r + dt) / sr, ph = Math.random() * 6.28;
+      for (let i = 0; i < L.length; i++) { const t = i / sr, v = a * 0.42 * Math.exp(-t / T) * Math.sin(w * i + ph) * (1 - Math.exp(-t / 0.012)); L[i] += v * (1 - pan * 0.4); R[i] += v * (1 + pan * 0.4); }
+    }
+    const lp = this._svf(600, 0.7, sr); for (let i = 0; i < sr * 0.05; i++) { const v = lp(Math.random() * 2 - 1) * 0.25 * Math.exp(-i / sr / 0.01); L[i] += v; R[i] += v; }
+    return [L, R];
+  },
+  /* Falsch wie in der Spielshow: zweimal schnarrender Summer »äh-äääh« */
+  falsch(sr) {
+    const [L, R] = this._mk(sr, 1.2), segs = [[0, 0.26], [0.34, 0.95]], F = [[110, 0.5], [116.5, 0.45], [165, 0.25]];
+    const lp = this._svf(1500, 0.6, sr);
+    for (let i = 0; i < L.length; i++) {
+      const t = i / sr; let env = 0;
+      for (const [a, b] of segs) if (t >= a && t < b) env = Math.min(1, (t - a) / 0.008, (b - t) / 0.03);
+      if (!env) { lp(0); continue; }
+      let x = 0; for (const [f, g] of F) { const p = (t * f) % 1; x += g * (p < 0.5 ? 1 : -1) * 0.6 + g * (2 * p - 1) * 0.4; }
+      x = Math.tanh(x * 1.6) * 0.32 * env; const y = lp(x) * 1.7 + x * 0.25; L[i] += y; R[i] += y;
+    }
+    return [L, R];
+  },
+  /* Applaus: viele einzelne Klatscher mit eigenem Takt, eigener Klangfarbe und Platz im Raum */
+  applaus(sr) {
+    const [L, R] = this._mk(sr, 4.2), N = 34;
+    for (let k = 0; k < N; k++) {
+      const rate = 3.6 + Math.random() * 1.8, f = 900 + Math.random() * 1500, q = 1.1 + Math.random() * 1.2, pan = Math.random() * 1.6 - 0.8, vol = 0.35 + Math.random() * 0.65;
+      let t = Math.random() * 0.35; const stop = 2.4 + Math.random() * 1.1;
+      const bp = this._svf(f, q, sr);
+      while (t < stop) {
+        const s0 = Math.floor(t * sr), len = Math.floor(sr * 0.06), dec = 0.006 + Math.random() * 0.007, a = vol * (0.7 + Math.random() * 0.3) * Math.min(1, t / 0.3) * Math.min(1, (stop + 0.2 - t) / 0.9);
+        for (let i = 0; i < len && s0 + i < L.length; i++) { const v = bp((Math.random() * 2 - 1) * Math.exp(-i / sr / dec)) * a * 0.55; L[s0 + i] += v * (1 - pan) * 0.6; R[s0 + i] += v * (1 + pan) * 0.6; }
+        t += (1 / rate) * (0.85 + Math.random() * 0.3);
+      }
+    }
+    return [L, R];
+  },
+  /* Trommelwirbel auf der kleinen Trommel, wird lauter, am Ende Schlag mit Becken und großer Trommel */
+  trommel(sr) {
+    const [L, R] = this._mk(sr, 4.6), roll = 2.3;
+    const hit = (t0, a, crash) => {
+      const s0 = Math.floor(t0 * sr), wires = this._svf(4200, 0.7, sr), body = this._svf(1800, 0.8, sr);
+      for (let i = 0; i < sr * 0.22 && s0 + i < L.length; i++) {
+        const t = i / sr, n = Math.random() * 2 - 1;
+        const v = a * (0.55 * Math.sin(2 * Math.PI * (185 + 60 * Math.exp(-t / 0.01)) * t) * Math.exp(-t / 0.045) + 0.5 * wires(n) * Math.exp(-t / 0.09) + 0.25 * body(n) * Math.exp(-t / 0.02));
+        L[s0 + i] += v; R[s0 + i] += v * 0.92;
+      }
+      if (!crash) return;
+      const hp = this._svf(6500, 1.0, sr), mid = this._svf(3400, 1.4, sr), fr = [205.3, 304.4, 369.6, 522.7, 540, 800];
+      for (let i = 0; i < sr * 2.2 && s0 + i < L.length; i++) {
+        const t = i / sr; let m = 0; for (const f of fr) m += ((t * f * 1.7) % 1 < 0.5 ? 1 : -1);
+        const n = Math.random() * 2 - 1, env = Math.exp(-t / 0.75) * Math.min(1, t / 0.002);
+        const v = (hp(n * 0.7 + m * 0.08) * 0.9 + mid(n) * 0.25) * env * 0.55, kick = Math.sin(2 * Math.PI * (48 + 40 * Math.exp(-t / 0.03)) * t) * Math.exp(-t / 0.28) * 0.7;
+        L[s0 + i] += v * 1.05 + kick; R[s0 + i] += v * 0.95 + kick;
+      }
+    };
+    let t = 0, k = 0;
+    while (t < roll) { const p = t / roll; hit(t, 0.08 + 0.32 * p * p, false); t += 1 / (24 + 6 * p) * (k % 2 ? 0.92 : 1.08) + (Math.random() - 0.5) * 0.004; k++; }
+    hit(roll + 0.05, 0.85, true);
+    return [L, R];
+  },
+};
 const Snd = {
   ctx: null,
   unlock() { MicSession.apply(); try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { /* kein Ton */ } return this.ctx; },
@@ -49,6 +132,31 @@ const Snd = {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.01, dur / 3)); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     src.connect(f).connect(g).connect(c.destination); src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.05);
   },
+  /* Berechneten Klang abspielen: auf feste Lautstärke gebracht, mit etwas Raumhall */
+  verb: null,
+  bufs: {},
+  /* Klänge vorab berechnen, damit sie ohne Verzögerung starten; nach dem Abspielen eine neue Variante vorbereiten */
+  prep(name, peak) {
+    const c = this.ctx; if (!c || !SND_GEN[name]) return null;
+    const [L, R] = SND_GEN[name](c.sampleRate); let pk = 0; for (let i = 0; i < L.length; i++) { const a = Math.abs(L[i]), b = Math.abs(R[i]); if (a > pk) pk = a; if (b > pk) pk = b; }
+    const k = pk ? peak / pk : 1, buf = c.createBuffer(2, L.length, c.sampleRate);
+    for (let i = 0; i < L.length; i++) { L[i] *= k; R[i] *= k; }
+    buf.copyToChannel(L, 0); buf.copyToChannel(R, 1);
+    return (this.bufs[name] = buf);
+  },
+  warm() { if (this.warmed || !this.ctx) return; this.warmed = true; let i = 0; for (const [n, pk] of SND_PEAK) setTimeout(() => { if (!this.bufs[n]) this.prep(n, pk); }, 800 + 300 * i++); },
+  playGen(name, wet) {
+    const c = this.ctx; if (!c || !SND_GEN[name]) return;
+    const pk = (SND_PEAK.find((x) => x[0] === name) || [0, 0.7])[1], buf = this.bufs[name] || this.prep(name, pk);
+    delete this.bufs[name]; setTimeout(() => this.prep(name, pk), 1500);
+    if (!this.verb) {
+      const n = Math.floor(c.sampleRate * 1.6), ir = c.createBuffer(2, n, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < n; i++) { lp += (0.3 + 0.5 * Math.exp(-i / c.sampleRate / 0.15)) * ((Math.random() * 2 - 1) - lp); d[i] = lp * 1.6 * Math.exp(-i / c.sampleRate / 0.32); } }
+      this.verb = c.createConvolver(); this.verb.buffer = ir; this.verbIn = c.createGain(); this.verbIn.connect(this.verb).connect(c.destination);
+    }
+    const src = c.createBufferSource(), dry = c.createGain(), w = c.createGain(); src.buffer = buf; dry.gain.value = 1; w.gain.value = wet;
+    src.connect(dry).connect(c.destination); src.connect(w).connect(this.verbIn); src.start(c.currentTime + 0.02);
+  },
   /* Ton erst abspielen, wenn das iPad die Audio-Ausgabe aufgeweckt hat */
   play(name) {
     const c = this.unlock();
@@ -59,20 +167,20 @@ const Snd = {
     const T = (f, s, d, v, ty) => this.tone(f, s, d, v, ty);
     switch (name) {
       case 'gong': [[98, 0.34], [147.5, 0.2], [196.4, 0.16], [262, 0.1], [331, 0.07]].forEach(([f, v]) => T(f, 0, 3.8, v)); this.noise(0, 0.25, 0.12, 'lowpass', 500); break;
-      case 'glocke': this.ding(); break;
-      case 'ruhe': [784, 659, 523].forEach((f, i) => { T(f, i * 0.55, 1.6, 0.2); T(f * 2, i * 0.55, 0.9, 0.05); }); break;
+      case 'glocke': this.playGen('glocke', 0.22); break;
+      case 'ruhe': this.playGen('klangschale', 0.18); break;
       case 'richtig': [523, 659, 784, 1047].forEach((f, i) => T(f, i * 0.09, 0.5, 0.2, 'triangle')); break;
-      case 'falsch': T(160, 0, 0.5, 0.22, 'sawtooth'); T(113, 0.02, 0.5, 0.22, 'sawtooth'); break;
-      case 'applaus': for (let i = 0; i < 170; i++) { const t = Math.random() * 2.8, env = Math.min(1, t / 0.4) * Math.min(1, (3 - t) / 1.2); this.noise(t, 0.03 + Math.random() * 0.04, 0.16 * env + 0.02, 'bandpass', 1200 + Math.random() * 1800, 0.9); } break;
-      case 'trommel': { let t = 0; while (t < 1.9) { this.noise(t, 0.06, 0.1 + t * 0.12, 'lowpass', 500 + t * 300); t += 0.07 - t * 0.02; } this.noise(1.95, 1.6, 0.3, 'highpass', 4000); T(70, 1.95, 0.5, 0.4); break; }
+      case 'falsch': this.playGen('falsch', 0.08); break;
+      case 'applaus': this.playGen('applaus', 0.3); break;
+      case 'trommel': this.playGen('trommel', 0.18); break;
       case 'tusch': [0, 0.17, 0.34].forEach((t) => T(392, t, 0.14, 0.14, 'sawtooth')); [523, 659, 784].forEach((f) => T(f, 0.52, 1.2, 0.11, 'sawtooth')); break;
       case 'countdown': [0, 1, 2].forEach((t) => T(880, t, 0.18, 0.25, 'square')); T(1320, 3, 0.8, 0.25, 'square'); break;
     }
   },
 };
 /* Die erste Berührung weckt die Audio-Ausgabe */
-(() => { const first = () => { Snd.unlock(); document.removeEventListener('pointerdown', first, true); }; document.addEventListener('pointerdown', first, true); })();
-const SOUNDS = [['gong', 'Gong'], ['glocke', 'Glocke'], ['ruhe', 'Ruhesignal'], ['richtig', 'Richtig'], ['falsch', 'Falsch'], ['applaus', 'Applaus'], ['trommel', 'Trommelwirbel'], ['tusch', 'Tusch'], ['countdown', '3 – 2 – 1']];
+(() => { const first = () => { Snd.unlock(); Snd.warm(); document.removeEventListener('pointerdown', first, true); }; document.addEventListener('pointerdown', first, true); })();
+const SOUNDS = [['gong', 'Gong'], ['glocke', 'Glocke'], ['ruhe', 'Klangschale'], ['richtig', 'Richtig'], ['falsch', 'Falsch'], ['applaus', 'Applaus'], ['trommel', 'Trommelwirbel'], ['tusch', 'Tusch'], ['countdown', '3 – 2 – 1']];
 
 const bus = { m: {}, on(ev, fn) { (this.m[ev] = this.m[ev] || []).push(fn); }, emit(ev, d) { (this.m[ev] || []).forEach((f) => { try { f(d); } catch (e) { console.error(e); } }); } };
 function shuffled(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }

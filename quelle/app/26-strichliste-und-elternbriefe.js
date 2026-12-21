@@ -249,17 +249,25 @@ async function xlsxRows(buf) {
   });
   return rows;
 }
-/* Klasse anlegen oder Namen einlesen, direkt aus der Mappe */
+/* Klasse anlegen oder Namen einlesen, direkt aus der Mappe: Formblatt wie bei iOS, drei Wege zur Auswahl */
 async function mpAddClass() {
-  const nm = h('input', { class: 'inp', id: 'acName', placeholder: 'z. B. 7b', 'data-focus': '' }), ta = h('textarea', { class: 'inp', id: 'acPaste', rows: 6, placeholder: 'Namen hier einfügen, z. B. aus Excel, Word oder einer E-Mail kopiert. Eine Zeile pro Kind. Spalten (Nachname, Vorname, Klasse) erkennt die App selbst.' });
-  const r = await Dialog.open({ title: 'Klasse hinzufügen', wide: true, body: [
-    h('label', { class: 'field' }, h('span', 'Name der Klasse (wenn die Liste keine Spalte „Klasse“ hat)'), nm),
-    h('div', { class: 'ac-opts' },
-      h('button', { type: 'button', class: 'btn', onclick: (e) => e.target.closest('.modal')._close('file') }, icon('archiv', 20), 'Datei wählen (CSV oder Excel)'),
-      h('button', { type: 'button', class: 'btn', onclick: (e) => e.target.closest('.modal')._close('new') }, icon('plus', 20), 'Leere Klasse anlegen')),
-    h('label', { class: 'field' }, h('span', 'Oder Namen einfügen'), ta),
-    h('p', { class: 'hint' }, 'Excel-Dateien (.xlsx) und CSV-Dateien werden nur auf diesem Gerät gelesen. Aus Apple Numbers vorher als Excel oder CSV exportieren. Eine Liste mit Spalte „Klasse“ legt mehrere Klassen auf einmal an.')],
-    buttons: [{ label: 'Abbrechen', value: null }, { label: 'Eingefügte Namen übernehmen', value: 'paste', primary: true }] });
+  const nm = h('input', { class: 'inp ef-plain', id: 'acName', placeholder: 'Name, z. B. 7b', 'aria-label': 'Name der Klasse', 'data-focus': '', autocomplete: 'off' });
+  const ta = h('textarea', { class: 'inp ac-ta', id: 'acPaste', rows: 6, placeholder: 'Eine Zeile pro Kind, z. B. Muster, Max' });
+  let way = 'new';
+  const WAYS = [['new', 'Später eintragen', 'Klasse ohne Namen anlegen'], ['file', 'Aus Datei laden', 'CSV oder Excel'], ['paste', 'Liste einfügen', 'Aus Excel, Word oder einer E-Mail kopiert']];
+  const LBL = { new: 'Anlegen', file: 'Datei wählen', paste: 'Übernehmen' };
+  const list = h('div', { class: 'ios-group' }), taRow = h('div', { class: 'ac-tarow' }, ta);
+  const paint = () => {
+    list.replaceChildren(...WAYS.map(([k, l, sub]) => h('button', { type: 'button', class: 'wg-row ac-way' + (way === k ? ' on' : ''), 'aria-pressed': String(way === k), onclick: () => { way = k; paint(); if (k === 'paste') setTimeout(() => ta.focus(), 30); } },
+      h('span', { class: 'ac-wt' }, h('span', l), h('small', sub)), h('span', { class: 'ac-chk' }, way === k ? icon('check', 20) : null))), ...(way === 'paste' ? [taRow] : []));
+    const pb = list.closest('.modal') && list.closest('.modal').querySelector('.ios-r .btn'); if (pb) pb.textContent = LBL[way];
+  };
+  paint();
+  setTimeout(paint, 0);
+  const r = await Dialog.open({ title: 'Neue Klasse', sheet: true, body: [h('div', { class: 'ef-box' },
+    h('div', { class: 'ios-group' }, h('div', { class: 'wg-row' }, nm)),
+    h('div', { class: 'ios-gh' }, 'Schülerinnen und Schüler'), list)],
+    buttons: [{ label: 'Abbrechen', value: null }, { label: 'Anlegen', value: () => way, primary: true }] });
   const name = nm.value.trim(), target = name ? { name } : null;
   const fin = (c) => { if (c) { setClass(c.id); Mappe.draw(); } };
   if (r === 'new') { if (!name) return toast('Bitte einen Namen für die Klasse eingeben.'); const c = ensureClass(name); save('classes'); bus.emit('classes'); fin(c); }

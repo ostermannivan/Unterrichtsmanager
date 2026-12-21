@@ -272,12 +272,21 @@ function seg(options, value, onchange) {
   set(value, false); el.set = set;
   return el;
 }
-function stepper(value, min, max, onchange, fmt = (v) => v) {
-  let v = value;
-  const out = h('output', fmt(v));
-  const upd = (d) => { v = clamp(v + d, min, max); out.textContent = fmt(v); onchange(v); };
-  const el = h('div', { class: 'stepper' }, ibtn('minus', 'Weniger', () => upd(-1)), out, ibtn('plus', 'Mehr', () => upd(1)));
-  el.set = (nv) => { v = clamp(nv, min, max); out.textContent = fmt(v); };
+function stepper(value, min, max, onchange, fmt = (v) => v, opt = {}) {
+  let v = value; const step = opt.step || 1;
+  /* opt.edit: Zahl auch direkt eintippen (mit Einheit dahinter, z. B. %) */
+  const inp = opt.edit ? h('input', { class: 'stp-in', type: 'text', inputmode: 'numeric', value: String(v), 'aria-label': opt.label || 'Wert', size: 3 }) : null;
+  const out = opt.edit ? h('label', { class: 'stp-edit' }, inp, opt.unit ? h('span', opt.unit) : null) : h('output', fmt(v));
+  const show = () => { if (inp) inp.value = String(v); else out.textContent = fmt(v); };
+  const upd = (d) => { v = clamp(Math.round((v + d) / step) * step, min, max); show(); onchange(v); };
+  if (inp) {
+    inp.addEventListener('focus', () => setTimeout(() => inp.select(), 0));
+    inp.addEventListener('input', () => { const n = parseFloat(inp.value.replace(',', '.')); if (!isNaN(n)) { v = clamp(Math.round(n), min, max); onchange(v); } });
+    inp.addEventListener('blur', show);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } if (e.key === 'ArrowUp') { e.preventDefault(); upd(step); } if (e.key === 'ArrowDown') { e.preventDefault(); upd(-step); } });
+  }
+  const el = h('div', { class: 'stepper' + (inp ? ' stp-e' : '') }, ibtn('minus', 'Weniger', () => upd(-step)), out, ibtn('plus', 'Mehr', () => upd(step)));
+  el.set = (nv) => { v = clamp(nv, min, max); show(); };
   return el;
 }
 function toggle(label, checked, onchange, id) {

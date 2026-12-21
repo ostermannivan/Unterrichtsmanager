@@ -377,15 +377,25 @@ function wkWeek(area, draw) {
   const mins = (VP.length ? VP : P).flatMap((p) => [hm(p.start), hm(p.end)]).filter((x) => x != null);
   const t0 = Math.min(480, Math.floor(Math.min(...mins) / 60) * 60), t1 = Math.max(...mins) + 8, H = (t1 - t0) * WK_PPM;
   const go = (d) => { WK.off = d; draw(); };
+  /* Kopf wie im Apple-Kalender: Monat groß, Kalenderwoche klein, rechts kompakt ‹ Heute › */
+  const tt = document.querySelector('.km-xtitle .km-title');
+  if (tt) { const a = wkDate(mon), z = wkDate(wkAdd(mon, 4)), M = (d) => d.toLocaleDateString('de-DE', { month: 'long' });
+    const ttl = a.getMonth() === z.getMonth() ? M(a) + ' ' + a.getFullYear() : a.getFullYear() === z.getFullYear() ? M(a) + ' – ' + M(z) + ' ' + z.getFullYear() : M(a) + ' ' + a.getFullYear() + ' – ' + M(z) + ' ' + z.getFullYear();
+    tt.replaceChildren(h('h1', ttl), h('span', { class: 'wk-kw' }, 'KW ' + wkKw(mon))); }
+  const nmOn = !!Store.get('plan.nm', false);
   const nav = h('div', { class: 'wk-nav' },
-    h('div', { class: 'kb-nav' }, h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Woche davor', onclick: () => go(WK.off - 1) }, icon('back', 22)),
-      h('button', { type: 'button', class: 'kb-navb' + (WK.off === 0 ? ' on' : ''), onclick: () => go(0) }, 'Aktuelle Woche'),
-      h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Nächste Woche', onclick: () => go(WK.off + 1) }, icon('right', 22))),
-    P.some((p, i) => planIsPm(i)) ? h('button', { type: 'button', class: 'wk-nm' + (Store.get('plan.nm', false) ? ' on' : ''), 'aria-pressed': String(!!Store.get('plan.nm', false)), title: 'Nachmittagsunterricht zeigen', onclick: () => { Store.set('plan.nm', !Store.get('plan.nm', false)); draw(); } }, icon('sun', 17), 'Nachmittag') : null,
-    h('span', { class: 'wk-range' }, h('b', wkRange(mon)), h('span', 'KW ' + wkKw(mon))));
+    h('span', { class: 'wk-range' }, wkRange(mon)),
+    P.some((p, i) => planIsPm(i)) ? h('button', { type: 'button', class: 'wk-nm' + (nmOn ? ' on' : ''), 'aria-pressed': String(nmOn), title: 'Nachmittagsunterricht zeigen', onclick: () => { Store.set('plan.nm', !nmOn); draw(); } }, icon('sun', 16), 'Nachmittag') : null,
+    h('div', { class: 'wk-today' }, h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Woche davor', title: 'Woche davor', onclick: () => go(WK.off - 1) }, icon('back', 18)),
+      h('button', { type: 'button', class: 'kb-navb wk-heute' + (WK.off === 0 ? ' on' : ''), title: 'Aktuelle Woche', onclick: () => go(0) }, 'Heute'),
+      h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Nächste Woche', title: 'Nächste Woche', onclick: () => go(WK.off + 1) }, icon('right', 18))));
   const axis = h('div', { class: 'wk-axis', style: `height:${H}px` });
   for (let t = t0; t <= t1 - 8; t += 60) axis.append(h('span', { style: `top:${(t - t0) * WK_PPM}px` }, pad2(t / 60) + ':00'));
-  const heads = days.map((iso, k) => { const d = wkDate(iso); return h('div', { class: 'wk-dh' + (iso === today ? ' heute' : '') + (wkFrei(iso) ? ' frei' : '') }, h('span', WK_KURZ[k]), h('b', d.getDate() + '.' + (d.getMonth() + 1) + '.')); });
+  const heads = days.map((iso, k) => { const d = wkDate(iso); return h('div', { class: 'wk-dh' + (iso === today ? ' heute' : '') + (wkFrei(iso) ? ' frei' : '') }, h('span', WK_KURZ[k]), h('b', String(d.getDate())), d.getDate() === 1 ? h('small', d.toLocaleDateString('de-DE', { month: 'short' }).replace('.', '')) : null); });
+  /* Ferien und Feiertage als ganztägige Leiste oben, gleiche Tage zusammengefasst */
+  const frees = days.map((iso) => wkFrei(iso)), banners = [];
+  frees.forEach((f, k) => { if (!f) return; const last = banners[banners.length - 1]; if (last && last.f === f && last.to === k - 1) last.to = k; else banners.push({ f, from: k, to: k }); });
+  const allDay = banners.length ? [h('div', { class: 'wk-adlab' }, 'ganztägig'), h('div', { class: 'wk-ad' }, banners.map((x) => h('div', { class: 'wk-adb', style: `grid-column:${x.from + 1} / ${x.to + 2}` }, x.f)))] : [];
   const block = (s) => {
     const a = hm(s.p.start), b = hm((lpIsDbl(s) ? S.plan.periods[s.i + 1] : s.p).end); if (a == null || b == null) return null;
     const txt = s.e && s.e.t ? s.e.t : '', nA = s.e && s.e.a ? s.e.a.length : 0, aus = s.e && s.e.x;
@@ -398,7 +408,6 @@ function wkWeek(area, draw) {
   };
   const cols = days.map((iso) => {
     const frei = wkFrei(iso), col = h('div', { class: 'wk-col' + (iso === today ? ' heute' : '') + (frei ? ' frei' : ''), style: `height:${H}px;--hr:${60 * WK_PPM}px` });
-    if (frei) col.append(h('div', { class: 'wk-frei' }, h('span', frei)));
     P.forEach((p, i) => { if (!vis[i] || lpIsCont(iso, i)) return; const s = lpSlot(iso, i); if (frei && !lpHasContent(s.e)) return; const b = block(s); if (b) col.append(b); });
     return col;
   });
@@ -409,7 +418,7 @@ function wkWeek(area, draw) {
     nowLine.style.top = (m - t0) * WK_PPM + 'px'; if (nowLine.parentNode !== cols[ti]) cols[ti].append(nowLine);
   };
   placeNow(); area._now = placeNow;
-  const grid = h('div', { class: 'wk-grid' }, h('div', { class: 'wk-corner' }), heads, axis, cols);
+  const grid = h('div', { class: 'wk-grid' }, h('div', { class: 'wk-corner' }), heads, allDay, axis, cols);
   const scroll = h('div', { class: 'wk-scroll' }, grid);
   /* Wischen wechselt die Woche */
   let x0 = null, y0 = 0, moved = false;
