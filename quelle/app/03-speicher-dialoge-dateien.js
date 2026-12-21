@@ -66,7 +66,9 @@ const Dialog = {
         const prim = defs.find((b) => b.primary) || null;
         const rest = defs.filter((b) => b !== cancel && b !== prim);
         const nav = h('div', { class: 'ios-nav' }, h('div', { class: 'ios-l' }, cancel ? mk(cancel) : null), title ? h('h2', title) : h('span'), h('div', { class: 'ios-r' }, prim ? mk(prim) : null));
-        box = h('div', { class: 'modal ios-form' + (wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title || null }, nav, bodyEl, rest.length ? h('div', { class: 'modal-btns ios-x' }, rest.map(mk)) : null);
+        /* weitere Knöpfe (z. B. »Fach löschen«) wie bei iOS am Ende des Formulars, als schlichte Zeile */
+        if (rest.length) bodyEl.append(h('div', { class: 'modal-btns ios-x' }, rest.map(mk)));
+        box = h('div', { class: 'modal ios-form' + (wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title || null }, nav, bodyEl);
       } else {
         const order = defs.slice().sort((a, b) => (a.primary || a.danger ? 1 : 0) - (b.primary || b.danger ? 1 : 0));
         box = h('div', { class: 'modal ios-alert', role: 'alertdialog', 'aria-modal': 'true' }, title ? h('h2', title) : null, bodyEl, h('div', { class: 'modal-btns ios-ab' + (order.length > 2 ? ' stack' : '') }, order.map(mk)));

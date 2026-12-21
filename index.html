@@ -240,16 +240,18 @@ button.auf-badge.time{background:var(--brand);color:#fff}
 
 /* ---------- Tafel ---------- */
 .board{height:100%;display:flex;flex-direction:column}
-.bd-bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--line)}
-.bd-title{flex:1 1 150px;min-width:110px;max-width:260px;height:38px;border:1.5px solid transparent;border-radius:10px;padding:0 10px;font-weight:600;background:var(--soft)}
-.bd-title:focus{outline:none;border-color:var(--brand);background:var(--surface)}
+.bd-bar{flex:none;display:flex;align-items:center;gap:4px 8px;padding:6px 10px;background:var(--surface);border-bottom:.5px solid var(--line)}
+.bd-title{flex:0 1 260px;min-width:90px;height:38px;border:0;border-radius:10px;padding:0 10px;font-weight:600;font-size:17px;background:transparent;color:var(--ink);text-overflow:ellipsis}
+.bd-title:hover{background:var(--soft)}
+.bd-title:focus{outline:none;background:var(--soft)}
+.bd-title::placeholder{color:var(--ink2);font-weight:500}
 .bd-group{display:flex;align-items:center;gap:3px;padding:2px;border-radius:12px}
 .bd-group .swatch{margin:0 2px}
 .bd-right{margin-left:auto;gap:6px}
 .wbtn{width:34px;height:38px;border:0;background:none;border-radius:9px;display:grid;place-items:center;padding:0}
 .wbtn i{display:block;border-radius:50%;background:var(--ink)}
 .wbtn.on{background:var(--soft);box-shadow:inset 0 0 0 2px var(--brand)}
-.bd-zoom{border:0;background:none;min-width:56px;height:38px;border-radius:9px;font-weight:600;font-size:0.8125rem;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.bd-zoom{border:0;background:none;min-width:52px;height:34px;border-radius:9px;font-weight:600;font-size:0.8125rem;font-variant-numeric:tabular-nums;color:var(--ink2)}
 .bd-zoom:hover{background:var(--soft)}
 .bd-stage{flex:1;min-height:0;position:relative;overflow:hidden;background:#fff;touch-action:none}
 .bd-svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
@@ -2278,8 +2280,9 @@ textarea.inp{line-height:1.4;padding-top:10px}
 .ios-nav .btn.danger{background:none;color:var(--ios-red)}
 .ios-nav .btn:hover{background:var(--ios-fill2);filter:none}
 .ios-form>.modal-body{flex:1;min-height:0;overflow:auto;padding:16px 20px 20px}
-.ios-x{flex:none;display:flex;flex-direction:column;gap:8px;padding:0 20px 20px;justify-content:stretch}
-.ios-x .btn{width:100%}
+.ios-x{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 0 0;justify-content:stretch}
+.ios-x .btn{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--mp-card2,var(--soft));font-weight:500;font-size:1.0625rem;box-shadow:none}
+.ios-x .btn.danger{background:var(--mp-card2,var(--soft));color:var(--ios-red)}
 /* Kurze Fragen: Hinweisfenster mit Knöpfen unten */
 .modal.ios-alert{width:min(330px,100%);padding:0;gap:0;border-radius:16px;text-align:center;overflow:hidden}
 .ios-alert>h2{margin:0;padding:20px 18px 0;font-size:1.05rem;font-weight:600}
@@ -2673,8 +2676,8 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
 .zg-card h3 small{margin-left:auto;color:var(--ink2);font-weight:600}
 .zg-card ul{margin:0;padding:4px 10px 12px;list-style:none;display:flex;flex-direction:column;gap:5px}
 .zg-card li{padding:7px 12px;border-radius:12px;background:var(--surface);font-weight:600;font-size:1.0625rem;border-left:4px solid var(--c)}
-.zg-card li.land{animation:zgland .3s ease-out}
-@keyframes zgland{0%{transform:scale(1.06)}100%{transform:none}}
+.zg-card li.land{animation:zgland .26s ease-out}
+@keyframes zgland{0%{transform:scale(.96)}55%{transform:scale(1.02)}100%{transform:none}}
 .zg-layer{position:fixed;inset:0;pointer-events:none;z-index:70}
 .zg-fly{position:fixed;box-sizing:border-box;display:flex;align-items:center;padding:0 12px;border-radius:12px;background:var(--surface);color:var(--ink);font-weight:600;font-size:1.0625rem;border-left:4px solid var(--c);box-shadow:0 8px 22px rgba(0,0,0,.18);white-space:nowrap;overflow:hidden}
 .zg-stage [hidden]{display:none!important}
@@ -2848,6 +2851,20 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
 .d3-solidw .d3-shadow{bottom:-12%}
 /* v57: Tafel */
 .bd-tip{display:none!important}
+.bd-bar .ibtn{width:38px;height:38px;color:var(--brand)}
+.bd-bar .ibtn.on{background:color-mix(in srgb,var(--brand) 14%,transparent)}
+.bd-bar .bd-group{gap:2px}
+.bd-hist{margin-left:2px}
+.bd-palette{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 4px;padding:5px 8px;max-width:calc(100% - 24px);width:max-content;border-radius:22px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 8px 30px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.08);touch-action:manipulation}
+.bd-palette .ibtn{width:38px;height:38px}
+.bd-palette .ibtn.on{background:var(--soft);color:var(--brand)}
+.bd-palette .bd-group{gap:1px;padding:0}
+.bd-palette .bd-sw{gap:2px}
+.bd-psep{width:1px;height:24px;background:var(--line);margin:0 3px;flex:none}
+.bd-zoompill{position:absolute;top:10px;right:10px;z-index:3;display:flex;align-items:center;padding:2px;border-radius:14px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:0 2px 10px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.08)}
+.bd-zoompill .ibtn{width:34px;height:34px;border-radius:12px}
+.bd-ctx{z-index:4}
+body:has(.bd-palette) #toasts{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 66px)}
 .bd-hasmenu{position:relative}
 .bd-hasmenu.on::after{content:"";position:absolute;right:3px;bottom:3px;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:4px solid currentColor;opacity:.8}
 .bd-hasmenu[data-ek="s"].on::before,.bd-hasmenu[data-ek="l"].on::before{content:"";position:absolute;left:4px;bottom:4px;border-radius:50%;background:currentColor;opacity:.75}
@@ -2865,7 +2882,8 @@ body:not(.m-mappe) .icl-tip{display:none}
 body.m-mappe.icl-show #toasts{bottom:max(80px,calc(env(safe-area-inset-bottom) + 68px))}
 @keyframes iclIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.icl-tip{animation:none}}
-body.mp-light .modal-body:has(>.ios-group){background:#F2F2F7}
+body.mp-light .modal-body:has(.ios-group){background:#F2F2F7}
+body.mp-light .modal-body:has(.ios-group) .ios-x .btn{background:#fff}
 body.mp-light .ios-group{background:#fff}
 .d3-flat-bg{stroke:rgba(0,0,0,.14);stroke-width:2.5}
 .d3-flat-num{fill:#fff;font-weight:800;font-family:inherit;paint-order:stroke;stroke:rgba(0,0,0,.18);stroke-width:1.5}
@@ -2890,6 +2908,25 @@ body.mp-light .ios-group{background:#fff}
 .ff-plus{flex:none;width:22px;height:22px;border-radius:50%;background:#34C759;color:#fff;display:grid;place-items:center}
 .ff-plus .ic{width:15px;height:15px;stroke-width:2.6}
 .ff-src{color:var(--ink2);font-size:.8125rem;padding-right:8px}
+.ef-box{display:flex;flex-direction:column}
+.ef-box .wg-row>.ef-plain{flex:1;min-width:0;background:transparent;border:0;padding:0;font-size:1.0625rem;min-height:48px;box-shadow:none}
+.ef-box .ef-plain:focus{outline:none}
+.ef-color .cpick{flex-wrap:nowrap;overflow-x:auto;padding:10px 2px;scrollbar-width:none}
+.ef-color .cpick::-webkit-scrollbar{display:none}
+.ef-color .cpick-br{flex:none;width:1px;height:26px;background:var(--line);margin:0 2px}
+.ef-color .cpick-sw,.ef-color .cpick-own{flex:none}
+.ef-presets .chips{padding:10px 0;gap:8px}
+.ef-gh{display:flex;align-items:baseline;justify-content:space-between}
+.ios-gh-btn{border:0;background:none;font:inherit;font-size:.9375rem;text-transform:none;letter-spacing:0;color:var(--brand);cursor:pointer;padding:0}
+.wg-row.kat-row{display:flex;gap:10px;padding:6px 4px 6px 16px}
+.kat-row>.ef-plain{flex:1;min-width:0;background:transparent;border:0;padding:0;font-size:1.0625rem;min-height:40px;box-shadow:none}
+.kat-row .kat-kurz{flex:none;width:64px;height:36px;padding:0 6px}
+.kat-row .ibtn{width:36px;height:36px;color:var(--ink2)}
+.kat-row .wg-grip{width:36px}
+.ef-addkat{color:var(--brand)}
+.ef-box .kat-sum{padding:10px 16px 0;gap:6px}
+.kat-tot{font-size:.8125rem;color:var(--ink2)}
+.kat-tot.warn{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -5835,7 +5872,9 @@ const Dialog = {
         const prim = defs.find((b) => b.primary) || null;
         const rest = defs.filter((b) => b !== cancel && b !== prim);
         const nav = h('div', { class: 'ios-nav' }, h('div', { class: 'ios-l' }, cancel ? mk(cancel) : null), title ? h('h2', title) : h('span'), h('div', { class: 'ios-r' }, prim ? mk(prim) : null));
-        box = h('div', { class: 'modal ios-form' + (wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title || null }, nav, bodyEl, rest.length ? h('div', { class: 'modal-btns ios-x' }, rest.map(mk)) : null);
+        /* weitere Knöpfe (z. B. »Fach löschen«) wie bei iOS am Ende des Formulars, als schlichte Zeile */
+        if (rest.length) bodyEl.append(h('div', { class: 'modal-btns ios-x' }, rest.map(mk)));
+        box = h('div', { class: 'modal ios-form' + (wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title || null }, nav, bodyEl);
       } else {
         const order = defs.slice().sort((a, b) => (a.primary || a.danger ? 1 : 0) - (b.primary || b.danger ? 1 : 0));
         box = h('div', { class: 'modal ios-alert', role: 'alertdialog', 'aria-modal': 'true' }, title ? h('h2', title) : null, bodyEl, h('div', { class: 'modal-btns ios-ab' + (order.length > 2 ? ' stack' : '') }, order.map(mk)));
@@ -6597,7 +6636,7 @@ const BFONT = 'ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI
 const INK = ['#12292B', '#1F6FD0', '#D8433B', '#2E9E5B', '#E8890C', '#8B4FC6', '#FFFFFF'];
 const BRANCH = ['#1F6FD0', '#D8433B', '#2E9E5B', '#E8890C', '#8B4FC6', '#0E8C96', '#C2417B'];
 /* 40 Einheiten = 1 cm (Lineal, Geodreieck, Koordinaten); feine Karos wie im Mathe-Heft: 2 Kästchen pro Zentimeter */
-const BGS = [['blank', 'Weiß'], ['karo', 'Karos (1 cm)'], ['karo5', 'Karos (5 mm)'], ['linien', 'Linien'], ['koord', 'Koordinatensystem (1 cm)'], ['koord5', 'Koordinatensystem (5 mm)'], ['tafel', 'Tafelgrün']];
+const BGS = [['blank', 'Weiß'], ['karo', 'Karos 1 cm'], ['karo5', 'Karos 5 mm'], ['linien', 'Linien'], ['koord', 'Koordinaten 1 cm'], ['koord5', 'Koordinaten 5 mm'], ['tafel', 'Tafelgrün']];
 const BG_GRID = { karo: 40, koord: 40, karo5: 20, koord5: 20 };
 const isKoord = (bg) => bg === 'koord' || bg === 'koord5';
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -6628,6 +6667,14 @@ function strokeEl(s) {
   const w = s.w * 1.35;
   return sv('g', { opacity: 0.93 }, sv('path', { d, fill: 'none', stroke: s.c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.88 }),
     sv('path', { d, fill: 'none', stroke: `url(#bd-grain-${s.kg === 'l' ? 'l' : 'd'})`, 'stroke-width': w + 0.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+}
+/* Apple Pencil: iPadOS deutet schnelle Striche sonst manchmal als Doppeltipp, Kritzeln (Scribble) oder Auswahl
+   und liefert dann keinen Strich. Berührungen des Stifts werden deshalb hier nicht an das System weitergegeben;
+   Zeigerereignisse kommen trotzdem an. Finger bleiben unberührt (Zoomen, Verschieben). */
+function penGuard(el) {
+  const stop = (e) => { for (const t of e.changedTouches) if (t.touchType === 'stylus') { e.preventDefault(); return; } };
+  el.addEventListener('touchstart', stop, { passive: false }); el.addEventListener('touchmove', stop, { passive: false });
+  return el;
 }
 /* Strich während des Schreibens nachführen: Kreide besteht aus zwei Pfaden in einer Gruppe */
 function setStrokeD(el, d) { if (el.tagName === 'g') for (const p of el.children) p.setAttribute('d', d); else el.setAttribute('d', d); }
@@ -6683,16 +6730,20 @@ class Board {
     this.penBtn = ibtn('pen', 'Glatt schreiben', () => this.setChalk(false, true));
     this.chalkBtn = ibtn('chalk', 'Mit Kreide schreiben', () => this.setChalk(true, true));
     this.inkSeg = h('div', { class: 'bd-inkseg', role: 'group', 'aria-label': 'Schreibart' }, this.penBtn, this.chalkBtn);
-    const bar = h('div', { class: 'bd-bar' }, this.titleInp, tools,
-      h('div', { class: 'bd-group' }, this.swatches), h('div', { class: 'bd-group' }, this.widthBtns, this.inkSeg),
-      h('div', { class: 'bd-group' }, ibtn('undo', 'Rückgängig', () => this.undo()), ibtn('redo', 'Wiederholen', () => this.redo()), ibtn('trash', mind ? 'Mindmap leeren' : 'Tafel leeren', () => this.clearAll())),
-      h('div', { class: 'bd-group' }, ibtn('zoomout', 'Kleiner', () => this.zoomBtn(1 / 1.25)), this.zoomLab, ibtn('zoomin', 'Größer', () => this.zoomBtn(1.25)), ibtn('fit', 'Alles zeigen', () => this.fit())),
-      h('div', { class: 'bd-group' }, this.bgSel, ibtn('image', 'Bild oder Foto einfügen und beschriften', () => this.pickImage())),
-      h('div', { class: 'bd-group' }, mind ? null : ibtn('tpl', 'Vorlage einfügen', () => this.templateDialog()), mind ? null : (this.mathBtn = ibtn('tri', 'Mathe-Werkzeuge', () => this.mathMenu())), mb('cover', 'cover', 'Abdecken: Fläche aufziehen, später antippen zum Aufdecken'), mb('laser', 'laser', 'Laserpointer')),
+    /* Aufbau wie bei Apple: oben schmale Leiste (Titel, Rückgängig/Wiederholen, Einfügen, Hintergrund, ⋯),
+       Werkzeuge in einer schwebenden Palette unten, Zoom als kleine Kapsel oben rechts */
+    this.bgSel.classList.add('bd-bgsel'); this.bgSel.hidden = true; this.bgSel.removeAttribute('aria-label'); this.bgSel.removeAttribute('title');
+    this.bgBtn = ibtn('grid', 'Hintergrund', () => this.bgMenu());
+    const bar = h('div', { class: 'bd-bar' }, this.titleInp,
+      h('div', { class: 'bd-group bd-hist' }, ibtn('undo', 'Rückgängig', () => this.undo()), ibtn('redo', 'Wiederholen', () => this.redo())),
       h('div', { class: 'bd-group bd-right' },
-        h('button', { type: 'button', class: 'btn small', onclick: () => this.fresh() }, icon('plus', 18), 'Neu'),
-        h('button', { type: 'button', class: 'btn small', onclick: () => this.openDialog() }, icon('folder', 18), 'Öffnen'),
-        h('button', { type: 'button', class: 'btn small', onclick: () => this.exportDialog() }, icon('download', 18), 'Export')));
+        ibtn('image', 'Bild oder Foto einfügen und beschriften', () => this.pickImage()),
+        mind ? null : ibtn('tpl', 'Vorlage einfügen', () => this.templateDialog()), mind ? null : (this.mathBtn = ibtn('tri', 'Mathe-Werkzeuge', () => this.mathMenu())),
+        mb('cover', 'cover', 'Abdecken: Fläche aufziehen, später antippen zum Aufdecken'), mb('laser', 'laser', 'Laserpointer')),
+      h('div', { class: 'bd-group' }, this.bgSel, this.bgBtn, (this.moreBtn = ibtn('more', 'Weitere', () => this.moreMenu()))));
+    this.palette = h('div', { class: 'bd-palette' }, tools, h('span', { class: 'bd-psep' }),
+      h('div', { class: 'bd-group bd-sw' }, this.swatches), h('span', { class: 'bd-psep' }), h('div', { class: 'bd-group' }, this.widthBtns, this.inkSeg));
+    this.zoomPill = h('div', { class: 'bd-zoompill' }, ibtn('zoomout', 'Kleiner', () => this.zoomBtn(1 / 1.25)), this.zoomLab, ibtn('zoomin', 'Größer', () => this.zoomBtn(1.25)), ibtn('fit', 'Alles zeigen', () => this.fit()));
     this.defs = sv('defs');
     const pat = (id, kids, g = 40) => sv('pattern', { id: this.pid + '-' + id, width: g, height: g, patternUnits: 'userSpaceOnUse' }, sv('rect', { width: g, height: g, fill: '#FFFFFF' }), kids);
     this.defs.append(pat('karo', sv('path', { d: 'M40 0H0V40', fill: 'none', stroke: '#C5D3DF', 'stroke-width': 1 })), pat('karo5', sv('path', { d: 'M20 0H0V20', fill: 'none', stroke: '#C9D6E1', 'stroke-width': 0.8 }), 20), pat('linien', sv('path', { d: 'M0 39.5H40', fill: 'none', stroke: '#B9C9D8', 'stroke-width': 1 })));
@@ -6711,7 +6762,7 @@ class Board {
     this.hintEl = h('div', { class: 'bd-hint', hidden: true });
     this.tip = h('div', { class: 'bd-tip' });
     this.overlay = h('div', { class: 'bd-overlay' }, this.ctx, this.hintEl, this.tip);
-    this.stage = h('div', { class: 'bd-stage' }, this.svg, this.overlay);
+    this.stage = h('div', { class: 'bd-stage' }, this.svg, this.overlay, this.zoomPill, this.palette);
     root.append(h('div', { class: 'board' }, bar, this.stage));
     const s = this.svg;
     s.addEventListener('pointerdown', (e) => this.down(e));
@@ -6719,6 +6770,7 @@ class Board {
     s.addEventListener('pointerup', (e) => this.up(e));
     s.addEventListener('pointercancel', (e) => this.cancel(e));
     s.addEventListener('contextmenu', (e) => e.preventDefault());
+    penGuard(s);
     s.addEventListener('wheel', (e) => {
       e.preventDefault(); const r = this.stage.getBoundingClientRect();
       if (e.ctrlKey || e.metaKey) this.zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.01));
@@ -7140,6 +7192,8 @@ class Board {
     try { this.svg.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
     this.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
     if (e.pointerType === 'pen') { this.penSeen = true; this.pinch = null; if (this.action && this.action.ptype === 'touch') this.abortAction(); }
+    /* Hängengebliebener Strich (das Loslassen kam nicht an): abschließen statt den neuen Strich zu verwerfen */
+    if (this.action && this.action.id !== e.pointerId && e.pointerType !== 'touch' && this.action.ptype === e.pointerType) this.finishStale();
     if (this.editing) this.endEdit(true);
     const tc = this.touches();
     if (e.pointerType === 'touch' && tc.length >= 2) {
@@ -7263,7 +7317,18 @@ class Board {
       else { this.lastEmptyTap = { t: now, x: A.sx, y: A.sy }; this.setSel([]); }
     }
   }
-  coreCancel(e) { this.ptrs.delete(e.pointerId); if (this.pinch && this.touches().length < 2) this.pinch = null; if (this.action && this.action.id === e.pointerId) this.abortAction(); }
+  coreCancel(e) {
+    this.ptrs.delete(e.pointerId); if (this.pinch && this.touches().length < 2) this.pinch = null;
+    const A = this.action; if (!A || A.id !== e.pointerId) return;
+    /* Bricht das System einen Stiftstrich ab, bleibt das bereits Geschriebene stehen */
+    if (A.type === 'draw' && A.ptype === 'pen' && A.stroke.pts.length > 1) this.finishStale(); else this.abortAction();
+  }
+  finishStale() {
+    const A = this.action; if (!A) return;
+    this.ptrs.delete(A.id);
+    if (A.type === 'draw' && !A.snap && A.stroke && A.stroke.pts.length) { this.action = null; A.el.remove(); this.addStroke(A.stroke, false); this.commit(); return; }
+    this.abortAction();
+  }
   abortAction() {
     const A = this.action; if (!A) return; this.action = null;
     if (A.type === 'draw') A.el.remove();
@@ -7551,6 +7616,18 @@ Object.assign(Board.prototype, {
     this.eraseKind = k; Store.set('bd.erase', k);
     const eb = this.modeBtns.eraser; eb.dataset.ek = k; eb.title = 'Radierer: ' + { obj: 'ganze Striche', s: 'klein', l: 'groß' }[k]; eb.setAttribute('aria-label', eb.title);
   },
+  bgMenu() {
+    kmMenu(this.bgBtn, BGS.map(([v, l]) => ({ label: l, check: (this.doc.bg || 'blank') === v, fn: () => { this.bgSel.value = v; this.bgSel.dispatchEvent(new Event('change')); } })));
+  },
+  moreMenu() {
+    const mind = this.kind === 'mindmap';
+    kmMenu(this.moreBtn, [
+      { icon: 'plus', label: mind ? 'Neue Mindmap' : 'Neues Tafelbild', fn: () => this.fresh() },
+      { icon: 'folder', label: 'Öffnen', fn: () => this.openDialog() },
+      { icon: 'share', label: 'Exportieren', fn: () => this.exportDialog() },
+      { sep: true },
+      { icon: 'trash', label: mind ? 'Mindmap leeren' : 'Tafel leeren', danger: true, fn: () => this.clearAll() }]);
+  },
   eraserMenu() {
     kmMenu(this.modeBtns.eraser, [['obj', 'Ganze Striche'], ['s', 'Klein'], ['l', 'Groß']].map(([k, l]) => ({ label: l, check: this.eraseKind === k, fn: () => this.setEraseKind(k) })));
   },
@@ -7711,6 +7788,7 @@ function presInk() {
   const pt = (e) => { const r = svg.getBoundingClientRect(); return [r1(((e.clientX - r.left) / r.width) * 1000), r1(((e.clientY - r.top) / r.height) * H)]; };
   let cur = null, nav = null; const laser = new Laser(svg, () => 1.3);
   const erase = (p) => { const keep = strokes.filter((s) => strokeDist(s.pts, p[0], p[1]) > 12); if (keep.length !== strokes.length) { strokes.length = 0; strokes.push(...keep); svg.replaceChildren(...strokes.map(strokeEl)); presSave(); } };
+  penGuard(svg);
   svg.addEventListener('pointerdown', (e) => {
     const drawing = Pres.tool === 'pen' || (Pres.tool === 'nav' && e.pointerType === 'pen');
     try { svg.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
@@ -8687,30 +8765,35 @@ registerTool({
     };
     /* ----- Notentabelle ----- */
     const editFach = async (c, C, F) => {
-      const name = h('input', { class: 'inp', id: 'nbFName', value: F.name });
+      const name = h('input', { class: 'inp ef-plain', id: 'nbFName', value: F.name, 'aria-label': 'Name' });
       let farbe = fachColor(F.name);
       const kats = nbKats(F, C).map((k) => Object.assign({}, k)), out = h('div', { class: 'kat-sum' }), rows = h('div', { class: 'kat-rows' });
       const upd = () => {
         const t = kats.reduce((a, k) => a + (k.w || 0), 0);
-        out.replaceChildren(h('div', { class: 'kat-bar' }, kats.map((k) => h('i', { style: `width:${t ? (k.w / t) * 100 : 0}%;background:${k.farbe}`, title: k.name }))), h('span', { class: 'hint' }, t === 100 ? 'Zusammen 100 %.' : 'Zusammen ' + t + ' %. Es wird anteilig gerechnet.'));
+        out.replaceChildren(h('div', { class: 'kat-bar' }, kats.map((k) => h('i', { style: `width:${t ? (k.w / t) * 100 : 0}%;background:${k.farbe}`, title: k.name }))), h('span', { class: 'kat-tot' + (t === 100 ? '' : ' warn') }, 'Zusammen ' + t + ' %'));
       };
       const drawRows = () => {
         rows.replaceChildren(...kats.map((k, i) => {
-          const nm = h('input', { class: 'inp', value: k.name, 'aria-label': 'Name der Kategorie', oninput: (e) => { k.name = e.target.value; } });
-          const kz = h('input', { class: 'inp kat-kurz', value: k.kurz || '', maxlength: 4, 'aria-label': 'Kürzel', oninput: (e) => { k.kurz = e.target.value.toUpperCase(); e.target.value = k.kurz; } });
+          const nm = h('input', { class: 'inp ef-plain', value: k.name, 'aria-label': 'Name der Kategorie', oninput: (e) => { k.name = e.target.value; } });
+          const kz = h('input', { class: 'inp kat-kurz', value: k.kurz || '', maxlength: 4, placeholder: 'Kürzel', 'aria-label': 'Kürzel', oninput: (e) => { k.kurz = e.target.value.toUpperCase(); e.target.value = k.kurz; } });
           const sw = h('button', { type: 'button', class: 'kat-sw', style: `--c:${k.farbe}`, 'aria-label': 'Farbe für ' + k.name, onclick: async () => { let v = k.farbe; const ok = await Dialog.open({ title: 'Farbe für ' + (k.name || 'Kategorie'), body: colorPicker(v, (x) => { v = x; }, KAT_COLORS.concat(PASTELL.slice(0, 4))), buttons: [{ label: 'Abbrechen', value: false }, { label: 'Übernehmen', value: true, primary: true }] }); if (ok) { k.farbe = v; drawRows(); upd(); } } });
-          return h('div', { class: 'kat-row' }, sw, nm, kz, stepper(k.w || 0, 0, 100, (v) => { k.w = v; upd(); }, (v) => v + ' %'),
-            ibtn('trash', 'Kategorie entfernen', async () => { const n = C.bew.filter((b) => b.fid === F.id && b.kat === k.id).length; if (kats.length < 2) return toast('Mindestens eine Kategorie muss bleiben.'); if (n && !(await Dialog.confirm('In „' + k.name + '“ gibt es ' + n + ' Notenspalten. Sie wandern in „' + kats.find((x) => x !== k).name + '“.', 'Entfernen', true))) return; kats.splice(i, 1); drawRows(); upd(); }));
-        }));
+          const grip = h('span', { class: 'wg-grip', title: 'Ziehen zum Verschieben', 'aria-label': 'Verschieben' }, icon('lines', 22));
+          const row = h('div', { class: 'wg-row kat-row' }, sw, nm, kz, stepper(k.w || 0, 0, 100, (v) => { k.w = v; upd(); }, (v) => v + ' %'),
+            ibtn('trash', 'Kategorie entfernen', async () => { const n = C.bew.filter((b) => b.fid === F.id && b.kat === k.id).length; if (kats.length < 2) return toast('Mindestens eine Kategorie muss bleiben.'); if (n && !(await Dialog.confirm('In „' + k.name + '“ gibt es ' + n + ' Notenspalten. Sie wandern in „' + kats.find((x) => x !== k).name + '“.', 'Entfernen', true))) return; kats.splice(i, 1); drawRows(); upd(); }), grip);
+          /* Reihenfolge frei wählbar: so erscheinen die Kategorien auch in Notentabelle und Schülerblatt */
+          dragReorder(grip, row, { axis: 'y', items: () => [...rows.querySelectorAll('.kat-row')], drop: (from, to) => { moveIn(kats, from, to); drawRows(); upd(); } });
+          return row;
+        }), h('button', { type: 'button', class: 'wg-row ff-add ef-addkat', onclick: () => { kats.push({ id: uid(), name: 'Neue Kategorie', kurz: '', farbe: KAT_COLORS[kats.length % KAT_COLORS.length], w: 0 }); drawRows(); upd(); } }, h('span', { class: 'ff-plus' }, icon('plus', 16)), h('span', { class: 'wg-name' }, 'Kategorie hinzufügen')));
       };
       const presets = h('div', { class: 'chips' }, KAT_PRESETS.map(([l, list]) => h('button', { type: 'button', class: 'chip', onclick: () => { list.forEach(([n, kz, w], i) => { if (kats[i]) Object.assign(kats[i], { name: n, kurz: kz, w }); else kats.push({ id: uid(), name: n, kurz: kz, farbe: KAT_COLORS[i % KAT_COLORS.length], w }); }); kats.slice(list.length).forEach((k) => { k.w = 0; }); drawRows(); upd(); } }, l)));
+      const byShare = h('button', { type: 'button', class: 'ios-gh-btn', onclick: () => { kats.sort((x, y) => (y.w || 0) - (x.w || 0)); drawRows(); upd(); } }, 'Nach Anteil ordnen');
+      rows.classList.add('ios-group');
       drawRows(); upd();
-      const r = await Dialog.open({ title: 'Fach bearbeiten', wide: true, body: [
-        h('label', { class: 'field' }, h('span', 'Name'), name),
-        h('div', { class: 'field' }, h('span', 'Farbe des Fachs (auch im Stundenplan)'), colorPicker(farbe, (v) => { farbe = v; })),
-        h('div', { class: 'field' }, h('span', 'Notenverteilung'), presets), h('div', { class: 'kat-head' }, h('span', 'Farbe'), h('span', 'Kategorie'), h('span', 'Kürzel'), h('span', 'Anteil'), h('span')), rows,
-        h('button', { type: 'button', class: 'btn small', onclick: () => { kats.push({ id: uid(), name: 'Neue Kategorie', kurz: '', farbe: KAT_COLORS[kats.length % KAT_COLORS.length], w: 0 }); drawRows(); upd(); } }, icon('plus', 18), 'Kategorie'), out,
-        h('p', { class: 'hint' }, 'Hat eine Kategorie noch keine Note, zählen die übrigen anteilig. Die fachspezifische Note geht dann ins Mündliche.')],
+      const r = await Dialog.open({ title: 'Fach bearbeiten', wide: true, sheet: true, body: [h('div', { class: 'ef-box' },
+        h('div', { class: 'ios-gh' }, 'Name'), h('div', { class: 'ios-group' }, h('div', { class: 'wg-row' }, name)),
+        h('div', { class: 'ios-gh' }, 'Farbe, auch im Stundenplan'), h('div', { class: 'ios-group' }, h('div', { class: 'wg-row ef-color' }, colorPicker(farbe, (v) => { farbe = v; }))),
+        h('div', { class: 'ios-gh' }, 'Vorlage'), h('div', { class: 'ios-group' }, h('div', { class: 'wg-row ef-presets' }, presets)),
+        h('div', { class: 'ios-gh ef-gh' }, h('span', 'Notenverteilung'), byShare), rows, out)],
         buttons: [{ label: 'Fach löschen', value: 'del', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }] });
       if (r === 'ok') {
         const old = F.name; F.name = name.value.trim() || F.name;
@@ -13030,7 +13113,7 @@ function lpDraw(att) {
     });
     const up = (e) => { if (e.pointerId !== pid) return; cur = null; pid = null; };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    cv.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+    cv.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false }); penGuard(cv);
   });
 }
 
@@ -13487,7 +13570,7 @@ function kmMenu(anchor, items) {
   const closeAll = () => { pops.forEach((p) => p.remove()); pops.length = 0; document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key, true); };
   const out = (e) => { if (!pops.some((p) => p.contains(e.target))) closeAll(); };
   const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeAll(); } };
-  const open = (list, level, x, y) => {
+  const open = (list, level, x, y, above) => {
     while (pops.length > level) pops.pop().remove();
     const pop = h('div', { class: 'pop mp-pop km-menu' }, list.filter(Boolean).map((it) => {
       if (it.sep) return h('div', { class: 'km-msep' });
@@ -13503,12 +13586,12 @@ function kmMenu(anchor, items) {
     }));
     document.body.append(pop); pops.push(pop);
     const w = pop.offsetWidth, hh = pop.offsetHeight;
-    let L = x, T = y; if (L + w > innerWidth - 8) L = level ? Math.max(8, x - w - pops[level - 1].offsetWidth - 12) : innerWidth - w - 8; if (T + hh > innerHeight - 8) T = Math.max(8, innerHeight - hh - 8);
+    let L = x, T = y; if (L + w > innerWidth - 8) L = level ? Math.max(8, x - w - pops[level - 1].offsetWidth - 12) : innerWidth - w - 8; if (T + hh > innerHeight - 8) T = above != null && above - hh - 8 >= 8 ? above - hh - 8 : Math.max(8, innerHeight - hh - 8);
     pop.style.left = Math.max(8, L) + 'px'; pop.style.top = T + 'px';
     if (!KM_REDUCE()) pop.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 140, easing: KM_EASE });
   };
   const r = anchor.getBoundingClientRect();
-  open(items, 0, r.left, r.bottom + 8);
+  open(items, 0, r.left, r.bottom + 8, r.top);
   setTimeout(() => { document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', key, true); }, 0);
 }
 
@@ -13673,7 +13756,7 @@ async function kmFaecherDialog(c) {
     list.append(...(C.faecher.length ? C.faecher.map((F, i) => {
       const grip = h('span', { class: 'wg-grip', title: 'Ziehen zum Verschieben', 'aria-label': 'Verschieben' }, icon('lines', 22));
       const row = h('div', { class: 'wg-row ff-row' }, dot(F.name),
-        h('button', { type: 'button', class: 'ff-name', onclick: async () => { await kmNb().editFach(c, C, F); draw(); } }, h('span', F.name), F.kurz ? h('small', F.kurz) : null, icon('right', 16)), grip);
+        h('button', { type: 'button', class: 'ff-name', onclick: async () => { await kmNb().editFach(c, C, F); draw(); } }, h('span', F.name), icon('right', 16)), grip);
       dragReorder(grip, row, { axis: 'y', items: () => [...list.children], drop: (from, to) => { moveIn(C.faecher, from, to); Vault.save(); draw(); } });
       void i; return row;
     }) : [h('div', { class: 'wg-row' }, h('span', { class: 'wg-name ff-none' }, 'Noch kein Fach.'))]));
@@ -15903,7 +15986,7 @@ function zufGruppen(body) {
     const layer = h('div', { class: 'zg-layer' }); document.body.append(layer);
     const lis = []; const maxLen = Math.max(...groups.map((g) => g.length));
     for (let r = 0; r < maxLen; r++) groups.forEach((g, gi) => { if (g[r]) lis.push([grid.querySelector(`.zg-card:nth-child(${gi + 1}) li:nth-child(${r + 1})`), gi]); });
-    const step = Math.max(22, Math.min(60, 1400 / Math.max(1, lis.length))), FLY = 640;
+    const step = Math.max(22, Math.min(60, 1400 / Math.max(1, lis.length))), FLY = 560;
     /* Klang im Takt der Karten: alle Anschläge werden vorab auf der Audio-Uhr geplant, genau zur Landung */
     ZS.deal(lis.map((x, k) => (k * step + FLY) / 1000));
     lis.forEach(([li, gi], k) => {
@@ -15912,8 +15995,9 @@ function zufGruppen(body) {
       li.style.opacity = '0';
       const fly = h('div', { class: 'zg-fly', style: `left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;--c:${ZG_COLS[gi % ZG_COLS.length]}` }, li.textContent);
       layer.append(fly);
-      const an = fly.animate([{ transform: `translate(${f.left - to.left}px,${f.top - to.top}px) scale(1)`, opacity: 1 }, { transform: `translate(${(f.left - to.left) / 2}px,${(f.top - to.top) / 2 - 40}px) scale(1.12)`, offset: 0.45 }, { transform: 'none', opacity: 1 }],
-        { duration: FLY, delay: k * step, easing: 'cubic-bezier(.25,.8,.25,1)', fill: 'backwards' });
+      /* Wurfbahn: steigt weich auf, fällt dann zügig auf den Platz. So ist die Landung ein klarer Moment, genau dann klingt der Anschlag */
+      const an = fly.animate([{ transform: `translate(${f.left - to.left}px,${f.top - to.top}px) scale(1)`, opacity: 1, easing: 'cubic-bezier(.2,.6,.4,1)' }, { transform: `translate(${(f.left - to.left) * 0.4}px,${(f.top - to.top) * 0.4 - 36}px) scale(1.1)`, offset: 0.5, easing: 'cubic-bezier(.5,0,.8,.5)' }, { transform: 'none', opacity: 1 }],
+        { duration: FLY, delay: k * step, easing: 'linear', fill: 'backwards' });
       an.onfinish = () => { li.style.opacity = ''; li.classList.add('land'); fly.remove(); };
     });
     setTimeout(() => layer.remove(), lis.length * step + 900);
@@ -15924,7 +16008,7 @@ function zufGruppen(body) {
     const g = clamp(mode === 'size' ? Math.ceil(ppl.length / val) : val, 1, ppl.length);
     const groups = makeTeams(ppl, g, { balance: pf.balance && Vault.open() }).map((t) => t.map((p) => byId.get(p.id || p.name) || { id: p.id || p.name, name: p.name }));
     Z.groups = { cid: c ? c.id : null, day: Z.today(), mode, val, ids: groups.map((t) => t.map((p) => p.id)) };
-    show(groups, true); const nL = groups.reduce((a, t) => a + t.length, 0); setTimeout(() => { zufConfetti(grid, 0.5); }, reduceMotion() ? 50 : Math.min(2100, nL * Math.max(22, Math.min(60, 1400 / Math.max(1, nL))) + 650));
+    show(groups, true); const nL = groups.reduce((a, t) => a + t.length, 0); setTimeout(() => { zufConfetti(grid, 0.5); }, reduceMotion() ? 50 : Math.min(2000, nL * Math.max(22, Math.min(60, 1400 / Math.max(1, nL))) + 570));
   };
   const go = h('button', { type: 'button', class: 'btn primary big', onclick: roll }, icon('shuffle', 24), h('span', 'Auslosen'));
   const back = h('button', { type: 'button', class: 'btn small', hidden: true, onclick: () => { Z.groups = null; grid.hidden = true; pool.hidden = false; back.hidden = true; go.lastChild.textContent = 'Auslosen'; paintPool(); } }, icon('reset', 18), 'Alle Namen');
@@ -16107,7 +16191,8 @@ const ZS = {
   deal(times) {
     if (!this.ok() || !times.length) return;
     Snd.noise(0, 0.22, 0.05, 'bandpass', 1300, 0.8);
-    times.forEach((t, k) => { this.knock(820 + ((k * 37) % 5) * 28, 0.075, 0.045, t); Snd.noise(t, 0.018, 0.025, 'highpass', 3000, 0.7); });
+    /* je Karte ein weicher Karten-Anschlag (Papier auf Tisch), leicht unterschiedlich */
+    times.forEach((t, k) => { this.knock(560 + ((k * 37) % 5) * 22, 0.055, 0.04, t); Snd.noise(t, 0.035, 0.05, 'bandpass', 1700 + ((k * 53) % 4) * 120, 1.1); });
   },
 };
 function zufSoundBtn() {

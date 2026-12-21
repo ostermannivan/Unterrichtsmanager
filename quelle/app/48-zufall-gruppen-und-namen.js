@@ -109,7 +109,7 @@ function zufGruppen(body) {
     const layer = h('div', { class: 'zg-layer' }); document.body.append(layer);
     const lis = []; const maxLen = Math.max(...groups.map((g) => g.length));
     for (let r = 0; r < maxLen; r++) groups.forEach((g, gi) => { if (g[r]) lis.push([grid.querySelector(`.zg-card:nth-child(${gi + 1}) li:nth-child(${r + 1})`), gi]); });
-    const step = Math.max(22, Math.min(60, 1400 / Math.max(1, lis.length))), FLY = 640;
+    const step = Math.max(22, Math.min(60, 1400 / Math.max(1, lis.length))), FLY = 560;
     /* Klang im Takt der Karten: alle Anschläge werden vorab auf der Audio-Uhr geplant, genau zur Landung */
     ZS.deal(lis.map((x, k) => (k * step + FLY) / 1000));
     lis.forEach(([li, gi], k) => {
@@ -118,8 +118,9 @@ function zufGruppen(body) {
       li.style.opacity = '0';
       const fly = h('div', { class: 'zg-fly', style: `left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;--c:${ZG_COLS[gi % ZG_COLS.length]}` }, li.textContent);
       layer.append(fly);
-      const an = fly.animate([{ transform: `translate(${f.left - to.left}px,${f.top - to.top}px) scale(1)`, opacity: 1 }, { transform: `translate(${(f.left - to.left) / 2}px,${(f.top - to.top) / 2 - 40}px) scale(1.12)`, offset: 0.45 }, { transform: 'none', opacity: 1 }],
-        { duration: FLY, delay: k * step, easing: 'cubic-bezier(.25,.8,.25,1)', fill: 'backwards' });
+      /* Wurfbahn: steigt weich auf, fällt dann zügig auf den Platz. So ist die Landung ein klarer Moment, genau dann klingt der Anschlag */
+      const an = fly.animate([{ transform: `translate(${f.left - to.left}px,${f.top - to.top}px) scale(1)`, opacity: 1, easing: 'cubic-bezier(.2,.6,.4,1)' }, { transform: `translate(${(f.left - to.left) * 0.4}px,${(f.top - to.top) * 0.4 - 36}px) scale(1.1)`, offset: 0.5, easing: 'cubic-bezier(.5,0,.8,.5)' }, { transform: 'none', opacity: 1 }],
+        { duration: FLY, delay: k * step, easing: 'linear', fill: 'backwards' });
       an.onfinish = () => { li.style.opacity = ''; li.classList.add('land'); fly.remove(); };
     });
     setTimeout(() => layer.remove(), lis.length * step + 900);
@@ -130,7 +131,7 @@ function zufGruppen(body) {
     const g = clamp(mode === 'size' ? Math.ceil(ppl.length / val) : val, 1, ppl.length);
     const groups = makeTeams(ppl, g, { balance: pf.balance && Vault.open() }).map((t) => t.map((p) => byId.get(p.id || p.name) || { id: p.id || p.name, name: p.name }));
     Z.groups = { cid: c ? c.id : null, day: Z.today(), mode, val, ids: groups.map((t) => t.map((p) => p.id)) };
-    show(groups, true); const nL = groups.reduce((a, t) => a + t.length, 0); setTimeout(() => { zufConfetti(grid, 0.5); }, reduceMotion() ? 50 : Math.min(2100, nL * Math.max(22, Math.min(60, 1400 / Math.max(1, nL))) + 650));
+    show(groups, true); const nL = groups.reduce((a, t) => a + t.length, 0); setTimeout(() => { zufConfetti(grid, 0.5); }, reduceMotion() ? 50 : Math.min(2000, nL * Math.max(22, Math.min(60, 1400 / Math.max(1, nL))) + 570));
   };
   const go = h('button', { type: 'button', class: 'btn primary big', onclick: roll }, icon('shuffle', 24), h('span', 'Auslosen'));
   const back = h('button', { type: 'button', class: 'btn small', hidden: true, onclick: () => { Z.groups = null; grid.hidden = true; pool.hidden = false; back.hidden = true; go.lastChild.textContent = 'Auslosen'; paintPool(); } }, icon('reset', 18), 'Alle Namen');

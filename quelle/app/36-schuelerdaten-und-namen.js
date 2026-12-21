@@ -36,7 +36,7 @@ function kmMenu(anchor, items) {
   const closeAll = () => { pops.forEach((p) => p.remove()); pops.length = 0; document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key, true); };
   const out = (e) => { if (!pops.some((p) => p.contains(e.target))) closeAll(); };
   const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeAll(); } };
-  const open = (list, level, x, y) => {
+  const open = (list, level, x, y, above) => {
     while (pops.length > level) pops.pop().remove();
     const pop = h('div', { class: 'pop mp-pop km-menu' }, list.filter(Boolean).map((it) => {
       if (it.sep) return h('div', { class: 'km-msep' });
@@ -52,12 +52,12 @@ function kmMenu(anchor, items) {
     }));
     document.body.append(pop); pops.push(pop);
     const w = pop.offsetWidth, hh = pop.offsetHeight;
-    let L = x, T = y; if (L + w > innerWidth - 8) L = level ? Math.max(8, x - w - pops[level - 1].offsetWidth - 12) : innerWidth - w - 8; if (T + hh > innerHeight - 8) T = Math.max(8, innerHeight - hh - 8);
+    let L = x, T = y; if (L + w > innerWidth - 8) L = level ? Math.max(8, x - w - pops[level - 1].offsetWidth - 12) : innerWidth - w - 8; if (T + hh > innerHeight - 8) T = above != null && above - hh - 8 >= 8 ? above - hh - 8 : Math.max(8, innerHeight - hh - 8);
     pop.style.left = Math.max(8, L) + 'px'; pop.style.top = T + 'px';
     if (!KM_REDUCE()) pop.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 140, easing: KM_EASE });
   };
   const r = anchor.getBoundingClientRect();
-  open(items, 0, r.left, r.bottom + 8);
+  open(items, 0, r.left, r.bottom + 8, r.top);
   setTimeout(() => { document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', key, true); }, 0);
 }
 
@@ -222,7 +222,7 @@ async function kmFaecherDialog(c) {
     list.append(...(C.faecher.length ? C.faecher.map((F, i) => {
       const grip = h('span', { class: 'wg-grip', title: 'Ziehen zum Verschieben', 'aria-label': 'Verschieben' }, icon('lines', 22));
       const row = h('div', { class: 'wg-row ff-row' }, dot(F.name),
-        h('button', { type: 'button', class: 'ff-name', onclick: async () => { await kmNb().editFach(c, C, F); draw(); } }, h('span', F.name), F.kurz ? h('small', F.kurz) : null, icon('right', 16)), grip);
+        h('button', { type: 'button', class: 'ff-name', onclick: async () => { await kmNb().editFach(c, C, F); draw(); } }, h('span', F.name), icon('right', 16)), grip);
       dragReorder(grip, row, { axis: 'y', items: () => [...list.children], drop: (from, to) => { moveIn(C.faecher, from, to); Vault.save(); draw(); } });
       void i; return row;
     }) : [h('div', { class: 'wg-row' }, h('span', { class: 'wg-name ff-none' }, 'Noch kein Fach.'))]));

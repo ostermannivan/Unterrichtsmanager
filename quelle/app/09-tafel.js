@@ -3,7 +3,7 @@ const BFONT = 'ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI
 const INK = ['#12292B', '#1F6FD0', '#D8433B', '#2E9E5B', '#E8890C', '#8B4FC6', '#FFFFFF'];
 const BRANCH = ['#1F6FD0', '#D8433B', '#2E9E5B', '#E8890C', '#8B4FC6', '#0E8C96', '#C2417B'];
 /* 40 Einheiten = 1 cm (Lineal, Geodreieck, Koordinaten); feine Karos wie im Mathe-Heft: 2 Kästchen pro Zentimeter */
-const BGS = [['blank', 'Weiß'], ['karo', 'Karos (1 cm)'], ['karo5', 'Karos (5 mm)'], ['linien', 'Linien'], ['koord', 'Koordinatensystem (1 cm)'], ['koord5', 'Koordinatensystem (5 mm)'], ['tafel', 'Tafelgrün']];
+const BGS = [['blank', 'Weiß'], ['karo', 'Karos 1 cm'], ['karo5', 'Karos 5 mm'], ['linien', 'Linien'], ['koord', 'Koordinaten 1 cm'], ['koord5', 'Koordinaten 5 mm'], ['tafel', 'Tafelgrün']];
 const BG_GRID = { karo: 40, koord: 40, karo5: 20, koord5: 20 };
 const isKoord = (bg) => bg === 'koord' || bg === 'koord5';
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -34,6 +34,14 @@ function strokeEl(s) {
   const w = s.w * 1.35;
   return sv('g', { opacity: 0.93 }, sv('path', { d, fill: 'none', stroke: s.c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.88 }),
     sv('path', { d, fill: 'none', stroke: `url(#bd-grain-${s.kg === 'l' ? 'l' : 'd'})`, 'stroke-width': w + 0.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+}
+/* Apple Pencil: iPadOS deutet schnelle Striche sonst manchmal als Doppeltipp, Kritzeln (Scribble) oder Auswahl
+   und liefert dann keinen Strich. Berührungen des Stifts werden deshalb hier nicht an das System weitergegeben;
+   Zeigerereignisse kommen trotzdem an. Finger bleiben unberührt (Zoomen, Verschieben). */
+function penGuard(el) {
+  const stop = (e) => { for (const t of e.changedTouches) if (t.touchType === 'stylus') { e.preventDefault(); return; } };
+  el.addEventListener('touchstart', stop, { passive: false }); el.addEventListener('touchmove', stop, { passive: false });
+  return el;
 }
 /* Strich während des Schreibens nachführen: Kreide besteht aus zwei Pfaden in einer Gruppe */
 function setStrokeD(el, d) { if (el.tagName === 'g') for (const p of el.children) p.setAttribute('d', d); else el.setAttribute('d', d); }
@@ -89,16 +97,20 @@ class Board {
     this.penBtn = ibtn('pen', 'Glatt schreiben', () => this.setChalk(false, true));
     this.chalkBtn = ibtn('chalk', 'Mit Kreide schreiben', () => this.setChalk(true, true));
     this.inkSeg = h('div', { class: 'bd-inkseg', role: 'group', 'aria-label': 'Schreibart' }, this.penBtn, this.chalkBtn);
-    const bar = h('div', { class: 'bd-bar' }, this.titleInp, tools,
-      h('div', { class: 'bd-group' }, this.swatches), h('div', { class: 'bd-group' }, this.widthBtns, this.inkSeg),
-      h('div', { class: 'bd-group' }, ibtn('undo', 'Rückgängig', () => this.undo()), ibtn('redo', 'Wiederholen', () => this.redo()), ibtn('trash', mind ? 'Mindmap leeren' : 'Tafel leeren', () => this.clearAll())),
-      h('div', { class: 'bd-group' }, ibtn('zoomout', 'Kleiner', () => this.zoomBtn(1 / 1.25)), this.zoomLab, ibtn('zoomin', 'Größer', () => this.zoomBtn(1.25)), ibtn('fit', 'Alles zeigen', () => this.fit())),
-      h('div', { class: 'bd-group' }, this.bgSel, ibtn('image', 'Bild oder Foto einfügen und beschriften', () => this.pickImage())),
-      h('div', { class: 'bd-group' }, mind ? null : ibtn('tpl', 'Vorlage einfügen', () => this.templateDialog()), mind ? null : (this.mathBtn = ibtn('tri', 'Mathe-Werkzeuge', () => this.mathMenu())), mb('cover', 'cover', 'Abdecken: Fläche aufziehen, später antippen zum Aufdecken'), mb('laser', 'laser', 'Laserpointer')),
+    /* Aufbau wie bei Apple: oben schmale Leiste (Titel, Rückgängig/Wiederholen, Einfügen, Hintergrund, ⋯),
+       Werkzeuge in einer schwebenden Palette unten, Zoom als kleine Kapsel oben rechts */
+    this.bgSel.classList.add('bd-bgsel'); this.bgSel.hidden = true; this.bgSel.removeAttribute('aria-label'); this.bgSel.removeAttribute('title');
+    this.bgBtn = ibtn('grid', 'Hintergrund', () => this.bgMenu());
+    const bar = h('div', { class: 'bd-bar' }, this.titleInp,
+      h('div', { class: 'bd-group bd-hist' }, ibtn('undo', 'Rückgängig', () => this.undo()), ibtn('redo', 'Wiederholen', () => this.redo())),
       h('div', { class: 'bd-group bd-right' },
-        h('button', { type: 'button', class: 'btn small', onclick: () => this.fresh() }, icon('plus', 18), 'Neu'),
-        h('button', { type: 'button', class: 'btn small', onclick: () => this.openDialog() }, icon('folder', 18), 'Öffnen'),
-        h('button', { type: 'button', class: 'btn small', onclick: () => this.exportDialog() }, icon('download', 18), 'Export')));
+        ibtn('image', 'Bild oder Foto einfügen und beschriften', () => this.pickImage()),
+        mind ? null : ibtn('tpl', 'Vorlage einfügen', () => this.templateDialog()), mind ? null : (this.mathBtn = ibtn('tri', 'Mathe-Werkzeuge', () => this.mathMenu())),
+        mb('cover', 'cover', 'Abdecken: Fläche aufziehen, später antippen zum Aufdecken'), mb('laser', 'laser', 'Laserpointer')),
+      h('div', { class: 'bd-group' }, this.bgSel, this.bgBtn, (this.moreBtn = ibtn('more', 'Weitere', () => this.moreMenu()))));
+    this.palette = h('div', { class: 'bd-palette' }, tools, h('span', { class: 'bd-psep' }),
+      h('div', { class: 'bd-group bd-sw' }, this.swatches), h('span', { class: 'bd-psep' }), h('div', { class: 'bd-group' }, this.widthBtns, this.inkSeg));
+    this.zoomPill = h('div', { class: 'bd-zoompill' }, ibtn('zoomout', 'Kleiner', () => this.zoomBtn(1 / 1.25)), this.zoomLab, ibtn('zoomin', 'Größer', () => this.zoomBtn(1.25)), ibtn('fit', 'Alles zeigen', () => this.fit()));
     this.defs = sv('defs');
     const pat = (id, kids, g = 40) => sv('pattern', { id: this.pid + '-' + id, width: g, height: g, patternUnits: 'userSpaceOnUse' }, sv('rect', { width: g, height: g, fill: '#FFFFFF' }), kids);
     this.defs.append(pat('karo', sv('path', { d: 'M40 0H0V40', fill: 'none', stroke: '#C5D3DF', 'stroke-width': 1 })), pat('karo5', sv('path', { d: 'M20 0H0V20', fill: 'none', stroke: '#C9D6E1', 'stroke-width': 0.8 }), 20), pat('linien', sv('path', { d: 'M0 39.5H40', fill: 'none', stroke: '#B9C9D8', 'stroke-width': 1 })));
@@ -117,7 +129,7 @@ class Board {
     this.hintEl = h('div', { class: 'bd-hint', hidden: true });
     this.tip = h('div', { class: 'bd-tip' });
     this.overlay = h('div', { class: 'bd-overlay' }, this.ctx, this.hintEl, this.tip);
-    this.stage = h('div', { class: 'bd-stage' }, this.svg, this.overlay);
+    this.stage = h('div', { class: 'bd-stage' }, this.svg, this.overlay, this.zoomPill, this.palette);
     root.append(h('div', { class: 'board' }, bar, this.stage));
     const s = this.svg;
     s.addEventListener('pointerdown', (e) => this.down(e));
@@ -125,6 +137,7 @@ class Board {
     s.addEventListener('pointerup', (e) => this.up(e));
     s.addEventListener('pointercancel', (e) => this.cancel(e));
     s.addEventListener('contextmenu', (e) => e.preventDefault());
+    penGuard(s);
     s.addEventListener('wheel', (e) => {
       e.preventDefault(); const r = this.stage.getBoundingClientRect();
       if (e.ctrlKey || e.metaKey) this.zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.01));
@@ -546,6 +559,8 @@ class Board {
     try { this.svg.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
     this.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
     if (e.pointerType === 'pen') { this.penSeen = true; this.pinch = null; if (this.action && this.action.ptype === 'touch') this.abortAction(); }
+    /* Hängengebliebener Strich (das Loslassen kam nicht an): abschließen statt den neuen Strich zu verwerfen */
+    if (this.action && this.action.id !== e.pointerId && e.pointerType !== 'touch' && this.action.ptype === e.pointerType) this.finishStale();
     if (this.editing) this.endEdit(true);
     const tc = this.touches();
     if (e.pointerType === 'touch' && tc.length >= 2) {
@@ -669,7 +684,18 @@ class Board {
       else { this.lastEmptyTap = { t: now, x: A.sx, y: A.sy }; this.setSel([]); }
     }
   }
-  coreCancel(e) { this.ptrs.delete(e.pointerId); if (this.pinch && this.touches().length < 2) this.pinch = null; if (this.action && this.action.id === e.pointerId) this.abortAction(); }
+  coreCancel(e) {
+    this.ptrs.delete(e.pointerId); if (this.pinch && this.touches().length < 2) this.pinch = null;
+    const A = this.action; if (!A || A.id !== e.pointerId) return;
+    /* Bricht das System einen Stiftstrich ab, bleibt das bereits Geschriebene stehen */
+    if (A.type === 'draw' && A.ptype === 'pen' && A.stroke.pts.length > 1) this.finishStale(); else this.abortAction();
+  }
+  finishStale() {
+    const A = this.action; if (!A) return;
+    this.ptrs.delete(A.id);
+    if (A.type === 'draw' && !A.snap && A.stroke && A.stroke.pts.length) { this.action = null; A.el.remove(); this.addStroke(A.stroke, false); this.commit(); return; }
+    this.abortAction();
+  }
   abortAction() {
     const A = this.action; if (!A) return; this.action = null;
     if (A.type === 'draw') A.el.remove();
@@ -956,6 +982,18 @@ Object.assign(Board.prototype, {
   setEraseKind(k) {
     this.eraseKind = k; Store.set('bd.erase', k);
     const eb = this.modeBtns.eraser; eb.dataset.ek = k; eb.title = 'Radierer: ' + { obj: 'ganze Striche', s: 'klein', l: 'groß' }[k]; eb.setAttribute('aria-label', eb.title);
+  },
+  bgMenu() {
+    kmMenu(this.bgBtn, BGS.map(([v, l]) => ({ label: l, check: (this.doc.bg || 'blank') === v, fn: () => { this.bgSel.value = v; this.bgSel.dispatchEvent(new Event('change')); } })));
+  },
+  moreMenu() {
+    const mind = this.kind === 'mindmap';
+    kmMenu(this.moreBtn, [
+      { icon: 'plus', label: mind ? 'Neue Mindmap' : 'Neues Tafelbild', fn: () => this.fresh() },
+      { icon: 'folder', label: 'Öffnen', fn: () => this.openDialog() },
+      { icon: 'share', label: 'Exportieren', fn: () => this.exportDialog() },
+      { sep: true },
+      { icon: 'trash', label: mind ? 'Mindmap leeren' : 'Tafel leeren', danger: true, fn: () => this.clearAll() }]);
   },
   eraserMenu() {
     kmMenu(this.modeBtns.eraser, [['obj', 'Ganze Striche'], ['s', 'Klein'], ['l', 'Groß']].map(([k, l]) => ({ label: l, check: this.eraseKind === k, fn: () => this.setEraseKind(k) })));

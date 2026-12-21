@@ -36,7 +36,8 @@ const ZS = {
   deal(times) {
     if (!this.ok() || !times.length) return;
     Snd.noise(0, 0.22, 0.05, 'bandpass', 1300, 0.8);
-    times.forEach((t, k) => { this.knock(820 + ((k * 37) % 5) * 28, 0.075, 0.045, t); Snd.noise(t, 0.018, 0.025, 'highpass', 3000, 0.7); });
+    /* je Karte ein weicher Karten-Anschlag (Papier auf Tisch), leicht unterschiedlich */
+    times.forEach((t, k) => { this.knock(560 + ((k * 37) % 5) * 22, 0.055, 0.04, t); Snd.noise(t, 0.035, 0.05, 'bandpass', 1700 + ((k * 53) % 4) * 120, 1.1); });
   },
 };
 function zufSoundBtn() {

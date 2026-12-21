@@ -247,30 +247,35 @@ registerTool({
     };
     /* ----- Notentabelle ----- */
     const editFach = async (c, C, F) => {
-      const name = h('input', { class: 'inp', id: 'nbFName', value: F.name });
+      const name = h('input', { class: 'inp ef-plain', id: 'nbFName', value: F.name, 'aria-label': 'Name' });
       let farbe = fachColor(F.name);
       const kats = nbKats(F, C).map((k) => Object.assign({}, k)), out = h('div', { class: 'kat-sum' }), rows = h('div', { class: 'kat-rows' });
       const upd = () => {
         const t = kats.reduce((a, k) => a + (k.w || 0), 0);
-        out.replaceChildren(h('div', { class: 'kat-bar' }, kats.map((k) => h('i', { style: `width:${t ? (k.w / t) * 100 : 0}%;background:${k.farbe}`, title: k.name }))), h('span', { class: 'hint' }, t === 100 ? 'Zusammen 100 %.' : 'Zusammen ' + t + ' %. Es wird anteilig gerechnet.'));
+        out.replaceChildren(h('div', { class: 'kat-bar' }, kats.map((k) => h('i', { style: `width:${t ? (k.w / t) * 100 : 0}%;background:${k.farbe}`, title: k.name }))), h('span', { class: 'kat-tot' + (t === 100 ? '' : ' warn') }, 'Zusammen ' + t + ' %'));
       };
       const drawRows = () => {
         rows.replaceChildren(...kats.map((k, i) => {
-          const nm = h('input', { class: 'inp', value: k.name, 'aria-label': 'Name der Kategorie', oninput: (e) => { k.name = e.target.value; } });
-          const kz = h('input', { class: 'inp kat-kurz', value: k.kurz || '', maxlength: 4, 'aria-label': 'Kürzel', oninput: (e) => { k.kurz = e.target.value.toUpperCase(); e.target.value = k.kurz; } });
+          const nm = h('input', { class: 'inp ef-plain', value: k.name, 'aria-label': 'Name der Kategorie', oninput: (e) => { k.name = e.target.value; } });
+          const kz = h('input', { class: 'inp kat-kurz', value: k.kurz || '', maxlength: 4, placeholder: 'Kürzel', 'aria-label': 'Kürzel', oninput: (e) => { k.kurz = e.target.value.toUpperCase(); e.target.value = k.kurz; } });
           const sw = h('button', { type: 'button', class: 'kat-sw', style: `--c:${k.farbe}`, 'aria-label': 'Farbe für ' + k.name, onclick: async () => { let v = k.farbe; const ok = await Dialog.open({ title: 'Farbe für ' + (k.name || 'Kategorie'), body: colorPicker(v, (x) => { v = x; }, KAT_COLORS.concat(PASTELL.slice(0, 4))), buttons: [{ label: 'Abbrechen', value: false }, { label: 'Übernehmen', value: true, primary: true }] }); if (ok) { k.farbe = v; drawRows(); upd(); } } });
-          return h('div', { class: 'kat-row' }, sw, nm, kz, stepper(k.w || 0, 0, 100, (v) => { k.w = v; upd(); }, (v) => v + ' %'),
-            ibtn('trash', 'Kategorie entfernen', async () => { const n = C.bew.filter((b) => b.fid === F.id && b.kat === k.id).length; if (kats.length < 2) return toast('Mindestens eine Kategorie muss bleiben.'); if (n && !(await Dialog.confirm('In „' + k.name + '“ gibt es ' + n + ' Notenspalten. Sie wandern in „' + kats.find((x) => x !== k).name + '“.', 'Entfernen', true))) return; kats.splice(i, 1); drawRows(); upd(); }));
-        }));
+          const grip = h('span', { class: 'wg-grip', title: 'Ziehen zum Verschieben', 'aria-label': 'Verschieben' }, icon('lines', 22));
+          const row = h('div', { class: 'wg-row kat-row' }, sw, nm, kz, stepper(k.w || 0, 0, 100, (v) => { k.w = v; upd(); }, (v) => v + ' %'),
+            ibtn('trash', 'Kategorie entfernen', async () => { const n = C.bew.filter((b) => b.fid === F.id && b.kat === k.id).length; if (kats.length < 2) return toast('Mindestens eine Kategorie muss bleiben.'); if (n && !(await Dialog.confirm('In „' + k.name + '“ gibt es ' + n + ' Notenspalten. Sie wandern in „' + kats.find((x) => x !== k).name + '“.', 'Entfernen', true))) return; kats.splice(i, 1); drawRows(); upd(); }), grip);
+          /* Reihenfolge frei wählbar: so erscheinen die Kategorien auch in Notentabelle und Schülerblatt */
+          dragReorder(grip, row, { axis: 'y', items: () => [...rows.querySelectorAll('.kat-row')], drop: (from, to) => { moveIn(kats, from, to); drawRows(); upd(); } });
+          return row;
+        }), h('button', { type: 'button', class: 'wg-row ff-add ef-addkat', onclick: () => { kats.push({ id: uid(), name: 'Neue Kategorie', kurz: '', farbe: KAT_COLORS[kats.length % KAT_COLORS.length], w: 0 }); drawRows(); upd(); } }, h('span', { class: 'ff-plus' }, icon('plus', 16)), h('span', { class: 'wg-name' }, 'Kategorie hinzufügen')));
       };
       const presets = h('div', { class: 'chips' }, KAT_PRESETS.map(([l, list]) => h('button', { type: 'button', class: 'chip', onclick: () => { list.forEach(([n, kz, w], i) => { if (kats[i]) Object.assign(kats[i], { name: n, kurz: kz, w }); else kats.push({ id: uid(), name: n, kurz: kz, farbe: KAT_COLORS[i % KAT_COLORS.length], w }); }); kats.slice(list.length).forEach((k) => { k.w = 0; }); drawRows(); upd(); } }, l)));
+      const byShare = h('button', { type: 'button', class: 'ios-gh-btn', onclick: () => { kats.sort((x, y) => (y.w || 0) - (x.w || 0)); drawRows(); upd(); } }, 'Nach Anteil ordnen');
+      rows.classList.add('ios-group');
       drawRows(); upd();
-      const r = await Dialog.open({ title: 'Fach bearbeiten', wide: true, body: [
-        h('label', { class: 'field' }, h('span', 'Name'), name),
-        h('div', { class: 'field' }, h('span', 'Farbe des Fachs (auch im Stundenplan)'), colorPicker(farbe, (v) => { farbe = v; })),
-        h('div', { class: 'field' }, h('span', 'Notenverteilung'), presets), h('div', { class: 'kat-head' }, h('span', 'Farbe'), h('span', 'Kategorie'), h('span', 'Kürzel'), h('span', 'Anteil'), h('span')), rows,
-        h('button', { type: 'button', class: 'btn small', onclick: () => { kats.push({ id: uid(), name: 'Neue Kategorie', kurz: '', farbe: KAT_COLORS[kats.length % KAT_COLORS.length], w: 0 }); drawRows(); upd(); } }, icon('plus', 18), 'Kategorie'), out,
-        h('p', { class: 'hint' }, 'Hat eine Kategorie noch keine Note, zählen die übrigen anteilig. Die fachspezifische Note geht dann ins Mündliche.')],
+      const r = await Dialog.open({ title: 'Fach bearbeiten', wide: true, sheet: true, body: [h('div', { class: 'ef-box' },
+        h('div', { class: 'ios-gh' }, 'Name'), h('div', { class: 'ios-group' }, h('div', { class: 'wg-row' }, name)),
+        h('div', { class: 'ios-gh' }, 'Farbe, auch im Stundenplan'), h('div', { class: 'ios-group' }, h('div', { class: 'wg-row ef-color' }, colorPicker(farbe, (v) => { farbe = v; }))),
+        h('div', { class: 'ios-gh' }, 'Vorlage'), h('div', { class: 'ios-group' }, h('div', { class: 'wg-row ef-presets' }, presets)),
+        h('div', { class: 'ios-gh ef-gh' }, h('span', 'Notenverteilung'), byShare), rows, out)],
         buttons: [{ label: 'Fach löschen', value: 'del', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }] });
       if (r === 'ok') {
         const old = F.name; F.name = name.value.trim() || F.name;

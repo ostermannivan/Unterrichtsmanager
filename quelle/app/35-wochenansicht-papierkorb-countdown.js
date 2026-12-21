@@ -214,7 +214,7 @@ function lpDraw(att) {
     });
     const up = (e) => { if (e.pointerId !== pid) return; cur = null; pid = null; };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    cv.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+    cv.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false }); penGuard(cv);
   });
 }
 

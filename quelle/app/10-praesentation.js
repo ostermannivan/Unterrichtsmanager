@@ -80,6 +80,7 @@ function presInk() {
   const pt = (e) => { const r = svg.getBoundingClientRect(); return [r1(((e.clientX - r.left) / r.width) * 1000), r1(((e.clientY - r.top) / r.height) * H)]; };
   let cur = null, nav = null; const laser = new Laser(svg, () => 1.3);
   const erase = (p) => { const keep = strokes.filter((s) => strokeDist(s.pts, p[0], p[1]) > 12); if (keep.length !== strokes.length) { strokes.length = 0; strokes.push(...keep); svg.replaceChildren(...strokes.map(strokeEl)); presSave(); } };
+  penGuard(svg);
   svg.addEventListener('pointerdown', (e) => {
     const drawing = Pres.tool === 'pen' || (Pres.tool === 'nav' && e.pointerType === 'pen');
     try { svg.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
