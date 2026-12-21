@@ -4,6 +4,7 @@
   $('#ampelDot').onclick = () => Shell.show('ampel');
   Shell.init();
   Vault.load();
+  Sync.start();
   Timer.draw(); Ampel.draw();
   bus.on('theme', () => Ampel.drawLog());
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* nicht verfügbar */ }

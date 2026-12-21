@@ -67,7 +67,7 @@ registerTool({
     this.draw = draw; draw();
     /* Automatische Sicherung im Browser, direkt nach der Sicherungskarte */
     const page = root.querySelector('.page');
-    if (page) { const cards = page.querySelectorAll(':scope > section.card'), sich = cards[cards.length - 1]; if (sich) sich.after(autoBkCard()); else page.append(autoBkCard()); }
+    if (page) { const cards = page.querySelectorAll(':scope > section.card'), sich = cards[cards.length - 1]; if (sich) { const a = autoBkCard(); sich.after(a); a.before(syncCard()); } else page.append(syncCard(), autoBkCard()); }
   },
   onShow() { if (this.draw) this.draw(); },
 });

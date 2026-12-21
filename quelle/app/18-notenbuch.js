@@ -53,7 +53,7 @@ const Vault = {
       let rec;
       if (!r || r.plain || !key) rec = { id: 'main', v: 1, plain: true, data, updated: Date.now() };
       else rec = await this.seal(data, key, new Uint8Array(r.salt), r.iter);
-      await DB.put('vault', rec); this.rec = rec;
+      await DB.put('vault', rec); this.rec = rec; if (syncKick) syncKick();
     }).catch(() => toast('Speichern nicht möglich: Der Gerätespeicher ist voll oder gesperrt.'));
     return this.chain;
   },

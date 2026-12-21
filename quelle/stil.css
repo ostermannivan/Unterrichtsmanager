@@ -2918,3 +2918,6 @@ body.mp-light .ios-group{background:#fff}
 .ac-tarow{padding:0 12px 12px 16px}
 .ac-ta{width:100%;min-height:150px;resize:vertical;font-size:16px}
 .kat-tot.warn{color:var(--ink)}
+.abk-ic.warn{background:color-mix(in srgb,#FF9500 16%,transparent);color:#C76A00}
+.sync-err{color:var(--ios-red,#FF3B30);font-size:.875rem;margin:10px 16px 0;min-height:1em}
+.sync-err:empty{display:none}

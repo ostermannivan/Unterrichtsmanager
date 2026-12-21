@@ -1,7 +1,9 @@
 /* ---------- Speicher ---------- */
+/* syncKick: meldet dem Abgleich (52) eine Änderung */
+let syncKick = null;
 const Store = {
   get(k, d) { try { const v = localStorage.getItem('um.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('um.' + k, JSON.stringify(v)); } catch (e) { /* voll oder gesperrt */ } },
+  set(k, v) { try { localStorage.setItem('um.' + k, JSON.stringify(v)); } catch (e) { /* voll oder gesperrt */ } if (syncKick && k.slice(0, 5) !== 'sync.') syncKick(); },
 };
 
 const DB = (() => {
@@ -37,8 +39,8 @@ const DB = (() => {
   return {
     all: (st) => run(st, 'readonly', (s) => (s ? s.getAll() : { result: [...mem[st].values()] })).then((r) => r || []),
     get: (st, id) => run(st, 'readonly', (s) => (s ? s.get(id) : { result: mem[st].get(id) })),
-    put: (st, v) => run(st, 'readwrite', (s) => (s ? s.put(v) : (mem[st].set(v.id, v), null))),
-    del: (st, id) => run(st, 'readwrite', (s) => (s ? s.delete(id) : (mem[st].delete(id), null))),
+    put: (st, v) => run(st, 'readwrite', (s) => (s ? s.put(v) : (mem[st].set(v.id, v), null))).then((r) => { if (st === 'docs' && syncKick) syncKick(); return r; }),
+    del: (st, id) => run(st, 'readwrite', (s) => (s ? s.delete(id) : (mem[st].delete(id), null))).then((r) => { if (st === 'docs' && syncKick) syncKick(); return r; }),
     clear: (st) => run(st, 'readwrite', (s) => (s ? s.clear() : (mem[st].clear(), null))),
   };
 })();
