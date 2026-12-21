@@ -109,11 +109,16 @@ function kmSchueler(body, c) {
   Mappe.hl.append(kmIco('sliders', 'Anzeige: Sortierung, Namen, Details', (e) => kmSoptMenu(e.currentTarget, redraw)),
     kmIco(showSt ? 'check' : 'eye', showSt ? 'Einschätzungen ausblenden' : 'Einschätzungen (nur für dich)', () => { Mappe.showSt = showSt ? null : c.id; redraw(); }, showSt ? 'on' : ''));
   Mappe.hr.append(kmIco('print', 'Klassenliste drucken', () => kmPrintList(c)),
-    kmIco('plus', 'Schüler:innen hinzufügen', (e) => mpPop(e.currentTarget, [
-      grp ? ['edit', 'Gruppe bearbeiten', () => mpGroupDialog(c)] : ['person', 'Schüler:in erstellen', () => kmStudentNew(c)],
-      grp ? null : ['upload', 'Aus CSV-Datei', () => kmCsv(c)],
-      grp ? null : ['klassen', 'Namen bearbeiten', () => Mappe.open('klassen')],
-      ['cake', 'Geburtstage eintragen', () => gebImport(c)], ['cal', 'Geburtstage in den iPad-Kalender', () => gebCalendar(c)]])));
+    kmIco('plus', 'Schüler:innen hinzufügen', (e) => (grp
+      ? mpPop(e.currentTarget, [['edit', 'Gruppe bearbeiten', () => mpGroupDialog(c)], ['cake', 'Geburtstage eintragen', () => gebImport(c)], ['cal', 'Geburtstage in den iPad-Kalender', () => gebCalendar(c)]])
+      : kmMenu(e.currentTarget, [
+        { icon: 'person', label: 'Schüler:in erstellen', fn: () => kmStudentNew(c) },
+        { icon: 'cap', label: 'Aus Schülerdatenbank', fn: () => kmFromSdb(c) },
+        { icon: 'upload', label: 'Aus CSV-Datei', fn: () => kmCsv(c) },
+        { sep: true },
+        { icon: 'klassen', label: 'Namen bearbeiten', fn: () => Mappe.open('klassen') },
+        { icon: 'cake', label: 'Geburtstage eintragen', fn: () => gebImport(c) },
+        { icon: 'cal', label: 'Geburtstage in den iPad-Kalender', fn: () => gebCalendar(c) }]))));
   const due = vOpen ? Briefe.due().filter((x) => x.c.id === c.id) : [], rem = vOpen ? Vault.data.rem.filter((r) => r.cid === c.id && !r.done && r.d && r.d <= isoToday()) : [];
   const list = kmSorted(c, o), groups = [], seen = {};
   list.forEach((s, i) => { const L = kmSection(s, o); if (!seen[L]) { seen[L] = { L, rows: [] }; groups.push(seen[L]); } seen[L].rows.push([s, i]); });

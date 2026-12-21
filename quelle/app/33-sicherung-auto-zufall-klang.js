@@ -131,13 +131,6 @@ function autoBkCard() {
   bus.on('autobk', () => { if (card.isConnected) draw(); });
   draw(); return card;
 }
-toolById.archiv.create = ((orig) => function (root) {
-  orig.call(this, root);
-  const page = root.querySelector('.page'); if (!page) return;
-  const cards = page.querySelectorAll(':scope > section.card');
-  const sich = cards[cards.length - 1];
-  if (sich) sich.after(autoBkCard()); else page.append(autoBkCard());
-})(toolById.archiv.create);
 BACKUP_KEYS.push('zufall.sound');
 
 /* ---------- Übersicht: »Mein Tag« mit allen Stunden und Themen; nach Schulschluss der nächste Schultag ---------- */

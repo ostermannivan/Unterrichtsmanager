@@ -2264,6 +2264,9 @@ registerTool({
           h('p', { class: 'hint' }, 'Präsentationen sind nicht Teil der Sicherung. Sie lassen sich auf dem zweiten Gerät einfach erneut hinzufügen.'))));
     bus.on('docs', () => { if (root.isConnected) draw(); }); bus.on('classes', () => { if (root.isConnected) draw(); });
     this.draw = draw; draw();
+    /* Automatische Sicherung im Browser, direkt nach der Sicherungskarte */
+    const page = root.querySelector('.page');
+    if (page) { const cards = page.querySelectorAll(':scope > section.card'), sich = cards[cards.length - 1]; if (sich) sich.after(autoBkCard()); else page.append(autoBkCard()); }
   },
   onShow() { if (this.draw) this.draw(); },
 });
@@ -2824,49 +2827,6 @@ const Rituale = {
   done: {}, cur: Store.get('rituale.cur', 'beginn'),
   save() { Store.set('rituale', this.list); },
 };
-registerTool({
-  id: 'rituale', name: 'Rituale', icon: 'ritual', group: 'fuehrung',
-  create(root) {
-    const R = Rituale, tabs = h('div', { class: 'row wrap' }), body = h('div', { class: 'rit-body' });
-    const edit = async (r) => {
-      const isNew = !r; r = r || { id: uid(), name: '', min: 0, items: [] };
-      const name = h('input', { class: 'inp', id: 'ritName', value: r.name, placeholder: 'z. B. Aufräumen', 'data-focus': '' }), ta = h('textarea', { class: 'inp', id: 'ritItems', rows: 7, placeholder: 'Ein Schritt je Zeile' }); ta.value = r.items.join('\n');
-      let min = r.min;
-      const res = await Dialog.open({ title: isNew ? 'Neues Ritual' : 'Ritual bearbeiten', body: [h('label', { class: 'field' }, h('span', 'Name'), name), h('label', { class: 'field' }, h('span', 'Schritte'), ta), h('div', { class: 'field' }, h('span', 'Zeit dafür'), stepper(min, 0, 15, (v) => { min = v; }, (v) => (v ? v + ' min' : 'ohne Zeit')))],
-        buttons: [isNew ? null : { label: 'Löschen', value: 'del', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
-      if (res === 'ok') { r.name = name.value.trim() || 'Ritual'; r.items = ta.value.split('\n').map((x) => x.trim()).filter(Boolean); r.min = min; if (isNew) R.list.push(r); R.cur = r.id; delete R.done[r.id]; }
-      else if (res === 'del') { if (!(await Dialog.confirm('Das Ritual „' + r.name + '“ löschen?', 'Löschen', true))) return; R.list = R.list.filter((x) => x !== r); }
-      else return;
-      R.save(); draw();
-    };
-    const draw = () => {
-      if (!R.list.find((r) => r.id === R.cur)) R.cur = R.list[0] ? R.list[0].id : null;
-      Store.set('rituale.cur', R.cur);
-      tabs.replaceChildren(...(R.list.length ? [seg(R.list.map((r) => [r.id, r.name]), R.cur, (v) => { R.cur = v; draw(); })] : []), h('button', { type: 'button', class: 'btn small', onclick: () => edit(null) }, icon('plus', 18), 'Neues Ritual'));
-      const r = R.list.find((x) => x.id === R.cur);
-      if (!r) return body.replaceChildren(emptyState('ritual', 'Noch kein Ritual', 'Lege eine Checkliste an, die die Klasse zu Beginn oder am Ende der Stunde gemeinsam abhakt.'));
-      const done = (R.done[r.id] = R.done[r.id] || {}), n = r.items.filter((_, i) => done[i]).length, all = r.items.length > 0 && n === r.items.length;
-      const c = curClass(), dn = c ? diensteFor(c) : null;
-      const C = 2 * Math.PI * 52, pct = r.items.length ? n / r.items.length : 0, li = lessonInfo(), left = r.items.length - n;
-      const sub = [c && 'Klasse ' + c.name, li.cur && li.cur.p.label + '. Stunde'].filter(Boolean).join(' · ');
-      const ring = sv('svg', { viewBox: '0 0 120 120', class: 'rit-ring', 'aria-hidden': 'true' }, sv('circle', { cx: 60, cy: 60, r: 52, class: 'rit-ring-bg' }), sv('circle', { cx: 60, cy: 60, r: 52, class: 'rit-ring-arc', 'stroke-dasharray': C, 'stroke-dashoffset': C * (1 - pct), transform: 'rotate(-90 60 60)' }));
-      const toggleItem = (i) => { done[i] = !done[i]; if (r.items.every((_, j) => done[j]) && Timer.sound) Snd.play('richtig'); draw(); };
-      body.replaceChildren(h('div', { class: 'rit' + (all ? ' all' : '') },
-        h('div', { class: 'rit-main' },
-          h('div', { class: 'rit-head' }, h('h1', r.name), sub ? h('p', { class: 'rit-sub' }, sub) : null),
-          h('ol', { class: 'rit-list' }, r.items.map((t, i) => h('li', h('button', { type: 'button', class: 'rit-item' + (done[i] ? ' on' : ''), 'aria-pressed': String(!!done[i]), onclick: () => toggleItem(i) }, h('span', { class: 'rit-box' }, done[i] ? icon('check', 30) : String(i + 1)), h('span', { class: 'rit-text' }, t)))))),
-        h('aside', { class: 'rit-side' },
-          h('div', { class: 'rit-ringwrap' }, ring, h('div', { class: 'rit-count' }, all ? icon('check', 56) : [h('b', String(n)), h('span', 'von ' + r.items.length)])),
-          h('div', { class: 'rit-state' }, all ? 'Alles erledigt' : left === 1 ? 'Noch ein Schritt' : 'Noch ' + left + ' Schritte'),
-          r.min ? h('button', { type: 'button', class: 'btn primary big', onclick: () => { Timer.start(r.min * 60); toast('Timer läuft: ' + r.min + ' Minuten'); } }, icon('timer', 24), r.min + ' min Timer') : null,
-          h('div', { class: 'row center' }, h('button', { type: 'button', class: 'btn small', onclick: () => { R.done[r.id] = {}; draw(); } }, icon('reset', 18), 'Von vorn'), h('button', { type: 'button', class: 'btn small', onclick: () => edit(r) }, icon('edit', 18), 'Bearbeiten')),
-          dn ? h('div', { class: 'rit-dienste' }, h('b', dienstPeriod(c).kopf), dn.map((x) => h('div', { class: 'dienst' }, h('b', x.name), h('span', x.who.join(', '))))) : null)));
-    };
-    root.append(h('div', { class: 'rituale' }, tabs, body));
-    bus.on('class', draw); bus.on('data', draw);
-    draw();
-  },
-});
 
 /* ---------- Speicher für Noten und Schülerdaten ----------
    Ohne Passwort liegen die Daten lesbar in der Datenbank des Browsers auf diesem Gerät. Wer in den Einstellungen
@@ -2915,7 +2875,7 @@ const Vault = {
     bus.emit('vault');
   },
   lock(silent) { if (!this.data || !this.isEnc()) return; clearTimeout(this.saveT); this.flush(); this.data = null; this.key = null; if (!silent) toast('Notenbuch gesperrt'); bus.emit('vault'); },
-  save() { if (!this.data) return; clearTimeout(this.saveT); this.saveT = setTimeout(() => this.flush(), 500); },
+  save() { if (!this.data) return; clearTimeout(this.saveT); this.saveT = setTimeout(() => this.flush(), 500); Undo.record(); },
   flush() {
     if (!this.data) return this.chain;
     const data = JSON.parse(JSON.stringify(this.data)), key = this.key, r = this.rec;

@@ -44,8 +44,6 @@ const Undo = {
     return [mk(-1, 'undo', 'Rückgängig'), mk(1, 'redo', 'Wiederholen')];
   },
 };
-Vault.save = ((orig) => function (...a) { const r = orig.apply(this, a); Undo.record(); return r; })(Vault.save);
-
 /* Sitzplan in der Mappe (Arbeiten und Bearbeiten teilen sich die Liste) */
 mpSitzplan = ((orig) => function (body, c) {
   orig(body, c);

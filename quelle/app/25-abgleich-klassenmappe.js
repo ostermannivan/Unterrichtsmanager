@@ -203,20 +203,6 @@ function kmFromSdb(c) {
   sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), 'Aus Schülerdatenbank', null), h('div', { class: 'km-shb' }, inp, out));
   draw();
 }
-kmSchueler = ((orig) => function (body, c) {
-  orig(body, c);
-  const plus = Mappe.hr && Mappe.hr.querySelector('.km-ico[aria-label="Schüler:innen hinzufügen"]');
-  if (!plus || c.kind === 'gruppe') return;
-  /* Ein Menü statt zwei übereinander: der alte Knopf wird ersetzt */
-  plus.replaceWith(kmIco('plus', 'Schüler:innen hinzufügen', (e) => kmMenu(e.currentTarget, [
-    { icon: 'person', label: 'Schüler:in erstellen', fn: () => kmStudentNew(c) },
-    { icon: 'cap', label: 'Aus Schülerdatenbank', fn: () => kmFromSdb(c) },
-    { icon: 'upload', label: 'Aus CSV-Datei', fn: () => kmCsv(c) },
-    { sep: true },
-    { icon: 'klassen', label: 'Namen bearbeiten', fn: () => Mappe.open('klassen') },
-    { icon: 'cake', label: 'Geburtstage eintragen', fn: () => gebImport(c) },
-    { icon: 'cal', label: 'Geburtstage in den iPad-Kalender', fn: () => gebCalendar(c) }])));
-})(kmSchueler);
 
 /* ---------- Runde 4: Noten ---------- */
 /* Nr. 51: Zeugnisnote je Kind festlegen, Vorschlag aus dem Schnitt */

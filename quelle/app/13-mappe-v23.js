@@ -193,72 +193,75 @@ const RIT_ALL = ['handy', 'material', 'heft', 'notieren', 'ordner', 'blatt', 'bu
 const RIT_COL = ['#3BA36B', '#4A7FD6', '#E58A4B', '#8A6BD6', '#D9A92B', '#3AA5B5', '#D9668A'];
 const ritAuto = (t) => { const s = String(t || '').toLowerCase(), m = RIT_PICS.find(([k]) => s.includes(k)); return m ? m[1] : 'stern'; };
 const ritPic = (r, i) => (r.pics || [])[i] || ritAuto(r.items[i]);
-toolById.rituale.create = function (root) {
-  const R = Rituale, body = h('div', { class: 'rt-body' });
-  const edit = async (r) => {
-    const isNew = !r; r = r || { id: uid(), name: '', min: 0, items: [], pics: [] };
-    const rows = r.items.map((t, i) => ({ t, p: (r.pics || [])[i] || '' }));
-    if (!rows.length) rows.push({ t: '', p: '' });
-    const name = h('input', { class: 'inp', id: 'ritName', value: r.name, placeholder: 'z. B. Stundenbeginn', 'data-focus': '' });
-    let min = r.min;
-    const list = h('div', { class: 'rt-elist' });
-    const pickPic = (row, btn) => {
-      const old = document.querySelector('.rt-picpop'); if (old) old.remove();
-      const rc = btn.getBoundingClientRect();
-      const pop = h('div', { class: 'pop rt-picpop', style: `left:${Math.max(8, Math.min(rc.left, innerWidth - 340))}px;top:${Math.min(rc.bottom + 6, innerHeight - 300)}px` },
-        h('button', { type: 'button', class: 'btn small rt-auto' + (row.p ? '' : ' on'), onclick: () => { row.p = ''; pop.remove(); drawRows(); } }, 'Automatisch passend zum Text'),
-        h('div', { class: 'rt-picgrid' }, RIT_ALL.map((k) => h('button', { type: 'button', class: 'rt-picopt' + (row.p === k ? ' on' : ''), 'aria-label': 'Piktogramm ' + k, onclick: () => { row.p = k; pop.remove(); drawRows(); } }, icon('p_' + k, 26)))));
-      document.body.append(pop);
-      const away = (e) => { if (!pop.contains(e.target)) { pop.remove(); document.removeEventListener('pointerdown', away, true); } };
-      setTimeout(() => document.addEventListener('pointerdown', away, true), 0);
+registerTool({
+  id: 'rituale', name: 'Rituale', icon: 'ritual', group: 'fuehrung',
+  create(root) {
+    const R = Rituale, body = h('div', { class: 'rt-body' });
+    const edit = async (r) => {
+      const isNew = !r; r = r || { id: uid(), name: '', min: 0, items: [], pics: [] };
+      const rows = r.items.map((t, i) => ({ t, p: (r.pics || [])[i] || '' }));
+      if (!rows.length) rows.push({ t: '', p: '' });
+      const name = h('input', { class: 'inp', id: 'ritName', value: r.name, placeholder: 'z. B. Stundenbeginn', 'data-focus': '' });
+      let min = r.min;
+      const list = h('div', { class: 'rt-elist' });
+      const pickPic = (row, btn) => {
+        const old = document.querySelector('.rt-picpop'); if (old) old.remove();
+        const rc = btn.getBoundingClientRect();
+        const pop = h('div', { class: 'pop rt-picpop', style: `left:${Math.max(8, Math.min(rc.left, innerWidth - 340))}px;top:${Math.min(rc.bottom + 6, innerHeight - 300)}px` },
+          h('button', { type: 'button', class: 'btn small rt-auto' + (row.p ? '' : ' on'), onclick: () => { row.p = ''; pop.remove(); drawRows(); } }, 'Automatisch passend zum Text'),
+          h('div', { class: 'rt-picgrid' }, RIT_ALL.map((k) => h('button', { type: 'button', class: 'rt-picopt' + (row.p === k ? ' on' : ''), 'aria-label': 'Piktogramm ' + k, onclick: () => { row.p = k; pop.remove(); drawRows(); } }, icon('p_' + k, 26)))));
+        document.body.append(pop);
+        const away = (e) => { if (!pop.contains(e.target)) { pop.remove(); document.removeEventListener('pointerdown', away, true); } };
+        setTimeout(() => document.addEventListener('pointerdown', away, true), 0);
+      };
+      const drawRows = () => list.replaceChildren(...rows.map((row, i) => {
+        const picBtn = h('button', { type: 'button', class: 'rt-picbtn' + (row.p ? ' own' : ''), title: 'Piktogramm wählen', 'aria-label': 'Piktogramm wählen', style: `--c:${RIT_COL[i % RIT_COL.length]}`, onclick: (e) => pickPic(row, e.currentTarget) }, icon('p_' + (row.p || ritAuto(row.t)), 24));
+        const inp = h('input', { class: 'inp', value: row.t, placeholder: 'Schritt ' + (i + 1), oninput: (e) => { row.t = e.target.value; if (!row.p) picBtn.replaceChildren(icon('p_' + ritAuto(row.t), 24)); } });
+        return h('div', { class: 'rt-erow' }, picBtn, inp,
+          ibtn('up', 'Nach oben', () => { if (i) { rows.splice(i - 1, 0, rows.splice(i, 1)[0]); drawRows(); } }),
+          ibtn('trash', 'Schritt entfernen', () => { rows.splice(i, 1); drawRows(); }));
+      }), h('button', { type: 'button', class: 'btn small', onclick: () => { rows.push({ t: '', p: '' }); drawRows(); const all = list.querySelectorAll('input'); if (all.length) all[all.length - 1].focus(); } }, icon('plus', 18), 'Schritt hinzufügen'));
+      drawRows();
+      const res = await Dialog.open({ title: isNew ? 'Neues Ritual' : 'Ritual bearbeiten', wide: true, body: [h('label', { class: 'field' }, h('span', 'Name'), name), h('div', { class: 'field' }, h('span', 'Schritte (Bild antippen, um ein anderes Piktogramm zu wählen)'), list), h('div', { class: 'field' }, h('span', 'Zeit dafür'), stepper(min, 0, 15, (v) => { min = v; }, (v) => (v ? v + ' min' : 'ohne Zeit')))],
+        buttons: [isNew ? null : { label: 'Löschen', value: 'del', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
+      const pp = document.querySelector('.rt-picpop'); if (pp) pp.remove();
+      if (res === 'ok') { const keep = rows.filter((x) => x.t.trim()); r.name = name.value.trim() || 'Ritual'; r.items = keep.map((x) => x.t.trim()); r.pics = keep.map((x) => x.p || ''); r.min = min; if (isNew) R.list.push(r); R.cur = r.id; delete R.done[r.id]; }
+      else if (res === 'del') { if (!(await Dialog.confirm('Das Ritual „' + r.name + '“ löschen?', 'Löschen', true))) return; R.list = R.list.filter((x) => x !== r); }
+      else return;
+      R.save(); draw();
     };
-    const drawRows = () => list.replaceChildren(...rows.map((row, i) => {
-      const picBtn = h('button', { type: 'button', class: 'rt-picbtn' + (row.p ? ' own' : ''), title: 'Piktogramm wählen', 'aria-label': 'Piktogramm wählen', style: `--c:${RIT_COL[i % RIT_COL.length]}`, onclick: (e) => pickPic(row, e.currentTarget) }, icon('p_' + (row.p || ritAuto(row.t)), 24));
-      const inp = h('input', { class: 'inp', value: row.t, placeholder: 'Schritt ' + (i + 1), oninput: (e) => { row.t = e.target.value; if (!row.p) picBtn.replaceChildren(icon('p_' + ritAuto(row.t), 24)); } });
-      return h('div', { class: 'rt-erow' }, picBtn, inp,
-        ibtn('up', 'Nach oben', () => { if (i) { rows.splice(i - 1, 0, rows.splice(i, 1)[0]); drawRows(); } }),
-        ibtn('trash', 'Schritt entfernen', () => { rows.splice(i, 1); drawRows(); }));
-    }), h('button', { type: 'button', class: 'btn small', onclick: () => { rows.push({ t: '', p: '' }); drawRows(); const all = list.querySelectorAll('input'); if (all.length) all[all.length - 1].focus(); } }, icon('plus', 18), 'Schritt hinzufügen'));
-    drawRows();
-    const res = await Dialog.open({ title: isNew ? 'Neues Ritual' : 'Ritual bearbeiten', wide: true, body: [h('label', { class: 'field' }, h('span', 'Name'), name), h('div', { class: 'field' }, h('span', 'Schritte (Bild antippen, um ein anderes Piktogramm zu wählen)'), list), h('div', { class: 'field' }, h('span', 'Zeit dafür'), stepper(min, 0, 15, (v) => { min = v; }, (v) => (v ? v + ' min' : 'ohne Zeit')))],
-      buttons: [isNew ? null : { label: 'Löschen', value: 'del', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
-    const pp = document.querySelector('.rt-picpop'); if (pp) pp.remove();
-    if (res === 'ok') { const keep = rows.filter((x) => x.t.trim()); r.name = name.value.trim() || 'Ritual'; r.items = keep.map((x) => x.t.trim()); r.pics = keep.map((x) => x.p || ''); r.min = min; if (isNew) R.list.push(r); R.cur = r.id; delete R.done[r.id]; }
-    else if (res === 'del') { if (!(await Dialog.confirm('Das Ritual „' + r.name + '“ löschen?', 'Löschen', true))) return; R.list = R.list.filter((x) => x !== r); }
-    else return;
-    R.save(); draw();
-  };
-  const draw = () => {
-    if (!R.list.find((r) => r.id === R.cur)) R.cur = R.list[0] ? R.list[0].id : null;
-    Store.set('rituale.cur', R.cur);
-    const r = R.list.find((x) => x.id === R.cur);
-    const bar = h('div', { class: 'rt-bar' }, R.list.length > 1 ? seg(R.list.map((x) => [x.id, x.name]), R.cur, (v) => { R.cur = v; draw(); }) : null, h('span', { class: 'rt-fill' }),
-      r ? h('button', { type: 'button', class: 'btn small', onclick: () => { R.done[r.id] = {}; draw(); } }, icon('reset', 18), 'Von vorn') : null,
-      r ? h('button', { type: 'button', class: 'btn small', onclick: () => edit(r) }, icon('edit', 18), 'Bearbeiten') : null,
-      h('button', { type: 'button', class: 'btn small', onclick: () => edit(null) }, icon('plus', 18), 'Neues Ritual'));
-    if (!r) { body.replaceChildren(h('div', { class: 'rt-stage' }, emptyState('ritual', 'Noch kein Ritual', 'Lege eine Checkliste an, die die Klasse zu Beginn oder am Ende der Stunde gemeinsam abhakt.')), bar); return; }
-    const done = (R.done[r.id] = R.done[r.id] || {}), N = r.items.length, n = r.items.filter((_, i) => done[i]).length, all = N > 0 && n === N;
-    const c = curClass(), dn = c ? diensteFor(c) : null, li = lessonInfo();
-    const sub = [c && mpClassLabel(c), li.cur && li.cur.p.label + '. Stunde'].filter(Boolean).join(' · ');
-    const ende = /ende|schluss/i.test(r.name);
-    const toggleItem = (i) => { done[i] = !done[i]; if (r.items.every((_, j) => done[j]) && Timer.sound) Snd.play('richtig'); draw(); };
-    const cols = N <= 3 ? N : N === 4 ? 2 : N <= 6 ? 3 : 4;
-    const cards = r.items.map((t, i) => h('button', { type: 'button', class: 'rt-card' + (done[i] ? ' on' : ''), style: `--c:${RIT_COL[i % RIT_COL.length]}`, 'aria-pressed': String(!!done[i]), onclick: () => toggleItem(i) },
-      h('span', { class: 'rt-pic' }, icon('p_' + ritPic(r, i), 64), done[i] ? h('span', { class: 'rt-ok' }, icon('check', 30)) : null),
-      h('span', { class: 'rt-num' }, String(i + 1)), h('span', { class: 'rt-text' }, t)));
-    body.replaceChildren(h('div', { class: 'rt-stage' + (all ? ' all' : '') + (ende ? ' ende' : '') },
-      h('div', { class: 'rt-deco', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
-      h('header', { class: 'rt-head' }, h('span', { class: 'rt-hic' }, icon(ende ? 'p_mond' : 'p_sonne', 44)),
-        h('div', { class: 'rt-ht' }, h('h1', r.name), sub ? h('p', sub) : null),
-        r.min ? h('button', { type: 'button', class: 'rt-timer', title: 'Timer starten', onclick: () => { Timer.start(r.min * 60); toast('Timer läuft: ' + r.min + ' Minuten'); } }, icon('timer', 24), h('span', r.min + ' min')) : null,
-        h('div', { class: 'rt-prog', 'aria-label': n + ' von ' + N + ' erledigt' }, all ? [icon('check', 28), h('b', 'Alles erledigt!')] : [h('b', String(n)), h('span', 'von ' + N)])),
-      h('div', { class: 'rt-grid', style: `--cols:${Math.max(1, cols)}` }, cards),
-      dn && dn.length ? h('div', { class: 'rt-dienste' }, h('b', dienstPeriod(c).kopf), dn.map((x) => h('span', { class: 'rt-dienst' }, h('em', x.name), ' ' + x.who.join(', ')))) : null), bar);
-  };
-  root.append(h('div', { class: 'rituale rt' }, body));
-  bus.on('class', draw); bus.on('data', draw);
-  draw();
-};
+    const draw = () => {
+      if (!R.list.find((r) => r.id === R.cur)) R.cur = R.list[0] ? R.list[0].id : null;
+      Store.set('rituale.cur', R.cur);
+      const r = R.list.find((x) => x.id === R.cur);
+      const bar = h('div', { class: 'rt-bar' }, R.list.length > 1 ? seg(R.list.map((x) => [x.id, x.name]), R.cur, (v) => { R.cur = v; draw(); }) : null, h('span', { class: 'rt-fill' }),
+        r ? h('button', { type: 'button', class: 'btn small', onclick: () => { R.done[r.id] = {}; draw(); } }, icon('reset', 18), 'Von vorn') : null,
+        r ? h('button', { type: 'button', class: 'btn small', onclick: () => edit(r) }, icon('edit', 18), 'Bearbeiten') : null,
+        h('button', { type: 'button', class: 'btn small', onclick: () => edit(null) }, icon('plus', 18), 'Neues Ritual'));
+      if (!r) { body.replaceChildren(h('div', { class: 'rt-stage' }, emptyState('ritual', 'Noch kein Ritual', 'Lege eine Checkliste an, die die Klasse zu Beginn oder am Ende der Stunde gemeinsam abhakt.')), bar); return; }
+      const done = (R.done[r.id] = R.done[r.id] || {}), N = r.items.length, n = r.items.filter((_, i) => done[i]).length, all = N > 0 && n === N;
+      const c = curClass(), dn = c ? diensteFor(c) : null, li = lessonInfo();
+      const sub = [c && mpClassLabel(c), li.cur && li.cur.p.label + '. Stunde'].filter(Boolean).join(' · ');
+      const ende = /ende|schluss/i.test(r.name);
+      const toggleItem = (i) => { done[i] = !done[i]; if (r.items.every((_, j) => done[j]) && Timer.sound) Snd.play('richtig'); draw(); };
+      const cols = N <= 3 ? N : N === 4 ? 2 : N <= 6 ? 3 : 4;
+      const cards = r.items.map((t, i) => h('button', { type: 'button', class: 'rt-card' + (done[i] ? ' on' : ''), style: `--c:${RIT_COL[i % RIT_COL.length]}`, 'aria-pressed': String(!!done[i]), onclick: () => toggleItem(i) },
+        h('span', { class: 'rt-pic' }, icon('p_' + ritPic(r, i), 64), done[i] ? h('span', { class: 'rt-ok' }, icon('check', 30)) : null),
+        h('span', { class: 'rt-num' }, String(i + 1)), h('span', { class: 'rt-text' }, t)));
+      body.replaceChildren(h('div', { class: 'rt-stage' + (all ? ' all' : '') + (ende ? ' ende' : '') },
+        h('div', { class: 'rt-deco', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
+        h('header', { class: 'rt-head' }, h('span', { class: 'rt-hic' }, icon(ende ? 'p_mond' : 'p_sonne', 44)),
+          h('div', { class: 'rt-ht' }, h('h1', r.name), sub ? h('p', sub) : null),
+          r.min ? h('button', { type: 'button', class: 'rt-timer', title: 'Timer starten', onclick: () => { Timer.start(r.min * 60); toast('Timer läuft: ' + r.min + ' Minuten'); } }, icon('timer', 24), h('span', r.min + ' min')) : null,
+          h('div', { class: 'rt-prog', 'aria-label': n + ' von ' + N + ' erledigt' }, all ? [icon('check', 28), h('b', 'Alles erledigt!')] : [h('b', String(n)), h('span', 'von ' + N)])),
+        h('div', { class: 'rt-grid', style: `--cols:${Math.max(1, cols)}` }, cards),
+        dn && dn.length ? h('div', { class: 'rt-dienste' }, h('b', dienstPeriod(c).kopf), dn.map((x) => h('span', { class: 'rt-dienst' }, h('em', x.name), ' ' + x.who.join(', ')))) : null), bar);
+    };
+    root.append(h('div', { class: 'rituale rt' }, body));
+    bus.on('class', draw); bus.on('data', draw);
+    draw();
+  },
+});
 
 /* ---------- Sitzplan: zusätzliche O-Form (Tische rundum) ---------- */
 if (!SP_LAYOUTS.some((x) => x[0] === 'o')) SP_LAYOUTS.splice(SP_LAYOUTS.findIndex((x) => x[0] === 'u') + 1, 0, ['o', 'O-Form']);

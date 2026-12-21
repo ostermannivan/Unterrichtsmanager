@@ -5,7 +5,6 @@ Object.assign(ICONS, {
   seat: '<rect x="4" y="5" width="7" height="5" rx="1.2"/><rect x="13" y="5" width="7" height="5" rx="1.2"/><rect x="4" y="14" width="7" height="5" rx="1.2"/><rect x="13" y="14" width="7" height="5" rx="1.2"/>',
   scene: '<path d="M3 18c3-3 5.5-4.5 9-4.5s6 1.5 9 4.5"/><circle cx="17" cy="7" r="2.5"/><path d="M6.5 13.5 9 9l2.5 4"/><path d="M3 21h18"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-  home: '<path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/>',
   users: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>',
   star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
