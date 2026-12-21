@@ -2796,3 +2796,41 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
 .km-tundo{position:absolute;right:0;top:2px;display:flex;gap:6px}
 .km-tundo .km-ico:disabled{opacity:.3}
 .chk-undo{position:static;margin-left:auto;align-self:center}
+/* v57: Aufgaben und Termine */
+.org-tdmain{flex:1;display:flex;align-items:center;gap:10px;min-width:0;border:0;background:none;color:var(--ink);text-align:left;padding:4px 0;font:inherit;cursor:pointer}
+.org-tdt{flex:1;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.org-tdn{flex-basis:100%;font-weight:400;color:var(--ink2);white-space:normal}
+.org-row.done .org-tdt{text-decoration:line-through;color:var(--ink2)}
+.org-chev{color:var(--ink3,#8e8e93);display:flex}
+.km-secr{display:flex;align-items:center;gap:10px}
+.km-tdchk{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink3,#8e8e93);display:block;cursor:pointer;transition:background .15s,border-color .15s}
+.km-tdchk:hover{border-color:var(--brand)}
+.km-evday{display:flex;flex-direction:column;align-items:center;justify-content:center;width:34px;line-height:1.05;color:var(--bad,#ff3b30)}
+.km-evday small{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.km-evday b{font-size:18px;color:var(--ink)}
+.km-evday.frist{color:var(--warn,#ff9500)}
+.km-row.km-late small{color:var(--bad,#ff3b30)}
+/* v57: Name ziehen ohne großen Textschatten und Unschärfe (Safari zeichnete dabei farbige Streifen) */
+.zuf-body .zuf-name{text-shadow:none}
+.zuf-name.rolling{filter:none;opacity:.6}
+.zuf-body .zn-big{position:relative}
+.zuf-body .zn-big::after{content:"";position:absolute;left:8%;right:8%;top:-20%;bottom:-20%;z-index:-1;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(242,194,0,.32),rgba(242,194,0,0));opacity:0}
+.zuf-body .zn-big.zpop{animation:znpop .45s cubic-bezier(.2,1.4,.4,1)}
+.zuf-body .zn-big.zpop::after{animation:znglow 1.8s ease-out}
+@keyframes znglow{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.zuf-body .zg-chip.lit{box-shadow:0 6px 16px rgba(0,0,0,.16)}
+.zg-chip.win{box-shadow:0 0 0 4px rgba(127,127,127,.25)}
+/* v57: W4–W20 als drehende Körper */
+.d3-solid{overflow:visible;filter:drop-shadow(0 8px 12px rgba(0,0,0,.2))}
+.d3s-face{stroke:rgba(255,255,255,.28);stroke-width:.8}
+.d3s-num{fill:#fff;font-weight:800;font-family:ui-rounded,system-ui,sans-serif;paint-order:stroke;stroke:rgba(0,0,0,.28);stroke-width:.05px}
+.d3-solidw .d3-shadow{bottom:-12%}
+/* v57: Tafel */
+.bd-tip{display:none!important}
+.bd-hasmenu{position:relative}
+.bd-hasmenu.on::after{content:"";position:absolute;right:3px;bottom:3px;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:4px solid currentColor;opacity:.8}
+.bd-hasmenu[data-ek="s"].on::before,.bd-hasmenu[data-ek="l"].on::before{content:"";position:absolute;left:4px;bottom:4px;border-radius:50%;background:currentColor;opacity:.75}
+.bd-hasmenu[data-ek="s"].on::before{width:4px;height:4px}
+.bd-hasmenu[data-ek="l"].on::before{width:8px;height:8px}
+.bd-chsnd.off{opacity:.55}
+.zk{pointer-events:none}

@@ -21,7 +21,7 @@ async function spNoteDialog(s, e, C, F0) {
 
 /* Töne: auf dem iPad auch ohne Mikrofon und bei Stummschalter hörbar, Ton erst nach dem Aufwecken abspielen */
 (() => {
-  const setSession = () => { try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) { /* älteres iPadOS */ } };
+  const setSession = () => { try { const t = typeof MicSession !== 'undefined' && MicSession.n ? 'play-and-record' : 'playback'; if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) { /* älteres iPadOS */ } };
   const orig = Snd.play.bind(Snd), uo = Snd.unlock.bind(Snd);
   Snd.unlock = function () { setSession(); return uo(); };
   Snd.play = function (name) {

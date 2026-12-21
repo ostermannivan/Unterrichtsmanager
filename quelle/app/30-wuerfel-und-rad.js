@@ -87,12 +87,8 @@ function zufWuerfel(body) {
   let busy = false;
   const roll = () => {
     if (busy) return; busy = true; vals = rnd(); sum.textContent = ''; drawTop(false);
-    if (sides === 6) { dice.forEach((d, i) => d.set(vals[i], true)); setTimeout(() => { busy = false; showSum(); }, 1150); }
-    else {
-      dice.forEach((d) => d.set(1 + Math.floor(Math.random() * sides), true));
-      let k = 0; const iv = setInterval(() => { dice.forEach((d) => { if (k < 8) d.set(1 + Math.floor(Math.random() * sides), false); }); if (++k >= 8) { clearInterval(iv); dice.forEach((d, i) => d.set(vals[i], false)); busy = false; showSum(); } }, 95);
-    }
-    ZS.rattle(sides === 6 ? 0.95 : 0.72, n); setTimeout(() => ZS.clack(n), sides === 6 ? 980 : 760);
+    dice.forEach((d, i) => d.set(vals[i], true)); setTimeout(() => { busy = false; showSum(); }, 1150);
+    ZS.rattle(0.95, n); setTimeout(() => ZS.clack(n), 980);
   };
   const first = () => { build(); vals = rnd(); dice.forEach((d, i) => d.set(vals[i], false)); showSum(); };
   const typeSeg = seg(DICE.map(([s2]) => [String(s2), 'W' + s2]), String(sides), (v) => { sides = +v; Store.set('zufall.dside', sides); first(); });

@@ -2188,7 +2188,7 @@ registerTool({
             h('button', { type: 'button', class: 'btn', onclick: async () => {
               const f = await pickFiles('.json,application/json', false); if (!f.length) return;
               try { const b = JSON.parse(await readAsText(f[0])); if (b.app !== 'unterrichtsmanager') throw new Error('format');
-                if (!(await bkConfirm(b))) return; if (false && !(await Dialog.confirm('Die Sicherung vom ' + (b.date ? fmtDate(Date.parse(b.date)) : 'unbekannten Datum') + ' laden? Stundenplan, Notizen und Namenslisten aus der Datei ersetzen die vorhandenen Einträge. Gespeicherte Mindmaps und Tafelbilder werden ergänzt.' + (b.vault ? ' Das Notenbuch wird durch das aus der Sicherung ersetzt' + (b.vault.plain ? '.' : ' und öffnet sich danach einmal mit dem Passwort, das beim Speichern der Sicherung galt.') : ''), 'Laden'))) return;
+                if (!(await bkConfirm(b))) return;
                 await applyBackup(b); draw(); toast('Sicherung geladen');
               } catch (e) { Dialog.alert('Diese Datei ist keine Sicherung des Unterrichtsmanagers.', 'Laden nicht möglich'); }
             } }, icon('upload', 20), 'Sicherung laden')),
@@ -3226,6 +3226,36 @@ function icsFor(list) {
   return new Blob([L.join('\r\n') + '\r\n'], { type: 'text/calendar' });
 }
 
+/* Termin oder Frist anlegen/ändern (Werkzeug »Aufgaben und Termine« und Übersicht) */
+async function terminDialog(x) {
+  const isNew = !x; x = x || { id: uid(), t: '', typ: 'termin', d: isoToday(), time: '', rem: 1, note: '' };
+  let typ = x.typ;
+  const t = h('input', { class: 'inp', id: 'tmT', value: x.t, placeholder: 'z. B. Zeugniskonferenz', 'data-focus': '' }), d = h('input', { class: 'inp', type: 'date', id: 'tmD', value: x.d }), tm = h('input', { class: 'inp', type: 'time', id: 'tmTime', value: x.time || '' }), note = h('textarea', { class: 'inp', id: 'tmNote', rows: 2, placeholder: 'Notiz' }); note.value = x.note || '';
+  const remSel = h('select', { class: 'inp', id: 'tmRem' }, REM_OPTS.map(([v, l]) => h('option', { value: v }, l))); remSel.value = String(x.rem);
+  const r = await Dialog.open({ title: isNew ? 'Neuer Termin' : 'Termin bearbeiten', body: [seg([['termin', 'Termin'], ['frist', 'Frist']], typ, (v) => { typ = v; }), h('label', { class: 'field' }, h('span', 'Was?'), t), h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Datum'), d), h('label', { class: 'field' }, h('span', 'Uhrzeit'), tm)), h('label', { class: 'field' }, h('span', 'Erinnerung'), remSel), note],
+    buttons: [isNew ? null : { label: 'Löschen', value: 'del', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Sichern', value: 'ok', primary: true }].filter(Boolean) });
+  if (r === 'del') { const i = ORG.termine.indexOf(x); ORG.termine = ORG.termine.filter((y) => y !== x); orgSave(); toastUndo('Termin gelöscht.', () => { ORG.termine.splice(Math.max(0, i), 0, x); orgSave(); }); return 'del'; }
+  if (r !== 'ok') return null;
+  if (!t.value.trim() || !d.value) { toast('Bitte einen Titel und ein Datum angeben.'); return null; }
+  Object.assign(x, { t: t.value.trim(), typ, d: d.value, time: tm.value || '', rem: +remSel.value, note: note.value.trim() }); if (isNew) ORG.termine.push(x);
+  orgSave(); return 'ok';
+}
+/* To-do anlegen/ändern: Text, Datum, Klasse, Notiz */
+async function todoDialog(x, cid) {
+  const isNew = !x; x = x || { id: uid(), t: '', due: '', cid: cid == null ? S.currentClass || '' : cid, done: 0, at: Date.now(), note: '' };
+  const t = h('input', { class: 'inp', id: 'tdT', value: x.t, placeholder: 'z. B. Kopien für Mittwoch', 'data-focus': '' }), d = h('input', { class: 'inp', type: 'date', id: 'tdD', value: x.due || '' });
+  const k = h('select', { class: 'inp', id: 'tdK' }, h('option', { value: '' }, 'Keine Klasse'), S.classes.filter((c) => !c.archived || c.id === x.cid).map((c) => h('option', { value: c.id }, c.name))); k.value = x.cid || '';
+  const note = h('textarea', { class: 'inp', id: 'tdNote', rows: 2, placeholder: 'Notiz' }); note.value = x.note || '';
+  const r = await Dialog.open({ title: isNew ? 'Neues To-do' : 'To-do bearbeiten', body: [h('label', { class: 'field' }, h('span', 'Was?'), t), h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Fällig am'), d), h('label', { class: 'field' }, h('span', 'Klasse'), k)), note],
+    buttons: [isNew ? null : { label: x.done ? 'Wieder offen' : 'Erledigt', value: 'done' }, isNew ? null : { label: 'Löschen', value: 'del', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Sichern', value: 'ok', primary: true }].filter(Boolean) });
+  if (r === 'del') { const i = ORG.todos.indexOf(x); ORG.todos = ORG.todos.filter((y) => y !== x); orgSave(); toastUndo('To-do gelöscht.', () => { ORG.todos.splice(Math.max(0, i), 0, x); orgSave(); }); return 'del'; }
+  if (r === 'done') { x.done = x.done ? 0 : Date.now(); orgSave(); return 'ok'; }
+  if (r !== 'ok') return null;
+  if (!t.value.trim()) { toast('Bitte eintragen, was zu tun ist.'); return null; }
+  Object.assign(x, { t: t.value.trim(), due: d.value || '', cid: k.value, note: note.value.trim() }); if (isNew) ORG.todos.push(x);
+  orgSave(); return 'ok';
+}
+
 registerTool({
   id: 'aufgaben', name: 'Aufgaben und Termine', short: 'Aufgaben', icon: 'todo', group: 'orga',
   create(root) {
@@ -3240,25 +3270,14 @@ registerTool({
         const open = ORG.todos.filter((x) => !x.done).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : a.at - b.at), done = ORG.todos.filter((x) => x.done).sort((a, b) => b.done - a.done);
         const row = (x) => { const cb = h('input', { type: 'checkbox', id: 'td' + x.id }); cb.checked = !!x.done; cb.onchange = () => { x.done = cb.checked ? Date.now() : 0; orgSave(); draw(); };
           const n = x.due ? dayDiff(x.due) : null;
-          return h('div', { class: 'org-row' + (x.done ? ' done' : '') + (n != null && n < 0 && !x.done ? ' late' : '') }, cb, h('label', { for: 'td' + x.id }, x.t, x.cid && className(x.cid) ? h('span', { class: 'tag' }, className(x.cid)) : null), x.due ? h('small', fmtLong(x.due) + (x.done ? '' : ' · ' + relDay(x.due))) : null, ibtn('x', 'Löschen', () => { ORG.todos = ORG.todos.filter((y) => y !== x); orgSave(); draw(); })); };
+          return h('div', { class: 'org-row' + (x.done ? ' done' : '') + (n != null && n < 0 && !x.done ? ' late' : '') }, cb, h('button', { type: 'button', class: 'org-tdmain', onclick: () => todoDialog(x).then((r) => { if (r) draw(); }) }, h('span', { class: 'org-tdt' }, x.t, x.cid && className(x.cid) ? h('span', { class: 'tag' }, className(x.cid)) : null, x.note ? h('small', { class: 'org-tdn' }, x.note) : null), x.due ? h('small', fmtLong(x.due) + (x.done ? '' : ' · ' + relDay(x.due))) : null, h('span', { class: 'org-chev' }, icon('right', 15)))); };
         return h('section', { class: 'card' }, h('div', { class: 'row org-add' }, t, due, h('button', { type: 'button', class: 'btn primary', onclick: add }, icon('plus', 20), 'Hinzufügen')),
           open.length ? h('div', { class: 'org-list' }, open.map(row)) : h('p', { class: 'hint' }, 'Alles erledigt.'),
           done.length ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: () => { showDone = !showDone; draw(); } }, (showDone ? 'Erledigte ausblenden' : 'Erledigte zeigen') + ' (' + done.length + ')'), showDone ? h('button', { type: 'button', class: 'btn small danger', onclick: () => { ORG.todos = ORG.todos.filter((x) => !x.done); orgSave(); draw(); } }, 'Erledigte löschen') : null) : null,
           showDone ? h('div', { class: 'org-list' }, done.map(row)) : null);
       },
       termine() {
-        const edit = async (x) => {
-          const isNew = !x; x = x || { id: uid(), t: '', typ: 'termin', d: isoToday(), time: '', rem: 1, note: '' };
-          let typ = x.typ, rem = x.rem;
-          const t = h('input', { class: 'inp', id: 'tmT', value: x.t, placeholder: 'z. B. Zeugniskonferenz', 'data-focus': '' }), d = h('input', { class: 'inp', type: 'date', id: 'tmD', value: x.d }), tm = h('input', { class: 'inp', type: 'time', id: 'tmTime', value: x.time || '' }), note = h('textarea', { class: 'inp', id: 'tmNote', rows: 2, placeholder: 'Notiz (freiwillig)' }); note.value = x.note || '';
-          const remSel = h('select', { class: 'inp', id: 'tmRem' }, REM_OPTS.map(([v, l]) => h('option', { value: v }, l))); remSel.value = String(rem);
-          const r = await Dialog.open({ title: isNew ? 'Neuer Termin' : 'Termin bearbeiten', body: [seg([['termin', 'Termin'], ['frist', 'Frist']], typ, (v) => { typ = v; }), h('label', { class: 'field' }, h('span', 'Was?'), t), h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Datum'), d), h('label', { class: 'field' }, h('span', 'Uhrzeit (freiwillig)'), tm)), h('label', { class: 'field' }, h('span', 'Erinnerung'), remSel), note],
-            buttons: [isNew ? null : { label: 'Löschen', value: 'del', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
-          if (r === 'del') ORG.termine = ORG.termine.filter((y) => y !== x);
-          else if (r === 'ok') { if (!t.value.trim() || !d.value) return toast('Bitte einen Titel und ein Datum angeben.'); Object.assign(x, { t: t.value.trim(), typ, d: d.value, time: tm.value || '', rem: +remSel.value, note: note.value.trim() }); if (isNew) ORG.termine.push(x); }
-          else return;
-          orgSave(); draw();
-        };
+        const edit = (x) => terminDialog(x).then((r) => { if (r) draw(); });
         const T = isoToday(), fut = ORG.termine.filter((x) => x.d >= T).sort((a, b) => (a.d + (a.time || '')).localeCompare(b.d + (b.time || ''))), past = ORG.termine.filter((x) => x.d < T).sort((a, b) => (a.d < b.d ? 1 : -1));
         const groups = {}; fut.forEach((x) => { const k = x.d.slice(0, 7); (groups[k] = groups[k] || []).push(x); });
         const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -3267,8 +3286,7 @@ registerTool({
         return h('section', { class: 'card' }, h('div', { class: 'row between wrap' }, h('button', { type: 'button', class: 'btn primary', onclick: () => edit(null) }, icon('plus', 20), 'Termin oder Frist'),
           fut.length ? h('button', { type: 'button', class: 'btn small', onclick: () => saveBlob(icsFor(fut), 'Termine.ics') }, icon('cal', 18), 'Alle in den Kalender') : null),
           fut.length ? Object.keys(groups).map((k) => h('div', { class: 'org-month' }, h('h3', MON[+k.slice(5) - 1] + ' ' + k.slice(0, 4)), groups[k].map(item))) : h('p', { class: 'hint' }, 'Keine anstehenden Termine.'),
-          past.length ? h('details', { class: 'org-past' }, h('summary', 'Vergangene Termine (' + past.length + ')'), past.slice(0, 40).map(item)) : null,
-          h('p', { class: 'hint' }, 'Die App erinnert beim Öffnen unter »Heute«. Damit das iPad auch bei geschlossener App meldet, den Termin mit dem Kalender-Knopf in die Kalender-App übernehmen.'));
+          past.length ? h('details', { class: 'org-past' }, h('summary', 'Vergangene Termine (' + past.length + ')'), past.slice(0, 40).map(item)) : null);
       },
       abgaben() {
         const c = curClass();

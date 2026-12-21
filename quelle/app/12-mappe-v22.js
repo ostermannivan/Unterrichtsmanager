@@ -63,6 +63,7 @@ function kmUebersicht(body, c) {
   const D = {
     sicherung() { return kmBkWidget(); },
     tag() { return kmTagWidget(); },
+    aufgaben() { return kmAufgWidget(c); },
     geburtstage() { return kmGebWidget(c); },
     unterricht() {
       const li = lessonInfo(), nl = Mappe.nextLesson(c);

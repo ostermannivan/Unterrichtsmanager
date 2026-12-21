@@ -59,7 +59,7 @@ Mappe.drawMain = function () {
   if (this.tab === 'noten' && c && Vault.open() && Store.get('km.nview', 'faecher') === 'tabelle') { kmNotenTabelle(body, c); return; }
   this.hideEmbedded();
   if (this.tab === 'turniere') { Turnier.admin(body); kmEnsureTitle(body, null); return; }
-  if (!c) { body.append(h('div', { class: 'mp-empty' }, h('div', { class: 'mp-book' }, icon('folder', 54)), h('h2', 'Bitte wähle links eine Klasse aus')), h('div', { class: 'mp-scroll tg-solo' }, kmTagWidget())); return; }
+  if (!c) { body.append(h('div', { class: 'mp-empty' }, h('div', { class: 'mp-book' }, icon('folder', 54)), h('h2', 'Bitte wähle links eine Klasse aus')), h('div', { class: 'mp-scroll tg-solo' }, kmTagWidget(), kmAufgWidget(null))); return; }
   if (this.tab !== 'uebersicht' && !Vault.open()) { body.append(vaultGate('Die Mappe')); return; }
   const fn = { uebersicht: kmUebersicht, schueler: kmSchueler, noten: kmNoten, kursbuch: kmKursbuch, erinnern: kmErinnern, sitzplan: mpSitzplan, teams: mpTeams }[this.tab] || kmUebersicht;
   fn(body, c);
