@@ -34,14 +34,6 @@ const ZS = {
   /* Karten fliegen los */
   whoosh() { if (!this.ok()) return; const c = Snd.ctx; if (!c) return; Snd.noise(0, 0.5, 0.12, 'bandpass', 700, 0.7); Snd.noise(0.12, 0.45, 0.08, 'bandpass', 1600, 0.9); },
   pop(k) { if (!this.ok() || k % 2) return; Snd.tone(620 + (k % 8) * 55, 0, 0.07, 0.06, 'sine'); },
-  /* Ergebnis: kleine Fanfare mit Glitzer */
-  win() {
-    if (!this.ok()) return;
-    [[523, 0], [659, 0.08], [784, 0.16]].forEach(([f, t]) => { Snd.tone(f, t, 0.22, 0.13, 'triangle'); });
-    [1047, 1319, 1568].forEach((f) => Snd.tone(f, 0.26, 1.1, 0.07, 'triangle'));
-    Snd.tone(523, 0.26, 1.2, 0.12, 'sine');
-    for (let i = 0; i < 7; i++) Snd.tone(2093 + Math.random() * 1500, 0.32 + i * 0.07, 0.25, 0.025, 'sine');
-  },
 };
 function zufSoundBtn() {
   const b = h('button', { type: 'button', class: 'ibtn zuf-snd', title: 'Klänge ein oder aus', 'aria-label': 'Klänge ein oder aus' });
@@ -227,8 +219,8 @@ const tgTickers = new Set();
 bus.on('tick', (n) => tgTickers.forEach((f) => { f(n); }));
 bus.on('lp', () => document.querySelectorAll('.tg-box').forEach((b) => { if (!document.querySelector('.lp-sheet')) b.replaceWith(kmTagWidget()); }));
 (() => {
-  if (!MP_WIDGETS.some((w) => w[0] === 'tag')) MP_WIDGETS.splice(MP_WIDGETS.findIndex((w) => w[0] === 'sicherung') + 1, 0, ['tag', 'Mein Tag (alle Stunden mit Thema)']);
-  if (!MP_WDEF.includes('tag')) MP_WDEF.splice(MP_WDEF.indexOf('sicherung') + 1, 0, 'tag');
+  if (!MP_WIDGETS.some((w) => w[0] === 'tag')) MP_WIDGETS.unshift(['tag', 'Mein Tag']);
+  if (!MP_WDEF.includes('tag')) MP_WDEF.unshift('tag');
   if (!Store.get('ov.v52', false)) {
     const st = Store.get('mp.widgets', null);
     if (Array.isArray(st) && !st.some((x) => x.id === 'tag')) { const i = st.findIndex((x) => x.id === 'sicherung'); st.splice(i + 1, 0, { id: 'tag', on: true }); Store.set('mp.widgets', st); }

@@ -394,11 +394,9 @@ async function gebImport(c) {
 (() => {
   if (!MP_WIDGETS.some((w) => w[0] === 'geburtstage')) MP_WIDGETS.splice(1, 0, ['geburtstage', 'Geburtstage']);
   if (!MP_WDEF.includes('geburtstage')) MP_WDEF.splice(1, 0, 'geburtstage');
-  if (!MP_WIDGETS.some((w) => w[0] === 'sicherung')) MP_WIDGETS.unshift(['sicherung', 'Erinnerung an die Sicherung']);
-  if (!MP_WDEF.includes('sicherung')) MP_WDEF.unshift('sicherung');
   if (!Store.get('ov.v25', false)) {
     const st = Store.get('mp.widgets', null);
-    if (Array.isArray(st)) { if (!st.some((x) => x.id === 'geburtstage')) st.splice(Math.min(1, st.length), 0, { id: 'geburtstage', on: true }); if (!st.some((x) => x.id === 'sicherung')) st.unshift({ id: 'sicherung', on: true }); Store.set('mp.widgets', st); }
+    if (Array.isArray(st)) { if (!st.some((x) => x.id === 'geburtstage')) st.splice(Math.min(1, st.length), 0, { id: 'geburtstage', on: true }); Store.set('mp.widgets', st); }
     Store.set('ov.v25', true);
   }
 })();

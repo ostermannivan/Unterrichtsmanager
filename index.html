@@ -1033,10 +1033,18 @@ span.fach-chip{display:inline-flex;align-items:center;gap:7px}
 .wg-sp{position:relative;display:block;width:100%;border:0;padding:0;background:var(--mp-room);border-radius:14px;overflow:hidden;height:220px}
 /* Widgets der Übersicht */
 .wg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;align-items:start}
-.wg-list{display:flex;flex-direction:column;gap:4px}
-.wg-row{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border-radius:12px;background:var(--soft)}
-.wg-row .toggle{flex:1}
-.wg-row.off{opacity:.6}
+/* Übersicht bearbeiten: gruppierte Liste wie in den iOS-Einstellungen */
+.ios-group{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:var(--mp-card2,var(--soft))}
+.wg-row{display:flex;align-items:center;gap:14px;min-height:50px;padding:0 8px 0 16px;position:relative}
+.wg-row+.wg-row::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--line)}
+.wg-name{flex:1;min-width:0;font-size:1.0625rem;font-weight:500;color:var(--ink);transition:color .2s}
+.wg-row.off .wg-name{color:var(--ink2)}
+.wg-row .toggle{gap:0}.wg-row .toggle>span:last-child{display:none}
+.wg-row .toggle input:checked+.toggle-ui{background:#34C759}
+.wg-grip{flex:none;width:40px;height:44px;display:grid;place-items:center;color:var(--ink2);cursor:grab;touch-action:none}
+.wg-row.dr-ghost{background:var(--mp-card,var(--surface));border-radius:12px;box-shadow:var(--mp-pshadow,var(--shadow))}
+.wg-foot{margin-top:22px}
+.wg-reset{border:0;background:none;font:inherit;font-size:1.0625rem;color:var(--brand);min-height:50px;padding:0 16px;text-align:left;cursor:pointer}
 .wg-day{display:flex;flex-direction:column;padding:6px}
 .wg-les{display:grid;grid-template-columns:52px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:0;border-radius:12px;padding:8px 12px;margin:2px 0;background:color-mix(in srgb,var(--fc) 38%,var(--mp-card));color:var(--ink);border-left:6px solid var(--fc)}
 .wg-les .wg-t{grid-row:1 / 3;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:0.8125rem}
@@ -1361,7 +1369,6 @@ body.m-mappe #top .seg.mode-sw button.on{background:var(--mp-tabon);color:var(--
 .el-hc.dr-before,.el-chips .chip.dr-before{box-shadow:inset 3px 0 0 var(--mp-blue)}
 .el-hc.dr-after,.el-chips .chip.dr-after{box-shadow:inset -3px 0 0 var(--mp-blue)}
 .el-chips .chip{touch-action:pan-y}
-.wg-row{display:flex;align-items:center;gap:6px}
 
 /* ---------- v20: Eintragungslisten als Tabelle ---------- */
 .el-tab{overflow-x:auto;border-radius:16px;background:var(--mp-card);-webkit-overflow-scrolling:touch}
@@ -2846,7 +2853,6 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
 .bd-hasmenu[data-ek="s"].on::before,.bd-hasmenu[data-ek="l"].on::before{content:"";position:absolute;left:4px;bottom:4px;border-radius:50%;background:currentColor;opacity:.75}
 .bd-hasmenu[data-ek="s"].on::before{width:4px;height:4px}
 .bd-hasmenu[data-ek="l"].on::before{width:8px;height:8px}
-.bd-chsnd.off{opacity:.55}
 .zk{pointer-events:none}
 
 /* Tägliche Sicherung für iCloud Drive: schwebender Hinweis, nur in der Mappe */
@@ -2859,6 +2865,14 @@ body:not(.m-mappe) .icl-tip{display:none}
 body.m-mappe.icl-show #toasts{bottom:max(80px,calc(env(safe-area-inset-bottom) + 68px))}
 @keyframes iclIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.icl-tip{animation:none}}
+body.mp-light .modal-body:has(>.ios-group){background:#F2F2F7}
+body.mp-light .ios-group{background:#fff}
+.d3-flat-bg{stroke:rgba(0,0,0,.14);stroke-width:2.5}
+.d3-flat-num{fill:#fff;font-weight:800;font-family:inherit;paint-order:stroke;stroke:rgba(0,0,0,.18);stroke-width:1.5}
+/* Tafel: Schreibart Stift | Kreide als kleines Segment */
+.bd-inkseg{display:flex;gap:2px;padding:2px;margin-left:4px;border-radius:10px;background:var(--soft)}
+.bd-inkseg .ibtn{width:34px;height:32px;border-radius:8px}
+.bd-inkseg .ibtn.on{background:var(--surface);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 </style>
 </head>
 <body>
@@ -5717,6 +5731,7 @@ const ICONS = {
   target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',
   swap: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
   more: '<g fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></g>',
+  lines: '<path d="M4.5 8h15M4.5 12h15M4.5 16h15"/>',
   grip: '<g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></g>',
   up: '<path d="M5 15l7-7 7 7"/>',
   down: '<path d="M5 9l7 7 7-7"/>',
@@ -5788,7 +5803,7 @@ function toast(msg, ms = 2600) {
 }
 const Dialog = {
   /* Wie auf dem iPad: Formulare mit »Abbrechen« links und »Sichern« rechts oben, kurze Fragen als Hinweisfenster */
-  open({ title, body, buttons, wide }) {
+  open({ title, body, buttons, wide, sheet }) {
     return new Promise((resolve) => {
       let done = false;
       const close = (v) => { if (done) return; done = true; back.remove(); document.removeEventListener('keydown', onKey, true); resolve(v); };
@@ -5796,7 +5811,7 @@ const Dialog = {
       const defs = buttons || [{ label: 'Schließen', value: true, primary: true }];
       const mk = (b) => h('button', { type: 'button', class: 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''), onclick: () => close(typeof b.value === 'function' ? b.value() : b.value) }, b.label);
       const bodyEl = h('div', { class: 'modal-body' }, body);
-      const form = !!wide || !!bodyEl.querySelector('input:not([type=checkbox]):not([type=radio]),textarea,select,.seg,canvas');
+      const form = !!wide || !!sheet || !!bodyEl.querySelector('input:not([type=checkbox]):not([type=radio]),textarea,select,.seg,canvas');
       let box;
       if (form) {
         const cancel = defs.find((b) => !b.primary && !b.danger && /^(abbrechen|schließen|zurück|nein)$/i.test(b.label)) || null;
@@ -6517,7 +6532,7 @@ const Zufall = {
   absentIds() { const c = curClass(); return c ? this.absentOf(c.id) : []; },
   pool() {
     const c = curClass();
-    if (c && c.students.length) { const ab = this.absentIds(); return c.students.filter((s) => !ab.includes(s.id)).map((s) => natName(s.name)); }
+    if (c && c.students.length) { const ab = this.absentIds(); return c.students.filter((s) => !ab.includes(s.id)).map((s) => uName(s)); }
     return Array.from({ length: this.n }, (_, i) => 'Nr. ' + (i + 1));
   },
 };
@@ -6640,12 +6655,14 @@ class Board {
     this.swatches = INK.map((c) => h('button', { type: 'button', class: 'swatch', style: `--c:${c}`, title: 'Farbe', 'aria-label': 'Farbe ' + c, onclick: () => this.setColor(c) }));
     this.widthBtns = [2, 3, 6].map((w) => h('button', { type: 'button', class: 'wbtn', title: 'Strichstärke', 'aria-label': 'Strichstärke ' + w, onclick: () => this.setWidth(w) }, h('i', { style: `width:${w * 2 + 2}px;height:${w * 2 + 2}px` })));
     this.zoomLab = h('button', { type: 'button', class: 'bd-zoom', title: 'Auf 100 % setzen', onclick: () => { const r = this.stage.getBoundingClientRect(); this.zoomAt(r.width / 2, r.height / 2, 1 / this.view.k); } }, '100 %');
-    this.bgSel = h('select', { class: 'inp small', id: 'bg-' + this.pid, title: 'Hintergrund', 'aria-label': 'Hintergrund', onchange: () => { this.doc.bg = this.bgSel.value; this.applyBg(); if (this.doc.bg === 'tafel' && this.color === INK[0]) this.setColor('#FFFFFF'); if (this.doc.bg !== 'tafel' && this.color === '#FFFFFF') this.setColor(INK[0]); this.renderAll(); this.commit(); if (this.doc.bg === 'tafel' && !this.chalk) this.setChalk(true); } }, BGS.map(([v, l]) => h('option', { value: v }, l)));
+    this.bgSel = h('select', { class: 'inp small', id: 'bg-' + this.pid, title: 'Hintergrund', 'aria-label': 'Hintergrund', onchange: () => { this.doc.bg = this.bgSel.value; this.applyBg(); if (this.doc.bg === 'tafel' && this.color === INK[0]) this.setColor('#FFFFFF'); if (this.doc.bg !== 'tafel' && this.color === '#FFFFFF') this.setColor(INK[0]); this.renderAll(); this.commit(); if (this.doc.bg === 'tafel' && !this.chalk && !Store.get('bd.chalkPick.' + this.kind, false)) this.setChalk(true); } }, BGS.map(([v, l]) => h('option', { value: v }, l)));
     /* Kreide und Kreide-Geräusch */
-    this.chalkBtn = ibtn('chalk', 'Kreide', () => this.setChalk(!this.chalk));
-    this.chalkSndBtn = h('button', { type: 'button', class: 'ibtn bd-chsnd', title: 'Kreide-Geräusch ein oder aus', 'aria-label': 'Kreide-Geräusch ein oder aus', onclick: () => { Store.set('bd.chalkSnd', !ChalkSnd.on()); this.setChalk(this.chalk); } });
+    /* Schreibart: glatter Stift oder Kreide mit Körnung (eigene Wahl bleibt, auch beim Wechsel auf Tafelgrün) */
+    this.penBtn = ibtn('pen', 'Glatt schreiben', () => this.setChalk(false, true));
+    this.chalkBtn = ibtn('chalk', 'Mit Kreide schreiben', () => this.setChalk(true, true));
+    this.inkSeg = h('div', { class: 'bd-inkseg', role: 'group', 'aria-label': 'Schreibart' }, this.penBtn, this.chalkBtn);
     const bar = h('div', { class: 'bd-bar' }, this.titleInp, tools,
-      h('div', { class: 'bd-group' }, this.swatches), h('div', { class: 'bd-group' }, this.widthBtns, this.chalkBtn, this.chalkSndBtn),
+      h('div', { class: 'bd-group' }, this.swatches), h('div', { class: 'bd-group' }, this.widthBtns, this.inkSeg),
       h('div', { class: 'bd-group' }, ibtn('undo', 'Rückgängig', () => this.undo()), ibtn('redo', 'Wiederholen', () => this.redo()), ibtn('trash', mind ? 'Mindmap leeren' : 'Tafel leeren', () => this.clearAll())),
       h('div', { class: 'bd-group' }, ibtn('zoomout', 'Kleiner', () => this.zoomBtn(1 / 1.25)), this.zoomLab, ibtn('zoomin', 'Größer', () => this.zoomBtn(1.25)), ibtn('fit', 'Alles zeigen', () => this.fit())),
       h('div', { class: 'bd-group' }, this.bgSel, ibtn('image', 'Bild oder Foto einfügen und beschriften', () => this.pickImage())),
@@ -7049,7 +7066,7 @@ class Board {
         A.col = this.color === '#FFFFFF' && this.doc.bg !== 'tafel' ? INK[0] : this.color; A.w = this.width;
       }
     }
-    if (A.type === 'draw' && this.chalk && this.mode === 'pen' && !A.stroke.hl) { A.stroke.k = 1; A.stroke.kg = this.doc.bg === 'tafel' ? 'd' : 'l'; A.el.remove(); A.el = strokeEl(A.stroke); this.L.ink.append(A.el); ChalkSnd.start(); ChalkSnd.feed(A.wx, A.wy); }
+    if (A.type === 'draw' && this.chalk && this.mode === 'pen' && !A.stroke.hl) { A.stroke.k = 1; A.stroke.kg = this.doc.bg === 'tafel' ? 'd' : 'l'; A.el.remove(); A.el = strokeEl(A.stroke); this.L.ink.append(A.el); }
   }
   move(e) {
     const P = this.instPinch;
@@ -7077,7 +7094,6 @@ class Board {
       this.mq = sv('path', { d: strokePath(pts), fill: 'none', stroke: A.col, 'stroke-width': A.w, 'stroke-linecap': 'round' }); this.renderSel(); this.renderInst(); return;
     }
     this.coreMove(e);
-    if (A && A.id === e.pointerId && A.type === 'draw' && A.stroke && A.stroke.k) { const l = A.stroke.pts[A.stroke.pts.length - 1]; ChalkSnd.feed(l[0], l[1]); }
   }
   up(e) {
     if (this.instPinch && this.instPinch.ids.includes(e.pointerId)) { this.ptrs.delete(e.pointerId); this.instPinch = null; return; }
@@ -7088,13 +7104,12 @@ class Board {
       return;
     }
     if (A && A.id === e.pointerId && A.type === 'erase') { this.mq = null; this.renderSel(); }
-    if (A && A.id === e.pointerId && A.type === 'draw') ChalkSnd.stop();
     this.coreUp(e);
   }
   cancel(e) {
     if (this.instPinch && this.instPinch.ids.includes(e.pointerId)) { this.ptrs.delete(e.pointerId); this.instPinch = null; return; }
     const A = this.action; if (A && A.id === e.pointerId && (A.type === 'zk-adj' || A.type === 'zk-draw')) { this.ptrs.delete(e.pointerId); this.action = null; this.mq = null; this.renderSel(); return; }
-    ChalkSnd.stop(); this.coreCancel(e);
+    this.coreCancel(e);
   }
   coreDown(e) {
     if (e.button === 2) return;
@@ -7485,7 +7500,7 @@ function parseFn(src) {
 }
 
 /* Kreide, Radierer klein/groß, Tafel leeren, Zirkel */
-ICONS.chalk = '<path d="M5.5 15.5 15 6l3 3-9.5 9.5z"/><path d="M5.5 15.5 4 20l4.5-1.5"/><path d="M12 9l3 3" opacity=".5"/>';
+ICONS.chalk = '<rect x="5" y="8.5" width="13" height="5.5" rx="1.5" transform="rotate(-35 11.5 11.25)"/><path d="M8.6 15.6l-2-2.9" opacity=".55"/><path d="M14.5 19.5h.01M17.5 18h.01M12 21h.01M19.5 15.5h.01" stroke-width="2.6"/>';
 ICONS.compass2 = '<circle cx="12" cy="4.5" r="1.6"/><path d="M11.4 6 7 20M12.6 6 17 20"/>';
 ICONS.circleDraw = '<circle cx="12" cy="12" r="8"/><path d="M12 12h8"/><circle cx="12" cy="12" r="1.2"/>';
 function chalkPattern(id, col) {
@@ -7494,26 +7509,6 @@ function chalkPattern(id, col) {
   for (let i = 0; i < 80; i++) p.append(sv('circle', { cx: (rnd() * 26).toFixed(1), cy: (rnd() * 26).toFixed(1), r: (0.35 + rnd() * 1.1).toFixed(2), fill: col, opacity: (0.45 + rnd() * 0.5).toFixed(2) }));
   return p;
 }
-/* Kreide-Geräusch: Rauschen, dessen Lautstärke dem Tempo des Stifts folgt */
-const ChalkSnd = {
-  on: () => Store.get('bd.chalkSnd', true),
-  start() {
-    if (!this.on()) return; const c = Snd.unlock(); if (!c) return; this.stop();
-    if (!this.buf) { this.buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = this.buf.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = 0.6 * b + 0.4 * w; d[i] = (Math.random() < 0.004 ? 3 : 1) * b; } }
-    const src = c.createBufferSource(), bp = c.createBiquadFilter(), hp = c.createBiquadFilter(), g = c.createGain();
-    src.buffer = this.buf; src.loop = true; bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 0.9; hp.type = 'highpass'; hp.frequency.value = 900; g.gain.value = 0;
-    src.connect(bp).connect(hp).connect(g).connect(c.destination); src.start(0, Math.random() * 1.5);
-    this.n = { src, g, bp, c }; this.lx = null;
-  },
-  feed(x, y) {
-    const n = this.n; if (!n) return; const t = performance.now();
-    if (this.lx) { const dt = Math.max(8, t - this.lt), v = Math.hypot(x - this.lx, y - this.ly) / dt; n.g.gain.setTargetAtTime(Math.min(0.16, v * 0.09), n.c.currentTime, 0.03); n.bp.frequency.setTargetAtTime(2200 + Math.min(2000, v * 900) + Math.random() * 300, n.c.currentTime, 0.05); }
-    this.lx = x; this.ly = y; this.lt = t;
-    clearTimeout(this.idle); this.idle = setTimeout(() => { if (this.n) this.n.g.gain.setTargetAtTime(0, this.n.c.currentTime, 0.04); }, 70);
-  },
-  stop() { const n = this.n; if (!n) return; this.n = null; clearTimeout(this.idle); try { n.g.gain.setTargetAtTime(0, n.c.currentTime, 0.03); n.src.stop(n.c.currentTime + 0.15); } catch (e) { /* schon aus */ } },
-};
-
 const ERASE_R = { s: 7, l: 26 };
 Object.assign(Board.prototype, {
   clearAll() {
@@ -7524,10 +7519,10 @@ Object.assign(Board.prototype, {
     this.reindex(); this.renderAll(); this.commit();
     toastUndo(this.kind === 'mindmap' ? 'Mindmap geleert.' : 'Tafel geleert.', () => this.undo());
   },
-  setChalk(on) {
-    this.chalk = !!on; Store.set('bd.chalk.' + this.kind, this.chalk);
+  setChalk(on, picked) {
+    this.chalk = !!on; Store.set('bd.chalk.' + this.kind, this.chalk); if (picked) Store.set('bd.chalkPick.' + this.kind, true);
     this.chalkBtn.classList.toggle('on', this.chalk); this.chalkBtn.setAttribute('aria-pressed', String(this.chalk));
-    this.chalkSndBtn.hidden = !this.chalk; this.chalkSndBtn.replaceChildren(icon(ChalkSnd.on() ? 'sound' : 'mute', 18)); this.chalkSndBtn.classList.toggle('off', !ChalkSnd.on());
+    this.penBtn.classList.toggle('on', !this.chalk); this.penBtn.setAttribute('aria-pressed', String(!this.chalk));
     if (this.chalk && this.mode !== 'pen') this.setMode('pen');
   },
   setEraseKind(k) {
@@ -7924,7 +7919,7 @@ function diensteFor(c, plus = 0) {
   const D = c && c.dienste, N = c ? c.students.length : 0; if (!D || !D.on || !N) return null;
   const slots = D.list.reduce((a, x) => a + x.n, 0); if (!slots) return null;
   let p = ((((dienstPeriod(c, plus).abs + D.offset) * slots) % N) + N) % N;
-  return D.list.map((x) => ({ name: x.name, who: Array.from({ length: Math.min(x.n, N) }, () => natName(c.students[p++ % N].name)) }));
+  return D.list.map((x) => ({ name: x.name, who: Array.from({ length: Math.min(x.n, N) }, () => uName(c.students[p++ % N])) }));
 }
 /* ---------- Heute: Stundenplan und Notizen ---------- */
 function ensureClass(name) {
@@ -9565,7 +9560,7 @@ function mpTeams(body, c) {
     resBox.replaceChildren(h('div', { class: 'row between wrap' }, h('h3', { class: 'mp-gt' }, 'Teams'), h('div', { class: 'row wrap' },
       h('button', { type: 'button', class: 'btn', onclick: build }, icon('shuffle', 20), 'Neu mischen'),
       h('button', { type: 'button', class: 'btn', onclick: () => { teamsPublish(c, teams, st.kind); Store.set('sitz.show', null); Mode.set('unterricht', 'teams'); } }, icon('show', 20), 'An der Tafel zeigen'),
-      h('button', { type: 'button', class: 'btn primary', onclick: () => tuQuickStart(c, teams.map((t) => t.map((p) => natName(p.name)))) }, icon('trophy', 20), 'Turnier starten'))),
+      h('button', { type: 'button', class: 'btn primary', onclick: () => tuQuickStart(c, teams.map((t) => t.map((p) => uName(p)))) }, icon('trophy', 20), 'Turnier starten'))),
       grid,
       null,
       outNames.length ? h('p', { class: 'mp-dim mp-note' }, '🩹 Machen heute nicht mit: ' + outNames.join(', ')) : null);
@@ -10003,7 +9998,7 @@ const Turnier = {
     const ok = await Dialog.open({ title: 'Teams aus ' + c.name, body: [h('div', { class: 'row wrap' }, h('span', 'Anzahl Teams'), stepper(n, 2, 12, (v) => { n = v; })), h('p', { class: 'hint' }, 'Es spielen alle, die heute dabei sind (Anwesenheit unter »Teams«). ' + (pf.balance ? 'Ausgewogen nach der Einschätzung ' + (pf.kind === 'sp' ? 'Sport' : 'Allgemein') + '. ' : '') + 'Die Farben folgen den Parteibändern: Rot, Gelb, Blau, Grün, dann Pink und Lila.')], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Teams bilden', value: true, primary: true }] });
     if (!ok) return;
     const groups = makeTeams(presentPeople(c, pf.kind), n, { balance: pf.balance && Vault.open() });
-    const ids = tuTeamsFromGroups(groups.map((g) => g.map((p) => p.name)), c.name);
+    const ids = tuTeamsFromGroups(groups.map((g) => g.map((p) => uName(p))), c.name);
     ids.forEach((id) => { if (!T.teams.includes(id)) T.teams.push(id); }); tuSave(); draw();
   },
   d_plan(body, T, draw) {
@@ -11230,6 +11225,16 @@ function nameSplit(n) {
 function nameLF(n) { const s = nameSplit(n); return s.first ? s.last + ', ' + s.first : s.last; }
 function natName(n) { const s = nameSplit(n); return s.first ? s.first + ' ' + s.last : s.last; }
 function firstName(n) { const s = nameSplit(n); return (s.first || s.last).split(' ')[0]; }
+/* Im Unterricht: Rufname (wenn eingetragen), sonst nur der erste Vorname. s ist ein Kind oder {id, name}. */
+function rufOf(s) {
+  if (!s) return '';
+  if (s.ruf) return s.ruf;
+  if (s.id) for (const c of S.classes) { const x = c.students.find((y) => y.id === s.id); if (x) return x.ruf || ''; }
+  return '';
+}
+function callName(s) { const n = nameSplit(s.name); return (rufOf(s) || '').trim() || (n.first || n.last).split(' ')[0]; }
+function uName(s) { const n = nameSplit(s.name); return n.first ? callName(s) + ' ' + n.last : n.last; }
+function uNameLF(s) { const n = nameSplit(s.name); return n.first ? n.last + ', ' + callName(s) : n.last; }
 
 /* Gespeicherte Namen einmalig umstellen und nach Nachnamen sortieren; neue Namen werden beim Speichern umgestellt */
 const NameFmt = {
@@ -11488,19 +11493,23 @@ function mpListen(body, c) {
     h('p', { class: 'mp-dim el-tip' }, 'Tipp: Am Griff ⠿ ziehen, um Zeilen oder Spalten umzusortieren. Listen oben lassen sich ebenfalls verschieben.')));
 }
 
-/* ---------- Übersicht anpassen per Ziehen ---------- */
+/* ---------- Übersicht bearbeiten: Liste wie in den iOS-Einstellungen, Reihenfolge am Griff rechts ---------- */
 async function mpWidgetDialog2() {
-  const cfg = mpWidgetCfg(), list = h('div', { class: 'wg-list' }), name = (id) => (MP_WIDGETS.find((w) => w[0] === id) || [id, id])[1];
-  const paint = () => list.replaceChildren(...cfg.map((w, i) => {
-    const grip = h('span', { class: 'el-grip', title: 'Ziehen zum Verschieben' }, icon('grip', 20));
-    const row = h('div', { class: 'wg-row' + (w.on ? '' : ' off') }, grip, toggle(name(w.id), w.on, (v) => { w.on = v; row.classList.toggle('off', !v); }, 'wg' + w.id),
-      ibtn('up', 'Nach oben', () => { if (i) { moveIn(cfg, i, i - 1); paint(); } }), ibtn('down', 'Nach unten', () => { if (i < cfg.length - 1) { moveIn(cfg, i, i + 1); paint(); } }));
+  let cfg = mpWidgetCfg();
+  const list = h('div', { class: 'wg-list ios-group' }), name = (id) => (MP_WIDGETS.find((w) => w[0] === id) || [id, id])[1];
+  const paint = () => list.replaceChildren(...cfg.map((w) => {
+    const grip = h('span', { class: 'wg-grip', title: 'Ziehen zum Verschieben', 'aria-label': 'Verschieben' }, icon('lines', 22));
+    const sw = toggle('', w.on, (v) => { w.on = v; row.classList.toggle('off', !v); }, 'wg' + w.id);
+    sw.setAttribute('aria-label', name(w.id));
+    const row = h('div', { class: 'wg-row' + (w.on ? '' : ' off') }, h('span', { class: 'wg-name' }, name(w.id)), sw, grip);
     dragReorder(grip, row, { axis: 'y', items: () => [...list.children], drop: (from, to) => { moveIn(cfg, from, to); paint(); } });
     return row;
   }));
   paint();
-  const r = await Dialog.open({ title: 'Übersicht anpassen', body: [h('p', { class: 'hint' }, 'Am Griff ziehen, um die Reihenfolge zu ändern. Ausgeschaltete Abschnitte erscheinen nicht.'), list], buttons: [{ label: 'Standard', value: 'def' }, { label: 'Abbrechen', value: null }, { label: 'Übernehmen', value: 'ok', primary: true }] });
-  if (r === 'ok') Store.set('mp.widgets', cfg); else if (r === 'def') Store.set('mp.widgets', null); else return;
+  const reset = h('button', { type: 'button', class: 'wg-reset', onclick: () => { Store.set('mp.widgets', null); cfg = mpWidgetCfg(); paint(); } }, 'Standard wiederherstellen');
+  const before = Store.get('mp.widgets', null);
+  const r = await Dialog.open({ title: 'Übersicht bearbeiten', sheet: true, body: [list, h('div', { class: 'ios-group wg-foot' }, reset)], buttons: [{ label: 'Abbrechen', value: null }, { label: 'Fertig', value: 'ok', primary: true }] });
+  if (r === 'ok') Store.set('mp.widgets', cfg); else { Store.set('mp.widgets', before); return; }
   Mappe.drawMain();
 }
 
@@ -11671,7 +11680,6 @@ function kmUebersicht(body, c) {
   const due = vOpen && typeof Briefe !== 'undefined' ? Briefe.due().filter((x) => x.c.id === c.id) : [];
   const nameOf = (sid) => { const s = c.students.find((x) => x.id === sid); return s ? s.name : ''; };
   const D = {
-    sicherung() { return null; },
     tag() { return kmTagWidget(); },
     aufgaben() { return kmAufgWidget(c); },
     geburtstage() { return kmGebWidget(c); },
@@ -12731,11 +12739,9 @@ async function gebImport(c) {
 (() => {
   if (!MP_WIDGETS.some((w) => w[0] === 'geburtstage')) MP_WIDGETS.splice(1, 0, ['geburtstage', 'Geburtstage']);
   if (!MP_WDEF.includes('geburtstage')) MP_WDEF.splice(1, 0, 'geburtstage');
-  if (!MP_WIDGETS.some((w) => w[0] === 'sicherung')) MP_WIDGETS.unshift(['sicherung', 'Erinnerung an die Sicherung']);
-  if (!MP_WDEF.includes('sicherung')) MP_WDEF.unshift('sicherung');
   if (!Store.get('ov.v25', false)) {
     const st = Store.get('mp.widgets', null);
-    if (Array.isArray(st)) { if (!st.some((x) => x.id === 'geburtstage')) st.splice(Math.min(1, st.length), 0, { id: 'geburtstage', on: true }); if (!st.some((x) => x.id === 'sicherung')) st.unshift({ id: 'sicherung', on: true }); Store.set('mp.widgets', st); }
+    if (Array.isArray(st)) { if (!st.some((x) => x.id === 'geburtstage')) st.splice(Math.min(1, st.length), 0, { id: 'geburtstage', on: true }); Store.set('mp.widgets', st); }
     Store.set('ov.v25', true);
   }
 })();
@@ -13864,7 +13870,9 @@ function kmStudentEdit(c, s, after) {
     const inp = (k, ph, type) => h('input', { class: 'inp', id: 'se-' + k, type: type || 'text', value: I[k] || '', placeholder: ph || '', disabled: !vOpen, onchange: (e) => put(k, e.target.value) });
     const setN = () => { const v = joinName(nach.value.trim(), vor.value.trim()); if (v && v !== s.name) { s.name = v; save('classes'); bus.emit('classes'); } };
     const nach = h('input', { class: 'inp', id: 'se-nach', value: n.last, onchange: setN });
-    const vor = h('input', { class: 'inp', id: 'se-vor', value: n.first, onchange: setN });
+    const vor = h('input', { class: 'inp', id: 'se-vor', value: n.first, onchange: setN, oninput: () => { ruf.placeholder = (vor.value.trim().split(' ')[0]) || ''; } });
+    /* Rufname: so heißt das Kind im Unterricht (Zufall, Glücksrad, Teams, Sitzplan) */
+    const ruf = h('input', { class: 'inp', id: 'se-ruf', value: s.ruf || '', placeholder: n.first.split(' ')[0] || '', onchange: () => { const v = ruf.value.trim(); if (v) s.ruf = v; else delete s.ruf; save('classes'); bus.emit('classes'); } });
     const sex = h('select', { class: 'inp', id: 'se-sex', disabled: !vOpen, onchange: (e) => put('sex', e.target.value) }, h('option', { value: '' }, 'keine Angabe'), Object.entries(SEX_L).map(([v, l]) => h('option', { value: v }, l))); sex.value = I.sex || '';
     const X = Object.entries(I.x || {});
     const xRows = X.map(([lab, val]) => h('div', { class: 'se-x' }, h('label', { class: 'se-f' }, h('span', lab), h('input', { class: 'inp', value: val, disabled: !vOpen, onchange: (e) => { const v = e.target.value.trim(); if (v) I.x[lab] = v; else delete I.x[lab]; Vault.save(); } })),
@@ -13881,7 +13889,7 @@ function kmStudentEdit(c, s, after) {
     sh.box.replaceChildren(
       kmSheetHead(kmIco('down', 'Schließen', sh.close), h('div', { class: 'km-shtitle' }, h('h2', s.name), h('small', mpClassLabel(c))), null),
       h('div', { class: 'km-shb se' },
-        h('section', { class: 'se-g' }, h('h3', 'Name'), h('div', { class: 'se-grid' }, fld('nach', 'Nachname', nach), fld('vor', 'Vorname', vor), fld('geb', 'Geburtstag', inp('geb', '', 'date')), fld('sex', 'Geschlecht', sex))),
+        h('section', { class: 'se-g' }, h('h3', 'Name'), h('div', { class: 'se-grid' }, fld('nach', 'Nachname', nach), fld('vor', 'Vorname', vor), fld('ruf', 'Rufname', ruf), fld('sex', 'Geschlecht', sex), fld('geb', 'Geburtstag', inp('geb', '', 'date')))),
         h('section', { class: 'se-g' }, h('h3', 'Adresse'), h('div', { class: 'se-grid' }, h('div', { class: 'se-wide' }, fld('str', 'Straße und Hausnummer', inp('str', 'zum Beispiel Hauptstraße 4'))), fld('plz', 'PLZ', inp('plz', '49843')), fld('ort', 'Wohnort', inp('ort', 'Uelsen')))),
         h('section', { class: 'se-g' }, h('h3', 'Kontakt'), h('div', { class: 'se-grid' }, h('div', { class: 'se-wide' }, fld('eltern', 'Erziehungsberechtigte', inp('eltern', 'Namen der Eltern'))), fld('tel', 'Telefon', inp('tel', '', 'tel')), fld('mob', 'Handy', inp('mob', '', 'tel')), h('div', { class: 'se-wide' }, fld('mail', 'E-Mail', inp('mail', '', 'email'))))),
         h('section', { class: 'se-g' }, h('h3', 'Schule'), h('div', { class: 'se-grid' }, fld('grp', 'Gruppe', inp('grp', 'zum Beispiel Kurs A')), h('div', { class: 'se-wide' }, fld('notiz', 'Bemerkung', inp('notiz', ''))))),
@@ -14146,7 +14154,7 @@ function ksStamm({ c, s, I, body, draw, editGeb }) {
     ksSec('Adresse', null, ksRows([ksRow('Straße', I.str, { right: map }), ksRow('PLZ', I.plz), ksRow('Ort', I.ort)])),
     ksSec('Weitere Angaben', null, ksRows([
       h('button', { type: 'button', class: 'ks-r ks-rb', onclick: editGeb }, h('span', { class: 'ks-l' }, 'Geburtstag'), I.geb ? h('span', { class: 'ks-v' }, kmInfoText('geb', I.geb)) : h('span', { class: 'ks-v ks-nv' }, 'nicht angegeben')),
-      ksRow('Geschlecht', I.sex ? SEX_L[I.sex] || I.sex : ''), ksRow('Gruppe', I.grp), ksRow('Bemerkung', I.notiz),
+      ksRow('Rufname', s.ruf || ''), ksRow('Geschlecht', I.sex ? SEX_L[I.sex] || I.sex : ''), ksRow('Gruppe', I.grp), ksRow('Bemerkung', I.notiz),
       c.kind === 'gruppe' && s.from ? ksRow('Herkunft', mpFromName(s)) : null].filter(Boolean))),
     ksSec('Zusatzfelder', null, X.length ? ksRows(X.map(([l, v]) => ksRow(l, v))) : h('p', { class: 'ks-line' }, 'Noch keine.')));
   /* Leere Felder ausblenden */
@@ -15115,7 +15123,7 @@ function kmNotizSecs(c) {
 function spCardEl(s, col) {
   const n = kmName(s);
   return h('div', { class: 'sp-card', 'data-id': s.id, style: `--c:${col};--ci:${spInk(col)}` }, h('b', initials(s.name)),
-    h('span', { class: 'sp-nm' }, h('i', n.first || n.last), n.first ? h('em', n.last) : null));
+    h('span', { class: 'sp-nm' }, h('i', n.first ? callName(s) : n.last), n.first ? h('em', n.last) : null));
 }
 
 /* Notizen: Fach wählbar, sonst allgemein */
@@ -15273,9 +15281,9 @@ function tuOpenAdmin() { Store.set('tu.ui', 'admin'); Turnier.view = 'turnier'; 
 /* ---------- Mappe: Teams und Turniere raus, Einstufung bleibt im Hintergrund ---------- */
 MP_TABS.splice(0, MP_TABS.length, ...MP_TABS.filter(([v]) => v !== 'teams' && v !== 'turniere'));
 MP_MORE.splice(0, MP_MORE.length, 'sitzplan');
-/* Namen in Teams immer »Nachname, Vorname« */
+/* Namen in Teams immer »Nachname, Rufname« */
 function teamsPublish(c, teams, kind) {
-  const nm = (p) => { const n = nameSplit(p.name); return n.first ? (n.last || p.name) + ', ' + n.first : p.name; };
+  const nm = (p) => uNameLF(p);
   const out = teams.map((t, i) => ({ name: 'Team ' + BAND[i % BAND.length][1], color: BAND[i % BAND.length][0], members: t.map(nm) }));
   Store.set('teams.last', { cid: c ? c.id : null, cname: c ? c.name : '', kind, at: Date.now(), teams: out }); bus.emit('teams');
   return out;
@@ -15493,13 +15501,29 @@ function solidDie(sides, col) {
   render();
   return el;
 }
+/* Seitenfläche eines Würfels flach von oben: Dreieck (W4, W8, W20), Drachen (W10), Fünfeck (W12) */
+const DIE_FLAT = {
+  3: { pts: '50,7 95,86 5,86', ty: 60 },
+  10: { pts: '50,5 94,57 50,95 6,57', ty: 60 },
+  12: { pts: [0, 1, 2, 3, 4].map((i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5; return (50 + 47 * Math.cos(a)).toFixed(1) + ',' + (54 + 47 * Math.sin(a)).toFixed(1); }).join(' '), ty: 56 },
+};
+function dieFlatFace(sides, v) {
+  const f = DIE_FLAT[sides === 10 || sides === 12 ? sides : 3], col = (DICE.find((d) => d[0] === sides) || DICE[0])[1];
+  const t = String(v) + (sides >= 8 && (v === 6 || v === 9) ? '.' : '');
+  return sv('svg', { viewBox: '0 0 100 100', class: 'd3-top-face d3-flat', role: 'img', 'aria-label': String(v) },
+    sv('polygon', { points: f.pts, fill: col, 'stroke-linejoin': 'round', class: 'd3-flat-bg' }),
+    sv('text', { x: 50, y: f.ty, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': t.length > 2 ? 28 : t.length > 1 ? 32 : 36, class: 'd3-flat-num' }, t));
+}
 function zufWuerfel(body) {
   let sides = Store.get('zufall.dside', 6), n = Store.get('zufall.dice', 1);
   if (!DICE.some((d) => d[0] === sides)) sides = 6;
   const row = h('div', { class: 'zuf-dice d3-row' }), sum = h('div', { class: 'zuf-sum' }), top = h('div', { class: 'd3-top', 'aria-label': 'Von oben' });
+  /* Daneben das Ergebnis von oben: beim W6 mit Augen, sonst die Seitenfläche mit der Zahl */
   const drawTop = (show) => {
-    top.hidden = sides !== 6; top.classList.toggle('wait', !show); if (sides !== 6) return top.replaceChildren();
-    top.replaceChildren(...vals.map((v) => sv('svg', { viewBox: '0 0 100 100', class: 'd3-top-face', role: 'img', 'aria-label': String(v) }, sv('rect', { x: 3, y: 3, width: 94, height: 94, rx: 20, class: 'd3-top-bg' }), DIE_PIPS[v].map(([x, y]) => sv('circle', { cx: x, cy: y, r: 10, class: 'd3-pip' })))));
+    top.classList.toggle('wait', !show);
+    top.replaceChildren(...vals.map((v) => sides === 6
+      ? sv('svg', { viewBox: '0 0 100 100', class: 'd3-top-face', role: 'img', 'aria-label': String(v) }, sv('rect', { x: 3, y: 3, width: 94, height: 94, rx: 20, class: 'd3-top-bg' }), DIE_PIPS[v].map(([x, y]) => sv('circle', { cx: x, cy: y, r: 10, class: 'd3-pip' })))
+      : dieFlatFace(sides, v)));
   };
   let dice = [], vals = [];
   const build = () => {
@@ -15512,7 +15536,7 @@ function zufWuerfel(body) {
   const fit = (force) => {
     const W = body.clientWidth, H = body.clientHeight; if (!W) return;
     const key = W + 'x' + H + ':' + n + ':' + sides; if (key === last && !force) return; last = key;
-    const ctl = body.querySelector('.d3-ctl'), st = { clientWidth: (W - 20) * (sides === 6 ? 0.78 : 1), clientHeight: H - (ctl ? ctl.offsetHeight + 30 : 90) };
+    const ctl = body.querySelector('.d3-ctl'), st = { clientWidth: (W - 20) * 0.78, clientHeight: H - (ctl ? ctl.offsetHeight + 30 : 90) };
     const k = sides === 6 ? 1.45 : 1.2, gap = sides === 6 ? 0.55 : 0.3;
     const perRow = n <= 3 || (sides !== 6 && st.clientWidth / n > 150) ? n : Math.ceil(n / 2), rows = Math.ceil(n / perRow);
     const w = (st.clientWidth * 0.92) / (perRow * k + (perRow - 1) * gap), hh = (st.clientHeight - 70) / (rows * (k + 0.6));
@@ -15606,7 +15630,7 @@ const VoteLive = {
       Object.values(this.votes).forEach((v) => {
         const m = /^(\d+)\|(.+)$/.exec(String(v)); if (!m || !who[+m[1]]) return;
         const st = this.match(m[2]); if (st) this.done.add(st.id);
-        who[+m[1]].push(st ? st.name : m[2].trim().slice(0, 40));
+        who[+m[1]].push(st ? uNameLF(st) : m[2].trim().slice(0, 40));
       });
       V.who = who.map((l) => l.sort((a, b) => a.localeCompare(b, 'de')));
     }
@@ -15621,7 +15645,7 @@ const VoteLive = {
   match(typed) {
     const norm = (x) => String(x || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N} -]/gu, ' ').replace(/\s+/g, ' ').trim();
     const t = norm(typed).split(' '); if (!t[0]) return null;
-    let c = this.roster().filter((st) => norm(nameSplit(st.name).first).split(' ')[0] === t[0] || norm(nameSplit(st.name).first) === t.join(' '));
+    let c = this.roster().filter((st) => norm(nameSplit(st.name).first).split(' ')[0] === t[0] || norm(nameSplit(st.name).first) === t.join(' ') || (rufOf(st) && (norm(rufOf(st)) === t[0] || norm(rufOf(st)) === t.join(' '))));
     if (c.length > 1 && t[1]) c = c.filter((st) => norm(nameSplit(st.name).last).startsWith(t[1][0]) || norm(nameSplit(st.name).last).startsWith(t[1]));
     return c.length === 1 ? c[0] : null;
   },
@@ -15655,7 +15679,7 @@ const VoteLive = {
     const parts = [h('span', sum + (sum === 1 ? ' Stimme' : ' Stimmen'))];
     if (who) {
       const ab = Zufall.absentIds(), c = this.cls();
-      const miss = this.roster().filter((st) => !this.done.has(st.id) && !(c === curClass() && ab.includes(st.id))).map((st) => st.name);
+      const miss = this.roster().filter((st) => !this.done.has(st.id) && !(c === curClass() && ab.includes(st.id))).map((st) => uNameLF(st));
       if (miss.length) parts.push(h('div', { class: 'vl-miss' }, h('b', 'Noch nicht abgestimmt'), h('div', { class: 'vl-who' }, miss.map((nm) => h('span', nm)))));
     }
     this.ui.n.replaceChildren(...parts);
@@ -15744,7 +15768,7 @@ function zufPeople() {
   const c = curClass();
   if (!c || !c.students.length) return { c: null, all: Zufall.pool().map((n) => ({ id: n, name: n, nat: n, here: true })) };
   const ab = new Set(Zufall.absentOf(c.id)), out = new Set(Zufall.outOf(c.id));
-  const all = c.students.slice().sort((x, y) => x.name.localeCompare(y.name, 'de')).map((s) => ({ id: s.id, name: s.name, nat: natName(s.name), here: !ab.has(s.id), out: out.has(s.id) }));
+  const all = c.students.slice().sort((x, y) => x.name.localeCompare(y.name, 'de')).map((s) => ({ id: s.id, name: uNameLF(s), nat: uName(s), here: !ab.has(s.id), out: out.has(s.id) }));
   return { c, all };
 }
 function zufToggleHere(c, id) {
@@ -15797,7 +15821,7 @@ function zufGruppen(body) {
     const g = clamp(mode === 'size' ? Math.ceil(ppl.length / val) : val, 1, ppl.length);
     const groups = makeTeams(ppl, g, { balance: pf.balance && Vault.open() }).map((t) => t.map((p) => byId.get(p.id || p.name) || { id: p.id || p.name, name: p.name }));
     Z.groups = { cid: c ? c.id : null, day: Z.today(), mode, val, ids: groups.map((t) => t.map((p) => p.id)) };
-    ZS.whoosh(); show(groups, true); const nL = groups.reduce((a, t) => a + t.length, 0); setTimeout(() => { ZS.win(); zufConfetti(grid, 0.5); }, reduceMotion() ? 50 : Math.min(2100, nL * Math.max(22, Math.min(60, 1400 / Math.max(1, nL))) + 650));
+    ZS.whoosh(); show(groups, true); const nL = groups.reduce((a, t) => a + t.length, 0); setTimeout(() => { zufConfetti(grid, 0.5); }, reduceMotion() ? 50 : Math.min(2100, nL * Math.max(22, Math.min(60, 1400 / Math.max(1, nL))) + 650));
   };
   const go = h('button', { type: 'button', class: 'btn primary big', onclick: roll }, icon('shuffle', 24), h('span', 'Auslosen'));
   const back = h('button', { type: 'button', class: 'btn small', hidden: true, onclick: () => { Z.groups = null; grid.hidden = true; pool.hidden = false; back.hidden = true; go.lastChild.textContent = 'Auslosen'; paintPool(); } }, icon('reset', 18), 'Alle Namen');
@@ -15845,7 +15869,7 @@ function zufName(body) {
         big.classList.remove('rolling'); big.classList.add('zpop'); Z.lastName = pick.nat;
         Z.drawn.push(pick.nat); busy = false; go.disabled = false; paint();
         const el2 = chipOf.get(pick.id); if (el2) el2.classList.add('lit', 'win');
-        ZS.win(); zufConfetti(big);
+        zufConfetti(big);
       }, 260);
     };
     hop();
@@ -15919,7 +15943,7 @@ function zufRad(body) {
     if (spinning) return;
     if (!all().length || all().length < 2) return toast('Das Rad braucht mindestens zwei Einträge.');
     if (!items().length) { toast('Alle waren schon dran. Es geht von vorn los.'); used().length = 0; sync(); paint(); }
-    if (segs.length === 1) { const g = segs[0]; res.textContent = g.t; if (Z.noRepeat) used().push(g.t); ZS.win(); toast('Das war der letzte Eintrag.'); sync(); paint(); return; }
+    if (segs.length === 1) { const g = segs[0]; res.textContent = g.t; if (Z.noRepeat) used().push(g.t); toast('Das war der letzte Eintrag.'); sync(); paint(); return; }
     spinning = true; res.textContent = ''; res.classList.remove('zpop');
     let lastPeg = Math.floor((ang * segs.length) / (2 * Math.PI));
     const from = ang, to = ang + Math.PI * 2 * (5 + Math.random() * 2) + Math.random() * Math.PI * 2, t0 = performance.now(), D = 4200;
@@ -15928,7 +15952,7 @@ function zufRad(body) {
       const pg = Math.floor((ang * segs.length) / (2 * Math.PI)); if (pg !== lastPeg) { lastPeg = pg; ZS.peg(1 - p); }
       if (p < 1) return requestAnimationFrame(step);
       spinning = false; ang %= Math.PI * 2;
-      const g = under(); res.textContent = g.t; res.classList.add('zpop'); ZS.win(); zufConfetti(res, 0.7);
+      const g = under(); res.textContent = g.t; res.classList.add('zpop'); zufConfetti(res, 0.7);
       if (Z.noRepeat) { used().push(g.t); setTimeout(() => shrink(g), 900); }
     };
     requestAnimationFrame(step);
@@ -15978,14 +16002,6 @@ const ZS = {
   /* Karten fliegen los */
   whoosh() { if (!this.ok()) return; const c = Snd.ctx; if (!c) return; Snd.noise(0, 0.5, 0.12, 'bandpass', 700, 0.7); Snd.noise(0.12, 0.45, 0.08, 'bandpass', 1600, 0.9); },
   pop(k) { if (!this.ok() || k % 2) return; Snd.tone(620 + (k % 8) * 55, 0, 0.07, 0.06, 'sine'); },
-  /* Ergebnis: kleine Fanfare mit Glitzer */
-  win() {
-    if (!this.ok()) return;
-    [[523, 0], [659, 0.08], [784, 0.16]].forEach(([f, t]) => { Snd.tone(f, t, 0.22, 0.13, 'triangle'); });
-    [1047, 1319, 1568].forEach((f) => Snd.tone(f, 0.26, 1.1, 0.07, 'triangle'));
-    Snd.tone(523, 0.26, 1.2, 0.12, 'sine');
-    for (let i = 0; i < 7; i++) Snd.tone(2093 + Math.random() * 1500, 0.32 + i * 0.07, 0.25, 0.025, 'sine');
-  },
 };
 function zufSoundBtn() {
   const b = h('button', { type: 'button', class: 'ibtn zuf-snd', title: 'Klänge ein oder aus', 'aria-label': 'Klänge ein oder aus' });
@@ -16171,8 +16187,8 @@ const tgTickers = new Set();
 bus.on('tick', (n) => tgTickers.forEach((f) => { f(n); }));
 bus.on('lp', () => document.querySelectorAll('.tg-box').forEach((b) => { if (!document.querySelector('.lp-sheet')) b.replaceWith(kmTagWidget()); }));
 (() => {
-  if (!MP_WIDGETS.some((w) => w[0] === 'tag')) MP_WIDGETS.splice(MP_WIDGETS.findIndex((w) => w[0] === 'sicherung') + 1, 0, ['tag', 'Mein Tag (alle Stunden mit Thema)']);
-  if (!MP_WDEF.includes('tag')) MP_WDEF.splice(MP_WDEF.indexOf('sicherung') + 1, 0, 'tag');
+  if (!MP_WIDGETS.some((w) => w[0] === 'tag')) MP_WIDGETS.unshift(['tag', 'Mein Tag']);
+  if (!MP_WDEF.includes('tag')) MP_WDEF.unshift('tag');
   if (!Store.get('ov.v52', false)) {
     const st = Store.get('mp.widgets', null);
     if (Array.isArray(st) && !st.some((x) => x.id === 'tag')) { const i = st.findIndex((x) => x.id === 'sicherung'); st.splice(i + 1, 0, { id: 'tag', on: true }); Store.set('mp.widgets', st); }
@@ -16229,15 +16245,24 @@ function kmAufgWidget(c) {
   const T = isoToday(), redraw = () => Mappe.drawMain();
   const todos = ORG.todos.filter((x) => !x.done && (!c || !x.cid || x.cid === c.id))
     .sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || a.at - b.at);
-  const evs = ORG.termine.filter((x) => x.d >= T && dayDiff(x.d) <= 14).sort((a, b) => (a.d + (a.time || '')).localeCompare(b.d + (b.time || '')));
+  const evs = ORG.termine.filter((x) => !x.hid && x.d >= T && dayDiff(x.d) <= 14).sort((a, b) => (a.d + (a.time || '')).localeCompare(b.d + (b.time || '')));
   const check = (x) => h('span', { class: 'km-tdchk', role: 'checkbox', 'aria-checked': 'false', 'aria-label': 'Erledigt', title: 'Erledigt', onclick: (e) => {
     e.stopPropagation(); x.done = Date.now(); orgSave(); toastUndo('Erledigt: ' + x.t, () => { x.done = 0; orgSave(); redraw(); }); redraw(); } });
+  /* Wischen: nach rechts erledigt bzw. ausblenden, nach links löschen (jeweils mit Rückgängig) */
+  const undoable = (msg, act, back) => { act(); orgSave(); redraw(); toastUndo(msg, () => { back(); orgSave(); redraw(); }); };
+  const delFrom = (key, x) => { const i = ORG[key].indexOf(x); undoable(key === 'todos' ? 'To-do gelöscht' : 'Termin gelöscht', () => { ORG[key] = ORG[key].filter((y) => y !== x); }, () => { if (!ORG[key].includes(x)) ORG[key].splice(Math.max(0, i), 0, x); }); };
+  const swEv = (row, x) => kmSwipe(row, {
+    lead: [{ label: 'Ausblenden', icon: 'eye', color: 'grey', run: () => undoable('Ausgeblendet: ' + x.t, () => { x.hid = 1; }, () => { delete x.hid; }) }],
+    trail: [{ label: 'Löschen', icon: 'trash', color: 'red', destructive: true, run: () => delFrom('termine', x) }] });
+  const swTd = (row, x) => kmSwipe(row, {
+    lead: [{ label: 'Erledigt', icon: 'check', color: 'green', run: () => undoable('Erledigt: ' + x.t, () => { x.done = Date.now(); }, () => { x.done = 0; }) }],
+    trail: [{ label: 'Löschen', icon: 'trash', color: 'red', destructive: true, run: () => delFrom('todos', x) }] });
   const rows = [
-    ...evs.map((x) => kmRow(h('span', { class: 'km-evday' + (x.typ === 'frist' ? ' frist' : '') }, h('small', WTAG[new Date(x.d + 'T12:00:00').getDay()]), h('b', String(+x.d.slice(8)))), x.t,
-      [x.typ === 'frist' ? 'Frist' : null, x.time ? x.time + ' Uhr' : null, relDay(x.d)].filter(Boolean).join(' · '), () => terminDialog(x).then((r) => { if (r) redraw(); }))),
+    ...evs.map((x) => swEv(kmRow(h('span', { class: 'km-evday' + (x.typ === 'frist' ? ' frist' : '') }, h('small', WTAG[new Date(x.d + 'T12:00:00').getDay()]), h('b', String(+x.d.slice(8)))), x.t,
+      [x.typ === 'frist' ? 'Frist' : null, x.time ? x.time + ' Uhr' : null, relDay(x.d)].filter(Boolean).join(' · '), () => terminDialog(x).then((r) => { if (r) redraw(); })), x)),
     ...todos.map((x) => { const n = x.due ? dayDiff(x.due) : null;
-      return kmRow(check(x), x.t, [x.due ? fmtLong(x.due) + ' · ' + (n < 0 ? 'überfällig' : relDay(x.due)) : null, !c && x.cid ? className(x.cid) : null, x.note || null].filter(Boolean).join(' · ') || null,
-        () => todoDialog(x).then((r) => { if (r) redraw(); }), null, n != null && n < 0 ? 'km-late' : ''); })];
+      return swTd(kmRow(check(x), x.t, [x.due ? fmtLong(x.due) + ' · ' + (n < 0 ? 'überfällig' : relDay(x.due)) : null, !c && x.cid ? className(x.cid) : null, x.note || null].filter(Boolean).join(' · ') || null,
+        () => todoDialog(x).then((r) => { if (r) redraw(); }), null, n != null && n < 0 ? 'km-late' : ''), x); })];
   const plus = kmNewBtn('Neu', (e) => kmMenu(e.currentTarget, [
     { icon: 'todo', label: 'Neues To-do', fn: () => todoDialog(null, c ? c.id : '').then((r) => { if (r) redraw(); }) },
     { icon: 'cal', label: 'Neuer Termin', fn: () => terminDialog(null).then((r) => { if (r) redraw(); }) }]));

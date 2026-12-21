@@ -5,7 +5,7 @@ const Zufall = {
   absentIds() { const c = curClass(); return c ? this.absentOf(c.id) : []; },
   pool() {
     const c = curClass();
-    if (c && c.students.length) { const ab = this.absentIds(); return c.students.filter((s) => !ab.includes(s.id)).map((s) => natName(s.name)); }
+    if (c && c.students.length) { const ab = this.absentIds(); return c.students.filter((s) => !ab.includes(s.id)).map((s) => uName(s)); }
     return Array.from({ length: this.n }, (_, i) => 'Nr. ' + (i + 1));
   },
 };

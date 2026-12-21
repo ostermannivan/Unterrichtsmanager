@@ -51,7 +51,7 @@ function toast(msg, ms = 2600) {
 }
 const Dialog = {
   /* Wie auf dem iPad: Formulare mit »Abbrechen« links und »Sichern« rechts oben, kurze Fragen als Hinweisfenster */
-  open({ title, body, buttons, wide }) {
+  open({ title, body, buttons, wide, sheet }) {
     return new Promise((resolve) => {
       let done = false;
       const close = (v) => { if (done) return; done = true; back.remove(); document.removeEventListener('keydown', onKey, true); resolve(v); };
@@ -59,7 +59,7 @@ const Dialog = {
       const defs = buttons || [{ label: 'Schließen', value: true, primary: true }];
       const mk = (b) => h('button', { type: 'button', class: 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''), onclick: () => close(typeof b.value === 'function' ? b.value() : b.value) }, b.label);
       const bodyEl = h('div', { class: 'modal-body' }, body);
-      const form = !!wide || !!bodyEl.querySelector('input:not([type=checkbox]):not([type=radio]),textarea,select,.seg,canvas');
+      const form = !!wide || !!sheet || !!bodyEl.querySelector('input:not([type=checkbox]):not([type=radio]),textarea,select,.seg,canvas');
       let box;
       if (form) {
         const cancel = defs.find((b) => !b.primary && !b.danger && /^(abbrechen|schließen|zurück|nein)$/i.test(b.label)) || null;

@@ -225,7 +225,9 @@ function kmStudentEdit(c, s, after) {
     const inp = (k, ph, type) => h('input', { class: 'inp', id: 'se-' + k, type: type || 'text', value: I[k] || '', placeholder: ph || '', disabled: !vOpen, onchange: (e) => put(k, e.target.value) });
     const setN = () => { const v = joinName(nach.value.trim(), vor.value.trim()); if (v && v !== s.name) { s.name = v; save('classes'); bus.emit('classes'); } };
     const nach = h('input', { class: 'inp', id: 'se-nach', value: n.last, onchange: setN });
-    const vor = h('input', { class: 'inp', id: 'se-vor', value: n.first, onchange: setN });
+    const vor = h('input', { class: 'inp', id: 'se-vor', value: n.first, onchange: setN, oninput: () => { ruf.placeholder = (vor.value.trim().split(' ')[0]) || ''; } });
+    /* Rufname: so heißt das Kind im Unterricht (Zufall, Glücksrad, Teams, Sitzplan) */
+    const ruf = h('input', { class: 'inp', id: 'se-ruf', value: s.ruf || '', placeholder: n.first.split(' ')[0] || '', onchange: () => { const v = ruf.value.trim(); if (v) s.ruf = v; else delete s.ruf; save('classes'); bus.emit('classes'); } });
     const sex = h('select', { class: 'inp', id: 'se-sex', disabled: !vOpen, onchange: (e) => put('sex', e.target.value) }, h('option', { value: '' }, 'keine Angabe'), Object.entries(SEX_L).map(([v, l]) => h('option', { value: v }, l))); sex.value = I.sex || '';
     const X = Object.entries(I.x || {});
     const xRows = X.map(([lab, val]) => h('div', { class: 'se-x' }, h('label', { class: 'se-f' }, h('span', lab), h('input', { class: 'inp', value: val, disabled: !vOpen, onchange: (e) => { const v = e.target.value.trim(); if (v) I.x[lab] = v; else delete I.x[lab]; Vault.save(); } })),
@@ -242,7 +244,7 @@ function kmStudentEdit(c, s, after) {
     sh.box.replaceChildren(
       kmSheetHead(kmIco('down', 'Schließen', sh.close), h('div', { class: 'km-shtitle' }, h('h2', s.name), h('small', mpClassLabel(c))), null),
       h('div', { class: 'km-shb se' },
-        h('section', { class: 'se-g' }, h('h3', 'Name'), h('div', { class: 'se-grid' }, fld('nach', 'Nachname', nach), fld('vor', 'Vorname', vor), fld('geb', 'Geburtstag', inp('geb', '', 'date')), fld('sex', 'Geschlecht', sex))),
+        h('section', { class: 'se-g' }, h('h3', 'Name'), h('div', { class: 'se-grid' }, fld('nach', 'Nachname', nach), fld('vor', 'Vorname', vor), fld('ruf', 'Rufname', ruf), fld('sex', 'Geschlecht', sex), fld('geb', 'Geburtstag', inp('geb', '', 'date')))),
         h('section', { class: 'se-g' }, h('h3', 'Adresse'), h('div', { class: 'se-grid' }, h('div', { class: 'se-wide' }, fld('str', 'Straße und Hausnummer', inp('str', 'zum Beispiel Hauptstraße 4'))), fld('plz', 'PLZ', inp('plz', '49843')), fld('ort', 'Wohnort', inp('ort', 'Uelsen')))),
         h('section', { class: 'se-g' }, h('h3', 'Kontakt'), h('div', { class: 'se-grid' }, h('div', { class: 'se-wide' }, fld('eltern', 'Erziehungsberechtigte', inp('eltern', 'Namen der Eltern'))), fld('tel', 'Telefon', inp('tel', '', 'tel')), fld('mob', 'Handy', inp('mob', '', 'tel')), h('div', { class: 'se-wide' }, fld('mail', 'E-Mail', inp('mail', '', 'email'))))),
         h('section', { class: 'se-g' }, h('h3', 'Schule'), h('div', { class: 'se-grid' }, fld('grp', 'Gruppe', inp('grp', 'zum Beispiel Kurs A')), h('div', { class: 'se-wide' }, fld('notiz', 'Bemerkung', inp('notiz', ''))))),

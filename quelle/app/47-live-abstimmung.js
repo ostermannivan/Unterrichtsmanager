@@ -66,7 +66,7 @@ const VoteLive = {
       Object.values(this.votes).forEach((v) => {
         const m = /^(\d+)\|(.+)$/.exec(String(v)); if (!m || !who[+m[1]]) return;
         const st = this.match(m[2]); if (st) this.done.add(st.id);
-        who[+m[1]].push(st ? st.name : m[2].trim().slice(0, 40));
+        who[+m[1]].push(st ? uNameLF(st) : m[2].trim().slice(0, 40));
       });
       V.who = who.map((l) => l.sort((a, b) => a.localeCompare(b, 'de')));
     }
@@ -81,7 +81,7 @@ const VoteLive = {
   match(typed) {
     const norm = (x) => String(x || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N} -]/gu, ' ').replace(/\s+/g, ' ').trim();
     const t = norm(typed).split(' '); if (!t[0]) return null;
-    let c = this.roster().filter((st) => norm(nameSplit(st.name).first).split(' ')[0] === t[0] || norm(nameSplit(st.name).first) === t.join(' '));
+    let c = this.roster().filter((st) => norm(nameSplit(st.name).first).split(' ')[0] === t[0] || norm(nameSplit(st.name).first) === t.join(' ') || (rufOf(st) && (norm(rufOf(st)) === t[0] || norm(rufOf(st)) === t.join(' '))));
     if (c.length > 1 && t[1]) c = c.filter((st) => norm(nameSplit(st.name).last).startsWith(t[1][0]) || norm(nameSplit(st.name).last).startsWith(t[1]));
     return c.length === 1 ? c[0] : null;
   },
@@ -115,7 +115,7 @@ const VoteLive = {
     const parts = [h('span', sum + (sum === 1 ? ' Stimme' : ' Stimmen'))];
     if (who) {
       const ab = Zufall.absentIds(), c = this.cls();
-      const miss = this.roster().filter((st) => !this.done.has(st.id) && !(c === curClass() && ab.includes(st.id))).map((st) => st.name);
+      const miss = this.roster().filter((st) => !this.done.has(st.id) && !(c === curClass() && ab.includes(st.id))).map((st) => uNameLF(st));
       if (miss.length) parts.push(h('div', { class: 'vl-miss' }, h('b', 'Noch nicht abgestimmt'), h('div', { class: 'vl-who' }, miss.map((nm) => h('span', nm)))));
     }
     this.ui.n.replaceChildren(...parts);

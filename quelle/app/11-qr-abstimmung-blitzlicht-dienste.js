@@ -113,5 +113,5 @@ function diensteFor(c, plus = 0) {
   const D = c && c.dienste, N = c ? c.students.length : 0; if (!D || !D.on || !N) return null;
   const slots = D.list.reduce((a, x) => a + x.n, 0); if (!slots) return null;
   let p = ((((dienstPeriod(c, plus).abs + D.offset) * slots) % N) + N) % N;
-  return D.list.map((x) => ({ name: x.name, who: Array.from({ length: Math.min(x.n, N) }, () => natName(c.students[p++ % N].name)) }));
+  return D.list.map((x) => ({ name: x.name, who: Array.from({ length: Math.min(x.n, N) }, () => uName(c.students[p++ % N])) }));
 }

@@ -330,7 +330,7 @@ function mpTeams(body, c) {
     resBox.replaceChildren(h('div', { class: 'row between wrap' }, h('h3', { class: 'mp-gt' }, 'Teams'), h('div', { class: 'row wrap' },
       h('button', { type: 'button', class: 'btn', onclick: build }, icon('shuffle', 20), 'Neu mischen'),
       h('button', { type: 'button', class: 'btn', onclick: () => { teamsPublish(c, teams, st.kind); Store.set('sitz.show', null); Mode.set('unterricht', 'teams'); } }, icon('show', 20), 'An der Tafel zeigen'),
-      h('button', { type: 'button', class: 'btn primary', onclick: () => tuQuickStart(c, teams.map((t) => t.map((p) => natName(p.name)))) }, icon('trophy', 20), 'Turnier starten'))),
+      h('button', { type: 'button', class: 'btn primary', onclick: () => tuQuickStart(c, teams.map((t) => t.map((p) => uName(p)))) }, icon('trophy', 20), 'Turnier starten'))),
       grid,
       null,
       outNames.length ? h('p', { class: 'mp-dim mp-note' }, '🩹 Machen heute nicht mit: ' + outNames.join(', ')) : null);

@@ -48,7 +48,6 @@ function kmUebersicht(body, c) {
   const due = vOpen && typeof Briefe !== 'undefined' ? Briefe.due().filter((x) => x.c.id === c.id) : [];
   const nameOf = (sid) => { const s = c.students.find((x) => x.id === sid); return s ? s.name : ''; };
   const D = {
-    sicherung() { return null; },
     tag() { return kmTagWidget(); },
     aufgaben() { return kmAufgWidget(c); },
     geburtstage() { return kmGebWidget(c); },

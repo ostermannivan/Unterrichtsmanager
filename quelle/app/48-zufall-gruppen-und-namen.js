@@ -74,7 +74,7 @@ function zufPeople() {
   const c = curClass();
   if (!c || !c.students.length) return { c: null, all: Zufall.pool().map((n) => ({ id: n, name: n, nat: n, here: true })) };
   const ab = new Set(Zufall.absentOf(c.id)), out = new Set(Zufall.outOf(c.id));
-  const all = c.students.slice().sort((x, y) => x.name.localeCompare(y.name, 'de')).map((s) => ({ id: s.id, name: s.name, nat: natName(s.name), here: !ab.has(s.id), out: out.has(s.id) }));
+  const all = c.students.slice().sort((x, y) => x.name.localeCompare(y.name, 'de')).map((s) => ({ id: s.id, name: uNameLF(s), nat: uName(s), here: !ab.has(s.id), out: out.has(s.id) }));
   return { c, all };
 }
 function zufToggleHere(c, id) {
@@ -127,7 +127,7 @@ function zufGruppen(body) {
     const g = clamp(mode === 'size' ? Math.ceil(ppl.length / val) : val, 1, ppl.length);
     const groups = makeTeams(ppl, g, { balance: pf.balance && Vault.open() }).map((t) => t.map((p) => byId.get(p.id || p.name) || { id: p.id || p.name, name: p.name }));
     Z.groups = { cid: c ? c.id : null, day: Z.today(), mode, val, ids: groups.map((t) => t.map((p) => p.id)) };
-    ZS.whoosh(); show(groups, true); const nL = groups.reduce((a, t) => a + t.length, 0); setTimeout(() => { ZS.win(); zufConfetti(grid, 0.5); }, reduceMotion() ? 50 : Math.min(2100, nL * Math.max(22, Math.min(60, 1400 / Math.max(1, nL))) + 650));
+    ZS.whoosh(); show(groups, true); const nL = groups.reduce((a, t) => a + t.length, 0); setTimeout(() => { zufConfetti(grid, 0.5); }, reduceMotion() ? 50 : Math.min(2100, nL * Math.max(22, Math.min(60, 1400 / Math.max(1, nL))) + 650));
   };
   const go = h('button', { type: 'button', class: 'btn primary big', onclick: roll }, icon('shuffle', 24), h('span', 'Auslosen'));
   const back = h('button', { type: 'button', class: 'btn small', hidden: true, onclick: () => { Z.groups = null; grid.hidden = true; pool.hidden = false; back.hidden = true; go.lastChild.textContent = 'Auslosen'; paintPool(); } }, icon('reset', 18), 'Alle Namen');
@@ -175,7 +175,7 @@ function zufName(body) {
         big.classList.remove('rolling'); big.classList.add('zpop'); Z.lastName = pick.nat;
         Z.drawn.push(pick.nat); busy = false; go.disabled = false; paint();
         const el2 = chipOf.get(pick.id); if (el2) el2.classList.add('lit', 'win');
-        ZS.win(); zufConfetti(big);
+        zufConfetti(big);
       }, 260);
     };
     hop();
@@ -249,7 +249,7 @@ function zufRad(body) {
     if (spinning) return;
     if (!all().length || all().length < 2) return toast('Das Rad braucht mindestens zwei Einträge.');
     if (!items().length) { toast('Alle waren schon dran. Es geht von vorn los.'); used().length = 0; sync(); paint(); }
-    if (segs.length === 1) { const g = segs[0]; res.textContent = g.t; if (Z.noRepeat) used().push(g.t); ZS.win(); toast('Das war der letzte Eintrag.'); sync(); paint(); return; }
+    if (segs.length === 1) { const g = segs[0]; res.textContent = g.t; if (Z.noRepeat) used().push(g.t); toast('Das war der letzte Eintrag.'); sync(); paint(); return; }
     spinning = true; res.textContent = ''; res.classList.remove('zpop');
     let lastPeg = Math.floor((ang * segs.length) / (2 * Math.PI));
     const from = ang, to = ang + Math.PI * 2 * (5 + Math.random() * 2) + Math.random() * Math.PI * 2, t0 = performance.now(), D = 4200;
@@ -258,7 +258,7 @@ function zufRad(body) {
       const pg = Math.floor((ang * segs.length) / (2 * Math.PI)); if (pg !== lastPeg) { lastPeg = pg; ZS.peg(1 - p); }
       if (p < 1) return requestAnimationFrame(step);
       spinning = false; ang %= Math.PI * 2;
-      const g = under(); res.textContent = g.t; res.classList.add('zpop'); ZS.win(); zufConfetti(res, 0.7);
+      const g = under(); res.textContent = g.t; res.classList.add('zpop'); zufConfetti(res, 0.7);
       if (Z.noRepeat) { used().push(g.t); setTimeout(() => shrink(g), 900); }
     };
     requestAnimationFrame(step);

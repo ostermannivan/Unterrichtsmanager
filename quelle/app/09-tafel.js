@@ -78,12 +78,14 @@ class Board {
     this.swatches = INK.map((c) => h('button', { type: 'button', class: 'swatch', style: `--c:${c}`, title: 'Farbe', 'aria-label': 'Farbe ' + c, onclick: () => this.setColor(c) }));
     this.widthBtns = [2, 3, 6].map((w) => h('button', { type: 'button', class: 'wbtn', title: 'Strichstärke', 'aria-label': 'Strichstärke ' + w, onclick: () => this.setWidth(w) }, h('i', { style: `width:${w * 2 + 2}px;height:${w * 2 + 2}px` })));
     this.zoomLab = h('button', { type: 'button', class: 'bd-zoom', title: 'Auf 100 % setzen', onclick: () => { const r = this.stage.getBoundingClientRect(); this.zoomAt(r.width / 2, r.height / 2, 1 / this.view.k); } }, '100 %');
-    this.bgSel = h('select', { class: 'inp small', id: 'bg-' + this.pid, title: 'Hintergrund', 'aria-label': 'Hintergrund', onchange: () => { this.doc.bg = this.bgSel.value; this.applyBg(); if (this.doc.bg === 'tafel' && this.color === INK[0]) this.setColor('#FFFFFF'); if (this.doc.bg !== 'tafel' && this.color === '#FFFFFF') this.setColor(INK[0]); this.renderAll(); this.commit(); if (this.doc.bg === 'tafel' && !this.chalk) this.setChalk(true); } }, BGS.map(([v, l]) => h('option', { value: v }, l)));
+    this.bgSel = h('select', { class: 'inp small', id: 'bg-' + this.pid, title: 'Hintergrund', 'aria-label': 'Hintergrund', onchange: () => { this.doc.bg = this.bgSel.value; this.applyBg(); if (this.doc.bg === 'tafel' && this.color === INK[0]) this.setColor('#FFFFFF'); if (this.doc.bg !== 'tafel' && this.color === '#FFFFFF') this.setColor(INK[0]); this.renderAll(); this.commit(); if (this.doc.bg === 'tafel' && !this.chalk && !Store.get('bd.chalkPick.' + this.kind, false)) this.setChalk(true); } }, BGS.map(([v, l]) => h('option', { value: v }, l)));
     /* Kreide und Kreide-Geräusch */
-    this.chalkBtn = ibtn('chalk', 'Kreide', () => this.setChalk(!this.chalk));
-    this.chalkSndBtn = h('button', { type: 'button', class: 'ibtn bd-chsnd', title: 'Kreide-Geräusch ein oder aus', 'aria-label': 'Kreide-Geräusch ein oder aus', onclick: () => { Store.set('bd.chalkSnd', !ChalkSnd.on()); this.setChalk(this.chalk); } });
+    /* Schreibart: glatter Stift oder Kreide mit Körnung (eigene Wahl bleibt, auch beim Wechsel auf Tafelgrün) */
+    this.penBtn = ibtn('pen', 'Glatt schreiben', () => this.setChalk(false, true));
+    this.chalkBtn = ibtn('chalk', 'Mit Kreide schreiben', () => this.setChalk(true, true));
+    this.inkSeg = h('div', { class: 'bd-inkseg', role: 'group', 'aria-label': 'Schreibart' }, this.penBtn, this.chalkBtn);
     const bar = h('div', { class: 'bd-bar' }, this.titleInp, tools,
-      h('div', { class: 'bd-group' }, this.swatches), h('div', { class: 'bd-group' }, this.widthBtns, this.chalkBtn, this.chalkSndBtn),
+      h('div', { class: 'bd-group' }, this.swatches), h('div', { class: 'bd-group' }, this.widthBtns, this.inkSeg),
       h('div', { class: 'bd-group' }, ibtn('undo', 'Rückgängig', () => this.undo()), ibtn('redo', 'Wiederholen', () => this.redo()), ibtn('trash', mind ? 'Mindmap leeren' : 'Tafel leeren', () => this.clearAll())),
       h('div', { class: 'bd-group' }, ibtn('zoomout', 'Kleiner', () => this.zoomBtn(1 / 1.25)), this.zoomLab, ibtn('zoomin', 'Größer', () => this.zoomBtn(1.25)), ibtn('fit', 'Alles zeigen', () => this.fit())),
       h('div', { class: 'bd-group' }, this.bgSel, ibtn('image', 'Bild oder Foto einfügen und beschriften', () => this.pickImage())),
@@ -487,7 +489,7 @@ class Board {
         A.col = this.color === '#FFFFFF' && this.doc.bg !== 'tafel' ? INK[0] : this.color; A.w = this.width;
       }
     }
-    if (A.type === 'draw' && this.chalk && this.mode === 'pen' && !A.stroke.hl) { A.stroke.k = 1; A.stroke.kg = this.doc.bg === 'tafel' ? 'd' : 'l'; A.el.remove(); A.el = strokeEl(A.stroke); this.L.ink.append(A.el); ChalkSnd.start(); ChalkSnd.feed(A.wx, A.wy); }
+    if (A.type === 'draw' && this.chalk && this.mode === 'pen' && !A.stroke.hl) { A.stroke.k = 1; A.stroke.kg = this.doc.bg === 'tafel' ? 'd' : 'l'; A.el.remove(); A.el = strokeEl(A.stroke); this.L.ink.append(A.el); }
   }
   move(e) {
     const P = this.instPinch;
@@ -515,7 +517,6 @@ class Board {
       this.mq = sv('path', { d: strokePath(pts), fill: 'none', stroke: A.col, 'stroke-width': A.w, 'stroke-linecap': 'round' }); this.renderSel(); this.renderInst(); return;
     }
     this.coreMove(e);
-    if (A && A.id === e.pointerId && A.type === 'draw' && A.stroke && A.stroke.k) { const l = A.stroke.pts[A.stroke.pts.length - 1]; ChalkSnd.feed(l[0], l[1]); }
   }
   up(e) {
     if (this.instPinch && this.instPinch.ids.includes(e.pointerId)) { this.ptrs.delete(e.pointerId); this.instPinch = null; return; }
@@ -526,13 +527,12 @@ class Board {
       return;
     }
     if (A && A.id === e.pointerId && A.type === 'erase') { this.mq = null; this.renderSel(); }
-    if (A && A.id === e.pointerId && A.type === 'draw') ChalkSnd.stop();
     this.coreUp(e);
   }
   cancel(e) {
     if (this.instPinch && this.instPinch.ids.includes(e.pointerId)) { this.ptrs.delete(e.pointerId); this.instPinch = null; return; }
     const A = this.action; if (A && A.id === e.pointerId && (A.type === 'zk-adj' || A.type === 'zk-draw')) { this.ptrs.delete(e.pointerId); this.action = null; this.mq = null; this.renderSel(); return; }
-    ChalkSnd.stop(); this.coreCancel(e);
+    this.coreCancel(e);
   }
   coreDown(e) {
     if (e.button === 2) return;
@@ -923,7 +923,7 @@ function parseFn(src) {
 }
 
 /* Kreide, Radierer klein/groß, Tafel leeren, Zirkel */
-ICONS.chalk = '<path d="M5.5 15.5 15 6l3 3-9.5 9.5z"/><path d="M5.5 15.5 4 20l4.5-1.5"/><path d="M12 9l3 3" opacity=".5"/>';
+ICONS.chalk = '<rect x="5" y="8.5" width="13" height="5.5" rx="1.5" transform="rotate(-35 11.5 11.25)"/><path d="M8.6 15.6l-2-2.9" opacity=".55"/><path d="M14.5 19.5h.01M17.5 18h.01M12 21h.01M19.5 15.5h.01" stroke-width="2.6"/>';
 ICONS.compass2 = '<circle cx="12" cy="4.5" r="1.6"/><path d="M11.4 6 7 20M12.6 6 17 20"/>';
 ICONS.circleDraw = '<circle cx="12" cy="12" r="8"/><path d="M12 12h8"/><circle cx="12" cy="12" r="1.2"/>';
 function chalkPattern(id, col) {
@@ -932,26 +932,6 @@ function chalkPattern(id, col) {
   for (let i = 0; i < 80; i++) p.append(sv('circle', { cx: (rnd() * 26).toFixed(1), cy: (rnd() * 26).toFixed(1), r: (0.35 + rnd() * 1.1).toFixed(2), fill: col, opacity: (0.45 + rnd() * 0.5).toFixed(2) }));
   return p;
 }
-/* Kreide-Geräusch: Rauschen, dessen Lautstärke dem Tempo des Stifts folgt */
-const ChalkSnd = {
-  on: () => Store.get('bd.chalkSnd', true),
-  start() {
-    if (!this.on()) return; const c = Snd.unlock(); if (!c) return; this.stop();
-    if (!this.buf) { this.buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = this.buf.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = 0.6 * b + 0.4 * w; d[i] = (Math.random() < 0.004 ? 3 : 1) * b; } }
-    const src = c.createBufferSource(), bp = c.createBiquadFilter(), hp = c.createBiquadFilter(), g = c.createGain();
-    src.buffer = this.buf; src.loop = true; bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 0.9; hp.type = 'highpass'; hp.frequency.value = 900; g.gain.value = 0;
-    src.connect(bp).connect(hp).connect(g).connect(c.destination); src.start(0, Math.random() * 1.5);
-    this.n = { src, g, bp, c }; this.lx = null;
-  },
-  feed(x, y) {
-    const n = this.n; if (!n) return; const t = performance.now();
-    if (this.lx) { const dt = Math.max(8, t - this.lt), v = Math.hypot(x - this.lx, y - this.ly) / dt; n.g.gain.setTargetAtTime(Math.min(0.16, v * 0.09), n.c.currentTime, 0.03); n.bp.frequency.setTargetAtTime(2200 + Math.min(2000, v * 900) + Math.random() * 300, n.c.currentTime, 0.05); }
-    this.lx = x; this.ly = y; this.lt = t;
-    clearTimeout(this.idle); this.idle = setTimeout(() => { if (this.n) this.n.g.gain.setTargetAtTime(0, this.n.c.currentTime, 0.04); }, 70);
-  },
-  stop() { const n = this.n; if (!n) return; this.n = null; clearTimeout(this.idle); try { n.g.gain.setTargetAtTime(0, n.c.currentTime, 0.03); n.src.stop(n.c.currentTime + 0.15); } catch (e) { /* schon aus */ } },
-};
-
 const ERASE_R = { s: 7, l: 26 };
 Object.assign(Board.prototype, {
   clearAll() {
@@ -962,10 +942,10 @@ Object.assign(Board.prototype, {
     this.reindex(); this.renderAll(); this.commit();
     toastUndo(this.kind === 'mindmap' ? 'Mindmap geleert.' : 'Tafel geleert.', () => this.undo());
   },
-  setChalk(on) {
-    this.chalk = !!on; Store.set('bd.chalk.' + this.kind, this.chalk);
+  setChalk(on, picked) {
+    this.chalk = !!on; Store.set('bd.chalk.' + this.kind, this.chalk); if (picked) Store.set('bd.chalkPick.' + this.kind, true);
     this.chalkBtn.classList.toggle('on', this.chalk); this.chalkBtn.setAttribute('aria-pressed', String(this.chalk));
-    this.chalkSndBtn.hidden = !this.chalk; this.chalkSndBtn.replaceChildren(icon(ChalkSnd.on() ? 'sound' : 'mute', 18)); this.chalkSndBtn.classList.toggle('off', !ChalkSnd.on());
+    this.penBtn.classList.toggle('on', !this.chalk); this.penBtn.setAttribute('aria-pressed', String(!this.chalk));
     if (this.chalk && this.mode !== 'pen') this.setMode('pen');
   },
   setEraseKind(k) {

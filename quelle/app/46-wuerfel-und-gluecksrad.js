@@ -157,13 +157,29 @@ function solidDie(sides, col) {
   render();
   return el;
 }
+/* Seitenfläche eines Würfels flach von oben: Dreieck (W4, W8, W20), Drachen (W10), Fünfeck (W12) */
+const DIE_FLAT = {
+  3: { pts: '50,7 95,86 5,86', ty: 60 },
+  10: { pts: '50,5 94,57 50,95 6,57', ty: 60 },
+  12: { pts: [0, 1, 2, 3, 4].map((i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5; return (50 + 47 * Math.cos(a)).toFixed(1) + ',' + (54 + 47 * Math.sin(a)).toFixed(1); }).join(' '), ty: 56 },
+};
+function dieFlatFace(sides, v) {
+  const f = DIE_FLAT[sides === 10 || sides === 12 ? sides : 3], col = (DICE.find((d) => d[0] === sides) || DICE[0])[1];
+  const t = String(v) + (sides >= 8 && (v === 6 || v === 9) ? '.' : '');
+  return sv('svg', { viewBox: '0 0 100 100', class: 'd3-top-face d3-flat', role: 'img', 'aria-label': String(v) },
+    sv('polygon', { points: f.pts, fill: col, 'stroke-linejoin': 'round', class: 'd3-flat-bg' }),
+    sv('text', { x: 50, y: f.ty, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': t.length > 2 ? 28 : t.length > 1 ? 32 : 36, class: 'd3-flat-num' }, t));
+}
 function zufWuerfel(body) {
   let sides = Store.get('zufall.dside', 6), n = Store.get('zufall.dice', 1);
   if (!DICE.some((d) => d[0] === sides)) sides = 6;
   const row = h('div', { class: 'zuf-dice d3-row' }), sum = h('div', { class: 'zuf-sum' }), top = h('div', { class: 'd3-top', 'aria-label': 'Von oben' });
+  /* Daneben das Ergebnis von oben: beim W6 mit Augen, sonst die Seitenfläche mit der Zahl */
   const drawTop = (show) => {
-    top.hidden = sides !== 6; top.classList.toggle('wait', !show); if (sides !== 6) return top.replaceChildren();
-    top.replaceChildren(...vals.map((v) => sv('svg', { viewBox: '0 0 100 100', class: 'd3-top-face', role: 'img', 'aria-label': String(v) }, sv('rect', { x: 3, y: 3, width: 94, height: 94, rx: 20, class: 'd3-top-bg' }), DIE_PIPS[v].map(([x, y]) => sv('circle', { cx: x, cy: y, r: 10, class: 'd3-pip' })))));
+    top.classList.toggle('wait', !show);
+    top.replaceChildren(...vals.map((v) => sides === 6
+      ? sv('svg', { viewBox: '0 0 100 100', class: 'd3-top-face', role: 'img', 'aria-label': String(v) }, sv('rect', { x: 3, y: 3, width: 94, height: 94, rx: 20, class: 'd3-top-bg' }), DIE_PIPS[v].map(([x, y]) => sv('circle', { cx: x, cy: y, r: 10, class: 'd3-pip' })))
+      : dieFlatFace(sides, v)));
   };
   let dice = [], vals = [];
   const build = () => {
@@ -176,7 +192,7 @@ function zufWuerfel(body) {
   const fit = (force) => {
     const W = body.clientWidth, H = body.clientHeight; if (!W) return;
     const key = W + 'x' + H + ':' + n + ':' + sides; if (key === last && !force) return; last = key;
-    const ctl = body.querySelector('.d3-ctl'), st = { clientWidth: (W - 20) * (sides === 6 ? 0.78 : 1), clientHeight: H - (ctl ? ctl.offsetHeight + 30 : 90) };
+    const ctl = body.querySelector('.d3-ctl'), st = { clientWidth: (W - 20) * 0.78, clientHeight: H - (ctl ? ctl.offsetHeight + 30 : 90) };
     const k = sides === 6 ? 1.45 : 1.2, gap = sides === 6 ? 0.55 : 0.3;
     const perRow = n <= 3 || (sides !== 6 && st.clientWidth / n > 150) ? n : Math.ceil(n / 2), rows = Math.ceil(n / perRow);
     const w = (st.clientWidth * 0.92) / (perRow * k + (perRow - 1) * gap), hh = (st.clientHeight - 70) / (rows * (k + 0.6));

@@ -163,7 +163,7 @@ function ksStamm({ c, s, I, body, draw, editGeb }) {
     ksSec('Adresse', null, ksRows([ksRow('Straße', I.str, { right: map }), ksRow('PLZ', I.plz), ksRow('Ort', I.ort)])),
     ksSec('Weitere Angaben', null, ksRows([
       h('button', { type: 'button', class: 'ks-r ks-rb', onclick: editGeb }, h('span', { class: 'ks-l' }, 'Geburtstag'), I.geb ? h('span', { class: 'ks-v' }, kmInfoText('geb', I.geb)) : h('span', { class: 'ks-v ks-nv' }, 'nicht angegeben')),
-      ksRow('Geschlecht', I.sex ? SEX_L[I.sex] || I.sex : ''), ksRow('Gruppe', I.grp), ksRow('Bemerkung', I.notiz),
+      ksRow('Rufname', s.ruf || ''), ksRow('Geschlecht', I.sex ? SEX_L[I.sex] || I.sex : ''), ksRow('Gruppe', I.grp), ksRow('Bemerkung', I.notiz),
       c.kind === 'gruppe' && s.from ? ksRow('Herkunft', mpFromName(s)) : null].filter(Boolean))),
     ksSec('Zusatzfelder', null, X.length ? ksRows(X.map(([l, v]) => ksRow(l, v))) : h('p', { class: 'ks-line' }, 'Noch keine.')));
   /* Leere Felder ausblenden */

@@ -10,6 +10,16 @@ function nameSplit(n) {
 function nameLF(n) { const s = nameSplit(n); return s.first ? s.last + ', ' + s.first : s.last; }
 function natName(n) { const s = nameSplit(n); return s.first ? s.first + ' ' + s.last : s.last; }
 function firstName(n) { const s = nameSplit(n); return (s.first || s.last).split(' ')[0]; }
+/* Im Unterricht: Rufname (wenn eingetragen), sonst nur der erste Vorname. s ist ein Kind oder {id, name}. */
+function rufOf(s) {
+  if (!s) return '';
+  if (s.ruf) return s.ruf;
+  if (s.id) for (const c of S.classes) { const x = c.students.find((y) => y.id === s.id); if (x) return x.ruf || ''; }
+  return '';
+}
+function callName(s) { const n = nameSplit(s.name); return (rufOf(s) || '').trim() || (n.first || n.last).split(' ')[0]; }
+function uName(s) { const n = nameSplit(s.name); return n.first ? callName(s) + ' ' + n.last : n.last; }
+function uNameLF(s) { const n = nameSplit(s.name); return n.first ? n.last + ', ' + callName(s) : n.last; }
 
 /* Gespeicherte Namen einmalig umstellen und nach Nachnamen sortieren; neue Namen werden beim Speichern umgestellt */
 const NameFmt = {
@@ -268,19 +278,23 @@ function mpListen(body, c) {
     h('p', { class: 'mp-dim el-tip' }, 'Tipp: Am Griff ⠿ ziehen, um Zeilen oder Spalten umzusortieren. Listen oben lassen sich ebenfalls verschieben.')));
 }
 
-/* ---------- Übersicht anpassen per Ziehen ---------- */
+/* ---------- Übersicht bearbeiten: Liste wie in den iOS-Einstellungen, Reihenfolge am Griff rechts ---------- */
 async function mpWidgetDialog2() {
-  const cfg = mpWidgetCfg(), list = h('div', { class: 'wg-list' }), name = (id) => (MP_WIDGETS.find((w) => w[0] === id) || [id, id])[1];
-  const paint = () => list.replaceChildren(...cfg.map((w, i) => {
-    const grip = h('span', { class: 'el-grip', title: 'Ziehen zum Verschieben' }, icon('grip', 20));
-    const row = h('div', { class: 'wg-row' + (w.on ? '' : ' off') }, grip, toggle(name(w.id), w.on, (v) => { w.on = v; row.classList.toggle('off', !v); }, 'wg' + w.id),
-      ibtn('up', 'Nach oben', () => { if (i) { moveIn(cfg, i, i - 1); paint(); } }), ibtn('down', 'Nach unten', () => { if (i < cfg.length - 1) { moveIn(cfg, i, i + 1); paint(); } }));
+  let cfg = mpWidgetCfg();
+  const list = h('div', { class: 'wg-list ios-group' }), name = (id) => (MP_WIDGETS.find((w) => w[0] === id) || [id, id])[1];
+  const paint = () => list.replaceChildren(...cfg.map((w) => {
+    const grip = h('span', { class: 'wg-grip', title: 'Ziehen zum Verschieben', 'aria-label': 'Verschieben' }, icon('lines', 22));
+    const sw = toggle('', w.on, (v) => { w.on = v; row.classList.toggle('off', !v); }, 'wg' + w.id);
+    sw.setAttribute('aria-label', name(w.id));
+    const row = h('div', { class: 'wg-row' + (w.on ? '' : ' off') }, h('span', { class: 'wg-name' }, name(w.id)), sw, grip);
     dragReorder(grip, row, { axis: 'y', items: () => [...list.children], drop: (from, to) => { moveIn(cfg, from, to); paint(); } });
     return row;
   }));
   paint();
-  const r = await Dialog.open({ title: 'Übersicht anpassen', body: [h('p', { class: 'hint' }, 'Am Griff ziehen, um die Reihenfolge zu ändern. Ausgeschaltete Abschnitte erscheinen nicht.'), list], buttons: [{ label: 'Standard', value: 'def' }, { label: 'Abbrechen', value: null }, { label: 'Übernehmen', value: 'ok', primary: true }] });
-  if (r === 'ok') Store.set('mp.widgets', cfg); else if (r === 'def') Store.set('mp.widgets', null); else return;
+  const reset = h('button', { type: 'button', class: 'wg-reset', onclick: () => { Store.set('mp.widgets', null); cfg = mpWidgetCfg(); paint(); } }, 'Standard wiederherstellen');
+  const before = Store.get('mp.widgets', null);
+  const r = await Dialog.open({ title: 'Übersicht bearbeiten', sheet: true, body: [list, h('div', { class: 'ios-group wg-foot' }, reset)], buttons: [{ label: 'Abbrechen', value: null }, { label: 'Fertig', value: 'ok', primary: true }] });
+  if (r === 'ok') Store.set('mp.widgets', cfg); else { Store.set('mp.widgets', before); return; }
   Mappe.drawMain();
 }
 

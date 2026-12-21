@@ -426,7 +426,7 @@ const Turnier = {
     const ok = await Dialog.open({ title: 'Teams aus ' + c.name, body: [h('div', { class: 'row wrap' }, h('span', 'Anzahl Teams'), stepper(n, 2, 12, (v) => { n = v; })), h('p', { class: 'hint' }, 'Es spielen alle, die heute dabei sind (Anwesenheit unter »Teams«). ' + (pf.balance ? 'Ausgewogen nach der Einschätzung ' + (pf.kind === 'sp' ? 'Sport' : 'Allgemein') + '. ' : '') + 'Die Farben folgen den Parteibändern: Rot, Gelb, Blau, Grün, dann Pink und Lila.')], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Teams bilden', value: true, primary: true }] });
     if (!ok) return;
     const groups = makeTeams(presentPeople(c, pf.kind), n, { balance: pf.balance && Vault.open() });
-    const ids = tuTeamsFromGroups(groups.map((g) => g.map((p) => p.name)), c.name);
+    const ids = tuTeamsFromGroups(groups.map((g) => g.map((p) => uName(p))), c.name);
     ids.forEach((id) => { if (!T.teams.includes(id)) T.teams.push(id); }); tuSave(); draw();
   },
   d_plan(body, T, draw) {

@@ -1019,10 +1019,18 @@ span.fach-chip{display:inline-flex;align-items:center;gap:7px}
 .wg-sp{position:relative;display:block;width:100%;border:0;padding:0;background:var(--mp-room);border-radius:14px;overflow:hidden;height:220px}
 /* Widgets der Übersicht */
 .wg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;align-items:start}
-.wg-list{display:flex;flex-direction:column;gap:4px}
-.wg-row{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border-radius:12px;background:var(--soft)}
-.wg-row .toggle{flex:1}
-.wg-row.off{opacity:.6}
+/* Übersicht bearbeiten: gruppierte Liste wie in den iOS-Einstellungen */
+.ios-group{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:var(--mp-card2,var(--soft))}
+.wg-row{display:flex;align-items:center;gap:14px;min-height:50px;padding:0 8px 0 16px;position:relative}
+.wg-row+.wg-row::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--line)}
+.wg-name{flex:1;min-width:0;font-size:1.0625rem;font-weight:500;color:var(--ink);transition:color .2s}
+.wg-row.off .wg-name{color:var(--ink2)}
+.wg-row .toggle{gap:0}.wg-row .toggle>span:last-child{display:none}
+.wg-row .toggle input:checked+.toggle-ui{background:#34C759}
+.wg-grip{flex:none;width:40px;height:44px;display:grid;place-items:center;color:var(--ink2);cursor:grab;touch-action:none}
+.wg-row.dr-ghost{background:var(--mp-card,var(--surface));border-radius:12px;box-shadow:var(--mp-pshadow,var(--shadow))}
+.wg-foot{margin-top:22px}
+.wg-reset{border:0;background:none;font:inherit;font-size:1.0625rem;color:var(--brand);min-height:50px;padding:0 16px;text-align:left;cursor:pointer}
 .wg-day{display:flex;flex-direction:column;padding:6px}
 .wg-les{display:grid;grid-template-columns:52px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:0;border-radius:12px;padding:8px 12px;margin:2px 0;background:color-mix(in srgb,var(--fc) 38%,var(--mp-card));color:var(--ink);border-left:6px solid var(--fc)}
 .wg-les .wg-t{grid-row:1 / 3;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:0.8125rem}
@@ -1347,7 +1355,6 @@ body.m-mappe #top .seg.mode-sw button.on{background:var(--mp-tabon);color:var(--
 .el-hc.dr-before,.el-chips .chip.dr-before{box-shadow:inset 3px 0 0 var(--mp-blue)}
 .el-hc.dr-after,.el-chips .chip.dr-after{box-shadow:inset -3px 0 0 var(--mp-blue)}
 .el-chips .chip{touch-action:pan-y}
-.wg-row{display:flex;align-items:center;gap:6px}
 
 /* ---------- v20: Eintragungslisten als Tabelle ---------- */
 .el-tab{overflow-x:auto;border-radius:16px;background:var(--mp-card);-webkit-overflow-scrolling:touch}
@@ -2832,7 +2839,6 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
 .bd-hasmenu[data-ek="s"].on::before,.bd-hasmenu[data-ek="l"].on::before{content:"";position:absolute;left:4px;bottom:4px;border-radius:50%;background:currentColor;opacity:.75}
 .bd-hasmenu[data-ek="s"].on::before{width:4px;height:4px}
 .bd-hasmenu[data-ek="l"].on::before{width:8px;height:8px}
-.bd-chsnd.off{opacity:.55}
 .zk{pointer-events:none}
 
 /* Tägliche Sicherung für iCloud Drive: schwebender Hinweis, nur in der Mappe */
@@ -2845,3 +2851,11 @@ body:not(.m-mappe) .icl-tip{display:none}
 body.m-mappe.icl-show #toasts{bottom:max(80px,calc(env(safe-area-inset-bottom) + 68px))}
 @keyframes iclIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.icl-tip{animation:none}}
+body.mp-light .modal-body:has(>.ios-group){background:#F2F2F7}
+body.mp-light .ios-group{background:#fff}
+.d3-flat-bg{stroke:rgba(0,0,0,.14);stroke-width:2.5}
+.d3-flat-num{fill:#fff;font-weight:800;font-family:inherit;paint-order:stroke;stroke:rgba(0,0,0,.18);stroke-width:1.5}
+/* Tafel: Schreibart Stift | Kreide als kleines Segment */
+.bd-inkseg{display:flex;gap:2px;padding:2px;margin-left:4px;border-radius:10px;background:var(--soft)}
+.bd-inkseg .ibtn{width:34px;height:32px;border-radius:8px}
+.bd-inkseg .ibtn.on{background:var(--surface);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.14)}

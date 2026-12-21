@@ -5,15 +5,24 @@ function kmAufgWidget(c) {
   const T = isoToday(), redraw = () => Mappe.drawMain();
   const todos = ORG.todos.filter((x) => !x.done && (!c || !x.cid || x.cid === c.id))
     .sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || a.at - b.at);
-  const evs = ORG.termine.filter((x) => x.d >= T && dayDiff(x.d) <= 14).sort((a, b) => (a.d + (a.time || '')).localeCompare(b.d + (b.time || '')));
+  const evs = ORG.termine.filter((x) => !x.hid && x.d >= T && dayDiff(x.d) <= 14).sort((a, b) => (a.d + (a.time || '')).localeCompare(b.d + (b.time || '')));
   const check = (x) => h('span', { class: 'km-tdchk', role: 'checkbox', 'aria-checked': 'false', 'aria-label': 'Erledigt', title: 'Erledigt', onclick: (e) => {
     e.stopPropagation(); x.done = Date.now(); orgSave(); toastUndo('Erledigt: ' + x.t, () => { x.done = 0; orgSave(); redraw(); }); redraw(); } });
+  /* Wischen: nach rechts erledigt bzw. ausblenden, nach links löschen (jeweils mit Rückgängig) */
+  const undoable = (msg, act, back) => { act(); orgSave(); redraw(); toastUndo(msg, () => { back(); orgSave(); redraw(); }); };
+  const delFrom = (key, x) => { const i = ORG[key].indexOf(x); undoable(key === 'todos' ? 'To-do gelöscht' : 'Termin gelöscht', () => { ORG[key] = ORG[key].filter((y) => y !== x); }, () => { if (!ORG[key].includes(x)) ORG[key].splice(Math.max(0, i), 0, x); }); };
+  const swEv = (row, x) => kmSwipe(row, {
+    lead: [{ label: 'Ausblenden', icon: 'eye', color: 'grey', run: () => undoable('Ausgeblendet: ' + x.t, () => { x.hid = 1; }, () => { delete x.hid; }) }],
+    trail: [{ label: 'Löschen', icon: 'trash', color: 'red', destructive: true, run: () => delFrom('termine', x) }] });
+  const swTd = (row, x) => kmSwipe(row, {
+    lead: [{ label: 'Erledigt', icon: 'check', color: 'green', run: () => undoable('Erledigt: ' + x.t, () => { x.done = Date.now(); }, () => { x.done = 0; }) }],
+    trail: [{ label: 'Löschen', icon: 'trash', color: 'red', destructive: true, run: () => delFrom('todos', x) }] });
   const rows = [
-    ...evs.map((x) => kmRow(h('span', { class: 'km-evday' + (x.typ === 'frist' ? ' frist' : '') }, h('small', WTAG[new Date(x.d + 'T12:00:00').getDay()]), h('b', String(+x.d.slice(8)))), x.t,
-      [x.typ === 'frist' ? 'Frist' : null, x.time ? x.time + ' Uhr' : null, relDay(x.d)].filter(Boolean).join(' · '), () => terminDialog(x).then((r) => { if (r) redraw(); }))),
+    ...evs.map((x) => swEv(kmRow(h('span', { class: 'km-evday' + (x.typ === 'frist' ? ' frist' : '') }, h('small', WTAG[new Date(x.d + 'T12:00:00').getDay()]), h('b', String(+x.d.slice(8)))), x.t,
+      [x.typ === 'frist' ? 'Frist' : null, x.time ? x.time + ' Uhr' : null, relDay(x.d)].filter(Boolean).join(' · '), () => terminDialog(x).then((r) => { if (r) redraw(); })), x)),
     ...todos.map((x) => { const n = x.due ? dayDiff(x.due) : null;
-      return kmRow(check(x), x.t, [x.due ? fmtLong(x.due) + ' · ' + (n < 0 ? 'überfällig' : relDay(x.due)) : null, !c && x.cid ? className(x.cid) : null, x.note || null].filter(Boolean).join(' · ') || null,
-        () => todoDialog(x).then((r) => { if (r) redraw(); }), null, n != null && n < 0 ? 'km-late' : ''); })];
+      return swTd(kmRow(check(x), x.t, [x.due ? fmtLong(x.due) + ' · ' + (n < 0 ? 'überfällig' : relDay(x.due)) : null, !c && x.cid ? className(x.cid) : null, x.note || null].filter(Boolean).join(' · ') || null,
+        () => todoDialog(x).then((r) => { if (r) redraw(); }), null, n != null && n < 0 ? 'km-late' : ''), x); })];
   const plus = kmNewBtn('Neu', (e) => kmMenu(e.currentTarget, [
     { icon: 'todo', label: 'Neues To-do', fn: () => todoDialog(null, c ? c.id : '').then((r) => { if (r) redraw(); }) },
     { icon: 'cal', label: 'Neuer Termin', fn: () => terminDialog(null).then((r) => { if (r) redraw(); }) }]));
