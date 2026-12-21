@@ -42,40 +42,6 @@ function kmArchMenu(anchor, x) {
       trPut('klasse', x.c.name, 'Klasse mit ' + x.c.students.length + ' Namen', { c: x.c, notes: x.notes }); KA.set(KA.all().filter((y) => y.c.id !== x.c.id)); Mappe.drawSide();
     }, true]]);
 }
-Mappe.drawSide = ((orig) => function () {
-  orig.call(this);
-  const side = this.ui && this.ui.side; if (!side) return;
-  const list = side.querySelector('.mp-classes'); if (!list) return;
-  /* Aktive Klassen */
-  const aktZu = Store.get('side.akt', false);
-  side.querySelectorAll('.mp-cls[data-cid]').forEach((b) => { const c = S.classes.find((x) => x.id === b.dataset.cid); if (c && c.kind !== 'gruppe') b.classList.add('kl'); });
-  list.classList.toggle('akt-zu', aktZu);
-  const sec = [...side.querySelectorAll('.mp-sec')].find((x) => /Aktive Klassen/.test(x.textContent));
-  if (sec) {
-    const n = S.classes.filter((c) => c.kind !== 'gruppe').length;
-    const t = h('button', { type: 'button', class: 'sd-fold', 'aria-expanded': String(!aktZu), 'aria-label': aktZu ? 'Aktive Klassen einblenden' : 'Aktive Klassen einklappen', onclick: () => { Store.set('side.akt', !aktZu); this.drawSide(); } },
-      h('span', 'Aktive Klassen'), aktZu && n ? h('small', String(n)) : null, h('i', { class: 'sd-chev' + (aktZu ? '' : ' open') }, icon('right', 15)));
-    sec.firstChild.replaceWith(t);
-  }
-  /* Archiv: eine Zeile, aufklappbar */
-  list.querySelectorAll('.ka-sec, .ka-open').forEach((x) => x.remove());
-  const A = KA.all(), open = Store.get('side.arch', false);
-  list.append(h('button', { type: 'button', class: 'sd-fold sd-arch', 'aria-expanded': String(open), onclick: () => { Store.set('side.arch', !open); this.drawSide(); } },
-    h('span', 'Archivierte Klassen'), A.length ? h('small', String(A.length)) : null, h('i', { class: 'sd-chev' + (open ? ' open' : '') }, icon('right', 15))));
-  if (open) list.append(A.length ? h('div', { class: 'sd-archl' }, A.map((x, i) => h('button', { type: 'button', class: 'mp-cls ka-side', onclick: (e) => kmArchMenu(e.currentTarget, x) },
-    h('span', { class: 'mp-folder', style: `--c:${classColor(x.c, i)}` }),
-    h('span', { class: 'mp-cls-t' }, h('b', mpClassLabel(x.c)), h('span', { class: 'mp-dim' }, (x.sj ? 'SJ ' + x.sj + ' · ' : '') + x.c.students.length + ' Schüler:innen'))))) : h('p', { class: 'mp-dim sd-none' }, 'Noch keine.'));
-  /* Leiste unten: zwei Gruppen mit kleiner Beschriftung */
-  const foot = side.querySelector('.mp-foot');
-  if (foot) {
-    const btn = ([id, ic, l, aria]) => h('button', { type: 'button', class: 'mp-foot-btn' + (this.extra === id ? ' on' : ''), title: aria, 'aria-label': aria, onclick: () => this.open(id) }, icon(ic, 22), h('small', l));
-    foot.replaceChildren(
-      h('div', { class: 'sd-pill' }, [['heute', 'calweek', 'Woche', 'Wochenansicht'], ['aufgaben', 'todo', 'Aufgaben', 'Aufgaben und Termine'], ['sdb', 'cap', 'Schüler', 'Schülerdatenbank']].map(btn)),
-      h('div', { class: 'sd-pill' }, [['archiv', 'cloudup', 'Sicherung', 'Sicherung'], ['einst', 'gear', 'Einstellungen', 'Einstellungen']].map(btn)));
-    foot.classList.add('sd-foot');
-  }
-})(Mappe.drawSide);
-
 /* ---------- Schülerdatenbank: alle Schüler:innen aus allen Klassen, auch archivierten ---------- */
 MP_TOOLS.sdb = 'Schülerdatenbank';
 function sdbPeople() {

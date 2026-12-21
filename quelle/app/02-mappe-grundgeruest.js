@@ -77,26 +77,76 @@ const Mappe = {
     }
     return null;
   },
+  /* Seitenleiste: Klassen (frei anzuordnen), Gruppen, Archiv, unten Woche, Aufgaben, Schüler | Sicherung, Einstellungen */
   drawSide() {
     const side = this.ui && this.ui.side; if (!side) return;
-    const cur = curClass();
+    const cur = curClass(), edit = !!this.sideEdit, aktZu = Store.get('side.akt', false), archOpen = Store.get('side.arch', false);
     const menuBtn = h('button', { type: 'button', class: 'mp-round', title: 'Menü', 'aria-label': 'Menü', onclick: (e) => this.menu(e.currentTarget) }, icon('menu', 22));
     const item = (c) => {
-      const nl = this.nextLesson(c), i = S.classes.indexOf(c), grp = c.kind === 'gruppe';
-      return h('button', { type: 'button', class: 'mp-cls' + (cur && cur.id === c.id ? ' on' : ''), 'data-cid': c.id, onclick: () => { setClass(c.id); if (this.extra) { this.extra = null; this.drawMain(); } } },
+      const nl = this.nextLesson(c), i = S.classes.indexOf(c), grp = c.kind === 'gruppe', m = clsMod.get(c.id);
+      const b = h('button', { type: 'button', class: 'mp-cls' + (cur && cur.id === c.id ? ' on' : '') + (grp ? '' : ' kl'), 'data-cid': c.id, onclick: () => { setClass(c.id); if (this.extra) { this.extra = null; this.drawMain(); } } },
         grp ? h('span', { class: 'mp-gico', style: `--c:${classColor(c, i)}` }, icon('group', 22)) : h('span', { class: 'mp-folder', style: `--c:${classColor(c, i)}` }),
-        h('span', { class: 'mp-cls-t' }, h('b', mpClassLabel(c)), h('span', { class: 'mp-blue' }, (grp ? 'Gruppe · ' : 'SJ ' + schoolYear() + ' · ') + c.students.length + ' Schüler:innen'), nl && nl.now ? h('span', { class: 'mp-dim now' }, nl.txt) : grp ? h('span', { class: 'mp-dim' }, mpGroupFrom(c)) : null));
+        h('span', { class: 'mp-cls-t' }, h('b', mpClassLabel(c)), h('span', { class: 'mp-blue' }, (grp ? 'Gruppe' : 'SJ ' + schoolYear()) + ' | Schüler:innen: ' + c.students.length),
+          nl && nl.now ? h('span', { class: 'mp-dim now' }, nl.txt) : grp ? h('span', { class: 'mp-dim' }, mpGroupFrom(c)) : null,
+          m ? h('span', { class: 'mp-dim sd-mod' }, fmtStamp(m)) : null));
+      kmLongPress(b, () => kmClassMenu(b, c));
+      return b;
     };
-    const klassen = S.classes.filter((c) => c.kind !== 'gruppe'), gruppen = S.classes.filter((c) => c.kind === 'gruppe');
-    const list = h('div', { class: 'mp-classes' },
-      klassen.length ? klassen.map(item) : h('p', { class: 'mp-dim pad' }, 'Noch keine Klassen. Über das Menü lassen sich Klassen anlegen oder aus der Klassenmappe einlesen.'),
-      h('div', { class: 'mp-sec row between' }, h('span', 'Gruppen'), h('button', { type: 'button', class: 'mp-addg', onclick: () => mpGroupDialog(null) }, icon('plus', 18), 'Gruppe')),
-      gruppen.length ? gruppen.map(item) : h('p', { class: 'mp-dim mp-gnote' }, 'Noch keine.'));
-    const foot = h('div', { class: 'mp-foot' },
-      [['heute', 'heute', 'Stundenplan'], ['aufgaben', 'todo', 'Aufgaben und Termine'], ['archiv', 'archiv', 'Sicherung'], ['einst', 'gear', 'Einstellungen']].map(([id, ic, l]) =>
-        h('button', { type: 'button', class: 'mp-foot-btn' + (this.extra === id ? ' on' : ''), title: l, 'aria-label': l, onclick: () => this.open(id) }, icon(ic, 22))));
-    side.replaceChildren(h('div', { class: 'mp-side-top' }, menuBtn, h('span', { class: 'mp-side-title' }, 'Meine Klassen')), h('div', { class: 'mp-sec row between' }, h('span', 'Aktive Klassen'), h('button', { type: 'button', class: 'mp-addg', id: 'mpAddClass', onclick: () => mpAddClass() }, icon('plus', 18), 'Klasse')), list, foot);
+    const klassen = S.classes.filter((c) => c.kind !== 'gruppe'), gruppen = S.classes.filter((c) => c.kind === 'gruppe'), A = KA.all();
+    const addBtn = (lab, fn) => h('button', { type: 'button', class: 'mp-addg sd-ib', title: lab, 'aria-label': lab, onclick: fn }, icon('plus', 17));
+    const fold = (cls, label, open, n, key) => h('button', { type: 'button', class: cls, 'aria-expanded': String(open), onclick: () => { Store.set(key, !Store.get(key, false)); this.drawSide(); } },
+      h('span', label), n ? h('small', String(n)) : null, h('i', { class: 'sd-chev' + (open ? ' open' : '') }, icon('right', 15)));
+    const list = h('div', { class: 'mp-classes' + (aktZu ? ' akt-zu' : '') + (edit ? ' sd-editing' : '') },
+      klassen.length ? klassen.map(item) : h('p', { class: 'mp-dim pad' }, 'Noch keine Klassen.'),
+      h('div', { class: 'mp-sec row between' }, h('span', 'Gruppen'), addBtn('Gruppe hinzufügen', () => mpGroupDialog(null))),
+      gruppen.length ? gruppen.map(item) : h('p', { class: 'mp-dim mp-gnote' }, 'Noch keine.'),
+      fold('sd-fold sd-arch', 'Archivierte Klassen', archOpen, A.length, 'side.arch'),
+      !archOpen ? null : A.length ? h('div', { class: 'sd-archl' }, A.map((x, i) => h('button', { type: 'button', class: 'mp-cls ka-side', onclick: (e) => kmArchMenu(e.currentTarget, x) },
+        h('span', { class: 'mp-folder', style: `--c:${classColor(x.c, i)}` }),
+        h('span', { class: 'mp-cls-t' }, h('b', mpClassLabel(x.c)), h('span', { class: 'mp-dim' }, (x.sj ? 'SJ ' + x.sj + ' · ' : '') + x.c.students.length + ' Schüler:innen'))))) : h('p', { class: 'mp-dim sd-none' }, 'Noch keine.'));
+    /* Aktive Klassen: einklappbar, Reihenfolge per Griff */
+    const aktFold = h('button', { type: 'button', class: 'sd-fold', 'aria-expanded': String(!aktZu), 'aria-label': aktZu ? 'Aktive Klassen einblenden' : 'Aktive Klassen einklappen', onclick: () => { Store.set('side.akt', !aktZu); this.drawSide(); } },
+      h('span', 'Aktive Klassen'), aktZu && klassen.length ? h('small', String(klassen.length)) : null, h('i', { class: 'sd-chev' + (aktZu ? '' : ' open') }, icon('right', 15)));
+    const tools = h('span', { class: 'sd-tools' }, klassen.length > 1 && !aktZu ? h('button', { type: 'button', class: 'mp-addg sd-ib sd-edit' + (edit ? ' on' : ''), title: edit ? 'Fertig' : 'Reihenfolge ändern', 'aria-label': edit ? 'Fertig' : 'Reihenfolge ändern', 'aria-pressed': String(edit), onclick: () => { this.sideEdit = !edit; this.drawSide(); } }, icon(edit ? 'check' : 'reorder', 16)) : null);
+    const footBtn = ([id, ic, l, aria]) => h('button', { type: 'button', class: 'mp-foot-btn' + (this.extra === id ? ' on' : '') + (id === 'archiv' && bkDue() ? ' sd-due' : ''), title: aria, 'aria-label': aria, onclick: () => this.open(id) }, icon(ic, 22), h('small', l));
+    const foot = h('div', { class: 'mp-foot sd-foot' },
+      h('div', { class: 'sd-pill' }, [['heute', 'calweek', 'Woche', 'Wochenansicht'], ['aufgaben', 'todo', 'Aufgaben', 'Aufgaben und Termine'], ['sdb', 'cap', 'Schüler', 'Schülerdatenbank']].map(footBtn)),
+      h('div', { class: 'sd-pill' }, [['archiv', 'cloudup', 'Sicherung', 'Sicherung'], ['einst', 'gear', 'Einstellungen', 'Einstellungen']].map(footBtn)));
+    side.replaceChildren(
+      h('div', { class: 'mp-side-top' }, menuBtn, h('span', { class: 'mp-side-title' }, 'Meine Klassen'), h('span', { class: 'sd-topr' }, kmIco('search', 'Suche', () => kmSearch()), kmIco('folderplus', 'Neue Klasse', () => mpAddClass()))),
+      h('div', { class: 'mp-sec row between sd-sec' }, aktFold, tools), list, foot);
     const on = list.querySelector('.mp-cls.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+    if (!edit) return;
+    /* Reihenfolge ändern: Klassen am Griff ziehen */
+    list.classList.add('sd-editing');
+    const rows = () => [...list.querySelectorAll('.mp-cls.kl')];
+    rows().forEach((row) => {
+      row.append(h('span', { class: 'sd-grip', 'aria-label': 'Zum Verschieben ziehen', title: 'Zum Verschieben ziehen' }, icon('grip', 16)));
+      row.addEventListener('click', (e) => { e.stopImmediatePropagation(); e.preventDefault(); }, true);
+    });
+    list.append(h('button', { type: 'button', class: 'sd-abc', onclick: () => { Store.set('cls.manual', false); clsSort(); save('classes'); bus.emit('classes'); this.sideEdit = false; this.drawSide(); toast('Klassen sind wieder alphabetisch sortiert.'); } }, 'Alphabetisch sortieren'));
+    list.querySelectorAll('.sd-grip').forEach((grip) => {
+      grip.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const row = grip.closest('.mp-cls'); let y0 = e.clientY;
+        row.classList.add('sd-drag'); grip.setPointerCapture(e.pointerId);
+        const move = (ev) => {
+          const dy = ev.clientY - y0; row.style.transform = `translateY(${dy}px)`;
+          const R = rows(), i = R.indexOf(row), mid = row.getBoundingClientRect().top + row.offsetHeight / 2;
+          const prev = R[i - 1], next = R[i + 1];
+          if (prev && mid < prev.getBoundingClientRect().top + prev.offsetHeight / 2) { const h0 = prev.offsetHeight; prev.before(row); y0 -= h0; row.style.transform = `translateY(${ev.clientY - y0}px)`; }
+          else if (next && mid > next.getBoundingClientRect().top + next.offsetHeight / 2) { const h0 = next.offsetHeight; next.after(row); y0 += h0; row.style.transform = `translateY(${ev.clientY - y0}px)`; }
+        };
+        const up = () => {
+          grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up);
+          row.classList.remove('sd-drag'); row.style.transform = '';
+          const ids = rows().map((r) => r.dataset.cid), kl = ids.map((id) => S.classes.find((c) => c.id === id)).filter(Boolean);
+          const rest = S.classes.filter((c) => !kl.includes(c));
+          S.classes = kl.concat(rest); Store.set('cls.manual', true); save('classes'); bus.emit('classes');
+        };
+        grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+      });
+    });
   },
   drawMain() {
     const main = this.ui && this.ui.main; if (!main) return;

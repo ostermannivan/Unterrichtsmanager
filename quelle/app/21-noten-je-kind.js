@@ -88,54 +88,6 @@ function kmGradeSheet(c, C, F, b, s0, after) {
   return sh;
 }
 
-/* ---------- Klassen in der Seitenleiste frei anordnen ---------- */
-Mappe.drawSide = ((orig) => function () {
-  orig.call(this);
-  const side = this.ui && this.ui.side; if (!side) return;
-  const list = side.querySelector('.mp-classes'); if (!list) return;
-  const edit = !!this.sideEdit;
-  const sec = [...side.querySelectorAll('.mp-sec')].find((x) => /Aktive Klassen/.test(x.textContent));
-  const nKl = S.classes.filter((c) => c.kind !== 'gruppe').length;
-  /* Kopfzeilen schlank: kleine Symbole statt Text, alles in einer Zeile */
-  side.querySelectorAll('.mp-sec .mp-addg').forEach((x) => { const lab = x.id === 'mpAddClass' ? 'Klasse hinzufügen' : 'Gruppe hinzufügen'; x.classList.add('sd-ib'); x.title = lab; x.setAttribute('aria-label', lab); x.replaceChildren(icon('plus', 17)); });
-  if (sec) {
-    const tools = h('span', { class: 'sd-tools' });
-    if (nKl > 1 && !Store.get('side.akt', false)) tools.append(h('button', { type: 'button', class: 'mp-addg sd-ib sd-edit' + (edit ? ' on' : ''), title: edit ? 'Fertig' : 'Reihenfolge ändern', 'aria-label': edit ? 'Fertig' : 'Reihenfolge ändern', 'aria-pressed': String(edit), onclick: () => { this.sideEdit = !edit; this.drawSide(); } }, icon(edit ? 'check' : 'reorder', 16)));
-    const add = sec.querySelector('#mpAddClass'); if (add) tools.append(add);
-    sec.append(tools); sec.classList.add('sd-sec');
-  }
-  if (!edit) return;
-  list.classList.add('sd-editing');
-  const rows = () => [...list.querySelectorAll('.mp-cls.kl')];
-  rows().forEach((row) => {
-    row.append(h('span', { class: 'sd-grip', 'aria-label': 'Zum Verschieben ziehen', title: 'Zum Verschieben ziehen' }, icon('grip', 16)));
-    row.addEventListener('click', (e) => { e.stopImmediatePropagation(); e.preventDefault(); }, true);
-  });
-  list.append(h('button', { type: 'button', class: 'sd-abc', onclick: () => { Store.set('cls.manual', false); clsSort(); save('classes'); bus.emit('classes'); this.sideEdit = false; this.drawSide(); toast('Klassen sind wieder alphabetisch sortiert.'); } }, 'Alphabetisch sortieren'));
-  list.querySelectorAll('.sd-grip').forEach((grip) => {
-    grip.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); e.stopPropagation();
-      const row = grip.closest('.mp-cls'); let y0 = e.clientY;
-      row.classList.add('sd-drag'); grip.setPointerCapture(e.pointerId);
-      const move = (ev) => {
-        const dy = ev.clientY - y0; row.style.transform = `translateY(${dy}px)`;
-        const R = rows(), i = R.indexOf(row), mid = row.getBoundingClientRect().top + row.offsetHeight / 2;
-        const prev = R[i - 1], next = R[i + 1];
-        if (prev && mid < prev.getBoundingClientRect().top + prev.offsetHeight / 2) { const h0 = prev.offsetHeight; prev.before(row); y0 -= h0; row.style.transform = `translateY(${ev.clientY - y0}px)`; }
-        else if (next && mid > next.getBoundingClientRect().top + next.offsetHeight / 2) { const h0 = next.offsetHeight; next.after(row); y0 += h0; row.style.transform = `translateY(${ev.clientY - y0}px)`; }
-      };
-      const up = () => {
-        grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up);
-        row.classList.remove('sd-drag'); row.style.transform = '';
-        const ids = rows().map((r) => r.dataset.cid), kl = ids.map((id) => S.classes.find((c) => c.id === id)).filter(Boolean);
-        const rest = S.classes.filter((c) => !kl.includes(c));
-        S.classes = kl.concat(rest); Store.set('cls.manual', true); save('classes'); bus.emit('classes');
-      };
-      grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
-    });
-  });
-})(Mappe.drawSide);
-
 /* ---------- Tab-Taste: in »Namen bearbeiten« von Feld zu Feld und in die nächste Zeile ---------- */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Tab' || !e.target || !e.target.classList || !e.target.classList.contains('nm-c')) return;

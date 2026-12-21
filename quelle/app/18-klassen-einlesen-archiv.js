@@ -339,15 +339,6 @@ function kmLongPress(el, fn) {
   el.addEventListener('click', (e) => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
   el.addEventListener('contextmenu', (e) => { e.preventDefault(); stop(); fn(); });
 }
-Mappe.drawSide = ((orig) => function () {
-  orig.call(this);
-  const side = this.ui && this.ui.side; if (!side) return;
-  side.querySelectorAll('.mp-cls[data-cid]').forEach((b) => { const c = S.classes.find((x) => x.id === b.dataset.cid); if (c) kmLongPress(b, () => kmClassMenu(b, c)); });
-  const list = side.querySelector('.mp-classes'), n = KA.all().length;
-  if (list) list.append(h('div', { class: 'mp-sec row between ka-sec' }, h('span', 'Archiv'), null),
-    h('button', { type: 'button', class: 'mp-cls ka-open' + (this.extra === 'klarchiv' ? ' on' : ''), onclick: () => this.open('klarchiv') }, h('span', { class: 'ka-ico' }, icon('box', 22)), h('span', { class: 'mp-cls-t' }, h('b', 'Archivierte Klassen'), h('span', { class: 'mp-blue' }, n ? n + (n === 1 ? ' Klasse' : ' Klassen') : 'Noch keine'))));
-  const empty = side.querySelector('.mp-classes > .mp-dim.pad'); if (empty) empty.textContent = 'Noch keine Klassen.';
-})(Mappe.drawSide);
 BACKUP_KEYS.push('klarchiv');
 
 /* ---------- Schüler-Liste: Adresse und Telefon als Detail, nach Wohnort sortieren ---------- */

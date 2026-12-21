@@ -455,12 +455,6 @@ function wkPrint(mon) {
   printSheet([h('div', { class: 'el-print wk-print' }, h('h1', 'Wochenplanung, KW ' + wkKw(mon)), h('p', wkRange(mon)), tbl)], 'land');
 }
 
-Mappe.drawSide = ((orig) => function () {
-  orig.call(this);
-  const b = this.ui && this.ui.side && this.ui.side.querySelector('.mp-foot-btn[aria-label="Stundenplan"]');
-  if (b) { b.title = 'Wochenansicht'; b.setAttribute('aria-label', 'Wochenansicht'); b.replaceChildren(icon('week', 22)); }
-})(Mappe.drawSide);
-
 /* ---------- G: Papierkorb ---------- */
 const TR_DAYS = 30;
 function trList(vault) {

@@ -74,24 +74,6 @@ function kmSearch() {
   setTimeout(() => inp.focus(), 60);
 }
 
-/* Seitenleiste: oben Neue Klasse und Suche, Klassenzeilen wie KM */
-Mappe.drawSide = ((orig) => function () {
-  orig.call(this);
-  const side = this.ui && this.ui.side; if (!side) return;
-  const top = side.querySelector('.mp-side-top');
-  if (top && !top.querySelector('.sd-topr')) top.append(h('span', { class: 'sd-topr' },
-    kmIco('search', 'Suche', () => kmSearch()), kmIco('folderplus', 'Neue Klasse', () => mpAddClass())));
-  const add = side.querySelector('#mpAddClass'); if (add) add.remove();
-  side.querySelectorAll('.mp-cls[data-cid]').forEach((b) => {
-    const c = S.classes.find((x) => x.id === b.dataset.cid); if (!c) return;
-    const t = b.querySelector('.mp-cls-t'), blue = t && t.querySelector('.mp-blue'); if (!blue) return;
-    blue.textContent = (c.kind === 'gruppe' ? 'Gruppe' : 'SJ ' + schoolYear()) + ' | Schüler:innen: ' + c.students.length;
-    const m = clsMod.get(c.id); if (m && !t.querySelector('.sd-mod')) t.append(h('span', { class: 'mp-dim sd-mod' }, fmtStamp(m)));
-  });
-  const sich = side.querySelector('.mp-foot-btn[aria-label="Sicherung"]'); if (sich) sich.classList.toggle('sd-due', bkDue());
-})(Mappe.drawSide);
-
-
 /* ---------- Runde 2: Einstellungen wie in der Klassenmappe (Nr. 12 bis 19) ---------- */
 const KMSET = () => Object.assign({ sj: '08-01', hj2: '02-01', calc: 'hj', w1: 50, w2: 50, hideGeb: false, blank: false, gebHint: true, gebTime: '07:30', autoFach: true, vspAuto: true, smallCards: false }, Store.get('km.set', {}));
 const kmSet = (k, v) => { const x = KMSET(); x[k] = v; Store.set('km.set', x); };
