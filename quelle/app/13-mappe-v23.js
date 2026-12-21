@@ -37,35 +37,6 @@ const kmMoreName = (id) => (MP_TABS.find((t) => t[0] === id) || ['', ''])[1];
 function kmPageTitle(name, c, extra) {
   return h('div', { class: 'km-ptitle' }, h('div', { class: 'km-title' }, h('h1', name), c ? h('span', mpClassLabel(c)) : null), extra ? h('div', { class: 'km-ptools' }, extra) : null);
 }
-Mappe.drawMain = function () {
-  const main = this.ui && this.ui.main; if (!main) return;
-  const c = curClass(), more = !this.extra && MP_MORE.includes(this.tab);
-  const tabs = h('div', { class: 'mp-tabs', role: 'tablist' }, MP_TABS.filter(([v]) => !MP_MORE.includes(v)).map(([v, l]) => {
-    const on = !this.extra && !more && this.tab === v;
-    return h('button', { type: 'button', role: 'tab', 'aria-selected': String(on), class: 'mp-tab' + (on ? ' on' : ''), onclick: () => this.open(v) }, l);
-  }));
-  const hl = h('div', { class: 'km-hl' }), hr = h('div', { class: 'km-hr' });
-  if (this.extra) {
-    const box = h('div', { class: 'mp-embed km-embed' });
-    hl.append(kmIco('back', 'Zurück', () => { this.extra = null; this.draw(); }));
-    hr.append(kmToolsBtn(c));
-    main.replaceChildren(h('div', { class: 'mp-head km-head' }, hl, tabs, hr), h('div', { class: 'km-xtitle' }, kmPageTitle(MP_TOOLS[this.extra] || '', c)), box);
-    this.embed(box, this.extra); return;
-  }
-  if (more) { hl.append(kmIco('back', 'Zur Übersicht', () => this.open('uebersicht'))); hr.append(kmToolsBtn(c)); }
-  const body = h('div', { class: 'mp-body km-body' + (more ? ' km-more' : '') });
-  main.replaceChildren(h('div', { class: 'mp-head km-head' }, hl, tabs, hr), body);
-  this.hl = hl; this.hr = hr; this.stud = null;
-  if (this.tab === 'noten' && c && Vault.open() && Store.get('km.nview', 'faecher') === 'tabelle') { kmNotenTabelle(body, c); return; }
-  this.hideEmbedded();
-  if (this.tab === 'turniere') { Turnier.admin(body); kmEnsureTitle(body, null); return; }
-  if (!c) { body.append(h('div', { class: 'mp-empty' }, h('div', { class: 'mp-book' }, icon('folder', 54)), h('h2', 'Bitte wähle links eine Klasse aus')), h('div', { class: 'mp-scroll tg-solo' }, kmTagWidget(), kmAufgWidget(null))); return; }
-  if (this.tab !== 'uebersicht' && !Vault.open()) { body.append(vaultGate('Die Mappe')); return; }
-  const fn = { uebersicht: kmUebersicht, schueler: kmSchueler, noten: kmNoten, kursbuch: kmKursbuch, erinnern: kmErinnern, sitzplan: mpSitzplan, teams: mpTeams }[this.tab] || kmUebersicht;
-  fn(body, c);
-  const w = hr.querySelector('.km-ico[aria-label="Werkzeuge"]'); if (w) w.replaceWith(kmToolsBtn(c));
-  if (more) kmEnsureTitle(body, c);
-};
 function kmEnsureTitle(body, c) {
   if (body.querySelector('.km-ptitle')) return;
   const first = body.firstElementChild, t = kmPageTitle(kmMoreName(Mappe.tab), c);

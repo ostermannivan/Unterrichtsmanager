@@ -148,25 +148,60 @@ const Mappe = {
       });
     });
   },
-  drawMain() {
+  drawMain() { this.drawPage(); this.drawHead(); this.enterPage(); },
+  /* Kopfzeile mit Reitern und die Seite (Klasse, Werkzeug oder Übersicht) */
+  drawPage() {
     const main = this.ui && this.ui.main; if (!main) return;
+    const c = curClass(), more = !this.extra && MP_MORE.includes(this.tab);
+    const tabs = h('div', { class: 'mp-tabs', role: 'tablist' }, MP_TABS.filter(([v]) => !MP_MORE.includes(v)).map(([v, l]) => {
+      const on = !this.extra && !more && this.tab === v;
+      return h('button', { type: 'button', role: 'tab', 'aria-selected': String(on), class: 'mp-tab' + (on ? ' on' : ''), onclick: () => this.open(v) }, l);
+    }));
+    const hl = h('div', { class: 'km-hl' }), hr = h('div', { class: 'km-hr' });
     if (this.extra) {
-      const box = h('div', { class: 'mp-embed' });
-      main.replaceChildren(h('div', { class: 'mp-head' }, h('button', { type: 'button', class: 'mp-round', title: 'Zurück zur Klasse', 'aria-label': 'Zurück', onclick: () => { this.extra = null; this.draw(); } }, icon('back', 22)), h('h2', { class: 'mp-head-t' }, MP_TOOLS[this.extra] || '')), box);
+      const box = h('div', { class: 'mp-embed km-embed' });
+      hl.append(kmIco('back', 'Zurück', () => { this.extra = null; this.draw(); }));
+      hr.append(kmToolsBtn(c));
+      main.replaceChildren(h('div', { class: 'mp-head km-head' }, hl, tabs, hr), h('div', { class: 'km-xtitle' }, kmPageTitle(MP_TOOLS[this.extra] || '', c)), box);
       this.embed(box, this.extra); return;
     }
-    const tMore = MP_TABS.filter(([v]) => MP_MORE.includes(v)), tCur = tMore.find(([v]) => v === this.tab);
-    const tabs = h('div', { class: 'mp-tabs', role: 'tablist' }, MP_TABS.filter(([v]) => !MP_MORE.includes(v)).map(([v, l]) => h('button', { type: 'button', class: 'mp-tab' + (this.tab === v ? ' on' : ''), onclick: () => { this.open(v); } }, l)),
-      h('button', { type: 'button', class: 'mp-tab mp-tab-more' + (tCur ? ' on' : ''), title: 'Mehr: Teams und Turniere', 'aria-label': 'Mehr: Teams und Turniere', onclick: (e) => this.tabMenu(e.currentTarget, tMore) }, icon('more', 20)));
-    const body = h('div', { class: 'mp-body' });
-    main.replaceChildren(h('div', { class: 'mp-head' }, tabs), body);
-    if (MP_EMBED[this.tab]) { body.classList.add('mp-embed'); this.embed(body, MP_EMBED[this.tab]); return; }
+    if (more) { hl.append(kmIco('back', 'Zur Übersicht', () => this.open('uebersicht'))); hr.append(kmToolsBtn(c)); }
+    const body = h('div', { class: 'mp-body km-body' + (more ? ' km-more' : '') });
+    main.replaceChildren(h('div', { class: 'mp-head km-head' }, hl, tabs, hr), body);
+    this.hl = hl; this.hr = hr; this.stud = null;
+    if (this.tab === 'noten' && c && Vault.open() && Store.get('km.nview', 'faecher') === 'tabelle') { kmNotenTabelle(body, c); return; }
     this.hideEmbedded();
-    if (this.tab === 'turniere') { Turnier.admin(body); return; }
-    const c = curClass();
-    if (!c) { body.append(h('div', { class: 'mp-empty' }, h('div', { class: 'mp-book' }, icon('folder', 54)), h('h2', 'Bitte wähle links eine Klasse aus'))); return; }
+    if (this.tab === 'turniere') { Turnier.admin(body); kmEnsureTitle(body, null); return; }
+    if (!c) { body.append(h('div', { class: 'mp-empty' }, h('div', { class: 'mp-book' }, icon('folder', 54)), h('h2', 'Bitte wähle links eine Klasse aus')), h('div', { class: 'mp-scroll tg-solo' }, kmTagWidget(), kmAufgWidget(null))); return; }
     if (this.tab !== 'uebersicht' && !Vault.open()) { body.append(vaultGate('Die Mappe')); return; }
-    ({ uebersicht: mpUebersicht2, schueler: mpSchueler, sitzplan: mpSitzplan, teams: mpTeams, striche: mpStriche, listen: mpListen })[this.tab](body, c);
+    const fn = { uebersicht: kmUebersicht, schueler: kmSchueler, noten: kmNoten, kursbuch: kmKursbuch, erinnern: kmErinnern, sitzplan: mpSitzplan, teams: mpTeams }[this.tab] || kmUebersicht;
+    fn(body, c);
+    if (more) kmEnsureTitle(body, c);
+  },
+  /* Sitzplan, Teams, Turniere und Werkzeuge als Vollbild mit X; sonst Seitenleiste ein/aus und Teilen */
+  drawHead() {
+    const main = this.ui && this.ui.main, head = main && main.querySelector(':scope > .km-head'); if (!head) return;
+    const c = curClass(), full = !!this.extra || MP_MORE.includes(this.tab);
+    head.classList.toggle('km-full', full);
+    const hl = head.querySelector('.km-hl'), hr = head.querySelector('.km-hr');
+    if (full) {
+      const back = hl.querySelector('.km-ico[aria-label="Zurück"], .km-ico[aria-label="Zur Übersicht"]');
+      if (back) back.replaceWith(kmIco('x', 'Schließen', () => { if (this.extra) { this.extra = null; this.draw(); } else this.open('uebersicht'); }));
+    } else {
+      const fold = hl.querySelector('.km-ico[aria-label="Notiz, Farbe und Namen"]'); if (fold) fold.remove();
+      if (innerWidth > 760 && !hl.querySelector('.km-backbtn')) hl.prepend(kmIco('sidebar', document.body.classList.contains('mp-sideoff') ? 'Seitenleiste einblenden' : 'Seitenleiste ausblenden', () => {
+        const off = !document.body.classList.contains('mp-sideoff'); document.body.classList.toggle('mp-sideoff', off); Store.set('side.off', off); this.drawMain();
+      }, 'km-sidebtn'));
+      if (this.tab === 'uebersicht' && c && hr) { const t = hr.querySelector('.km-toolsi'); hr.insertBefore(kmShareBtn(c), t || null); }
+    }
+  },
+  /* Neue Seiten blenden weich ein, statt hart zu wechseln */
+  enterPage() {
+    const c = curClass(), key = (this.tab || '') + '|' + (this.extra || '') + '|' + (c ? c.id : '');
+    if (key === this.pageKey) return;
+    const first = !this.pageKey; this.pageKey = key;
+    const main = this.ui && this.ui.main;
+    if (!first && main) [...main.children].filter((x) => !x.classList.contains('km-head')).forEach((el) => kmEnter(el));
   },
 };
 registerTool({

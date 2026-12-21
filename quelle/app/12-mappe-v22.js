@@ -45,8 +45,7 @@ function mpOpenStudent(c, s) { kmStudent(c, s); }
 function kmUebersicht(body, c) {
   const P = nbPeriod('hj'), vOpen = Vault.open(), today = isoToday();
   const i = S.classes.indexOf(c);
-  Mappe.hl.append(kmIco(h('span', { class: 'km-fold', style: `--c:${classColor(c, i)}` }, icon('folder', 24)), 'Notiz, Farbe und Namen', (e) => mpClassMenu(e.currentTarget, c)));
-  Mappe.hr.append(kmIco('magic', 'Werkzeuge', (e) => mpPop(e.currentTarget, [['widgets', 'Übersicht bearbeiten', mpWidgetDialog2], ['seat', 'Sitzplan', () => Mappe.open('sitzplan')], ['team', 'Teams und Partner', () => Mappe.open('teams')], ['trophy', 'Turniere', () => Mappe.open('turniere')], ['tally', 'Strichliste im Halbjahr', () => Mappe.open('striche')], c.kind === 'gruppe' ? ['edit', 'Gruppe bearbeiten', () => mpGroupDialog(c)] : ['klassen', 'Namen bearbeiten', () => Mappe.open('klassen')]])));
+  Mappe.hr.append(kmToolsBtn(c));
   const rems = vOpen ? Vault.data.rem.filter((r) => r.cid === c.id && !r.done).sort((a, b) => String(a.d || '9').localeCompare(String(b.d || '9')) || String(a.time || '').localeCompare(String(b.time || ''))) : [];
   const due = vOpen && typeof Briefe !== 'undefined' ? Briefe.due().filter((x) => x.c.id === c.id) : [];
   const nameOf = (sid) => { const s = c.students.find((x) => x.id === sid); return s ? s.name : ''; };

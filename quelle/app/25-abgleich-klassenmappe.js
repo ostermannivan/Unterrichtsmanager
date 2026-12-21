@@ -27,27 +27,6 @@ function kmShareBtn(c) {
     { icon: 'upload', label: 'CSV-Export', fn: () => kmCsvExport(c) }]));
 }
 
-/* Nr. 1, 4: Kopfzeile. Sitzplan, Teams, Turniere und Werkzeuge als Vollbild mit X, ohne Reiterleiste */
-Mappe.drawMain = ((orig) => function (...a) {
-  const r = orig.apply(this, a);
-  try {
-    const main = this.ui && this.ui.main, head = main && main.querySelector(':scope > .km-head'); if (!head) return r;
-    const c = curClass(), full = !!this.extra || MP_MORE.includes(this.tab);
-    head.classList.toggle('km-full', full);
-    const hl = head.querySelector('.km-hl'), hr = head.querySelector('.km-hr');
-    if (full) {
-      const back = hl.querySelector('.km-ico[aria-label="Zurück"], .km-ico[aria-label="Zur Übersicht"]');
-      if (back) back.replaceWith(kmIco('x', 'Schließen', () => { if (this.extra) { this.extra = null; this.draw(); } else this.open('uebersicht'); }));
-    } else {
-      const fold = hl.querySelector('.km-ico[aria-label="Notiz, Farbe und Namen"]'); if (fold) fold.remove();
-      if (innerWidth > 760 && !hl.querySelector('.km-backbtn')) hl.prepend(kmIco('sidebar', document.body.classList.contains('mp-sideoff') ? 'Seitenleiste einblenden' : 'Seitenleiste ausblenden', () => {
-        const off = !document.body.classList.contains('mp-sideoff'); document.body.classList.toggle('mp-sideoff', off); Store.set('side.off', off); this.drawMain();
-      }, 'km-sidebtn'));
-      if (this.tab === 'uebersicht' && c && hr) { const t = hr.querySelector('.km-toolsi'); hr.insertBefore(kmShareBtn(c), t || null); }
-    }
-  } catch (e) { console.warn(e); }
-  return r;
-})(Mappe.drawMain);
 document.body.classList.toggle('mp-sideoff', !!Store.get('side.off', false));
 
 /* Nr. 6: zuletzt geändert, je Klasse */

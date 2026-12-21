@@ -12,23 +12,6 @@ function kmEnter(el, dy = 8) {
   if (!el || !el.animate) return;
   el.animate(KM_REDUCE() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateY(${dy}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: KM_EASE });
 }
-/* Neue Seiten der Mappe blenden weich ein, statt hart zu wechseln */
-(() => {
-  let lastKey = '';
-  const dm = Mappe.drawMain;
-  Mappe.drawMain = function (...a) {
-    const r = dm.apply(this, a);
-    try {
-      const c = curClass(), key = (this.tab || '') + '|' + (this.extra || '') + '|' + (c ? c.id : '');
-      if (key !== lastKey) {
-        const first = !lastKey; lastKey = key;
-        const main = this.ui && this.ui.main;
-        if (!first && main) [...main.children].filter((x) => !x.classList.contains('km-head')).forEach((el) => kmEnter(el));
-      }
-    } catch (e) { /* nur Optik */ }
-    return r;
-  };
-})();
 /* Wechsel zwischen Mappe und Unterricht */
 (() => {
   let was = document.body.classList.contains('m-mappe');
