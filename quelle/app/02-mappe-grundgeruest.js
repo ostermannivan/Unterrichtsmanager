@@ -35,14 +35,14 @@ const Mappe = {
   },
   draw() { this.drawSide(); this.drawMain(); },
   menu(anchor) {
-  kmMenu(anchor, [
-    { head: 'Klassendaten verwalten' },
-    { icon: 'upload', label: 'Daten importieren (CSV)', fn: () => kmImport({ done: () => { Mappe.drawSide(); Mappe.drawMain(); } }) },
-    { icon: 'box', label: 'Alle Klassen archivieren', fn: kmArchiveAll },
-    { icon: 'trash', label: 'Papierkorb', fn: () => this.open('papierkorb') },
-    { sep: true },
-    { icon: 'trash', label: 'Alle Klassen löschen', danger: true, fn: kmDeleteAll }]);
-},
+    kmMenu(anchor, [
+      { head: 'Klassendaten verwalten' },
+      { icon: 'upload', label: 'Daten importieren (CSV)', fn: () => kmImport({ done: () => { Mappe.drawSide(); Mappe.drawMain(); } }) },
+      { icon: 'box', label: 'Alle Klassen archivieren', fn: kmArchiveAll },
+      { icon: 'trash', label: 'Papierkorb', fn: () => this.open('papierkorb') },
+      { sep: true },
+      { icon: 'trash', label: 'Alle Klassen löschen', danger: true, fn: kmDeleteAll }]);
+  },
   nextLesson(c) {
     const now = new Date(), d = now.getDay() - 1, mins = now.getHours() * 60 + now.getMinutes();
     const nm = fold(c.name);

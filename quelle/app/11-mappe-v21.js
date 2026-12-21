@@ -44,8 +44,6 @@ function mpClassMenu(anchor, c) {
     grp ? ['edit', 'Gruppe bearbeiten', () => mpGroupDialog(c)] : ['klassen', 'Namen bearbeiten', () => Mappe.open('klassen')]]);
 }
 
-/* ---------- Zeilen mit Balken und Strichen ---------- */
-function mpBar(n, total, tone) { const p = total ? Math.round((n / total) * 100) : 0; return h('span', { class: 'mp-bar' + (tone ? ' ' + tone : '') }, h('span', { class: 'mp-bar-t' }, h('i', { style: `width:${p}%` })), h('small', n + '/' + total)); }
 const mpRemDone = (r) => { r.done = Date.now(); Vault.save(); bus.emit('org'); toast('Erledigt: ' + r.t); Mappe.drawMain(); };
 const mpChkDone = (c, x) => c.students.filter((s) => x.got[s.id]).length;
 
@@ -59,7 +57,6 @@ async function mpChkNew(c) {
   const x = { id: uid(), cid: c.id, t: t.value.trim(), due: d.value || '', betrag: b.value.trim(), got: {}, at: Date.now() };
   ORG.abgaben.unshift(x); orgSave(); return x;
 }
-function mpBack(label, fn) { return h('button', { type: 'button', class: 'btn small mp-back', onclick: fn }, icon('back', 18), label); }
 /* Checkliste abhaken: Liste von oben nach unten oder Sitzplan */
 function mpChkView(body, c, x, back) {
   const N = c.students.length, redo = () => Mappe.drawMain(), n = mpChkDone(c, x);
@@ -107,8 +104,6 @@ function mpChkView(body, c, x, back) {
   body.append(h('div', { class: 'mp-scroll km-scroll chk-page' + (view === 'sitz' ? ' sitz' : '') }, head, segEl, main));
 }
 
-/* ---------- Kursbuch: ein Tag zum Eintragen, dazu das Halbjahr als Strichliste ---------- */
-const KB_MODES = [['ha', 'Hausaufgaben'], ['mat', 'Material'], ['vsp', 'Verspätet'], ['fz', 'Fehlt'], ['m', 'Mündliche Note']];
 function kbShift(iso, k) { const d = new Date(iso + 'T12:00:00'); do { d.setDate(d.getDate() + k); } while (d.getDay() === 0 || d.getDay() === 6); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function kbLessons(c, iso) {
   const day = new Date(iso + 'T12:00:00').getDay() - 1; if (day < 0 || day > 4) return [];

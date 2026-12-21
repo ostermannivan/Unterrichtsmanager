@@ -85,8 +85,8 @@ const Briefe = {
         h('div', { class: 'hb-two' }, line('', 'Datum', 'hb-d'), line('', 'Unterschrift Erziehungsberechtigte/r', 'hb-u'))));
   },
   async printLetter(c, s, typ, o) {
-  pdfPreview(briefPdf(c, s, typ, o), pdfName('Elternbrief ' + natName(s.name) + ' ' + (o.datum || isoToday())), 'Elternbrief: ' + s.name);
-},
+    pdfPreview(briefPdf(c, s, typ, o), pdfName('Elternbrief ' + natName(s.name) + ' ' + (o.datum || isoToday())), 'Elternbrief: ' + s.name);
+  },
   async letter(c, s, typ, fach) {
     if (!Vault.open()) return toast('Bitte zuerst das Notenbuch entsperren.');
     const groups = this.groups(c.id, s.id, typ), g = groups.find((x) => x.fach === (fach || '')) || groups[0] || { fach: fach || '', items: [] };

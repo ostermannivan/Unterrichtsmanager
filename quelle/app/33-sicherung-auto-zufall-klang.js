@@ -8,14 +8,23 @@ const ZS = {
   /* Holzklötzchen: wird zum Ende hin tiefer und lauter */
   hop(k, n) { if (!this.ok()) return; const p = k / Math.max(1, n); Snd.tone(1250 - p * 420, 0, 0.045, 0.07 + p * 0.05, 'triangle'); Snd.noise(0, 0.03, 0.05, 'bandpass', 2600, 2); },
   /* Stift am Glücksrad */
+  /* Kurzer Anschlag ohne Einblenden: klingt wie Holz statt wie ein Piepen */
+  knock(freq, vol, dur, t = 0) {
+    const c = Snd.ctx; if (!c) return;
+    const o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(), s = c.currentTime + t;
+    o.type = 'sine'; o.frequency.setValueAtTime(freq * 1.25, s); o.frequency.exponentialRampToValueAtTime(freq, s + 0.012);
+    f.type = 'lowpass'; f.frequency.value = 2400;
+    g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(0.0005, s + dur);
+    o.connect(f).connect(g).connect(c.destination); o.start(s); o.stop(s + dur + 0.02);
+  },
   /* Stift am Glücksrad: weiches »tock«, höchstens alle 45 ms, wird beim Ausrollen etwas tiefer */
   peg(speed) {
-  if (!this.ok()) return;
-  const now = performance.now(); if (now - (this._pegT || 0) < 45) return; this._pegT = now;
-  const v = 0.05 + 0.05 * (1 - speed);
-  this.knock(560 + speed * 160, v, 0.05);
-  Snd.noise(0, 0.012, v * 0.35, 'lowpass', 1800, 0.7);
-},
+    if (!this.ok()) return;
+    const now = performance.now(); if (now - (this._pegT || 0) < 45) return; this._pegT = now;
+    const v = 0.05 + 0.05 * (1 - speed);
+    this.knock(560 + speed * 160, v, 0.05);
+    Snd.noise(0, 0.012, v * 0.35, 'lowpass', 1800, 0.7);
+  },
   /* Würfel im Becher */
   rattle(dur, n = 1) {
     if (!this.ok()) return; let t = 0; const step = 0.055 / Math.min(2, 0.7 + n * 0.25);

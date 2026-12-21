@@ -5,7 +5,6 @@ bus.on('data', () => { TU = Object.assign({ teams: [], list: [], orte: ['Feld 1'
 const TU_SPORT0 = [['⚽', 'Fußball'], ['🏀', 'Basketball'], ['🏐', 'Volleyball'], ['🤾', 'Handball'], ['🏑', 'Hockey'], ['🏒', 'Floorball'], ['🏸', 'Badminton'], ['🏓', 'Tischtennis'], ['🎾', 'Tennis'], ['⚾', 'Brennball'], ['🏉', 'Rugby'], ['🏈', 'Flag Football'], ['🥏', 'Frisbee'], ['🎯', 'Zielwurf'], ['🏃', 'Staffellauf'], ['🤸', 'Turnen'], ['♟️', 'Schach'], ['🧠', 'Quiz'], ['🏆', 'Allgemein']];
 /* eigene Sportarten: [Symbol, Name], gespeichert in TU.sports */
 const tuSports = () => TU_SPORT0.concat((TU.sports || []).filter((x) => Array.isArray(x) && x[0]));
-const TU_SPORT = TU_SPORT0.map((x) => x[0]);
 /* Auswahl der Sportart mit »+« für eigene */
 function tuSportPicker(cur, pick) {
   const box = h('div', { class: 'tu-sportbox' });
@@ -215,7 +214,6 @@ function tuMatchCard(T, m, opts = {}) {
     row(a, m.a, 'sa'), row(b, m.b, 'sb'),
     tie && opts.edit ? h('div', { class: 'tu-tie' }, 'Unentschieden. Wer kommt weiter?', h('button', { type: 'button', class: 'btn small' + (m.win === 'a' ? ' primary' : ''), onclick: () => { m.win = 'a'; tuSave(); redraw(); } }, (tuTeam(a) || {}).name || 'A'), h('button', { type: 'button', class: 'btn small' + (m.win === 'b' ? ' primary' : ''), onclick: () => { m.win = 'b'; tuSave(); redraw(); } }, (tuTeam(b) || {}).name || 'B')) : null);
 }
-const tuMatchRow = tuMatchCard;
 /* Zeitplan: Zeitleiste links, rechts die Spiele dieses Zeitfensters. Das nächste offene Zeitfenster ist hervorgehoben. */
 function tuPlan(T, opts = {}) {
   const ms = T.matches.filter((m) => m.slot != null).sort((a, b) => a.slot - b.slot || a.field - b.field);
@@ -349,25 +347,25 @@ const Turnier = {
   },
   redraw(box) { this.admin(box); },
   teamsView(inner) {
-  const draw = () => inner.replaceChildren(h('div', { class: 'tu-tcards' }, TU.teams.map((t) => {
-    const col = bandHex(t.color);
-    const colBtn = h('button', { type: 'button', class: 'tu-colbtn', title: 'Farbe: ' + bandOf(t.color)[1], 'aria-label': 'Farbe ändern, jetzt ' + bandOf(t.color)[1], onclick: (e) => tuColorMenu(e.currentTarget, t.color, (b) => { const old = 'Team ' + bandOf(t.color)[1]; t.color = b[0]; if (t.name === old) t.name = 'Team ' + b[1]; tuSave(); draw(); }) },
-      h('span', { class: 'tu-shield', style: `--c:${col}` }), icon('down', 14));
-    const nm = h('input', { class: 'tu-tname', value: t.name, 'aria-label': 'Teamname' }); nm.addEventListener('change', () => { t.name = nm.value.trim() || t.name; nm.value = t.name; tuSave(); });
-    nm.addEventListener('keydown', (e) => { if (e.key === 'Enter') nm.blur(); });
-    const editMembers = async () => {
-      const v = await Dialog.prompt('Mitglieder von ' + t.name, (t.members || []).join('\n'), { multiline: true, rows: 10, placeholder: 'Ein Name je Zeile', ok: 'Sichern' });
-      if (v == null) return; t.members = v.split('\n').map((s) => s.trim()).filter(Boolean); tuSave(); draw();
-    };
-    const del = async () => { const used = TU.list.some((x) => x.teams.includes(t.id)); if (!(await Dialog.confirm(used ? 'Dieses Team spielt in einem Turnier mit. Trotzdem löschen?' : 'Team »' + t.name + '« löschen?', 'Löschen', true))) return; TU.teams = TU.teams.filter((x) => x !== t); TU.list.forEach((x) => { x.teams = x.teams.filter((id) => id !== t.id); }); tuSave(); draw(); };
-    const more = h('button', { type: 'button', class: 'tu-tmore', title: 'Mehr', 'aria-label': 'Mehr zu ' + t.name, onclick: (e) => kmMenu(e.currentTarget, [{ label: 'Mitglieder bearbeiten', icon: 'edit', fn: editMembers }, { sep: true }, { label: 'Team löschen', icon: 'trash', danger: true, fn: del }]) }, icon('more', 20));
-    const mem = (t.members || []).length
-      ? h('ul', { class: 'tu-mlist' }, t.members.map((m) => h('li', m)))
-      : h('button', { type: 'button', class: 'tu-mnone', onclick: editMembers }, 'Mitglieder eintragen');
-    return h('div', { class: 'tu-tcard tu-tcard2', style: `--c:${col}` }, h('div', { class: 'tu-thead' }, colBtn, nm, more), mem);
-  }), h('button', { type: 'button', class: 'tu-tcard tu-add', onclick: () => { tuNewTeam(); tuSave(); draw(); } }, icon('plus', 30), h('b', 'Neues Team'))));
-  draw();
-},
+    const draw = () => inner.replaceChildren(h('div', { class: 'tu-tcards' }, TU.teams.map((t) => {
+      const col = bandHex(t.color);
+      const colBtn = h('button', { type: 'button', class: 'tu-colbtn', title: 'Farbe: ' + bandOf(t.color)[1], 'aria-label': 'Farbe ändern, jetzt ' + bandOf(t.color)[1], onclick: (e) => tuColorMenu(e.currentTarget, t.color, (b) => { const old = 'Team ' + bandOf(t.color)[1]; t.color = b[0]; if (t.name === old) t.name = 'Team ' + b[1]; tuSave(); draw(); }) },
+        h('span', { class: 'tu-shield', style: `--c:${col}` }), icon('down', 14));
+      const nm = h('input', { class: 'tu-tname', value: t.name, 'aria-label': 'Teamname' }); nm.addEventListener('change', () => { t.name = nm.value.trim() || t.name; nm.value = t.name; tuSave(); });
+      nm.addEventListener('keydown', (e) => { if (e.key === 'Enter') nm.blur(); });
+      const editMembers = async () => {
+        const v = await Dialog.prompt('Mitglieder von ' + t.name, (t.members || []).join('\n'), { multiline: true, rows: 10, placeholder: 'Ein Name je Zeile', ok: 'Sichern' });
+        if (v == null) return; t.members = v.split('\n').map((s) => s.trim()).filter(Boolean); tuSave(); draw();
+      };
+      const del = async () => { const used = TU.list.some((x) => x.teams.includes(t.id)); if (!(await Dialog.confirm(used ? 'Dieses Team spielt in einem Turnier mit. Trotzdem löschen?' : 'Team »' + t.name + '« löschen?', 'Löschen', true))) return; TU.teams = TU.teams.filter((x) => x !== t); TU.list.forEach((x) => { x.teams = x.teams.filter((id) => id !== t.id); }); tuSave(); draw(); };
+      const more = h('button', { type: 'button', class: 'tu-tmore', title: 'Mehr', 'aria-label': 'Mehr zu ' + t.name, onclick: (e) => kmMenu(e.currentTarget, [{ label: 'Mitglieder bearbeiten', icon: 'edit', fn: editMembers }, { sep: true }, { label: 'Team löschen', icon: 'trash', danger: true, fn: del }]) }, icon('more', 20));
+      const mem = (t.members || []).length
+        ? h('ul', { class: 'tu-mlist' }, t.members.map((m) => h('li', m)))
+        : h('button', { type: 'button', class: 'tu-mnone', onclick: editMembers }, 'Mitglieder eintragen');
+      return h('div', { class: 'tu-tcard tu-tcard2', style: `--c:${col}` }, h('div', { class: 'tu-thead' }, colBtn, nm, more), mem);
+    }), h('button', { type: 'button', class: 'tu-tcard tu-add', onclick: () => { tuNewTeam(); tuSave(); draw(); } }, icon('plus', 30), h('b', 'Neues Team'))));
+    draw();
+  },
   orteView(inner) {
     const draw = () => inner.replaceChildren(h('p', { class: 'mp-dim mp-note' }, 'Spielorte sind Felder oder Hallenteile, auf denen gleichzeitig gespielt wird.'),
       h('div', { class: 'mp-list' }, TU.orte.map((o, i) => { const inp = h('input', { class: 'inp', value: o, 'aria-label': 'Name des Spielorts' }); inp.addEventListener('change', () => { const old = TU.orte[i]; TU.orte[i] = inp.value.trim() || o; TU.list.forEach((t) => { t.orte = t.orte.map((x) => (x === old ? TU.orte[i] : x)); }); tuSave(); }); return h('div', { class: 'mp-row' }, h('span', { class: 'mp-ric' }, '🏟️'), inp, ibtn('trash', 'Löschen', () => { TU.orte.splice(i, 1); tuSave(); draw(); })); })),
