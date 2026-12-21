@@ -1,0 +1,319 @@
+/* ---------- Daten ---------- */
+const DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'];
+const defaultPeriods = () => [['1', '07:45', '08:30'], ['2', '08:35', '09:20'], ['3', '09:40', '10:25'], ['4', '10:30', '11:15'], ['5', '11:30', '12:15'], ['6', '12:20', '13:05']]
+  .map(([label, start, end]) => ({ label, start, end }));
+const S = {
+  classes: Store.get('classes', []),
+  currentClass: Store.get('currentClass', null),
+  plan: Store.get('plan', { periods: defaultPeriods(), cells: {} }),
+  notes: Store.get('notes', {}),
+  settings: Object.assign({ autoClass: true, wake: false, fingerDraw: false }, Store.get('settings', {})),
+};
+/* Zuletzt geändert je Klasse (für die Sortierung der Klassenliste) */
+const clsMod = { get: (id) => (Store.get('cls.mod', {}) || {})[id], touch() { const c = curClass(); if (!c) return; const m = Store.get('cls.mod', {}) || {}; m[c.id] = Date.now(); Store.set('cls.mod', m); } };
+function save(k) { Store.set(k, S[k]); if (k === 'classes' || k === 'plan') clsMod.touch(); }
+function curClass() { return S.classes.find((c) => c.id === S.currentClass) || null; }
+function className(id) { const c = S.classes.find((x) => x.id === id); return c ? c.name : ''; }
+function setClass(id) { S.currentClass = id || null; save('currentClass'); bus.emit('class'); }
+function hm(s) { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; }
+function lessonInfo(now = new Date()) {
+  const d = now.getDay() - 1, mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  const out = { day: d, cur: null, next: null };
+  if (d < 0 || d > 4) return out;
+  S.plan.periods.forEach((p, i) => {
+    const a = hm(p.start), b = hm(p.end); if (a == null || b == null) return;
+    const cell = S.plan.cells[d + '-' + i] || null;
+    if (mins >= a && mins < b) out.cur = { i, p, cell, left: Math.ceil(b - mins) };
+    else if (mins < a && !out.next && cell && (cell.fach || cell.klasse)) out.next = { i, p, cell, inMin: Math.ceil(a - mins) };
+  });
+  return out;
+}
+function cellLabel(cell) { return cell ? [cell.fach, cell.klasse].filter(Boolean).join(' ') : ''; }
+
+/* ---------- Werkzeuge und Oberfläche ---------- */
+const Tools = [], toolById = {};
+function registerTool(t) { Tools.push(t); toolById[t.id] = t; }
+
+const Shell = {
+  panes: [], active: 0, split: false, ratio: Store.get('ratio', 0.58), lastLessonKey: null,
+  init() {
+    this.panes = [{ el: $('#paneA'), tool: null }, { el: $('#paneB'), tool: null }];
+    this.buildRail(); this.applyTheme();
+    try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.applyTheme()); } catch (e) { /* ältere Browser */ }
+    this.panes.forEach((p, i) => p.el.addEventListener('pointerdown', () => this.setActive(i), true));
+    $('#btnSplit').append(icon('split'));
+    $('#btnSplit').onclick = () => this.toggleSplit();
+    const fsEl = document.documentElement, canFs = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+    $('#btnFull').append(icon('full'));
+    if (!canFs) $('#btnFull').hidden = true;
+    $('#btnFull').onclick = () => {
+      const cur = document.fullscreenElement || document.webkitFullscreenElement;
+      try {
+        if (cur) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else { const r = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); if (r && r.catch) r.catch(() => {}); }
+      } catch (e) { /* nicht erlaubt */ }
+    };
+    const sb = $('#btnSound'); sb.append(icon('bell'));
+    const pop = h('div', { class: 'pop sound-pop', hidden: true }, h('b', 'Töne'), h('div', { class: 'sound-grid' }, SOUNDS.map(([k, l]) => h('button', { type: 'button', class: 'btn small', onclick: () => Snd.play(k) }, l))));
+    document.body.append(pop);
+    sb.onclick = () => { pop.hidden = !pop.hidden; sb.classList.toggle('on', !pop.hidden); if (!pop.hidden) { Snd.unlock(); const r = sb.getBoundingClientRect(); pop.style.top = r.bottom + 8 + 'px'; pop.style.right = Math.max(8, window.innerWidth - r.right - 60) + 'px'; } };
+    document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !sb.contains(e.target)) { pop.hidden = true; sb.classList.remove('on'); } }, true);
+    const div = $('#divider');
+    div.addEventListener('pointerdown', (e) => {
+      div.setPointerCapture(e.pointerId);
+      const mv = (ev) => { const r = $('#panes').getBoundingClientRect(); this.ratio = clamp((ev.clientX - r.left) / r.width, 0.25, 0.75); this.applyRatio(); };
+      const up = () => { div.removeEventListener('pointermove', mv); div.removeEventListener('pointerup', up); div.removeEventListener('pointercancel', up); Store.set('ratio', this.ratio); };
+      div.addEventListener('pointermove', mv); div.addEventListener('pointerup', up); div.addEventListener('pointercancel', up);
+    });
+    $('#classSel').addEventListener('change', (e) => setClass(e.target.value || null));
+    bus.on('classes', () => this.fillClasses());
+    bus.on('class', () => this.fillClasses());
+    this.fillClasses();
+    $('#lessonChip').onclick = () => this.show('heute');
+    Mode.init();
+    if (Mode.cur === 'mappe') { Mode.busy = true; this.show('mappe', 0); Mode.busy = false; }
+    else {
+      const last = Store.get('lastTools', [Store.get('lastU', 'tafel'), null]);
+      let first = toolById[last[0]] && !Mode.MAPPE.includes(last[0]) ? last[0] : Store.get('lastU', 'tafel'); if (!toolById[first] || Mode.MAPPE.includes(first)) first = 'tafel';
+      this.show(first, 0);
+      if (Store.get('split', false)) this.toggleSplit(true, last[1] && !Mode.MAPPE.includes(last[1]) ? last[1] : null);
+    }
+    this.tick(); setInterval(() => this.tick(), 1000);
+    this.applyWake();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.applyWake(); });
+  },
+  fillClasses() {
+    const sel = $('#classSel');
+    sel.replaceChildren(h('option', { value: '' }, 'Keine Klasse'), ...S.classes.map((c) => h('option', { value: c.id }, c.name)));
+    sel.value = curClass() ? S.currentClass : '';
+  },
+  applyRatio() { this.panes[0].el.style.flex = this.split ? String(this.ratio) : '1'; this.panes[1].el.style.flex = String(1 - this.ratio); },
+  ensure(tool) {
+    if (tool.root) return;
+    tool.root = h('div', { class: 'tool tool-' + tool.id });
+    try { tool.create(tool.root); } catch (e) { console.error(e); tool.root.append(h('p', { class: 'hint pad' }, 'Dieses Werkzeug konnte nicht geladen werden.')); }
+  },
+  show(id, p = this.active) {
+    const tool = toolById[id]; if (!tool) return;
+    if (Mode.route(id)) return;
+    if (!this.split) p = 0;
+    const pane = this.panes[p], other = this.panes[1 - p], prev = pane.tool;
+    if (prev === tool) return;
+    this.ensure(tool);
+    if (other.tool === tool) {
+      if (this.split && prev) { other.el.replaceChildren(prev.root); other.tool = prev; } else other.tool = null;
+      pane.el.replaceChildren(tool.root); pane.tool = tool;
+      if (this.split && prev && prev.onShow) prev.onShow();
+      else if (prev && prev.onHide) prev.onHide();
+    } else {
+      if (prev && prev.onHide) prev.onHide();
+      pane.el.replaceChildren(tool.root); pane.tool = tool;
+    }
+    if (tool.onShow) tool.onShow();
+    this.refresh();
+  },
+  /* Leiste nach Einsatzhäufigkeit: das Wichtigste oben, Selteneres aufklappbar unter »Mehr«. Die Reihenfolge lässt sich anpassen. */
+  RAIL_DEFAULT: { main: ['tafel', 'timer', 'ampel', 'praes', 'auftrag', 'mindmap', 'zufall', 'rituale'], more: ['teams', 'turnier', 'sport', 'qr', 'vote'] },
+  railCfg() {
+    const st = Store.get('rail', null), d = this.RAIL_DEFAULT, ok = (a) => (Array.isArray(a) ? a.filter((id, i) => toolById[id] && id !== 'einst' && id !== 'szene' && !Mode.MAPPE.includes(id) && a.indexOf(id) === i) : []);
+    const cfg = st ? { main: ok(st.main), more: ok(st.more).filter((id) => !st.main.includes(id)) } : { main: ok(d.main), more: ok(d.more) };
+    Tools.forEach((t) => { if (t.id !== 'einst' && t.id !== 'szene' && !Mode.MAPPE.includes(t.id) && !cfg.main.includes(t.id) && !cfg.more.includes(t.id)) (d.more.includes(t.id) ? cfg.more : cfg.main).push(t.id); });
+    return cfg;
+  },
+  buildRail() {
+    const rail = $('#rail'), cfg = this.railCfg();
+    const btn = (id, cls) => {
+      const t = toolById[id];
+      return h('button', { class: 'rail-btn' + (cls ? ' ' + cls : ''), 'data-tool': t.id, type: 'button', title: t.name, onclick: () => { this.closeMore(); this.show(t.id); } }, icon(t.icon, 19), h('span', t.short || t.name));
+    };
+    this.cfgMain = cfg.main; this.cfgMore = cfg.more;
+    this.moreIds = cfg.more.slice();
+    this.mainBtns = cfg.main.map((id) => btn(id));
+    if (this.moreBox) this.moreBox.remove();
+    this.moreBox = h('div', { class: 'pop rail-more', id: 'railMore', hidden: true });
+    this.moreBtn = h('button', { class: 'rail-btn rail-more-btn', type: 'button', title: 'Weitere Werkzeuge', 'aria-controls': 'railMore', 'aria-expanded': 'false', onclick: () => this.setMore(this.moreBox.hidden) }, icon('more', 19), h('span', 'Mehr'));
+    this.railTools = h('div', { class: 'rail-tools' }, this.mainBtns);
+    this.einstBtn = btn('einst', 'rail-einst');
+    /* Einstellungen gibt es in der Mappe; im Unterricht (an der Tafel) braucht es den Knopf nicht */
+    this.einstBtn.hidden = true;
+    rail.replaceChildren(this.railTools, this.moreBtn, h('div', { class: 'rail-fill' }), this.einstBtn);
+    document.body.append(this.moreBox);
+    this.btnFn = btn;
+    this.fitRail();
+    if (!this.railRO && window.ResizeObserver) { this.railRO = new ResizeObserver(() => this.fitRail()); this.railRO.observe(rail); }
+    if (this.panes.length && this.panes[0].tool) this.refresh();
+  },
+  /* Was nicht in die Leiste passt, wandert ins Menü »Mehr«; ganz unten steht »Leiste anpassen« */
+  fitRail() {
+    const rail = $('#rail'); if (!rail || !this.mainBtns) return;
+    const W = rail.clientWidth; if (!W) return;
+    this.mainBtns.forEach((b) => { b.hidden = false; });
+    const cs = getComputedStyle(rail), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const reserve = 128 + this.einstBtn.offsetWidth + 12;
+    const avail = W - pad - reserve;
+    let used = 0; const over = [];
+    this.mainBtns.forEach((b, i) => {
+      used += b.offsetWidth + 2;
+      if (used > avail) { b.hidden = true; over.push(this.cfgMain[i]); }
+    });
+    this.overIds = over;
+    this.moreIds = over.concat(this.cfgMore);
+    const items = [];
+    over.forEach((id) => items.push(this.btnFn(id, 'rail-pop-btn')));
+    if (over.length && this.cfgMore.length) items.push(h('div', { class: 'rail-pop-sep' }));
+    this.cfgMore.forEach((id) => items.push(this.btnFn(id, 'rail-pop-btn')));
+    if (items.length) items.push(h('div', { class: 'rail-pop-sep' }));
+    items.push(h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-edit', onclick: () => { this.closeMore(); railDialog(); } }, icon('grip', 19), h('span', 'Leiste anpassen')));
+    this.moreBox.replaceChildren(...items);
+    if (this.panes.length && this.panes[0].tool) this.refresh();
+  },
+  closeMore() { if (this.moreBox && !this.moreBox.hidden) this.setMore(false); },
+  setRail(order) { const i = order.indexOf('|'); Store.set('rail', { main: order.slice(0, i < 0 ? order.length : i), more: i < 0 ? [] : order.slice(i + 1) }); this.buildRail(); },
+  applyTheme() {
+    const mp = typeof Mode !== 'undefined' && Mode.cur === 'mappe';
+    const t = mp ? S.settings.mappeTheme || 'dunkel' : S.settings.theme || 'hell'; let dark = t === 'dunkel';
+    try { if (t === 'auto') dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { /* bleibt hell */ }
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'; document.body.classList.toggle('mp-light', mp && !dark);
+    ['salbei', 'lavendel', 'pfirsich'].forEach((p) => document.body.classList.toggle('pal-' + p, S.settings.palette === p));
+    if (typeof Mode !== 'undefined') Mode.paintTheme(dark);
+    bus.emit('theme');
+  },
+  setMore(open) {
+    this.moreBox.hidden = !open;
+    if (open) {
+      const r = this.moreBtn.getBoundingClientRect();
+      this.moreBox.style.top = Math.round(r.bottom + 6) + 'px';
+      const left = Math.min(Math.round(r.left), window.innerWidth - 250);
+      this.moreBox.style.left = Math.max(8, left) + 'px';
+      if (!this._moreOut) {
+        this._moreOut = (e) => { if (!this.moreBox.hidden && !this.moreBox.contains(e.target) && !this.moreBtn.contains(e.target)) this.setMore(false); };
+        document.addEventListener('pointerdown', this._moreOut, true);
+      }
+    }
+    this.refresh();
+  },
+  setActive(i) { if (!this.split) i = 0; if (i !== this.active) { this.active = i; this.refresh(); } },
+  isActive(tool) { return this.panes[this.active].tool === tool; },
+  isShown(tool) { return this.panes[0].tool === tool || (this.split && this.panes[1].tool === tool); },
+  toggleSplit(on = !this.split, toolId) {
+    if (on && Mode.cur === 'mappe') return;
+    this.split = on; Store.set('split', on);
+    $('#paneB').hidden = !on; $('#divider').hidden = !on;
+    $('#btnSplit').classList.toggle('on', on);
+    $('#panes').classList.toggle('is-split', on);
+    if (on) {
+      const left = this.panes[0].tool;
+      let id = toolId && toolById[toolId] && toolById[toolId] !== left ? toolId : (left && left.id === 'timer' ? 'ampel' : 'timer');
+      this.show(id, 1);
+    } else {
+      const t = this.panes[1].tool;
+      if (t) { if (t.onHide) t.onHide(); this.panes[1].tool = null; this.panes[1].el.replaceChildren(); }
+      this.active = 0;
+    }
+    this.applyRatio(); this.refresh();
+    const l = this.panes[0].tool; if (l && l.onShow) l.onShow();
+  },
+  refresh() {
+    const a = this.panes[this.active].tool, b = this.split ? this.panes[1 - this.active].tool : null;
+    $$('.rail-btn').forEach((btn) => {
+      btn.classList.toggle('on', !!a && btn.dataset.tool === a.id);
+      btn.classList.toggle('on2', !!b && btn.dataset.tool === b.id);
+    });
+    /* Tier-Szene gehört zur Ampel */
+    if (a && a.id === 'szene') $$('.rail-btn[data-tool="ampel"]').forEach((btn) => btn.classList.add('on'));
+    /* Steht das aktive Werkzeug im Menü »Mehr«, ist der Knopf markiert */
+    this.moreBtn.classList.toggle('on', !!a && this.moreIds.includes(a.id));
+    this.moreBtn.classList.toggle('open', !this.moreBox.hidden);
+    this.moreBtn.setAttribute('aria-expanded', String(!this.moreBox.hidden));
+    if (!this.moreBtn.querySelector('.rail-caret')) this.moreBtn.append(h('span', { class: 'rail-caret', 'aria-hidden': 'true' }, '▾'));
+    this.panes.forEach((p, i) => p.el.classList.toggle('active', this.split && i === this.active));
+    $('#toolTitle').textContent = a ? a.name : '';
+    Store.set('lastTools', [this.panes[0].tool && this.panes[0].tool.id, this.panes[1].tool && this.panes[1].tool.id]);
+    if (Mode.cur === 'unterricht' && this.panes[0].tool && !Mode.MAPPE.includes(this.panes[0].tool.id)) { Store.set('lastU', this.panes[0].tool.id); Store.set('lastU2', this.split && this.panes[1].tool ? this.panes[1].tool.id : null); }
+    if (Mode.cur === 'mappe') $('#toolTitle').textContent = 'Mappe';
+  },
+  tick() {
+    const now = new Date();
+    $('#clock').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    const li = lessonInfo(now), chip = $('#lessonChip');
+    if (li.cur) {
+      const lab = cellLabel(li.cur.cell);
+      chip.hidden = false;
+      chip.replaceChildren(h('b', li.cur.p.label + '. Std'), lab ? ' ' + lab + ' ' : ' ', h('span', { class: 'chip-dim' }, 'noch ' + li.cur.left + ' min'));
+    } else if (li.next) {
+      chip.hidden = false;
+      chip.replaceChildren(h('span', { class: 'chip-dim' }, 'Als Nächstes '), h('b', li.next.p.label + '. Std'), ' ' + cellLabel(li.next.cell) + ' ', h('span', { class: 'chip-dim' }, li.next.p.start));
+    } else chip.hidden = true;
+    const key = li.cur ? li.day + '-' + li.cur.i : null;
+    if (key !== this.lastLessonKey) {
+      this.lastLessonKey = key;
+      if (key && S.settings.autoClass && li.cur.cell && li.cur.cell.klasse) {
+        const c = S.classes.find((x) => x.name.trim().toLowerCase() === li.cur.cell.klasse.trim().toLowerCase());
+        if (c && c.id !== S.currentClass) setClass(c.id);
+      }
+      bus.emit('lesson');
+    }
+    bus.emit('tick', now);
+  },
+  wakeLock: null,
+  async applyWake() {
+    try {
+      if (S.settings.wake && 'wakeLock' in navigator && !document.hidden) { if (!this.wakeLock) { this.wakeLock = await navigator.wakeLock.request('screen'); this.wakeLock.addEventListener('release', () => { this.wakeLock = null; }); } }
+      else if (this.wakeLock) { await this.wakeLock.release(); this.wakeLock = null; }
+    } catch (e) { /* nicht verfügbar */ }
+  },
+};
+
+/* kleine Bausteine für die Werkzeuge */
+function seg(options, value, onchange) {
+  const el = h('div', { class: 'seg', role: 'tablist' });
+  const set = (v, fire) => { el.dataset.value = v; $$('button', el).forEach((b) => b.classList.toggle('on', b.dataset.v === String(v))); if (fire) onchange(v); };
+  options.forEach(([v, label]) => el.append(h('button', { type: 'button', 'data-v': v, onclick: () => set(v, true) }, label)));
+  set(value, false); el.set = set;
+  return el;
+}
+function stepper(value, min, max, onchange, fmt = (v) => v) {
+  let v = value;
+  const out = h('output', fmt(v));
+  const upd = (d) => { v = clamp(v + d, min, max); out.textContent = fmt(v); onchange(v); };
+  const el = h('div', { class: 'stepper' }, ibtn('minus', 'Weniger', () => upd(-1)), out, ibtn('plus', 'Mehr', () => upd(1)));
+  el.set = (nv) => { v = clamp(nv, min, max); out.textContent = fmt(v); };
+  return el;
+}
+function toggle(label, checked, onchange, id) {
+  const inp = h('input', { type: 'checkbox', id: id || 'tg' + uid() });
+  inp.checked = !!checked;
+  inp.addEventListener('change', () => onchange(inp.checked));
+  return h('label', { class: 'toggle' }, inp, h('span', { class: 'toggle-ui' }), h('span', label));
+}
+function emptyState(ic, title, text, ...actions) {
+  return h('div', { class: 'empty' }, icon(ic, 44), h('h3', title), text && h('p', text), actions.length ? h('div', { class: 'row center' }, actions) : null);
+}
+
+/* Werkzeugleiste anpassen: ziehen oder mit den Pfeilen verschieben */
+function railDialog() {
+  const cfg = Shell.railCfg(), list = h('div', { class: 'sort-list' });
+  const apply = () => Shell.setRail([...list.children].map((c) => c.dataset.id));
+  const move = (el, d) => { const sib = d < 0 ? el.previousElementSibling : el.nextElementSibling; if (!sib) return; if (d < 0) list.insertBefore(el, sib); else list.insertBefore(sib, el); apply(); };
+  const row = (id) => {
+    if (id === '|') return h('div', { class: 'sort-div', 'data-id': '|' }, icon('more', 18), 'Unter »Mehr«');
+    const t = toolById[id], grip = h('span', { class: 'sort-grip', title: 'Ziehen zum Verschieben' }, icon('grip', 22));
+    const el = h('div', { class: 'sort-row', 'data-id': id }, grip, icon(t.icon, 22), h('b', t.short || t.name), ibtn('up', 'Nach oben', () => move(el, -1)), ibtn('down', 'Nach unten', () => move(el, 1)));
+    /* Die Zeile wird erst beim Loslassen umgehängt, damit der Finger sie unterwegs nicht verliert */
+    let drag = false, target;
+    const mark = (n) => { $$('.drop', list).forEach((x) => x.classList.remove('drop')); list.classList.toggle('drop-end', drag && n === null); if (n) n.classList.add('drop'); };
+    grip.addEventListener('pointerdown', (e) => { drag = true; target = undefined; try { grip.setPointerCapture(e.pointerId); } catch (err) { /* egal */ } el.classList.add('drag'); e.preventDefault(); });
+    grip.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      target = [...list.children].filter((c) => c !== el).find((c) => { const r = c.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; }) || null; mark(target);
+      const lr = list.getBoundingClientRect(); if (e.clientY < lr.top + 34) list.scrollTop -= 14; else if (e.clientY > lr.bottom - 34) list.scrollTop += 14;
+    });
+    const end = () => { if (!drag) return; drag = false; el.classList.remove('drag'); mark(undefined); if (target !== undefined && target !== el.nextElementSibling) { list.insertBefore(el, target); apply(); } };
+    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+    return el;
+  };
+  const fill = (c) => list.replaceChildren(...[...c.main, '|', ...c.more].map(row));
+  fill(cfg);
+  Dialog.open({ title: 'Werkzeugleiste anpassen', body: [list,
+    h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: () => { Store.set('rail', null); Shell.buildRail(); fill(Shell.railCfg()); } }, icon('reset', 18), 'Vorgeschlagene Reihenfolge'))], buttons: [{ label: 'Fertig', value: true, primary: true }] });
+}

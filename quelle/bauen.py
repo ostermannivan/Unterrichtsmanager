@@ -2,8 +2,10 @@
 """Baut index.html aus den Quelldateien.
 
 seite.html enthält das HTML-Gerüst mit Platzhaltern {{datei}}.
-{{app}} wird durch alle Dateien aus app/ ersetzt, in der Reihenfolge ihrer Nummer.
-Spätere Dateien bauen auf früheren auf und dürfen Funktionen von dort erweitern.
+{{app}} wird durch alle Dateien aus app/ ersetzt, in der Reihenfolge ihrer Nummer
+(ein einziges Skript). Jede Funktion ist nur einmal festgelegt, und zwar in der Datei
+ihres Themas; spätere Dateien überschreiben nichts aus früheren.
+Vor dem Veröffentlichen: CACHE-Version in sw.js hochzählen.
 Aufruf: python3 bauen.py [ziel.html]
 """
 import os, re, sys
