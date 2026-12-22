@@ -12,7 +12,11 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     MicSession.n++; MicSession.apply();
     let s; try { s = await gum(c); } catch (e) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); throw e; }
     let live = s.getTracks().length;
-    s.getTracks().forEach((t) => { const st = t.stop.bind(t); let done = false; t.stop = () => { st(); if (done) return; done = true; if (--live <= 0) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); } }; });
+    s.getTracks().forEach((t) => {
+      const st = t.stop.bind(t); let done = false;
+      const end = () => { if (done) return; done = true; if (--live <= 0) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); } };
+      t.stop = () => { st(); end(); }; t.addEventListener('ended', end);
+    });
     return s;
   };
 }
@@ -20,6 +24,7 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
 function micErrorText(e) {
   const n = e && e.name;
   if (n === 'NotAllowedError' || n === 'SecurityError') return 'Das Mikrofon ist für diese Seite gesperrt. Am iPad: Einstellungen › Apps › Safari › Mikrofon › Fragen oder Erlauben. Am Mac in Safari: Einstellungen › Websites › Mikrofon.';
+  if (n === 'InvalidStateError') return 'Das iPad gibt das Mikrofon gerade nicht frei. Bitte die App ganz schließen, neu öffnen und noch einmal versuchen.';
   if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Es wurde kein Mikrofon gefunden.';
   if (n === 'NotReadableError' || n === 'AbortError') return 'Das Mikrofon wird gerade von einer anderen App benutzt. Bitte die andere App schließen und noch einmal versuchen.';
   return 'Das Mikrofon ließ sich nicht starten' + (n ? ' (' + n + ').' : '.');

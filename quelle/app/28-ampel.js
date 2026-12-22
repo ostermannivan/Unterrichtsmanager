@@ -1,28 +1,57 @@
 /* ---------- Lautstärkeampel: Tacho von Grün über Gelb nach Rot, Arbeitsformen mit eigenen Grenzen ---------- */
 const Ampel = {
   on: false, level: 0, state: 'g', yTh: Store.get('ampel.y', 45), rTh: Store.get('ampel.r', 65), sens: Store.get('ampel.sens', 50),
-  sound: Store.get('ampel.sound', false), redCount: 0, upT: 0, downT: 0, last: 0, ui: null, stream: null, an: null, buf: null, raf: 0,
+  sound: Store.get('ampel.sound', false), redCount: 0, upT: 0, downT: 0, last: 0, ui: null, stream: null, ctx: null, src: null, an: null, buf: null, raf: 0, starting: false, tries: 0, silent: 0,
   log: [], logStart: 0, acc: 0,
   async start() {
+    if (this.on || this.starting) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { Dialog.alert('Dieser Browser gibt das Mikrofon nicht frei. Die Ampel lässt sich von Hand schalten: Lampe antippen.', 'Mikrofon nicht verfügbar'); return; }
+    this.starting = true;
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    } catch (e) {
-      try { this.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { Dialog.alert(micErrorText(e2), 'Kein Mikrofon'); return; }
-    }
-    try {
-      const ctx = Snd.unlock(); if (ctx.state !== 'running' && ctx.resume) await ctx.resume().catch(() => {});
-      const src = ctx.createMediaStreamSource(this.stream);
-      this.an = ctx.createAnalyser(); this.an.fftSize = 2048; this.buf = new Float32Array(this.an.fftSize);
-      src.connect(this.an);
+      await this.listen(0);
       this.on = true; this.last = performance.now(); this.setState('g');
       this.loop(); this.draw();
-    } catch (e) { this.stream.getTracks().forEach((t) => t.stop()); this.stream = null; Dialog.alert('Der Ton vom Mikrofon ließ sich nicht auswerten' + (e && e.name ? ' (' + e.name + ').' : '.'), 'Kein Mikrofon'); }
+    } catch (e) { this.release(); Dialog.alert(micErrorText(e), 'Kein Mikrofon'); } finally { this.starting = false; }
+  },
+  /* Mikrofon öffnen und messen. Das iPad liefert manchmal nur Nullen; dann folgen weitere Versuche mit anderen Einstellungen (n) */
+  async listen(n) {
+    this.release();
+    const raw = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, md = navigator.mediaDevices;
+    if (n) this.stream = await md.getUserMedia({ audio: true });
+    else try { this.stream = await md.getUserMedia({ audio: raw }); } catch (e) { if (e && e.name === 'NotAllowedError') throw e; this.stream = await md.getUserMedia({ audio: true }); }
+    /* Eigener AudioContext, erst nach der Freigabe: der Ton-Context läuft am iPad oft mit anderer Abtastrate und bleibt dann stumm */
+    const ctx = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.onstatechange = () => { if (this.ctx === ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) ctx.resume().catch(() => {}); };
+    if (ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 800))]);
+    this.an = ctx.createAnalyser(); this.an.fftSize = 2048; this.buf = new Float32Array(this.an.fftSize);
+    /* Safari rechnet nur, was am Ausgang hängt; die Lautstärke 0 verhindert eine Rückkopplung */
+    const mute = ctx.createGain(); mute.gain.value = 0;
+    this.src = ctx.createMediaStreamSource(this.stream); this.src.connect(this.an); this.an.connect(mute).connect(ctx.destination);
+    this.tries = n; this.silent = 0;
+    this.stream.getAudioTracks()[0].addEventListener('ended', () => { if (this.on && !this.starting && !document.hidden) this.retry(0); });
+  },
+  release() {
+    if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
+    if (this.ctx) { const c = this.ctx; this.ctx = null; c.onstatechange = null; c.close().catch(() => {}); }
+    this.stream = null; this.an = null; this.src = null;
+  },
+  async retry(n) {
+    if (this.starting) return;
+    this.starting = true; MicSession.n++; /* Sitzung beim Wechsel auf Aufnahme halten */
+    try { await this.listen(n); if (!this.on) this.release(); } catch (e) { this.stop(); Dialog.alert(micErrorText(e), 'Kein Mikrofon'); } finally { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); this.starting = false; this.last = performance.now(); }
+  },
+  /* Ein echtes Mikrofon rauscht immer. Lauter Nullen heißt: es kommt kein Ton an */
+  watch(sum, dt) {
+    if (sum > 0 || document.hidden) { this.silent = 0; return; }
+    this.silent += dt; if (this.silent < 1500) return;
+    if (this.tries < 2) { this.retry(this.tries + 1); return; }
+    const t = this.stream && this.stream.getAudioTracks()[0], as = navigator.audioSession;
+    const info = [this.ctx && this.ctx.state, this.ctx && this.ctx.sampleRate, t && t.readyState, t && t.muted ? 'stumm' : 'offen', as ? as.type : 'ohne Sitzung'].join(' · ');
+    this.stop(); Dialog.alert('Das Mikrofon ist freigegeben, liefert aber keinen Ton. (' + info + ')', 'Kein Ton vom Mikrofon');
   },
   stop() {
-    this.on = false; cancelAnimationFrame(this.raf);
-    if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
-    this.stream = null; this.an = null; this.level = 0; this.draw();
+    this.on = false; cancelAnimationFrame(this.raf); this.release();
+    this.level = 0; this.draw();
   },
   setState(s) {
     if (s === this.state) return;
@@ -34,8 +63,10 @@ const Ampel = {
     if (!this.on) return;
     this.raf = requestAnimationFrame(() => this.loop());
     const now = performance.now(), dt = Math.min(200, now - this.last); this.last = now;
+    if (this.starting || !this.an) return;
     this.an.getFloatTimeDomainData(this.buf);
     let sum = 0; for (let i = 0; i < this.buf.length; i++) sum += this.buf[i] * this.buf[i];
+    this.watch(sum, dt); if (!this.on || this.starting) return;
     const db = 20 * Math.log10(Math.sqrt(sum / this.buf.length) + 1e-7);
     const lvl = clamp(((db + 62) / 52) * 100 + (this.sens - 50) * 0.7, 0, 100);
     this.level += (lvl - this.level) * (lvl > this.level ? 0.3 : 0.06);
@@ -88,6 +119,12 @@ const Ampel = {
     this.drawLog();
   },
 };
+/* Nach dem Zurückkehren in die App: das iPad beendet das Mikrofon im Hintergrund, dann neu öffnen */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !Ampel.on) return;
+  const t = Ampel.stream && Ampel.stream.getAudioTracks()[0];
+  if (!t || t.readyState === 'ended') Ampel.retry(0); else if (Ampel.ctx && Ampel.ctx.state !== 'running') Ampel.ctx.resume().catch(() => {});
+});
 registerTool({
   id: 'ampel', name: 'Lautstärkeampel', short: 'Ampel', icon: 'ampel', group: 'fuehrung',
   create(root) {

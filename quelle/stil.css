@@ -2274,7 +2274,9 @@ textarea.inp{line-height:1.4;padding-top:10px}
 .sd-editing .mp-cls.kl{position:relative;padding-right:32px}
 .sd-grip{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;display:grid;place-items:center;color:var(--ink2);opacity:.55;cursor:grab;touch-action:none}
 .mp-cls.sd-lift{position:relative;z-index:5;background:var(--mp-card);box-shadow:0 6px 20px rgba(0,0,0,.14);transform:scale(1.02);transition:transform .15s,box-shadow .15s}
-.mp-cls.sd-drag{position:relative;z-index:5;background:var(--mp-card);box-shadow:0 4px 14px rgba(0,0,0,.12);border-radius:10px;transition:none}
+.mp-cls.sd-drag{position:relative;z-index:5;background:var(--mp-card);box-shadow:0 6px 20px rgba(0,0,0,.14);border-radius:12px;border-top-color:transparent;transition:none;will-change:transform}
+.sd-sorting .mp-cls.kl:not(.sd-drag){transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.mp-cls.sd-drag.sd-settle{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s;box-shadow:none}
 .mp-cls.sd-drag .sd-grip{cursor:grabbing;opacity:.9}
 .sd-abc{align-self:flex-start;margin:2px 18px 6px;padding:2px 0;border:0;background:none;color:var(--mp-blue);font:inherit;font-size:.78rem;cursor:pointer}
 /* Noten eintragen je Kind */

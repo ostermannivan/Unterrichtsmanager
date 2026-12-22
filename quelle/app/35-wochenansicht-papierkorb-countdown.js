@@ -124,7 +124,7 @@ function lpScanFilter(g, w, hgt) {
 }
 async function lpRecord() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { toast('Audioaufnahmen gehen in diesem Browser nicht.'); return null; }
-  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast('Ohne Zugriff auf das Mikrofon geht keine Aufnahme.'); return null; }
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { Dialog.alert(micErrorText(e), 'Kein Mikrofon'); return null; }
   const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
   const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined), chunks = [];
   rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };

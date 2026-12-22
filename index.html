@@ -2288,7 +2288,9 @@ textarea.inp{line-height:1.4;padding-top:10px}
 .sd-editing .mp-cls.kl{position:relative;padding-right:32px}
 .sd-grip{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;display:grid;place-items:center;color:var(--ink2);opacity:.55;cursor:grab;touch-action:none}
 .mp-cls.sd-lift{position:relative;z-index:5;background:var(--mp-card);box-shadow:0 6px 20px rgba(0,0,0,.14);transform:scale(1.02);transition:transform .15s,box-shadow .15s}
-.mp-cls.sd-drag{position:relative;z-index:5;background:var(--mp-card);box-shadow:0 4px 14px rgba(0,0,0,.12);border-radius:10px;transition:none}
+.mp-cls.sd-drag{position:relative;z-index:5;background:var(--mp-card);box-shadow:0 6px 20px rgba(0,0,0,.14);border-radius:12px;border-top-color:transparent;transition:none;will-change:transform}
+.sd-sorting .mp-cls.kl:not(.sd-drag){transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.mp-cls.sd-drag.sd-settle{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s;box-shadow:none}
 .mp-cls.sd-drag .sd-grip{cursor:grabbing;opacity:.9}
 .sd-abc{align-self:flex-start;margin:2px 18px 6px;padding:2px 0;border:0;background:none;color:var(--mp-blue);font:inherit;font-size:.78rem;cursor:pointer}
 /* Noten eintragen je Kind */
@@ -6070,7 +6072,11 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     MicSession.n++; MicSession.apply();
     let s; try { s = await gum(c); } catch (e) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); throw e; }
     let live = s.getTracks().length;
-    s.getTracks().forEach((t) => { const st = t.stop.bind(t); let done = false; t.stop = () => { st(); if (done) return; done = true; if (--live <= 0) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); } }; });
+    s.getTracks().forEach((t) => {
+      const st = t.stop.bind(t); let done = false;
+      const end = () => { if (done) return; done = true; if (--live <= 0) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); } };
+      t.stop = () => { st(); end(); }; t.addEventListener('ended', end);
+    });
     return s;
   };
 }
@@ -6078,6 +6084,7 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
 function micErrorText(e) {
   const n = e && e.name;
   if (n === 'NotAllowedError' || n === 'SecurityError') return 'Das Mikrofon ist für diese Seite gesperrt. Am iPad: Einstellungen › Apps › Safari › Mikrofon › Fragen oder Erlauben. Am Mac in Safari: Einstellungen › Websites › Mikrofon.';
+  if (n === 'InvalidStateError') return 'Das iPad gibt das Mikrofon gerade nicht frei. Bitte die App ganz schließen, neu öffnen und noch einmal versuchen.';
   if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Es wurde kein Mikrofon gefunden.';
   if (n === 'NotReadableError' || n === 'AbortError') return 'Das Mikrofon wird gerade von einer anderen App benutzt. Bitte die andere App schließen und noch einmal versuchen.';
   return 'Das Mikrofon ließ sich nicht starten' + (n ? ' (' + n + ').' : '.');
@@ -9612,6 +9619,9 @@ const Mappe = {
   /* Seitenleiste: Klassen (frei anzuordnen), Gruppen, Archiv, unten Woche, Aufgaben, Schüler | Sicherung, Einstellungen */
   drawSide() {
     const side = this.ui && this.ui.side; if (!side) return;
+    /* Während eine Klasse gezogen wird, nicht neu zeichnen (z. B. durch den Abgleich) */
+    if (this.sideDrag) { this.sideLater = true; return; }
+    const top0 = (side.querySelector('.mp-classes') || {}).scrollTop || 0;
     const cur = curClass(), edit = !!this.sideEdit, aktZu = Store.get('side.akt', false), archOpen = Store.get('side.arch', false);
     const menuBtn = h('button', { type: 'button', class: 'mp-round', title: 'Menü', 'aria-label': 'Menü', onclick: (e) => this.menu(e.currentTarget) }, icon('menu', 22));
     const item = (c) => {
@@ -9648,6 +9658,7 @@ const Mappe = {
     side.replaceChildren(
       h('div', { class: 'mp-side-top' }, menuBtn, h('span', { class: 'mp-side-title' }, 'Meine Klassen'), h('span', { class: 'sd-topr' }, kmIco('search', 'Suche', () => kmSearch()), kmIco('folderplus', 'Neue Klasse', () => mpAddClass()))),
       h('div', { class: 'mp-sec row between sd-sec' }, aktFold, tools), list, foot);
+    list.scrollTop = top0;
     const on = list.querySelector('.mp-cls.on'); if (on) on.scrollIntoView({ block: 'nearest' });
     if (!edit) return;
     /* Reihenfolge ändern: Klassen am Griff ziehen */
@@ -9660,21 +9671,9 @@ const Mappe = {
     list.append(h('button', { type: 'button', class: 'sd-abc', onclick: () => { Store.set('cls.manual', false); clsSort(); save('classes'); bus.emit('classes'); this.sideEdit = false; this.drawSide(); toast('Klassen sind wieder alphabetisch sortiert.'); } }, 'Alphabetisch sortieren'));
     list.querySelectorAll('.sd-grip').forEach((grip) => {
       grip.addEventListener('pointerdown', (e) => {
-        e.preventDefault(); e.stopPropagation();
-        const row = grip.closest('.mp-cls'); let y0 = e.clientY;
-        row.classList.add('sd-drag'); grip.setPointerCapture(e.pointerId);
-        const move = (ev) => {
-          const dy = ev.clientY - y0; row.style.transform = `translateY(${dy}px)`;
-          const R = rows(), i = R.indexOf(row), mid = row.getBoundingClientRect().top + row.offsetHeight / 2;
-          const prev = R[i - 1], next = R[i + 1];
-          if (prev && mid < prev.getBoundingClientRect().top + prev.offsetHeight / 2) { const h0 = prev.offsetHeight; prev.before(row); y0 -= h0; row.style.transform = `translateY(${ev.clientY - y0}px)`; }
-          else if (next && mid > next.getBoundingClientRect().top + next.offsetHeight / 2) { const h0 = next.offsetHeight; next.after(row); y0 += h0; row.style.transform = `translateY(${ev.clientY - y0}px)`; }
-        };
-        const up = () => {
-          grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up);
-          row.classList.remove('sd-drag'); row.style.transform = '';
-          this.sideOrder();
-        };
+        e.preventDefault(); e.stopPropagation(); grip.setPointerCapture(e.pointerId);
+        const d = sdDrag(grip.closest('.mp-cls'), e.clientY), move = (ev) => d.move(ev.clientY);
+        const up = () => { grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); d.drop(() => this.sideOrder()); };
         grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
       });
     });
@@ -9877,39 +9876,72 @@ function mpTeams(body, c) {
 }
 
 
+/* Eine Klasse in der Seitenleiste ziehen: die Zeile folgt dem Finger, die anderen gleiten zur Seite.
+   Die Liste selbst wird erst nach dem Loslassen umgestellt, dadurch ruckelt nichts */
+function sdDrag(row, y0) {
+  const list = row.parentNode, R = [...list.querySelectorAll('.mp-cls.kl')], i = R.indexOf(row), s0 = list.scrollTop;
+  const H = R.map((r) => r.offsetHeight), T = R.map((r) => r.offsetTop), box = list.getBoundingClientRect();
+  let y = y0, to = i, raf = 0, moved = false;
+  Mappe.sideDrag = true; row.classList.add('sd-drag'); list.classList.add('sd-sorting');
+  const place = () => {
+    const dy = clamp(y - y0 + list.scrollTop - s0, T[0] - T[i] - 12, T[R.length - 1] + H[R.length - 1] - T[i] - H[i] + 12), a = T[i] + dy, z = a + H[i];
+    row.style.transform = `translate3d(0,${dy}px,0) scale(1.02)`;
+    let n = i;
+    for (let k = i + 1; k < R.length && z > T[k] + H[k] / 2; k++) n = k;
+    for (let k = i - 1; k >= 0 && a < T[k] + H[k] / 2; k--) n = k;
+    if (n === to) return;
+    to = n; R.forEach((r, k) => { if (r !== row) r.style.transform = k > i && k <= to ? `translate3d(0,${-H[i]}px,0)` : k < i && k >= to ? `translate3d(0,${H[i]}px,0)` : ''; });
+  };
+  /* Am oberen und unteren Rand rollt die Liste mit */
+  const tick = () => {
+    const up = box.top + 44 - y, dn = y - (box.bottom - 44), v = up > 0 ? -Math.min(up, 44) / 5 : dn > 0 ? Math.min(dn, 44) / 5 : 0, was = list.scrollTop;
+    if (v && moved) list.scrollTop = was + v;
+    place(); raf = v && moved && list.scrollTop !== was ? requestAnimationFrame(tick) : 0;
+  };
+  return {
+    move(ny) { y = ny; moved = true; if (!raf) raf = requestAnimationFrame(tick); },
+    drop(done) {
+      cancelAnimationFrame(raf); place();
+      const dy = to > i ? H.slice(i + 1, to + 1).reduce((a, b) => a + b, 0) : -H.slice(to, i).reduce((a, b) => a + b, 0);
+      row.classList.add('sd-settle'); row.style.transform = `translate3d(0,${dy}px,0)`;
+      setTimeout(() => {
+        list.classList.remove('sd-sorting'); row.classList.remove('sd-lift', 'sd-drag', 'sd-settle'); R.forEach((r) => { r.style.transform = ''; });
+        if (to > i) R[to].after(row); else if (to < i) R[to].before(row);
+        const late = Mappe.sideLater; Mappe.sideDrag = Mappe.sideLater = false;
+        if (to !== i) done(); else if (late) Mappe.drawSide();
+      }, 220);
+    },
+  };
+}
 /* Langes Drücken auf eine Klasse: hebt sie an. Ziehen verschiebt sie, Loslassen ohne Ziehen öffnet das Menü */
 function sdLongDrag(row, onMenu, onDrop) {
   let st = null, eat = false;
-  const list = () => row.parentNode, rows = () => [...list().querySelectorAll('.mp-cls.kl')];
   const move = (e) => {
     if (!st || e.pointerId !== st.id) return;
     if (!st.armed) { if (Math.hypot(e.clientX - st.x, e.clientY - st.y) > 8) { clearTimeout(st.t); off(); st = null; } return; }
     e.preventDefault();
-    if (!st.drag) { if (Math.abs(e.clientY - st.y) < 5) return; st.drag = true; row.classList.add('sd-drag'); }
-    row.style.transform = `translateY(${e.clientY - st.y}px)`;
-    const R = rows(), i = R.indexOf(row), mid = row.getBoundingClientRect().top + row.offsetHeight / 2, prev = R[i - 1], next = R[i + 1];
-    if (prev && mid < prev.getBoundingClientRect().top + prev.offsetHeight / 2) { const h0 = prev.offsetHeight; prev.before(row); st.y -= h0; }
-    else if (next && mid > next.getBoundingClientRect().top + next.offsetHeight / 2) { const h0 = next.offsetHeight; next.after(row); st.y += h0; }
-    row.style.transform = `translateY(${e.clientY - st.y}px)`;
+    if (!st.drag) { if (Math.abs(e.clientY - st.y) < 5) return; st.drag = sdDrag(row, st.y + Math.sign(e.clientY - st.y) * 5); }
+    st.drag.move(e.clientY);
   };
   const end = (e) => {
     if (!st || (e && e.pointerId !== st.id)) return; clearTimeout(st.t); off();
-    const s = st; st = null; row.classList.remove('sd-lift', 'sd-drag'); row.style.transform = '';
+    const s = st; st = null;
+    if (!s.drag) row.classList.remove('sd-lift');
     if (!s.armed) return;
     eat = true; setTimeout(() => { eat = false; }, 400);
-    if (s.drag) onDrop(); else if (!e || e.type !== 'pointercancel') onMenu();
+    if (s.drag) s.drag.drop(onDrop); else if (!e || e.type !== 'pointercancel') onMenu();
   };
   const off = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); };
   row.addEventListener('pointerdown', (e) => {
-    if (e.button > 0) return;
-    st = { id: e.pointerId, x: e.clientX, y: e.clientY, armed: false, drag: false };
+    if (e.button > 0 || st || Mappe.sideDrag) return;
+    st = { id: e.pointerId, x: e.clientX, y: e.clientY, armed: false, drag: null };
     st.t = setTimeout(() => { if (!st) return; st.armed = true; row.classList.add('sd-lift'); if (navigator.vibrate) navigator.vibrate(10); }, 450);
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
   });
   /* Während des Ziehens nicht die Liste rollen */
   row.addEventListener('touchmove', (e) => { if (st && st.armed) e.preventDefault(); }, { passive: false });
   row.addEventListener('click', (e) => { if (eat) { e.stopImmediatePropagation(); e.preventDefault(); eat = false; } }, true);
-  row.addEventListener('contextmenu', (e) => { e.preventDefault(); if (st) { clearTimeout(st.t); off(); st = null; row.classList.remove('sd-lift'); } onMenu(); });
+  row.addEventListener('contextmenu', (e) => { e.preventDefault(); if (st && st.drag) return; if (st) { clearTimeout(st.t); off(); st = null; row.classList.remove('sd-lift'); } onMenu(); });
 }
 /* ---------- Turniere: Teams mit Farben, Liga, K.-o. und Gruppenphase, Zeitplan, Ergebnisse, Tabelle ---------- */
 let TU = Object.assign({ teams: [], list: [], orte: ['Feld 1', 'Feld 2'], cur: null }, Store.get('turniere', {}));
@@ -11320,28 +11352,57 @@ Mappe.tabMenu = function (anchor, list) {
 /* ---------- Lautstärkeampel: Tacho von Grün über Gelb nach Rot, Arbeitsformen mit eigenen Grenzen ---------- */
 const Ampel = {
   on: false, level: 0, state: 'g', yTh: Store.get('ampel.y', 45), rTh: Store.get('ampel.r', 65), sens: Store.get('ampel.sens', 50),
-  sound: Store.get('ampel.sound', false), redCount: 0, upT: 0, downT: 0, last: 0, ui: null, stream: null, an: null, buf: null, raf: 0,
+  sound: Store.get('ampel.sound', false), redCount: 0, upT: 0, downT: 0, last: 0, ui: null, stream: null, ctx: null, src: null, an: null, buf: null, raf: 0, starting: false, tries: 0, silent: 0,
   log: [], logStart: 0, acc: 0,
   async start() {
+    if (this.on || this.starting) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { Dialog.alert('Dieser Browser gibt das Mikrofon nicht frei. Die Ampel lässt sich von Hand schalten: Lampe antippen.', 'Mikrofon nicht verfügbar'); return; }
+    this.starting = true;
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    } catch (e) {
-      try { this.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { Dialog.alert(micErrorText(e2), 'Kein Mikrofon'); return; }
-    }
-    try {
-      const ctx = Snd.unlock(); if (ctx.state !== 'running' && ctx.resume) await ctx.resume().catch(() => {});
-      const src = ctx.createMediaStreamSource(this.stream);
-      this.an = ctx.createAnalyser(); this.an.fftSize = 2048; this.buf = new Float32Array(this.an.fftSize);
-      src.connect(this.an);
+      await this.listen(0);
       this.on = true; this.last = performance.now(); this.setState('g');
       this.loop(); this.draw();
-    } catch (e) { this.stream.getTracks().forEach((t) => t.stop()); this.stream = null; Dialog.alert('Der Ton vom Mikrofon ließ sich nicht auswerten' + (e && e.name ? ' (' + e.name + ').' : '.'), 'Kein Mikrofon'); }
+    } catch (e) { this.release(); Dialog.alert(micErrorText(e), 'Kein Mikrofon'); } finally { this.starting = false; }
+  },
+  /* Mikrofon öffnen und messen. Das iPad liefert manchmal nur Nullen; dann folgen weitere Versuche mit anderen Einstellungen (n) */
+  async listen(n) {
+    this.release();
+    const raw = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, md = navigator.mediaDevices;
+    if (n) this.stream = await md.getUserMedia({ audio: true });
+    else try { this.stream = await md.getUserMedia({ audio: raw }); } catch (e) { if (e && e.name === 'NotAllowedError') throw e; this.stream = await md.getUserMedia({ audio: true }); }
+    /* Eigener AudioContext, erst nach der Freigabe: der Ton-Context läuft am iPad oft mit anderer Abtastrate und bleibt dann stumm */
+    const ctx = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.onstatechange = () => { if (this.ctx === ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) ctx.resume().catch(() => {}); };
+    if (ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 800))]);
+    this.an = ctx.createAnalyser(); this.an.fftSize = 2048; this.buf = new Float32Array(this.an.fftSize);
+    /* Safari rechnet nur, was am Ausgang hängt; die Lautstärke 0 verhindert eine Rückkopplung */
+    const mute = ctx.createGain(); mute.gain.value = 0;
+    this.src = ctx.createMediaStreamSource(this.stream); this.src.connect(this.an); this.an.connect(mute).connect(ctx.destination);
+    this.tries = n; this.silent = 0;
+    this.stream.getAudioTracks()[0].addEventListener('ended', () => { if (this.on && !this.starting && !document.hidden) this.retry(0); });
+  },
+  release() {
+    if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
+    if (this.ctx) { const c = this.ctx; this.ctx = null; c.onstatechange = null; c.close().catch(() => {}); }
+    this.stream = null; this.an = null; this.src = null;
+  },
+  async retry(n) {
+    if (this.starting) return;
+    this.starting = true; MicSession.n++; /* Sitzung beim Wechsel auf Aufnahme halten */
+    try { await this.listen(n); if (!this.on) this.release(); } catch (e) { this.stop(); Dialog.alert(micErrorText(e), 'Kein Mikrofon'); } finally { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); this.starting = false; this.last = performance.now(); }
+  },
+  /* Ein echtes Mikrofon rauscht immer. Lauter Nullen heißt: es kommt kein Ton an */
+  watch(sum, dt) {
+    if (sum > 0 || document.hidden) { this.silent = 0; return; }
+    this.silent += dt; if (this.silent < 1500) return;
+    if (this.tries < 2) { this.retry(this.tries + 1); return; }
+    const t = this.stream && this.stream.getAudioTracks()[0], as = navigator.audioSession;
+    const info = [this.ctx && this.ctx.state, this.ctx && this.ctx.sampleRate, t && t.readyState, t && t.muted ? 'stumm' : 'offen', as ? as.type : 'ohne Sitzung'].join(' · ');
+    this.stop(); Dialog.alert('Das Mikrofon ist freigegeben, liefert aber keinen Ton. (' + info + ')', 'Kein Ton vom Mikrofon');
   },
   stop() {
-    this.on = false; cancelAnimationFrame(this.raf);
-    if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
-    this.stream = null; this.an = null; this.level = 0; this.draw();
+    this.on = false; cancelAnimationFrame(this.raf); this.release();
+    this.level = 0; this.draw();
   },
   setState(s) {
     if (s === this.state) return;
@@ -11353,8 +11414,10 @@ const Ampel = {
     if (!this.on) return;
     this.raf = requestAnimationFrame(() => this.loop());
     const now = performance.now(), dt = Math.min(200, now - this.last); this.last = now;
+    if (this.starting || !this.an) return;
     this.an.getFloatTimeDomainData(this.buf);
     let sum = 0; for (let i = 0; i < this.buf.length; i++) sum += this.buf[i] * this.buf[i];
+    this.watch(sum, dt); if (!this.on || this.starting) return;
     const db = 20 * Math.log10(Math.sqrt(sum / this.buf.length) + 1e-7);
     const lvl = clamp(((db + 62) / 52) * 100 + (this.sens - 50) * 0.7, 0, 100);
     this.level += (lvl - this.level) * (lvl > this.level ? 0.3 : 0.06);
@@ -11407,6 +11470,12 @@ const Ampel = {
     this.drawLog();
   },
 };
+/* Nach dem Zurückkehren in die App: das iPad beendet das Mikrofon im Hintergrund, dann neu öffnen */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !Ampel.on) return;
+  const t = Ampel.stream && Ampel.stream.getAudioTracks()[0];
+  if (!t || t.readyState === 'ended') Ampel.retry(0); else if (Ampel.ctx && Ampel.ctx.state !== 'running') Ampel.ctx.resume().catch(() => {});
+});
 registerTool({
   id: 'ampel', name: 'Lautstärkeampel', short: 'Ampel', icon: 'ampel', group: 'fuehrung',
   create(root) {
@@ -13278,7 +13347,7 @@ function lpScanFilter(g, w, hgt) {
 }
 async function lpRecord() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { toast('Audioaufnahmen gehen in diesem Browser nicht.'); return null; }
-  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast('Ohne Zugriff auf das Mikrofon geht keine Aufnahme.'); return null; }
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { Dialog.alert(micErrorText(e), 'Kein Mikrofon'); return null; }
   const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
   const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined), chunks = [];
   rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };

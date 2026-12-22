@@ -80,6 +80,9 @@ const Mappe = {
   /* Seitenleiste: Klassen (frei anzuordnen), Gruppen, Archiv, unten Woche, Aufgaben, Schüler | Sicherung, Einstellungen */
   drawSide() {
     const side = this.ui && this.ui.side; if (!side) return;
+    /* Während eine Klasse gezogen wird, nicht neu zeichnen (z. B. durch den Abgleich) */
+    if (this.sideDrag) { this.sideLater = true; return; }
+    const top0 = (side.querySelector('.mp-classes') || {}).scrollTop || 0;
     const cur = curClass(), edit = !!this.sideEdit, aktZu = Store.get('side.akt', false), archOpen = Store.get('side.arch', false);
     const menuBtn = h('button', { type: 'button', class: 'mp-round', title: 'Menü', 'aria-label': 'Menü', onclick: (e) => this.menu(e.currentTarget) }, icon('menu', 22));
     const item = (c) => {
@@ -116,6 +119,7 @@ const Mappe = {
     side.replaceChildren(
       h('div', { class: 'mp-side-top' }, menuBtn, h('span', { class: 'mp-side-title' }, 'Meine Klassen'), h('span', { class: 'sd-topr' }, kmIco('search', 'Suche', () => kmSearch()), kmIco('folderplus', 'Neue Klasse', () => mpAddClass()))),
       h('div', { class: 'mp-sec row between sd-sec' }, aktFold, tools), list, foot);
+    list.scrollTop = top0;
     const on = list.querySelector('.mp-cls.on'); if (on) on.scrollIntoView({ block: 'nearest' });
     if (!edit) return;
     /* Reihenfolge ändern: Klassen am Griff ziehen */
@@ -128,21 +132,9 @@ const Mappe = {
     list.append(h('button', { type: 'button', class: 'sd-abc', onclick: () => { Store.set('cls.manual', false); clsSort(); save('classes'); bus.emit('classes'); this.sideEdit = false; this.drawSide(); toast('Klassen sind wieder alphabetisch sortiert.'); } }, 'Alphabetisch sortieren'));
     list.querySelectorAll('.sd-grip').forEach((grip) => {
       grip.addEventListener('pointerdown', (e) => {
-        e.preventDefault(); e.stopPropagation();
-        const row = grip.closest('.mp-cls'); let y0 = e.clientY;
-        row.classList.add('sd-drag'); grip.setPointerCapture(e.pointerId);
-        const move = (ev) => {
-          const dy = ev.clientY - y0; row.style.transform = `translateY(${dy}px)`;
-          const R = rows(), i = R.indexOf(row), mid = row.getBoundingClientRect().top + row.offsetHeight / 2;
-          const prev = R[i - 1], next = R[i + 1];
-          if (prev && mid < prev.getBoundingClientRect().top + prev.offsetHeight / 2) { const h0 = prev.offsetHeight; prev.before(row); y0 -= h0; row.style.transform = `translateY(${ev.clientY - y0}px)`; }
-          else if (next && mid > next.getBoundingClientRect().top + next.offsetHeight / 2) { const h0 = next.offsetHeight; next.after(row); y0 += h0; row.style.transform = `translateY(${ev.clientY - y0}px)`; }
-        };
-        const up = () => {
-          grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up);
-          row.classList.remove('sd-drag'); row.style.transform = '';
-          this.sideOrder();
-        };
+        e.preventDefault(); e.stopPropagation(); grip.setPointerCapture(e.pointerId);
+        const d = sdDrag(grip.closest('.mp-cls'), e.clientY), move = (ev) => d.move(ev.clientY);
+        const up = () => { grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); d.drop(() => this.sideOrder()); };
         grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
       });
     });
@@ -345,37 +337,70 @@ function mpTeams(body, c) {
 }
 
 
+/* Eine Klasse in der Seitenleiste ziehen: die Zeile folgt dem Finger, die anderen gleiten zur Seite.
+   Die Liste selbst wird erst nach dem Loslassen umgestellt, dadurch ruckelt nichts */
+function sdDrag(row, y0) {
+  const list = row.parentNode, R = [...list.querySelectorAll('.mp-cls.kl')], i = R.indexOf(row), s0 = list.scrollTop;
+  const H = R.map((r) => r.offsetHeight), T = R.map((r) => r.offsetTop), box = list.getBoundingClientRect();
+  let y = y0, to = i, raf = 0, moved = false;
+  Mappe.sideDrag = true; row.classList.add('sd-drag'); list.classList.add('sd-sorting');
+  const place = () => {
+    const dy = clamp(y - y0 + list.scrollTop - s0, T[0] - T[i] - 12, T[R.length - 1] + H[R.length - 1] - T[i] - H[i] + 12), a = T[i] + dy, z = a + H[i];
+    row.style.transform = `translate3d(0,${dy}px,0) scale(1.02)`;
+    let n = i;
+    for (let k = i + 1; k < R.length && z > T[k] + H[k] / 2; k++) n = k;
+    for (let k = i - 1; k >= 0 && a < T[k] + H[k] / 2; k--) n = k;
+    if (n === to) return;
+    to = n; R.forEach((r, k) => { if (r !== row) r.style.transform = k > i && k <= to ? `translate3d(0,${-H[i]}px,0)` : k < i && k >= to ? `translate3d(0,${H[i]}px,0)` : ''; });
+  };
+  /* Am oberen und unteren Rand rollt die Liste mit */
+  const tick = () => {
+    const up = box.top + 44 - y, dn = y - (box.bottom - 44), v = up > 0 ? -Math.min(up, 44) / 5 : dn > 0 ? Math.min(dn, 44) / 5 : 0, was = list.scrollTop;
+    if (v && moved) list.scrollTop = was + v;
+    place(); raf = v && moved && list.scrollTop !== was ? requestAnimationFrame(tick) : 0;
+  };
+  return {
+    move(ny) { y = ny; moved = true; if (!raf) raf = requestAnimationFrame(tick); },
+    drop(done) {
+      cancelAnimationFrame(raf); place();
+      const dy = to > i ? H.slice(i + 1, to + 1).reduce((a, b) => a + b, 0) : -H.slice(to, i).reduce((a, b) => a + b, 0);
+      row.classList.add('sd-settle'); row.style.transform = `translate3d(0,${dy}px,0)`;
+      setTimeout(() => {
+        list.classList.remove('sd-sorting'); row.classList.remove('sd-lift', 'sd-drag', 'sd-settle'); R.forEach((r) => { r.style.transform = ''; });
+        if (to > i) R[to].after(row); else if (to < i) R[to].before(row);
+        const late = Mappe.sideLater; Mappe.sideDrag = Mappe.sideLater = false;
+        if (to !== i) done(); else if (late) Mappe.drawSide();
+      }, 220);
+    },
+  };
+}
 /* Langes Drücken auf eine Klasse: hebt sie an. Ziehen verschiebt sie, Loslassen ohne Ziehen öffnet das Menü */
 function sdLongDrag(row, onMenu, onDrop) {
   let st = null, eat = false;
-  const list = () => row.parentNode, rows = () => [...list().querySelectorAll('.mp-cls.kl')];
   const move = (e) => {
     if (!st || e.pointerId !== st.id) return;
     if (!st.armed) { if (Math.hypot(e.clientX - st.x, e.clientY - st.y) > 8) { clearTimeout(st.t); off(); st = null; } return; }
     e.preventDefault();
-    if (!st.drag) { if (Math.abs(e.clientY - st.y) < 5) return; st.drag = true; row.classList.add('sd-drag'); }
-    row.style.transform = `translateY(${e.clientY - st.y}px)`;
-    const R = rows(), i = R.indexOf(row), mid = row.getBoundingClientRect().top + row.offsetHeight / 2, prev = R[i - 1], next = R[i + 1];
-    if (prev && mid < prev.getBoundingClientRect().top + prev.offsetHeight / 2) { const h0 = prev.offsetHeight; prev.before(row); st.y -= h0; }
-    else if (next && mid > next.getBoundingClientRect().top + next.offsetHeight / 2) { const h0 = next.offsetHeight; next.after(row); st.y += h0; }
-    row.style.transform = `translateY(${e.clientY - st.y}px)`;
+    if (!st.drag) { if (Math.abs(e.clientY - st.y) < 5) return; st.drag = sdDrag(row, st.y + Math.sign(e.clientY - st.y) * 5); }
+    st.drag.move(e.clientY);
   };
   const end = (e) => {
     if (!st || (e && e.pointerId !== st.id)) return; clearTimeout(st.t); off();
-    const s = st; st = null; row.classList.remove('sd-lift', 'sd-drag'); row.style.transform = '';
+    const s = st; st = null;
+    if (!s.drag) row.classList.remove('sd-lift');
     if (!s.armed) return;
     eat = true; setTimeout(() => { eat = false; }, 400);
-    if (s.drag) onDrop(); else if (!e || e.type !== 'pointercancel') onMenu();
+    if (s.drag) s.drag.drop(onDrop); else if (!e || e.type !== 'pointercancel') onMenu();
   };
   const off = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); };
   row.addEventListener('pointerdown', (e) => {
-    if (e.button > 0) return;
-    st = { id: e.pointerId, x: e.clientX, y: e.clientY, armed: false, drag: false };
+    if (e.button > 0 || st || Mappe.sideDrag) return;
+    st = { id: e.pointerId, x: e.clientX, y: e.clientY, armed: false, drag: null };
     st.t = setTimeout(() => { if (!st) return; st.armed = true; row.classList.add('sd-lift'); if (navigator.vibrate) navigator.vibrate(10); }, 450);
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
   });
   /* Während des Ziehens nicht die Liste rollen */
   row.addEventListener('touchmove', (e) => { if (st && st.armed) e.preventDefault(); }, { passive: false });
   row.addEventListener('click', (e) => { if (eat) { e.stopImmediatePropagation(); e.preventDefault(); eat = false; } }, true);
-  row.addEventListener('contextmenu', (e) => { e.preventDefault(); if (st) { clearTimeout(st.t); off(); st = null; row.classList.remove('sd-lift'); } onMenu(); });
+  row.addEventListener('contextmenu', (e) => { e.preventDefault(); if (st && st.drag) return; if (st) { clearTimeout(st.t); off(); st = null; row.classList.remove('sd-lift'); } onMenu(); });
 }
