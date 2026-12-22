@@ -89,46 +89,34 @@ function schoolYear() { const a = nbPeriod('sj').a, y = +a.slice(0, 4); return y
   setTimeout(check, 2500); setInterval(check, 60000); bus.on('vault', () => setTimeout(check, 500));
 })();
 
-/* Einstellungen: neue Abschnitte im Stil der Klassenmappe */
-function kmSettingsCards() {
+/* Einstellungen: Abschnitte der Mappe */
+function kmSettingsSecs() {
   const o = KMSET(), so = KM_SOPT();
   const setSo = (k, v) => { const x = KM_SOPT(); x[k] = v; Store.set('km.sopt', x); };
-  const row = (label, ctl) => h('div', { class: 'ks-r kset-r' }, h('span', { class: 'kset-l' }, label), h('span', { class: 'kset-c' }, ctl));
-  const sw = (label, val, fn, id) => h('div', { class: 'ks-r kset-r' }, toggle(label, val, fn, id));
-  const sel = (id, opts, val, fn) => { const s = h('select', { class: 'inp kset-sel', id }, opts.map(([v, l]) => h('option', { value: v }, l))); s.value = val; s.onchange = () => fn(s.value); return s; };
-  const md = (id, val, fn) => { const yy = nbPeriod('sj').a.slice(0, 4); const i = h('input', { class: 'inp kset-date', type: 'date', id, value: yy + '-' + val }); i.onchange = () => { if (i.value) { fn(i.value.slice(5)); } }; return i; };
+  const sw = (label, val, fn, id) => iosRow(toggle(label, val, fn, id));
+  const sel = (id, opts, val, fn) => { const s = h('select', { class: 'inp', id }, opts.map(([v, l]) => h('option', { value: v }, l))); s.value = val; s.onchange = () => fn(s.value); return s; };
+  const md = (id, val, fn) => { const yy = nbPeriod('sj').a.slice(0, 4); const i = h('input', { class: 'inp', type: 'date', id, value: yy + '-' + val }); i.onchange = () => { if (i.value) { fn(i.value.slice(5)); } }; return i; };
+  const pct = (id, k) => h('span', { class: 'ir-pct' }, h('input', { class: 'inp', type: 'text', inputmode: 'numeric', id, value: o[k], onchange: (e) => kmSet(k, clamp(parseInt(e.target.value, 10) || 0, 0, 100)) }), '%');
   const sorts = [['nach', 'Nachname'], ['vor', 'Vorname'], ['jm', 'Jungen, Mädchen'], ['mj', 'Mädchen, Jungen'], ['grp', 'Gruppe'], ['ort', 'Wohnort']];
-  const card = (title, rows) => h('section', { class: 'card kset' }, h('h2', title), h('div', { class: 'ks-box' }, rows));
-  const wbox = h('div', { class: 'kset-w' + (o.calc === 'gj' ? '' : ' off') },
-    row('Gewicht 1. Halbjahr', h('span', { class: 'kset-pct' }, h('input', { class: 'inp', type: 'number', min: 0, max: 100, id: 'ksetW1', value: o.w1, onchange: (e) => kmSet('w1', +e.target.value || 0) }), '%')),
-    row('Gewicht 2. Halbjahr', h('span', { class: 'kset-pct' }, h('input', { class: 'inp', type: 'number', min: 0, max: 100, id: 'ksetW2', value: o.w2, onchange: (e) => kmSet('w2', +e.target.value || 0) }), '%')));
+  const w = [iosRow('Gewicht 1. Halbjahr', pct('ksetW1', 'w1')), iosRow('Gewicht 2. Halbjahr', pct('ksetW2', 'w2'))];
+  const showW = (v) => w.forEach((r) => { r.hidden = v !== 'gj'; }); showW(o.calc);
   return [
-    card('Schülerlisten', [
-      row('Primäre Sortierung', sel('ksetP', sorts, so.p, (v) => setSo('p', v))),
-      row('Sekundäre Sortierung', sel('ksetS', sorts, so.s, (v) => setSo('s', v))),
+    iosSec('Schülerlisten', [
+      iosRow('Sortieren nach', sel('ksetP', sorts, so.p, (v) => setSo('p', v))),
+      iosRow('Danach nach', sel('ksetS', sorts, so.s, (v) => setSo('s', v))),
       sw('Schüler:innen nummerieren', so.num, (v) => setSo('num', v), 'ksetNum'),
       sw('Geburtstage ausblenden', o.hideGeb, (v) => kmSet('hideGeb', v), 'ksetGeb')]),
-    card('Kursbuch', [sw('Verspätung automatisch berechnen', o.vspAuto, (v) => kmSet('vspAuto', v), 'ksetVsp')]),
-    card('Kalender', [
-      row('Beginn Schuljahr', md('ksetSj', o.sj, (v) => kmSet('sj', v))),
-      row('Beginn 2. Halbjahr', md('ksetHj', o.hj2, (v) => kmSet('hj2', v)))]),
-    card('Notenberechnung', [
-      row('Zeugnisnote im 2. Halbjahr', sel('ksetCalc', [['hj', 'Halbjahresschnitt'], ['gj', 'Ganzjahresschnitt']], o.calc, (v) => { kmSet('calc', v); wbox.classList.toggle('off', v !== 'gj'); })), wbox]),
-    card('PDF-Dokumente', [sw('Leere Felder statt Strich', o.blank, (v) => kmSet('blank', v), 'ksetBlank')]),
-    card('Hinweise und Erinnerungen', [
+    iosSec('Schuljahr', [
+      iosRow('Beginn Schuljahr', md('ksetSj', o.sj, (v) => kmSet('sj', v))),
+      iosRow('Beginn 2. Halbjahr', md('ksetHj', o.hj2, (v) => kmSet('hj2', v))),
+      iosRow('Zeugnisnote im 2. Halbjahr', sel('ksetCalc', [['hj', 'Halbjahresschnitt'], ['gj', 'Ganzjahresschnitt']], o.calc, (v) => { kmSet('calc', v); showW(v); })), ...w]),
+    iosSec('Kursbuch und Ausdrucke', [
+      sw('Verspätung automatisch berechnen', o.vspAuto, (v) => kmSet('vspAuto', v), 'ksetVsp'),
+      sw('Leere Felder statt Strich', o.blank, (v) => kmSet('blank', v), 'ksetBlank')]),
+    iosSec('Hinweise', [
       sw('Hinweis am Geburtstag', o.gebHint, (v) => kmSet('gebHint', v), 'ksetGh'),
-      row('Uhrzeit', h('input', { class: 'inp kset-time', type: 'time', id: 'ksetGt', value: o.gebTime, onchange: (e) => kmSet('gebTime', e.target.value || '07:30') }))])];
+      iosRow('Uhrzeit', h('input', { class: 'inp', type: 'time', id: 'ksetGt', value: o.gebTime, onchange: (e) => kmSet('gebTime', e.target.value || '07:30') }))])];
 }
-(() => {
-  const T = toolById.einst; if (!T) return;
-  T.create = ((orig) => function (root) {
-    const r = orig.call(this, root);
-    const page = root.querySelector('.page'); if (!page) return r;
-    const cards = [...page.children], anchor = cards[2] || null; /* nach Darstellung und Im Unterricht */
-    kmSettingsCards().forEach((c) => page.insertBefore(c, anchor));
-    return r;
-  })(T.create);
-})();
 
 /* ---------- Runde 3: Schülerliste, Plus wie KM (Nr. 31) ---------- */
 function kmFromSdb(c) {

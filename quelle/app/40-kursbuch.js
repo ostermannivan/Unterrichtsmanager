@@ -115,15 +115,10 @@ function kmKursbuch(body, c) {
   }
 
   body.append(h('div', { class: 'mp-scroll km-scroll' + (edit ? ' kb-editing' : '') },
-    h('div', { class: 'kb-nav' },
-      h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Schultag davor', onclick: () => setDate(kbShift(date, -1)) }, icon('back', 22)),
-      h('button', { type: 'button', class: 'kb-navb' + (isToday ? ' on' : ''), onclick: () => setDate(isoToday()) }, 'Heute'),
-      h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Nächster Schultag', onclick: () => setDate(kbShift(date, 1)) }, icon('right', 22))),
-    h('label', { class: 'km-dline' }, h('b', dLong + (isToday ? ' | Heute' : '')), dIn),
+    kbDayNav(date, dIn, setDate),
     fline,
     mode === 'ha' && F ? kbHaBar(C, F, date, keep) : null,
-    secs.filter(Boolean),
-    null), pick);
+    secs.filter(Boolean)), pick);
   saveUi();
   /* Beim Eintragen: Rückgängig und Wiederholen */
   if (Mappe.kbEdit && Vault.open() && Mappe.hr) { Undo.enter('kb:' + c.id, () => Mappe.drawMain()); Mappe.hr.prepend(...Undo.buttons(true)); }

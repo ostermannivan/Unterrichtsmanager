@@ -193,7 +193,7 @@ registerTool({
           ibtn('trash', 'Schritt entfernen', () => { rows.splice(i, 1); drawRows(); }));
       }), h('button', { type: 'button', class: 'btn small', onclick: () => { rows.push({ t: '', p: '' }); drawRows(); const all = list.querySelectorAll('input'); if (all.length) all[all.length - 1].focus(); } }, icon('plus', 18), 'Schritt hinzufügen'));
       drawRows();
-      const res = await Dialog.open({ title: isNew ? 'Neues Ritual' : 'Ritual bearbeiten', wide: true, body: [h('label', { class: 'field' }, h('span', 'Name'), name), h('div', { class: 'field' }, h('span', 'Schritte (Bild antippen, um ein anderes Piktogramm zu wählen)'), list), h('div', { class: 'field' }, h('span', 'Zeit dafür'), stepper(min, 0, 15, (v) => { min = v; }, (v) => (v ? v + ' min' : 'ohne Zeit')))],
+      const res = await Dialog.open({ title: isNew ? 'Neues Ritual' : 'Ritual bearbeiten', wide: true, body: [h('label', { class: 'field' }, h('span', 'Name'), name), h('div', { class: 'field' }, h('span', 'Schritte'), list), h('div', { class: 'field' }, h('span', 'Zeit dafür'), stepper(min, 0, 15, (v) => { min = v; }, (v) => (v ? v + ' min' : 'ohne Zeit')))],
         buttons: [isNew ? null : { label: 'Löschen', value: 'del', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
       const pp = document.querySelector('.rt-picpop'); if (pp) pp.remove();
       if (res === 'ok') { const keep = rows.filter((x) => x.t.trim()); r.name = name.value.trim() || 'Ritual'; r.items = keep.map((x) => x.t.trim()); r.pics = keep.map((x) => x.p || ''); r.min = min; if (isNew) R.list.push(r); R.cur = r.id; delete R.done[r.id]; }

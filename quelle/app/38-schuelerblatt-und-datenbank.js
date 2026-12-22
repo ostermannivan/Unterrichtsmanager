@@ -194,7 +194,7 @@ function ksFz({ C, E, st, draw, body, del }) {
   body.append(tabs,
     ksSec('Unentschuldigt abwesend', line(U, 'unentschuldigte'), card(U, 'red')),
     ksSec('Entschuldigt abwesend', line(Ee, 'entschuldigte'), card(Ee, 'yellow')),
-    O.length ? ksSec('Noch nicht entschieden', line(O, 'offene'), card(O, 'grey')) : null,
+    ...(O.length ? [ksSec('Noch nicht entschieden', line(O, 'offene'), card(O, 'grey'))] : []),
     ksSec('Verspätungen', Vs.length + (Vs.length === 1 ? ' Verspätung' : ' Verspätungen') + (mins ? ' und ' + mins + ' Minuten' : ''),
       Vs.length ? ksCards(Vs, (e) => kmDate(e.d), (e) => ksKurz(e.fach) + ' | ' + (e.text || 'verspätet'), (el, e) => mpPop(el, [['trash', 'Löschen', () => del(e), true]]), 'blue') : null));
 }

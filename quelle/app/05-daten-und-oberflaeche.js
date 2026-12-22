@@ -295,19 +295,28 @@ function toggle(label, checked, onchange, id) {
   inp.addEventListener('change', () => onchange(inp.checked));
   return h('label', { class: 'toggle' }, inp, h('span', { class: 'toggle-ui' }), h('span', label));
 }
+/* Gruppierte Liste wie in den iOS-Einstellungen: Überschrift, Zeilen, kurzer Hinweis darunter */
+function iosSec(head, rows, foot) { return h('section', { class: 'ios-sec' }, head ? h('div', { class: 'ios-gh' }, head) : null, h('div', { class: 'ios-group' }, rows), foot ? h('p', { class: 'ios-gf' }, foot) : null); }
+/* Eine Zeile: Bezeichnung links, Bedienelement rechts. Schalter (toggle) werden zur ganzen Zeile, opt.fn macht sie antippbar */
+function iosRow(label, ctl, opt = {}) {
+  if (label && label.classList && label.classList.contains('toggle')) { label.classList.add('wg-row', 'if-row', 'if-tog'); return label; }
+  const t = h('span', { class: 'ir-t' }, h('span', label), opt.sub ? h('small', opt.sub) : null), ic = opt.icon ? h('span', { class: 'ir-ic', style: opt.color ? `--c:${opt.color}` : null }, icon(opt.icon, 18)) : null;
+  if (opt.fn) return h('button', { type: 'button', class: 'wg-row ir ir-b' + (opt.danger ? ' danger' : opt.act ? ' act' : ''), onclick: opt.fn }, ic, t, ctl, opt.act || opt.danger ? null : h('span', { class: 'ir-chev' }, icon('right', 16)));
+  return h('div', { class: 'wg-row ir' + (opt.col ? ' ir-col' : '') }, ic, t, ctl);
+}
 function emptyState(ic, title, text, ...actions) {
   return h('div', { class: 'empty' }, icon(ic, 44), h('h3', title), text && h('p', text), actions.length ? h('div', { class: 'row center' }, actions) : null);
 }
 
 /* Werkzeugleiste anpassen: ziehen oder mit den Pfeilen verschieben */
 function railDialog() {
-  const cfg = Shell.railCfg(), list = h('div', { class: 'sort-list' });
+  const cfg = Shell.railCfg(), list = h('div', { class: 'sort-list ios-group' });
   const apply = () => Shell.setRail([...list.children].map((c) => c.dataset.id));
   const move = (el, d) => { const sib = d < 0 ? el.previousElementSibling : el.nextElementSibling; if (!sib) return; if (d < 0) list.insertBefore(el, sib); else list.insertBefore(sib, el); apply(); };
   const row = (id) => {
-    if (id === '|') return h('div', { class: 'sort-div', 'data-id': '|' }, icon('more', 18), 'Unter »Mehr«');
-    const t = toolById[id], grip = h('span', { class: 'sort-grip', title: 'Ziehen zum Verschieben' }, icon('grip', 22));
-    const el = h('div', { class: 'sort-row', 'data-id': id }, grip, icon(t.icon, 22), h('b', t.short || t.name), ibtn('up', 'Nach oben', () => move(el, -1)), ibtn('down', 'Nach unten', () => move(el, 1)));
+    if (id === '|') return h('div', { class: 'sort-div', 'data-id': '|' }, 'Unter »Mehr«');
+    const t = toolById[id], grip = h('span', { class: 'sort-grip', title: 'Ziehen zum Verschieben' }, icon('lines', 20));
+    const el = h('div', { class: 'sort-row wg-row', 'data-id': id, tabindex: 0, onkeydown: (e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); move(el, e.key === 'ArrowUp' ? -1 : 1); el.focus(); } } }, h('span', { class: 'ir-ic' }, icon(t.icon, 18)), h('span', { class: 'wg-name' }, t.name), grip);
     /* Die Zeile wird erst beim Loslassen umgehängt, damit der Finger sie unterwegs nicht verliert */
     let drag = false, target;
     const mark = (n) => { $$('.drop', list).forEach((x) => x.classList.remove('drop')); list.classList.toggle('drop-end', drag && n === null); if (n) n.classList.add('drop'); };
@@ -323,6 +332,6 @@ function railDialog() {
   };
   const fill = (c) => list.replaceChildren(...[...c.main, '|', ...c.more].map(row));
   fill(cfg);
-  Dialog.open({ title: 'Werkzeugleiste anpassen', body: [list,
-    h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: () => { Store.set('rail', null); Shell.buildRail(); fill(Shell.railCfg()); } }, icon('reset', 18), 'Vorgeschlagene Reihenfolge'))], buttons: [{ label: 'Fertig', value: true, primary: true }] });
+  Dialog.open({ title: 'Werkzeugleiste anpassen', sheet: true, body: [list,
+    h('div', { class: 'ios-group wg-foot' }, h('button', { type: 'button', class: 'wg-reset', onclick: () => { Store.set('rail', null); Shell.buildRail(); fill(Shell.railCfg()); } }, 'Standard wiederherstellen'))], buttons: [{ label: 'Fertig', value: true, primary: true }] });
 }

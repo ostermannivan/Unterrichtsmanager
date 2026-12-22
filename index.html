@@ -369,10 +369,6 @@ button.doc-card{border:1.5px solid var(--line);background:var(--surface)}
 .csv-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .csv-prev{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:var(--bg);max-height:230px;overflow:auto}
 .csv-prev p{line-height:1.5}
-.setting{display:flex;flex-direction:column;gap:3px}
-.setting small{color:var(--ink2);padding-left:56px}
-.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
-.setup p{color:var(--ink2);font-size:0.9375rem;margin-top:4px}
 
 /* ---------- Zweite Ausbaustufe ---------- */
 .pop{position:fixed;z-index:70;background:var(--surface);border-radius:16px;box-shadow:0 12px 40px rgba(11,58,64,.28);padding:14px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line)}
@@ -463,15 +459,6 @@ button.doc-card{border:1.5px solid var(--line);background:var(--surface)}
 .log-chart{width:100%;height:110px;display:block;border-radius:10px}
 .log-chip i{width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px;flex:none}
 .rituale{height:100%;min-height:440px;display:flex;flex-direction:column;gap:14px;padding:16px}
-.sort-list{display:flex;flex-direction:column;gap:5px;max-height:min(54vh,600px);overflow-y:auto;padding:2px;overscroll-behavior:contain}
-.sort-row .ibtn{width:36px;height:36px}
-.sort-row{flex:none;display:flex;align-items:center;gap:10px;padding:2px 6px 2px 4px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
-.sort-row b{flex:1;min-width:0}
-.sort-list .drop{box-shadow:0 -4px 0 var(--sun)}
-.sort-list.drop-end>:last-child{box-shadow:0 4px 0 var(--sun)}
-.sort-row.drag{border-color:var(--sun);box-shadow:var(--shadow)}
-.sort-grip{display:grid;place-items:center;width:38px;height:36px;cursor:grab;touch-action:none;color:var(--ink2)}
-.sort-div{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--brand-soft);color:var(--brand-d);font-weight:600;font-size:0.9375rem}
 
 /* ---------- Rituale (zweispaltig), Einstellungen, Korrekturen ---------- */
 .rit-body{flex:1;display:flex;min-height:0}
@@ -603,31 +590,6 @@ td.bad,td.good{font-weight:700}
 .gp-btn.on{background:var(--brand);border-color:var(--brand);color:#fff}
 @container (max-width:720px){.nb-schueler{grid-template-columns:1fr}.nb-slist{position:static;max-height:220px;flex-direction:row;flex-wrap:wrap}.nb-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .org-body{display:flex;flex-direction:column;gap:14px}
-.org-add .inp.big{flex:1}
-.org-add input[type=date]{width:auto}
-.org-list{display:flex;flex-direction:column;gap:6px}
-.org-row{display:flex;align-items:center;gap:12px;padding:8px 6px 8px 12px;border-radius:12px;background:var(--bg)}
-.org-row input[type=checkbox]{width:24px;height:24px;accent-color:var(--brand);flex:none}
-.org-row label{flex:1;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.org-row small{color:var(--ink2);white-space:nowrap}
-.org-row.done label{text-decoration:line-through;color:var(--ink2)}
-.org-row.late small{color:var(--bad);font-weight:600}
-.org-month{display:flex;flex-direction:column;gap:6px}
-.org-month h3{margin-top:6px}
-.org-ev{display:flex;align-items:center;gap:6px;border-radius:12px;background:var(--bg);border-left:5px solid var(--brand)}
-.org-ev.t-frist{border-left-color:var(--sun)}
-.org-ev.past{opacity:.6}
-.org-evmain{flex:1;display:grid;grid-template-columns:96px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;border:0;background:none;padding:10px 12px;color:var(--ink)}
-.org-evd{grid-row:1/3;font-weight:700;color:var(--brand-d);align-self:center}
-.org-evmain small{color:var(--ink2)}
-.org-past summary{cursor:pointer;font-weight:600;color:var(--ink2);padding:6px 0}
-.org-past{display:flex;flex-direction:column;gap:6px}
-.org-abg{display:flex;flex-direction:column;gap:14px}
-.org-count{font-size:1.25rem;font-variant-numeric:tabular-nums}
-.org-prog{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}
-.org-prog i{display:block;height:100%;background:var(--ok);border-radius:999px}
-.org-complete{border-top:6px solid var(--ok)}
-.org-ok{color:var(--ok);font-weight:700}
 .anst-list{display:flex;flex-direction:column;gap:6px}
 .anst-item{display:grid;grid-template-columns:78px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;border:0;border-radius:12px;background:var(--bg);padding:8px 12px;color:var(--ink)}
 .anst-item small{color:var(--ink2)}
@@ -1206,8 +1168,7 @@ body:not(.m-mappe) #top{background:var(--surface)}
 .rail-tools{display:flex;align-items:center;gap:2px;min-width:0;overflow:hidden;flex:0 1 auto}
 .rail-btn{flex:none;flex-direction:row;gap:7px;height:38px;padding:0 12px;border-radius:10px;font-size:15px;font-weight:600;letter-spacing:0;line-height:1;color:var(--ink2);white-space:nowrap}
 .rail-btn:hover{background:var(--soft);color:var(--ink)}
-.rail-btn.on{background:var(--surface);color:var(--brand-d);box-shadow:inset 0 0 0 1.5px var(--brand),0 1px 3px rgba(0,0,0,.08)}
-:root[data-theme="dark"] .rail-btn.on{background:var(--brand-soft)}
+.rail-btn.on,:root[data-theme="dark"] .rail-btn.on{background:var(--brand-soft);color:var(--brand-d)}
 .rail-btn.on2{background:var(--soft);color:var(--ink)}
 .rail-btn.on2::after{right:4px;top:4px}
 .rail-btn .ic{flex:none}
@@ -1447,7 +1408,6 @@ body.m-mappe #top .seg.mode-sw button.on{background:var(--mp-tabon);color:var(--
 .kb-body{position:relative}
 .kb-body .mp-scroll{padding-bottom:96px}
 .kb-view{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;background:var(--mp-pop,var(--surface));border-radius:16px;padding:4px;box-shadow:0 4px 18px rgba(0,0,0,.16)}
-.kb-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .kb-navb{height:46px;border:0;border-radius:12px;background:var(--mp-card);color:var(--mp-blue);font-weight:600;font-size:1rem;display:grid;place-items:center;cursor:pointer}
 .kb-navb.on{background:var(--mp-sel,var(--mp-card2))}
 .kb-date{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;text-align:center}
@@ -1980,9 +1940,6 @@ button.km-row:active,.km-sname:active{background:var(--mp-hover)}
 .cd-none{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink2);text-align:center;padding:20px}
 .cd-none b{font-size:22px;color:var(--ink)}
 .cd-foot{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
-.cd-flist{display:flex;flex-direction:column;gap:6px;margin:6px 0}
-.cd-flist div{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:8px;background:var(--soft)}
-.cd-flist span{color:var(--ink2)}
 /* ===== v27 ===== */
 /* Menü mit Untermenüs */
 .km-menu{min-width:260px;max-width:340px;gap:0;max-height:calc(100vh - 16px);overflow:auto}
@@ -2373,9 +2330,9 @@ input[type=date].gs-f::-webkit-date-and-time-value{text-align:left}
 html.ios-pwa #app{padding-top:calc(max(env(safe-area-inset-top), 24px) + 10px)}
 
 /* Leiste unten: Beschriftung bleibt im grauen Feld */
-.sd-pill{padding:3px 5px;border-radius:16px;gap:1px}
-.sd-foot .mp-foot-btn{min-width:44px;padding:5px 5px 4px;border-radius:12px}
-.sd-foot .mp-foot-btn small{font-size:.5rem;letter-spacing:-.01em;white-space:nowrap}
+.sd-pill{padding:3px;border-radius:16px;gap:1px}
+.sd-foot .mp-foot-btn{min-width:44px;padding:5px 2px 4px;border-radius:12px}
+.sd-foot .mp-foot-btn small{font-size:.625rem;letter-spacing:-.015em;white-space:nowrap;opacity:1}
 
 /* Kursbuch: Fächer als Reiter */
 .kb-ftabs{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 4px;margin-top:-6px}
@@ -2415,10 +2372,6 @@ html.ios-pwa #app{padding-top:calc(max(env(safe-area-inset-top), 24px) + 10px)}
 .mp-cls-t .mp-blue{white-space:normal;text-overflow:clip}
 /* ===================== v34 ===================== */
 /* Aufgaben: Textfeld breit, Datum schmal */
-.org-add{flex-wrap:nowrap;align-items:center}
-.org-add #todoText{flex:1 1 auto;min-width:0;width:auto}
-.org-add #todoDue{flex:0 0 auto;width:150px;min-width:0}
-@media (max-width:700px){.org-add{flex-wrap:wrap}.org-add #todoText{flex-basis:100%}}
 /* Sitzplan: Tafel unten, Raster beim Anpassen */
 .sp-board{top:auto;bottom:12px}
 .sp-cell{position:absolute;width:92px;height:70px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ink2) 22%,transparent);pointer-events:none}
@@ -2477,14 +2430,6 @@ body.mp-sideoff .mp-side{display:none}
 .ks-l2{margin-left:auto;color:var(--ink2);font-size:.85rem}
 @media (max-width:760px){body.mp-sideoff .mp-side{display:flex}}
 /* Runde 2: Einstellungen */
-.kset .ks-box{display:flex;flex-direction:column}
-.kset-r{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
-.kset-r .toggle,.kset-r label{flex:1}
-.kset-l{flex:1}
-.kset-c{display:flex;justify-content:flex-end}
-.kset-sel,.kset-date,.kset-time{width:auto;min-width:150px;max-width:220px}
-.kset-pct{display:inline-flex;align-items:center;gap:6px}.kset-pct .inp{width:76px;text-align:right}
-.kset-w.off{display:none}
 /* Runde 3 und 4 */
 .zs-r{display:flex;align-items:center;gap:12px}
 .zs-r .ks-v{flex:1}
@@ -2724,11 +2669,6 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
 .zc-layer i{position:absolute;border-radius:2px}
 
 /* v52: automatische Sicherung */
-.abk-set{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:4px 0 10px}
-.abk-list{display:flex;flex-direction:column}
-.abk-row{display:flex;align-items:center;gap:12px;padding:9px 0}
-.abk-row+.abk-row{border-top:1px solid var(--line,rgba(0,0,0,.08))}
-.abk-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
 .abk-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .abk-t small{color:var(--ink2);font-size:13px}
 
@@ -2819,11 +2759,6 @@ body.sp-small .sp-room .sp-card b{line-height:8px}
 .km-tundo .km-ico:disabled{opacity:.3}
 .chk-undo{position:static;margin-left:auto;align-self:center}
 /* v57: Aufgaben und Termine */
-.org-tdmain{flex:1;display:flex;align-items:center;gap:10px;min-width:0;border:0;background:none;color:var(--ink);text-align:left;padding:4px 0;font:inherit;cursor:pointer}
-.org-tdt{flex:1;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
-.org-tdn{flex-basis:100%;font-weight:400;color:var(--ink2);white-space:normal}
-.org-row.done .org-tdt{text-decoration:line-through;color:var(--ink2)}
-.org-chev{color:var(--ink3,#8e8e93);display:flex}
 .km-secr{display:flex;align-items:center;gap:10px}
 .km-tdchk{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink3,#8e8e93);display:block;cursor:pointer;transition:background .15s,border-color .15s}
 .km-tdchk:hover{border-color:var(--brand)}
@@ -2880,9 +2815,6 @@ body:not(.m-mappe) .icl-tip{display:none}
 body.m-mappe.icl-show #toasts{bottom:max(80px,calc(env(safe-area-inset-bottom) + 68px))}
 @keyframes iclIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.icl-tip{animation:none}}
-body.mp-light .modal-body:has(.ios-group){background:#F2F2F7}
-body.mp-light .modal-body:has(.ios-group) .ios-x .btn{background:#fff}
-body.mp-light .ios-group{background:#fff}
 .d3-flat-bg{stroke:rgba(0,0,0,.14);stroke-width:2.5}
 .d3-flat-num{fill:#fff;font-weight:800;font-family:inherit;paint-order:stroke;stroke:rgba(0,0,0,.18);stroke-width:1.5}
 /* Tafel: Schreibart Stift | Kreide als kleines Segment */
@@ -2932,9 +2864,126 @@ body.mp-light .ios-group{background:#fff}
 .ac-tarow{padding:0 12px 12px 16px}
 .ac-ta{width:100%;min-height:150px;resize:vertical;font-size:16px}
 .kat-tot.warn{color:var(--ink)}
-.abk-ic.warn{background:color-mix(in srgb,#FF9500 16%,transparent);color:#C76A00}
 .sync-err{color:var(--ios-red,#FF3B30);font-size:.875rem;margin:10px 16px 0;min-height:1em}
 .sync-err:empty{display:none}
+
+/* ===== Gruppierte Listen wie in den iOS-Einstellungen (Seiten und Formulare) ===== */
+:root{--g-bg:#F2F2F7;--g-card:#fff}
+:root[data-theme="dark"]{--g-bg:#1C1C1E;--g-card:#2C2C2E}
+body.m-mappe{--g-bg:var(--mp-card);--g-card:var(--mp-card2)}
+body.m-mappe.mp-light{--g-bg:var(--mp-bg);--g-card:var(--mp-card)}
+.modal.ios-form:has(.ios-group){background:var(--g-bg)}
+.modal.ios-form:has(.ios-group)>.ios-nav{background:var(--g-bg);border-bottom-color:transparent}
+.modal.ios-form .ios-group{background:var(--g-card)}
+.modal.ios-form:has(.ios-group) .ios-x .btn{background:var(--g-card)}
+.modal.ios-form>.modal-body>.seg{flex:none}
+.ios-group{flex:none}
+.ios-page{max-width:900px;margin:0;gap:28px;padding-bottom:40px}
+.ios-page-in{display:flex;flex-direction:column;gap:28px}
+.ios-page .ios-group{background:var(--mp-card,var(--surface))}
+.ios-sec{display:flex;flex-direction:column}
+.ios-gh{font-weight:400}
+.ios-gf,.modal-body>p.ios-gf{margin:7px 16px 0;font-size:.8125rem;line-height:1.35;color:var(--ink2)}
+.modal-body>.ios-gf{margin-top:-4px}
+/* Zeilen */
+.wg-row{padding-right:16px}
+.wg-row:has(>.wg-grip),.wg-row:has(>.sort-grip){padding-right:6px}
+.ir-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:left;font-size:1.0625rem;padding:9px 0}
+.ir-t small{font-size:.8125rem;color:var(--ink2);font-weight:400}
+.ir-v{color:var(--ink2);font-size:1.0625rem;text-align:right;font-variant-numeric:tabular-nums}
+.ir-v.warn{color:var(--ios-red)}
+.ir-ic{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+.ir-chev{flex:none;display:flex;color:var(--ink2);opacity:.5;margin-right:-4px}
+.ir-b{width:100%;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.ir-b:active,.org-tdmain:active,.org-evmain:active{opacity:.55}
+.ir-b.act .ir-t{color:var(--ios-blue)}
+.ir-b.danger .ir-t{color:var(--ios-red)}
+.ir-b.act .ir-ic{background:none;color:var(--ios-blue);width:22px}
+.ir>.seg{flex:none}
+.ir-col{flex-direction:column;align-items:stretch;gap:0;padding-bottom:14px}
+.wg-row[hidden]{display:none}
+/* Bedienelemente in Zeilen: ohne eigenes Feld, Wert rechts */
+.ir>.inp,.ir-pct>.inp,.if-row>.inp{width:auto;flex:0 1 auto;min-width:0;background-color:transparent;box-shadow:none;border-radius:8px;padding-left:4px;padding-right:0;text-align:right;color:var(--ink2);font-size:1.0625rem}
+.ir>.inp:focus,.ir-pct>.inp:focus,.if-row>.inp:focus{box-shadow:none;color:var(--ink)}
+.ir>select.inp,.if-row>select.inp{padding-right:20px;background-position:right 2px center;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='15' viewBox='0 0 10 15'%3E%3Cpath d='M1.5 5.2L5 1.7l3.5 3.5M1.5 9.8L5 13.3l3.5-3.5' fill='none' stroke='%238E8E93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");text-align-last:right}
+.ir>input[type=date].inp,.ir>input[type=time].inp,.if-row>input[type=date].inp,.if-row>input[type=time].inp,.org-add>input[type=date].inp{flex:none;width:auto;height:34px;min-height:34px;line-height:34px;padding:0 11px;background-color:var(--ios-fill);color:var(--ink);border-radius:8px}
+.ir-pct{display:flex;align-items:center;gap:3px;color:var(--ink2);font-size:1.0625rem}
+.ir-pct>.inp{width:3.2em}
+.if-row.field{flex-direction:row;flex:none}
+.if-row.field>span:first-child{flex:0 0 auto;max-width:60%;font-size:1.0625rem;font-weight:400;color:var(--ink);padding:0}
+.if-row>input.inp:not([type=date]):not([type=time]){flex:1 1 0}
+.if-row>.stepper{margin-left:auto;margin-right:-8px}
+.if-row>.seg{margin-left:auto}
+.if-full.field>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.if-full>.inp{flex:1 1 auto;width:100%;text-align:left;color:var(--ink);padding-left:0}
+.if-full>textarea.inp{padding:12px 0;min-height:76px;resize:vertical}
+.if-col.field{flex-direction:column;align-items:stretch;gap:4px;padding-top:11px;padding-bottom:12px}
+.if-col.field>.inp{text-align:left;flex:none;width:100%}
+.wg-row.if-tog{flex-direction:row-reverse;justify-content:space-between;gap:14px;font-weight:400;font-size:1.0625rem;cursor:pointer}
+.wg-row.toggle.if-tog>span:last-child{display:block;flex:1;padding:9px 0}
+/* Farbwelt in den Einstellungen */
+.ir-col .pal-pick{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.ir-col .pal-opt{border-width:1.5px;border-radius:12px;font-weight:500;font-size:.9375rem}
+/* Werkzeugleiste anpassen */
+.sort-list{max-height:min(56vh,600px);overflow-y:auto;overscroll-behavior:contain}
+.sort-row{flex:none;outline:none}
+.sort-row:focus-visible{background:var(--ios-fill2)}
+.sort-list .drop::after,.sort-list.drop-end>:last-child::after{content:"";position:absolute;left:0;right:0;top:-1px;height:3px;background:var(--ios-blue)}
+.sort-list.drop-end>:last-child::after{top:auto;bottom:0}
+.sort-row.drag{opacity:.5}
+.sort-grip{display:grid;place-items:center;width:42px;height:44px;cursor:grab;touch-action:none;color:var(--ink2)}
+.sort-div{flex:none;position:relative;padding:18px 16px 6px;font-size:.8125rem;text-transform:uppercase;letter-spacing:.02em;color:var(--ink2);background:var(--g-bg)}
+/* Aufgaben und Termine wie in »Erinnerungen« */
+.org-add #todoText{flex:1 1 auto;min-width:0;background:none;box-shadow:none;padding:0;font-size:1.0625rem;min-height:50px}
+.org-plus,.org-chk{flex:none;width:24px;height:24px;border-radius:50%;padding:0;display:grid;place-items:center;border:1.5px solid var(--ink2);background:none;color:#fff;cursor:pointer;position:relative}
+.org-plus::after,.org-chk::after{content:"";position:absolute;inset:-12px}
+.org-plus{border:0;background:var(--ios-green)}
+.org-plus .ic,.org-chk .ic{stroke-width:3}
+.org-chk[aria-checked=true]{background:var(--ios-blue);border-color:var(--ios-blue)}
+.org-tdmain,.org-evmain{flex:1;min-width:0;display:flex;align-items:center;gap:14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:0;min-height:50px;cursor:pointer}
+.org-row.done .org-tdt{color:var(--ink2)}
+.org-tdn{white-space:pre-line}
+.org-row.late .org-due{color:var(--ios-red)}
+.org-donebar{justify-content:space-between;padding:0 16px;margin:-12px 0}
+.org-evd{flex:none;width:34px;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.org-evd small{font-size:.6875rem;font-weight:600;text-transform:uppercase;color:var(--ios-red)}
+.org-evd b{font-size:1.3125rem;font-weight:500;font-variant-numeric:tabular-nums}
+.org-ev.past{opacity:.55}
+.ios-group>.km-swipe{border-radius:0;margin:0}
+.ios-group>.km-swipe .km-sw-f{background:var(--mp-card,var(--surface))}
+.ios-group>*+.km-swipe .wg-row::before{content:"";position:absolute;left:54px;right:0;top:0;height:.5px;background:var(--line)}
+/* einfache Listen in Fenstern */
+.org-list{display:flex;flex-direction:column;border-radius:12px;overflow:hidden}
+.org-list>.org-row{display:flex;align-items:center;gap:12px;padding:9px 12px;background:var(--soft)}
+.org-list>.org-row+.org-row{border-top:.5px solid var(--line)}
+.org-list small{color:var(--ink2)}
+/* Sicherung */
+.abk-row.wg-row{gap:8px}
+.abk-t{padding:8px 0}
+.abk-row .btn.small{background:none;color:var(--ios-blue);font-weight:400}
+.ar-docs .ios-gh{align-items:center;margin-right:4px}
+.ar-grid{padding:14px}
+.ar-docs .seg,.ar-docs select{text-transform:none;letter-spacing:0}
+.ar-docs .row{gap:8px}
+/* Tag wählen: Datum links, ‹ Heute › rechts */
+.kb-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
+.kb-nav .km-dline{display:flex;align-items:center;gap:6px;align-self:auto;margin:0}
+.kb-nav .km-dline b{font-size:1.3125rem;font-weight:700;letter-spacing:-.01em}
+.kb-nav .km-dline .ic{color:var(--mp-blue)}
+.if-row>select.inp,.if-row>input[type=date].inp,.if-row>input[type=time].inp{margin-left:auto}
+.if-row.tu-f{display:flex;flex-direction:row;align-items:center;margin:0}
+.if-row.tu-f>span:first-child{flex:0 0 auto;font-size:1.0625rem;font-weight:400;color:var(--ink)}
+.if-row.tu-f.if-col{flex-direction:column;align-items:stretch;gap:6px;padding-top:11px;padding-bottom:12px}
+.if-row.tu-f .stepper{align-self:center}
+.if-col.field>span:first-child{max-width:none}
+.kb-nav+.km-fline{align-self:flex-start;margin:-8px 0 0 5px}
+/* Turnier: beide Umschalter in einer Zeile */
+.tu-uwrap{position:relative;container-type:inline-size}
+.tu-usw{justify-content:flex-start;padding:12px 16px 4px}
+.tu-uadmin .tu-nav{position:absolute;top:12px;right:16px}
+@container (max-width:620px){.tu-uadmin .tu-nav{position:static}}
+.plan-c.set[style*="--fc"] small,:root[data-theme="dark"] .plan-c.set[style*="--fc"] small{color:inherit;opacity:.75}
+@media (max-width:900px){.sd-foot .mp-foot-btn small{display:none}.sd-foot .mp-foot-btn{min-width:0;width:40px;padding:8px 2px}}
 </style>
 </head>
 <body>
@@ -5881,6 +5930,7 @@ const Dialog = {
         const cancel = defs.find((b) => !b.primary && !b.danger && /^(abbrechen|schließen|zurück|nein)$/i.test(b.label)) || null;
         const prim = defs.find((b) => b.primary) || null;
         const rest = defs.filter((b) => b !== cancel && b !== prim);
+        iosForm(bodyEl);
         const nav = h('div', { class: 'ios-nav' }, h('div', { class: 'ios-l' }, cancel ? mk(cancel) : null), title ? h('h2', title) : h('span'), h('div', { class: 'ios-r' }, prim ? mk(prim) : null));
         /* weitere Knöpfe (z. B. »Fach löschen«) wie bei iOS am Ende des Formulars, als schlichte Zeile */
         if (rest.length) bodyEl.append(h('div', { class: 'modal-btns ios-x' }, rest.map(mk)));
@@ -5910,6 +5960,34 @@ const Dialog = {
     return Dialog.open({ title, body: [opts.hint && h('p', { class: 'hint' }, opts.hint), inp], buttons: [{ label: 'Abbrechen', value: null }, { label: opts.ok || 'Übernehmen', value: () => inp.value, primary: true }] }).then((v) => (v == null ? null : v));
   },
 };
+/* Formulare wie in iOS: Aufeinanderfolgende Felder werden zu einer gruppierten Liste (Bezeichnung links, Wert rechts).
+   Die Elemente bleiben dieselben, sie werden nur umgehängt. */
+const IF_TITLE = /^(Was\?|Woran\?|Wofür\?|Text|Titel|Was soll .*\?)$/;
+function iosForm(body) {
+  if (body.querySelector('.ios-group')) return;
+  const single = (el) => el.matches('input.inp:not([type=checkbox]),textarea.inp,select.inp');
+  const isField = (el) => el.matches('.field:not(.inline),.tu-f,.toggle') || single(el);
+  const flat = [];
+  [...body.children].forEach((el) => { if (el.classList.contains('row') && el.children.length && [...el.children].every(isField)) flat.push(...el.children); else flat.push(el); });
+  if (!flat.some(isField)) return;
+  let grp = null; const out = [];
+  flat.forEach((el) => {
+    if (el.tagName === 'DATALIST') { out.push(el); return; }
+    if (el.matches('p.hint') && grp) { el.classList.add('ios-gf'); out.push(el); grp = null; return; }
+    if (!isField(el)) { grp = null; out.push(el); return; }
+    if (!grp) { grp = h('div', { class: 'ios-group if-group' }); out.push(grp); }
+    if (single(el)) { grp.append(h('div', { class: 'wg-row if-row if-full' }, el)); return; }
+    el.classList.add('wg-row', 'if-row');
+    if (el.classList.contains('toggle')) { el.classList.add('if-tog'); grp.append(el); return; }
+    const lab = el.firstElementChild, ctl = lab && lab.nextElementSibling;
+    if (!lab || lab.tagName !== 'SPAN' || !ctl || el.children.length > 2) el.classList.add('if-col');
+    else if (ctl.tagName === 'TEXTAREA' || (ctl.tagName === 'INPUT' && IF_TITLE.test(lab.textContent.trim()))) { el.classList.add('if-full'); if (!ctl.placeholder) ctl.placeholder = lab.textContent.trim(); }
+    else if (!single(ctl) && !ctl.matches('.seg,.stepper')) el.classList.add('if-col');
+    else if (ctl.tagName === 'INPUT' && !/^(date|time)$/.test(ctl.type) && lab.textContent.length > 26) { el.classList.add('if-full'); ctl.placeholder = lab.textContent.trim(); }
+    grp.append(el);
+  });
+  body.replaceChildren(...out);
+}
 function typingTarget(e) {
   const t = e.target;
   return !!($('.modal-back') || (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')));
@@ -6461,19 +6539,28 @@ function toggle(label, checked, onchange, id) {
   inp.addEventListener('change', () => onchange(inp.checked));
   return h('label', { class: 'toggle' }, inp, h('span', { class: 'toggle-ui' }), h('span', label));
 }
+/* Gruppierte Liste wie in den iOS-Einstellungen: Überschrift, Zeilen, kurzer Hinweis darunter */
+function iosSec(head, rows, foot) { return h('section', { class: 'ios-sec' }, head ? h('div', { class: 'ios-gh' }, head) : null, h('div', { class: 'ios-group' }, rows), foot ? h('p', { class: 'ios-gf' }, foot) : null); }
+/* Eine Zeile: Bezeichnung links, Bedienelement rechts. Schalter (toggle) werden zur ganzen Zeile, opt.fn macht sie antippbar */
+function iosRow(label, ctl, opt = {}) {
+  if (label && label.classList && label.classList.contains('toggle')) { label.classList.add('wg-row', 'if-row', 'if-tog'); return label; }
+  const t = h('span', { class: 'ir-t' }, h('span', label), opt.sub ? h('small', opt.sub) : null), ic = opt.icon ? h('span', { class: 'ir-ic', style: opt.color ? `--c:${opt.color}` : null }, icon(opt.icon, 18)) : null;
+  if (opt.fn) return h('button', { type: 'button', class: 'wg-row ir ir-b' + (opt.danger ? ' danger' : opt.act ? ' act' : ''), onclick: opt.fn }, ic, t, ctl, opt.act || opt.danger ? null : h('span', { class: 'ir-chev' }, icon('right', 16)));
+  return h('div', { class: 'wg-row ir' + (opt.col ? ' ir-col' : '') }, ic, t, ctl);
+}
 function emptyState(ic, title, text, ...actions) {
   return h('div', { class: 'empty' }, icon(ic, 44), h('h3', title), text && h('p', text), actions.length ? h('div', { class: 'row center' }, actions) : null);
 }
 
 /* Werkzeugleiste anpassen: ziehen oder mit den Pfeilen verschieben */
 function railDialog() {
-  const cfg = Shell.railCfg(), list = h('div', { class: 'sort-list' });
+  const cfg = Shell.railCfg(), list = h('div', { class: 'sort-list ios-group' });
   const apply = () => Shell.setRail([...list.children].map((c) => c.dataset.id));
   const move = (el, d) => { const sib = d < 0 ? el.previousElementSibling : el.nextElementSibling; if (!sib) return; if (d < 0) list.insertBefore(el, sib); else list.insertBefore(sib, el); apply(); };
   const row = (id) => {
-    if (id === '|') return h('div', { class: 'sort-div', 'data-id': '|' }, icon('more', 18), 'Unter »Mehr«');
-    const t = toolById[id], grip = h('span', { class: 'sort-grip', title: 'Ziehen zum Verschieben' }, icon('grip', 22));
-    const el = h('div', { class: 'sort-row', 'data-id': id }, grip, icon(t.icon, 22), h('b', t.short || t.name), ibtn('up', 'Nach oben', () => move(el, -1)), ibtn('down', 'Nach unten', () => move(el, 1)));
+    if (id === '|') return h('div', { class: 'sort-div', 'data-id': '|' }, 'Unter »Mehr«');
+    const t = toolById[id], grip = h('span', { class: 'sort-grip', title: 'Ziehen zum Verschieben' }, icon('lines', 20));
+    const el = h('div', { class: 'sort-row wg-row', 'data-id': id, tabindex: 0, onkeydown: (e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); move(el, e.key === 'ArrowUp' ? -1 : 1); el.focus(); } } }, h('span', { class: 'ir-ic' }, icon(t.icon, 18)), h('span', { class: 'wg-name' }, t.name), grip);
     /* Die Zeile wird erst beim Loslassen umgehängt, damit der Finger sie unterwegs nicht verliert */
     let drag = false, target;
     const mark = (n) => { $$('.drop', list).forEach((x) => x.classList.remove('drop')); list.classList.toggle('drop-end', drag && n === null); if (n) n.classList.add('drop'); };
@@ -6489,8 +6576,8 @@ function railDialog() {
   };
   const fill = (c) => list.replaceChildren(...[...c.main, '|', ...c.more].map(row));
   fill(cfg);
-  Dialog.open({ title: 'Werkzeugleiste anpassen', body: [list,
-    h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: () => { Store.set('rail', null); Shell.buildRail(); fill(Shell.railCfg()); } }, icon('reset', 18), 'Vorgeschlagene Reihenfolge'))], buttons: [{ label: 'Fertig', value: true, primary: true }] });
+  Dialog.open({ title: 'Werkzeugleiste anpassen', sheet: true, body: [list,
+    h('div', { class: 'ios-group wg-foot' }, h('button', { type: 'button', class: 'wg-reset', onclick: () => { Store.set('rail', null); Shell.buildRail(); fill(Shell.railCfg()); } }, 'Standard wiederherstellen'))], buttons: [{ label: 'Fertig', value: true, primary: true }] });
 }
 /* ---------- Timer mit Stoppuhr und Stationen ---------- */
 const Timer = {
@@ -8200,7 +8287,7 @@ registerTool({
       if (i > 0 && (S.plan.cells[d + '-' + i] || {}).cont && (S.plan.cells[d + '-' + (i - 1)] || {}).dbl) return editCell(d, i - 1);
       const key = d + '-' + i, cell = S.plan.cells[key] || {};
       const fach = h('input', { class: 'inp', id: 'cFach', value: cell.fach || '', placeholder: 'z. B. Mathe', 'data-focus': '' }), kl = h('input', { class: 'inp', id: 'cKlasse', value: cell.klasse || '', placeholder: 'z. B. 8b', list: 'cKlassen' }), raum = h('input', { class: 'inp', id: 'cRaum', value: cell.raum || '', placeholder: 'optional' });
-      const nxP = S.plan.periods[i + 1], nk = d + '-' + (i + 1); let dbl = !!cell.dbl; const dblT = nxP ? h('div', { class: 'field plan-dblf' }, toggle('Doppelstunde mit der ' + nxP.label + '. Stunde', dbl, (v) => { dbl = v; }, 'cDbl'), h('small', { class: 'hint' }, 'Wird nur einmal eingetragen. Themen und Planungen gelten dann für beide Stunden.')) : null;
+      const nxP = S.plan.periods[i + 1], nk = d + '-' + (i + 1); let dbl = !!cell.dbl; const dblT = nxP ? toggle('Doppelstunde mit der ' + nxP.label + '. Stunde', dbl, (v) => { dbl = v; }, 'cDbl') : null;
       const dropCont = () => { const n = S.plan.cells[nk]; if (n && n.cont) delete S.plan.cells[nk]; };
       let fc = cell.fach ? fachColor(cell.fach) : null, fcSet = false; const fcPick = () => colorPicker(fc || '', (v) => { fc = v; fcSet = true; }); const fcBox = h('div', { class: 'field' }, h('span', 'Farbe des Fachs'), fcPick());
       fach.addEventListener('input', () => { if (fcSet) return; fc = fachColorPeek(fach.value) || null; fcBox.lastChild.replaceWith(fcPick()); });
@@ -8229,8 +8316,8 @@ registerTool({
         tbl.append(h('button', { type: 'button', class: 'plan-p', title: 'Zeiten ändern', onclick: () => editPeriod(i) }, h('b', p.label), h('small', p.start + '–' + p.end)));
         for (let d = 0; d < 5; d++) { const c = S.plan.cells[d + '-' + i]; if (c && c.cont && (S.plan.cells[d + '-' + (i - 1)] || {}).dbl && planRowVisible(i - 1)) continue; const dbl2 = !!(c && c.dbl && S.plan.periods[i + 1] && (S.plan.cells[d + '-' + (i + 1)] || {}).cont); tbl.append(h('button', { type: 'button', class: 'plan-c' + (c ? ' set' : '') + (dbl2 ? ' dbl' : ''), style: (c && c.fach ? `--fc:${fachColor(c.fach)};` : '') + (dbl2 ? 'grid-row:span 2' : '') || null, 'aria-label': DAYS[d] + ' ' + p.label + '. Stunde', onclick: () => editCell(d, i) }, c ? [h('b', c.fach), h('span', c.klasse), c.raum ? h('small', c.raum) : null, dbl2 ? h('small', { class: 'plan-dbl' }, 'Doppelstunde') : null] : icon('plus', 16))); }
       });
-      body.replaceChildren(h('section', { class: 'card' }, h('div', { class: 'row between wrap' }, h('h2', 'Stundenplan'), h('div', { class: 'row wrap' }, planNmToggle(draw), h('button', { type: 'button', class: 'btn small', onclick: () => { const l = S.plan.periods[S.plan.periods.length - 1], e = l ? hm(l.end) : 465; const f = (m) => pad2(Math.floor(m / 60) % 24) + ':' + pad2(m % 60); S.plan.periods.push({ label: String(S.plan.periods.length + 1), start: f(e + 5), end: f(e + 50) }); if (e + 5 >= 795) Store.set('plan.nm', true); save('plan'); draw(); } }, icon('plus', 18), 'Stunde'))),
-        h('p', { class: 'hint' }, 'Feld antippen, um Fach, Klasse, Raum und die Farbe des Fachs einzutragen. Die Farbe gilt überall, auch im Notenbuch. Die Zeiten links lassen sich ebenfalls antippen und an die Klingelzeiten anpassen.'), tbl));
+      body.replaceChildren(h('section', { class: 'card plan-card' }, h('div', { class: 'row between wrap' }, h('div', { class: 'row wrap' }, planNmToggle(draw), h('button', { type: 'button', class: 'btn small', onclick: () => { const l = S.plan.periods[S.plan.periods.length - 1], e = l ? hm(l.end) : 465; const f = (m) => pad2(Math.floor(m / 60) % 24) + ':' + pad2(m % 60); S.plan.periods.push({ label: String(S.plan.periods.length + 1), start: f(e + 5), end: f(e + 50) }); if (e + 5 >= 795) Store.set('plan.nm', true); save('plan'); draw(); } }, icon('plus', 18), 'Stunde'))),
+tbl));
     };
     const draw = () => (tab === 'heute' ? drawHeute() : drawPlan());
     root.append(h('div', { class: 'page' }, h('div', { class: 'row between' }, tabs), body));
@@ -8341,7 +8428,7 @@ registerTool({
       sel.value = fClass;
       filt.replaceChildren(sel, seg([['', 'Alles'], ['mindmap', 'Mindmaps'], ['tafel', 'Tafelbilder']], fKind, (v) => { fKind = v; draw(); }));
       const items = docs.filter((d) => (!fClass || d.classId === fClass) && (!fKind || d.kind === fKind));
-      if (!items.length) return grid.replaceChildren(emptyState('archiv', docs.length ? 'Nichts gefunden' : 'Noch nichts gespeichert', 'Mindmaps und Tafelbilder werden beim Arbeiten automatisch gesichert und erscheinen hier, sortiert nach Datum.'));
+      if (!items.length) return grid.replaceChildren(emptyState('archiv', docs.length ? 'Nichts gefunden' : 'Noch nichts gespeichert', 'Mindmaps und Tafelbilder erscheinen hier von selbst.'));
       grid.replaceChildren(...items.map((d) => h('div', { class: 'doc-card' },
         h('button', { type: 'button', class: 'doc-open', onclick: () => openDoc(d) }, d.thumb ? h('img', { src: d.thumb, alt: '' }) : h('div', { class: 'doc-noimg' }, icon(d.kind === 'mindmap' ? 'mindmap' : 'tafel', 32)), h('b', d.title || 'Ohne Titel'), h('small', [d.kind === 'mindmap' ? 'Mindmap' : 'Tafelbild', className(d.classId), fmtDate(d.updated)].filter(Boolean).join(' · '))),
         h('div', { class: 'doc-actions' },
@@ -8358,25 +8445,23 @@ registerTool({
             draw();
           })))));
     };
-    root.append(h('div', { class: 'page' },
-      h('section', { class: 'card' }, h('div', { class: 'row between wrap' }, h('h2', 'Gespeicherte Mindmaps und Tafelbilder'), filt), grid),
-        h('section', { class: 'card' }, h('h2', 'Sicherung'),
-          h('p', 'Alle Daten liegen nur im Browser dieses Geräts. Eine Sicherungsdatei schützt vor Verlust und bringt Klassenlisten, Stundenplan, Notizen, Mindmaps und Tafelbilder auf ein zweites Gerät.'),
-          h('div', { class: 'row wrap' },
-            h('button', { type: 'button', class: 'btn primary', onclick: async () => { try { const b = await makeBackup(); await saveBlob(new Blob([JSON.stringify(b)], { type: 'application/json' }), 'Unterrichtsmanager-Sicherung-' + Zufall.today() + '.json'); Store.set('bk.last', Date.now()); } catch (e) { toast('Die Sicherung konnte nicht erstellt werden.'); } } }, icon('download', 20), 'Sicherung speichern'),
-            h('button', { type: 'button', class: 'btn', onclick: async () => {
-              const f = await pickFiles('.json,application/json', false); if (!f.length) return;
-              try { const b = JSON.parse(await readAsText(f[0])); if (b.app !== 'unterrichtsmanager') throw new Error('format');
-                if (!(await bkConfirm(b))) return;
-                await applyBackup(b); draw(); toast('Sicherung geladen');
-              } catch (e) { Dialog.alert('Diese Datei ist keine Sicherung des Unterrichtsmanagers.', 'Laden nicht möglich'); }
-            } }, icon('upload', 20), 'Sicherung laden')),
-          h('p', { class: 'hint' }, 'Präsentationen sind nicht Teil der Sicherung. Sie lassen sich auf dem zweiten Gerät einfach erneut hinzufügen.'))));
+    const saveBk = async () => { try { const b = await makeBackup(); await saveBlob(new Blob([JSON.stringify(b)], { type: 'application/json' }), 'Unterrichtsmanager-Sicherung-' + Zufall.today() + '.json'); Store.set('bk.last', Date.now()); } catch (e) { toast('Die Sicherung konnte nicht erstellt werden.'); } };
+    const loadBk = async () => {
+      const f = await pickFiles('.json,application/json', false); if (!f.length) return;
+      try { const b = JSON.parse(await readAsText(f[0])); if (b.app !== 'unterrichtsmanager') throw new Error('format');
+        if (!(await bkConfirm(b))) return;
+        await applyBackup(b); draw(); toast('Sicherung geladen');
+      } catch (e) { Dialog.alert('Diese Datei ist keine Sicherung des Unterrichtsmanagers.', 'Laden nicht möglich'); }
+    };
+    root.append(h('div', { class: 'page ios-page' },
+      syncCard(),
+      autoBkCard(),
+      iosSec('Sicherungsdatei', [
+        iosRow('Sicherung speichern', null, { fn: saveBk, act: true, icon: 'download' }),
+        iosRow('Sicherung laden', null, { fn: loadBk, act: true, icon: 'upload' })], 'Enthält alles außer den Präsentationen.'),
+      h('section', { class: 'ios-sec ar-docs' }, h('div', { class: 'ios-gh ef-gh' }, 'Mindmaps und Tafelbilder', filt), h('div', { class: 'ios-group ar-grid' }, grid))));
     bus.on('docs', () => { if (root.isConnected) draw(); }); bus.on('classes', () => { if (root.isConnected) draw(); });
     this.draw = draw; draw();
-    /* Automatische Sicherung im Browser, direkt nach der Sicherungskarte */
-    const page = root.querySelector('.page');
-    if (page) { const cards = page.querySelectorAll(':scope > section.card'), sich = cards[cards.length - 1]; if (sich) { const a = autoBkCard(); sich.after(a); a.before(syncCard()); } else page.append(syncCard(), autoBkCard()); }
   },
   onShow() { if (this.draw) this.draw(); },
 });
@@ -8385,23 +8470,25 @@ registerTool({
 registerTool({
   id: 'einst', name: 'Einstellungen', short: 'Einstellungen', icon: 'gear', group: 'orga',
   create(root) {
-    const st = (label, key, hint, after) => h('div', { class: 'setting' }, toggle(label, S.settings[key], (v) => { S.settings[key] = v; save('settings'); if (after) after(); }, 'set-' + key), h('small', hint));
-    root.append(h('div', { class: 'page' },
-      h('section', { class: 'card' }, h('h2', 'Darstellung'),
-          h('div', { class: 'setting' }, h('div', { class: 'row wrap' }, h('b', 'Design'), seg([['hell', 'Hell'], ['dunkel', 'Dunkel'], ['auto', 'Wie das Gerät']], S.settings.theme || 'hell', (v) => { S.settings.theme = v; save('settings'); Shell.applyTheme(); }))),
-          h('div', { class: 'setting' }, h('b', 'Farbwelt'), palPicker()),
-          h('div', { class: 'setting' }, h('div', { class: 'row wrap' }, h('b', 'Design der Mappe'), seg([['dunkel', 'Dunkel'], ['hell', 'Hell'], ['auto', 'Wie das Gerät']], S.settings.mappeTheme || 'dunkel', (v) => { S.settings.mappeTheme = v; save('settings'); Shell.applyTheme(); }))),
-          h('div', { class: 'setting' }, h('div', { class: 'row wrap' }, h('b', 'Werkzeugleiste'), h('button', { type: 'button', class: 'btn small', onclick: () => railDialog() }, icon('gear', 18), 'Reihenfolge anpassen')))),
-      h('section', { class: 'card' }, h('h2', 'Im Unterricht'),
-          st('Klasse nach Stundenplan wählen', 'autoClass', 'Zu Beginn jeder Stunde wechselt die App auf die Klasse aus dem Stundenplan.'),
-          st('Bildschirm wach halten', 'wake', 'Verhindert, dass das Gerät während der Stunde in den Ruhezustand geht.', () => Shell.applyWake()),
-          st('Auch mit dem Finger zeichnen', 'fingerDraw', 'Aus: Sobald der Apple Pencil benutzt wird, verschiebt der Finger nur noch die Ansicht.')),
+    const st = (label, key, after) => iosRow(toggle(label, S.settings[key], (v) => { S.settings[key] = v; save('settings'); if (after) after(); }, 'set-' + key));
+    const design = (key, def) => seg([['hell', 'Hell'], ['dunkel', 'Dunkel'], ['auto', 'Automatisch']], S.settings[key] || def, (v) => { S.settings[key] = v; save('settings'); Shell.applyTheme(); });
+    const tip = (title, text) => () => Dialog.alert(text, title);
+    root.append(h('div', { class: 'page ios-page' },
+      iosSec('Darstellung', [
+        iosRow('Mappe', design('mappeTheme', 'dunkel')),
+        iosRow('Unterricht', design('theme', 'hell')),
+        iosRow('Farbwelt', palPicker(), { col: true }),
+        iosRow('Werkzeugleiste anpassen', null, { fn: () => railDialog() })]),
+      iosSec('Im Unterricht', [
+        st('Klasse nach Stundenplan wählen', 'autoClass'),
+        st('Bildschirm wach halten', 'wake', () => Shell.applyWake()),
+        st('Auch mit dem Finger zeichnen', 'fingerDraw')], 'Ist das Zeichnen mit dem Finger aus, verschiebt der Finger nur die Ansicht, sobald der Apple Pencil benutzt wird.'),
+      ...kmSettingsSecs(),
       notenbuchSettings(),
-      h('section', { class: 'card' }, h('h2', 'Einrichten auf deinen Geräten'),
-        h('div', { class: 'setup' },
-          h('div', h('h3', 'Laptop'), h('p', 'Die Datei im Browser öffnen und als Lesezeichen in die Leiste legen. Liegt die App unter einer https-Adresse, lässt sie sich in Chrome und Edge über das Installieren-Symbol in der Adressleiste, in Safari über Ablage › Zum Dock hinzufügen als eigene App ablegen.')),
-          h('div', h('h3', 'iPad'), h('p', 'Die https-Adresse in Safari öffnen, auf Teilen tippen und »Zum Home-Bildschirm« wählen. Die App startet danach im Vollbild und funktioniert nach dem ersten Öffnen auch ohne WLAN.')),
-          h('div', h('h3', 'Mikrofon'), h('p', 'Die Lautstärkeampel braucht die Erlaubnis für das Mikrofon. Browser geben es nur unter einer https-Adresse zuverlässig frei. Der Ton wird nur ausgewertet, nichts wird aufgenommen oder gesendet.'))))));
+      iosSec('Installieren', [
+        iosRow('Auf dem Mac', null, { fn: tip('Auf dem Mac', 'Die Seite in Safari öffnen und im Menü Ablage »Zum Dock hinzufügen« wählen.') }),
+        iosRow('Auf dem iPad', null, { fn: tip('Auf dem iPad', 'Die Seite in Safari öffnen, auf Teilen tippen und »Zum Home-Bildschirm« wählen. Danach funktioniert die App auch ohne WLAN.') }),
+        iosRow('Mikrofon', null, { fn: tip('Mikrofon', 'Die Lautstärkeampel fragt beim ersten Mal nach dem Mikrofon. Der Ton wird nur ausgewertet, nichts wird aufgenommen oder gesendet.') })])));
   },
 });
 
@@ -8415,7 +8502,7 @@ function anstehendCard() {
 }
 /* Einstellungen zum Notenbuch */
 function notenbuchSettings() {
-  const box = h('section', { class: 'card' });
+  const box = h('div', { class: 'ios-page-in' });
   const pwDialog = async (title, fields, ok) => Dialog.open({ title, body: fields, buttons: [{ label: 'Abbrechen', value: false }, { label: ok, value: true, primary: true }] });
   const draw = () => {
     const enc = Vault.isEnc();
@@ -8434,19 +8521,20 @@ function notenbuchSettings() {
       }
     }, 'set-pw');
     const lockSeg = seg([[5, '5 min'], [15, '15 min'], [30, '30 min'], [0, 'nie']], lockMinutes(), (v) => { S.settings.lockMin = +v; save('settings'); });
-    box.replaceChildren(h('h2', 'Notenbuch und Schülerdaten'),
-      h('div', { class: 'setting' }, pwToggle, h('small', enc ? 'Die Daten sind mit AES-256 verschlüsselt, auch in der Sicherungsdatei.' : 'Aus: Das Notenbuch öffnet sich ohne Passwort. Die Daten liegen nur auf diesem Gerät, in der Sicherungsdatei aber lesbar.')),
-      ...(enc ? [
-        h('div', { class: 'setting' }, h('div', { class: 'row wrap' }, h('b', 'Automatisch sperren nach'), lockSeg), h('small', 'Gilt, wenn niemand die App bedient oder sie im Hintergrund ist.')),
-        h('div', { class: 'row wrap' },
-          h('button', { type: 'button', class: 'btn small', onclick: async () => {
+    const changePw = async () => {
             const a = h('input', { class: 'inp', type: 'password', id: 'pwOld', autocomplete: 'current-password', 'data-focus': '' }), b = h('input', { class: 'inp', type: 'password', id: 'pwNew', autocomplete: 'new-password' }), c2 = h('input', { class: 'inp', type: 'password', id: 'pwNew2', autocomplete: 'new-password' });
             const ok = await pwDialog('Passwort ändern', [h('label', { class: 'field' }, h('span', 'Bisheriges Passwort'), a), h('label', { class: 'field' }, h('span', 'Neues Passwort (mindestens 8 Zeichen)'), b), h('label', { class: 'field' }, h('span', 'Neues Passwort wiederholen'), c2)], 'Ändern');
             if (!ok) return; if (b.value.length < 8) return toast('Das neue Passwort braucht mindestens 8 Zeichen.'); if (b.value !== c2.value) return toast('Die beiden neuen Passwörter stimmen nicht überein.');
             try { await Vault.changePw(a.value, b.value); toast('Passwort geändert'); } catch (e) { toast(e.message === 'passwort' ? 'Das bisherige Passwort stimmt nicht.' : 'Bitte zuerst das Notenbuch entsperren.'); }
-          } }, icon('lock', 18), 'Passwort ändern'),
-          Vault.open() ? h('button', { type: 'button', class: 'btn small', onclick: () => Vault.lock() }, icon('lock', 18), 'Jetzt sperren') : null)] : []),
-      h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn small danger', onclick: async () => { if (await Dialog.confirm('Alle Noten, Einträge und Erinnerungen zu Schülern auf diesem Gerät endgültig löschen? Das lässt sich nur mit einer Sicherungsdatei rückgängig machen.', 'Endgültig löschen', true)) { await Vault.reset(); toast('Notenbuch gelöscht'); } } }, 'Notenbuch löschen')));
+          };
+    const wipe = async () => { if (await Dialog.confirm('Alle Noten, Einträge und Erinnerungen zu Schülern auf diesem Gerät endgültig löschen? Das lässt sich nur mit einer Sicherungsdatei rückgängig machen.', 'Endgültig löschen', true)) { await Vault.reset(); toast('Notenbuch gelöscht'); } };
+    box.replaceChildren(
+      iosSec('Notenbuch und Schülerdaten', [iosRow(pwToggle), ...(enc ? [
+        iosRow('Automatisch sperren nach', lockSeg),
+        iosRow('Passwort ändern', null, { fn: changePw }),
+        ...(Vault.open() ? [iosRow('Jetzt sperren', null, { fn: () => Vault.lock(), act: true })] : [])] : [])],
+      enc ? 'Verschlüsselt mit AES-256, auch in der Sicherungsdatei.' : 'Ohne Passwortschutz ist die Sicherungsdatei lesbar.'),
+      iosSec(null, [iosRow('Notenbuch löschen', null, { fn: wipe, danger: true })]));
   };
   bus.on('vault', () => { if (box.isConnected) draw(); });
   draw(); return box;
@@ -9054,7 +9142,7 @@ async function remDialog(cid, sid, edit) {
   kl.onchange = () => { sid = null; fill(); }; fill();
   const t = h('input', { class: 'inp', id: 'remText', placeholder: 'z. B. Eltern wegen Hausaufgaben anrufen', 'data-focus': '', value: edit ? edit.t || '' : '' }), d = h('input', { class: 'inp', type: 'date', id: 'remDate', value: edit ? edit.d || '' : isoToday() }), tm = h('input', { class: 'inp', type: 'time', id: 'remTime', value: edit ? edit.time || '' : '' });
   let cal = Store.get('rem.cal', false); const calT = toggle('Zusätzlich im Kalender des iPads erinnern', cal, (v) => { cal = v; Store.set('rem.cal', v); }, 'remCal');
-  const r = await Dialog.open({ title: edit ? 'Erinnerung' : 'Neue Erinnerung', body: [h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Klasse'), kl), h('label', { class: 'field' }, h('span', 'Für'), who)), h('label', { class: 'field' }, h('span', 'Woran?'), t), h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Wann?'), d), h('label', { class: 'field' }, h('span', 'Uhrzeit (wenn gewünscht)'), tm)), edit ? null : calT],
+  const r = await Dialog.open({ title: edit ? 'Erinnerung' : 'Neue Erinnerung', body: [h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Klasse'), kl), h('label', { class: 'field' }, h('span', 'Für'), who)), h('label', { class: 'field' }, h('span', 'Woran?'), t), h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Wann?'), d), h('label', { class: 'field' }, h('span', 'Uhrzeit'), tm)), edit ? null : calT],
     buttons: [edit ? { label: 'Löschen', value: 'del', danger: true } : null, edit && !edit.done ? { label: 'Erledigt', value: 'done' } : null, { label: 'Abbrechen', value: false }, { label: edit ? 'Sichern' : 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
   if (edit && r === 'del') { const A = Vault.data.rem, i = A.indexOf(edit); if (i >= 0) A.splice(i, 1); const T = typeof trRem === 'function' ? trRem(edit) : null; Vault.save(); bus.emit('org'); toastUndo('Erinnerung gelöscht', () => { if (T) trTake(T); A.splice(Math.min(i, A.length), 0, edit); Vault.save(); bus.emit('org'); Mappe.drawMain(); }); return; }
   if (edit && r === 'done') { edit.done = Date.now(); Vault.save(); bus.emit('org'); toast('Erledigt: ' + edit.t); return; }
@@ -9244,63 +9332,45 @@ registerTool({
     const tabs = seg([['todos', 'To-dos'], ['termine', 'Termine und Fristen']], tab, (v) => { tab = v; Store.set('org.tab', v); showDone = false; draw(); });
     const views = {
       todos() {
-        const t = h('input', { class: 'inp big', id: 'todoText', placeholder: 'Neues To-do, z. B. Kopien für Mittwoch', autocomplete: 'off' }), due = h('input', { class: 'inp', type: 'date', id: 'todoDue', 'aria-label': 'Fällig am' });
-        const add = () => { if (!t.value.trim()) return; ORG.todos.push({ id: uid(), t: t.value.trim(), due: due.value || '', cid: S.currentClass || '', done: 0, at: Date.now() }); orgSave(); draw(); setTimeout(() => { const x = $('#todoText'); if (x) x.focus(); }, 30); };
+        const t = h('input', { class: 'inp', id: 'todoText', placeholder: 'Neues To-do', 'aria-label': 'Neues To-do', autocomplete: 'off', enterkeyhint: 'done' }), due = h('input', { class: 'inp', type: 'date', id: 'todoDue', 'aria-label': 'Fällig am' });
+        const add = () => { if (!t.value.trim()) { t.focus(); return; } ORG.todos.push({ id: uid(), t: t.value.trim(), due: due.value || '', cid: S.currentClass || '', done: 0, at: Date.now() }); orgSave(); draw(); setTimeout(() => { const x = $('#todoText'); if (x) x.focus(); }, 30); };
         [t, due].forEach((x) => x.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }));
         const open = ORG.todos.filter((x) => !x.done).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : a.at - b.at), done = ORG.todos.filter((x) => x.done).sort((a, b) => b.done - a.done);
-        const row = (x) => { const cb = h('input', { type: 'checkbox', id: 'td' + x.id }); cb.checked = !!x.done; cb.onchange = () => { x.done = cb.checked ? Date.now() : 0; orgSave(); draw(); };
-          const n = x.due ? dayDiff(x.due) : null;
-          return h('div', { class: 'org-row' + (x.done ? ' done' : '') + (n != null && n < 0 && !x.done ? ' late' : '') }, cb, h('button', { type: 'button', class: 'org-tdmain', onclick: () => todoDialog(x).then((r) => { if (r) draw(); }) }, h('span', { class: 'org-tdt' }, x.t, x.cid && className(x.cid) ? h('span', { class: 'tag' }, className(x.cid)) : null, x.note ? h('small', { class: 'org-tdn' }, x.note) : null), x.due ? h('small', fmtLong(x.due) + (x.done ? '' : ' · ' + relDay(x.due))) : null, h('span', { class: 'org-chev' }, icon('right', 15)))); };
-        return h('section', { class: 'card' }, h('div', { class: 'row org-add' }, t, due, h('button', { type: 'button', class: 'btn primary', onclick: add }, icon('plus', 20), 'Hinzufügen')),
-          open.length ? h('div', { class: 'org-list' }, open.map(row)) : h('p', { class: 'hint' }, 'Alles erledigt.'),
-          done.length ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: () => { showDone = !showDone; draw(); } }, (showDone ? 'Erledigte ausblenden' : 'Erledigte zeigen') + ' (' + done.length + ')'), showDone ? h('button', { type: 'button', class: 'btn small danger', onclick: () => { ORG.todos = ORG.todos.filter((x) => !x.done); orgSave(); draw(); } }, 'Erledigte löschen') : null) : null,
-          showDone ? h('div', { class: 'org-list' }, done.map(row)) : null);
+        const row = (x) => {
+          const n = x.due ? dayDiff(x.due) : null, late = n != null && n < 0 && !x.done;
+          const flip = () => { const was = x.done; x.done = was ? 0 : Date.now(); orgSave(); draw(); if (!was) toastUndo('Erledigt: ' + x.t, () => { x.done = 0; orgSave(); draw(); }); };
+          const del = () => { const i = ORG.todos.indexOf(x); ORG.todos = ORG.todos.filter((y) => y !== x); orgSave(); draw(); toastUndo('To-do gelöscht', () => { ORG.todos.splice(Math.max(0, i), 0, x); orgSave(); draw(); }); };
+          const sub = [x.cid && className(x.cid), x.due && (fmtLong(x.due) + (x.done ? '' : ' · ' + relDay(x.due)))].filter(Boolean).join(' · ');
+          const el = h('div', { class: 'org-row wg-row' + (x.done ? ' done' : '') + (late ? ' late' : '') },
+            h('button', { type: 'button', class: 'org-chk', role: 'checkbox', 'aria-checked': String(!!x.done), 'aria-label': x.t + ' erledigt', onclick: flip }, x.done ? icon('check', 15) : null),
+            h('button', { type: 'button', class: 'org-tdmain', onclick: () => todoDialog(x).then((r) => { if (r) draw(); }) }, h('span', { class: 'ir-t' }, h('span', { class: 'org-tdt' }, x.t), x.note ? h('small', { class: 'org-tdn' }, x.note) : null, sub ? h('small', { class: 'org-due' }, sub) : null), h('span', { class: 'ir-chev' }, icon('right', 16))));
+          return kmSwipe(el, { ctx: [{ label: 'Bearbeiten', icon: 'edit', run: () => todoDialog(x).then((r) => { if (r) draw(); }) }],
+            lead: [{ label: x.done ? 'Offen' : 'Erledigt', icon: 'check', color: 'green', run: flip }], trail: [{ label: 'Löschen', icon: 'trash', color: 'red', destructive: true, run: del }] });
+        };
+        return h('div', { class: 'ios-page-in' },
+          iosSec(null, [h('div', { class: 'wg-row org-add' }, h('button', { type: 'button', class: 'org-plus', 'aria-label': 'Hinzufügen', title: 'Hinzufügen', onclick: add }, icon('plus', 15)), t, due), ...open.map(row)]),
+          done.length ? h('div', { class: 'row org-donebar' }, h('button', { type: 'button', class: 'ios-gh-btn', onclick: () => { showDone = !showDone; draw(); } }, showDone ? 'Erledigte ausblenden' : done.length + ' Erledigte zeigen'), showDone ? h('button', { type: 'button', class: 'ios-gh-btn', onclick: () => { const old = ORG.todos; ORG.todos = ORG.todos.filter((x) => !x.done); orgSave(); draw(); toastUndo('Erledigte gelöscht', () => { ORG.todos = old; orgSave(); draw(); }); } }, 'Löschen') : null) : null,
+          showDone && done.length ? iosSec(null, done.map(row)) : null);
       },
       termine() {
         const edit = (x) => terminDialog(x).then((r) => { if (r) draw(); });
         const T = isoToday(), fut = ORG.termine.filter((x) => x.d >= T).sort((a, b) => (a.d + (a.time || '')).localeCompare(b.d + (b.time || ''))), past = ORG.termine.filter((x) => x.d < T).sort((a, b) => (a.d < b.d ? 1 : -1));
         const groups = {}; fut.forEach((x) => { const k = x.d.slice(0, 7); (groups[k] = groups[k] || []).push(x); });
         const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-        const item = (x) => h('div', { class: 'org-ev t-' + x.typ + (x.d < T ? ' past' : '') }, h('button', { type: 'button', class: 'org-evmain', onclick: () => edit(x) }, h('span', { class: 'org-evd' }, fmtLong(x.d)), h('b', x.t), h('small', [x.typ === 'frist' ? 'Frist' : 'Termin', x.time && x.time + ' Uhr', x.d >= T && relDay(x.d), x.rem >= 0 && 'Erinnerung ' + REM_OPTS.find((o) => o[0] === x.rem)[1]].filter(Boolean).join(' · '))),
-          x.d >= T ? ibtn('cal', 'In den Kalender übernehmen', () => saveBlob(icsFor([x]), safeName(x.t) + '.ics')) : null);
-        return h('section', { class: 'card' }, h('div', { class: 'row between wrap' }, h('button', { type: 'button', class: 'btn primary', onclick: () => edit(null) }, icon('plus', 20), 'Termin oder Frist'),
-          fut.length ? h('button', { type: 'button', class: 'btn small', onclick: () => saveBlob(icsFor(fut), 'Termine.ics') }, icon('cal', 18), 'Alle in den Kalender') : null),
-          fut.length ? Object.keys(groups).map((k) => h('div', { class: 'org-month' }, h('h3', MON[+k.slice(5) - 1] + ' ' + k.slice(0, 4)), groups[k].map(item))) : h('p', { class: 'hint' }, 'Keine anstehenden Termine.'),
-          past.length ? h('details', { class: 'org-past' }, h('summary', 'Vergangene Termine (' + past.length + ')'), past.slice(0, 40).map(item)) : null);
-      },
-      abgaben() {
-        const c = curClass();
-        if (!c) return h('section', { class: 'card' }, emptyState('todo', 'Keine Klasse gewählt', 'Abgaben gehören zu einer Klasse. Oben eine Klasse wählen.'));
-        if (!c.students.length) return h('section', { class: 'card' }, emptyState('klassen', 'Die Klasse ' + c.name + ' hat noch keine Namen', 'Erst Namen in den Klassenlisten eintragen.'));
-        const add = async () => {
-          const t = h('input', { class: 'inp', id: 'abT', placeholder: 'z. B. Einverständniserklärung Ausflug', 'data-focus': '' }), d = h('input', { class: 'inp', type: 'date', id: 'abD' }), b = h('input', { class: 'inp', id: 'abB', placeholder: 'z. B. 12,50 €' });
-          const ok = await Dialog.open({ title: 'Neue Abgabe für ' + c.name, body: [h('label', { class: 'field' }, h('span', 'Was soll abgegeben werden?'), t), h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Bis wann? (freiwillig)'), d), h('label', { class: 'field' }, h('span', 'Betrag (freiwillig)'), b))], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Anlegen', value: true, primary: true }] });
-          if (!ok || !t.value.trim()) return; ORG.abgaben.unshift({ id: uid(), cid: c.id, t: t.value.trim(), due: d.value || '', betrag: b.value.trim(), got: {}, at: Date.now() }); orgSave(); draw();
-        };
-        const list = ORG.abgaben.filter((x) => x.cid === c.id);
-        return h('div', { class: 'org-abg' }, h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn primary', onclick: add }, icon('plus', 20), 'Neue Abgabe für ' + c.name)),
-          list.length ? list.map((x) => {
-            const n = c.students.filter((s) => x.got[s.id]).length, miss = c.students.filter((s) => !x.got[s.id]);
-            return h('section', { class: 'card' + (miss.length ? '' : ' org-complete') }, h('div', { class: 'row between wrap' }, h('div', h('h3', x.t), h('small', { class: 'hint' }, [x.due && 'bis ' + fmtLong(x.due), x.betrag].filter(Boolean).join(' · '))), h('div', { class: 'row' }, h('b', { class: 'org-count' }, n + ' / ' + c.students.length), ibtn('trash', 'Abgabe löschen', async () => { if (await Dialog.confirm('Die Abgabe „' + x.t + '“ löschen?', 'Löschen', true)) { ORG.abgaben = ORG.abgaben.filter((y) => y !== x); orgSave(); draw(); } }))),
-              h('div', { class: 'org-prog' }, h('i', { style: `width:${(n / c.students.length) * 100}%` })),
-              h('div', { class: 'chips' }, c.students.map((s) => h('button', { type: 'button', class: 'chip' + (x.got[s.id] ? ' on' : ''), 'aria-pressed': String(!!x.got[s.id]), onclick: () => { if (x.got[s.id]) delete x.got[s.id]; else x.got[s.id] = Date.now(); orgSave(); draw(); } }, s.name))),
-              miss.length ? h('p', { class: 'hint' }, 'Fehlt noch: ' + miss.map((s) => s.name).join(', ')) : h('p', { class: 'org-ok' }, 'Alle haben abgegeben.'));
-          }) : h('section', { class: 'card' }, h('p', { class: 'hint' }, 'Noch keine Abgaben für ' + c.name + '. Antippen der Namen hakt ab, wer schon abgegeben hat.')));
-      },
-      rem() {
-        if (!Vault.open()) return vaultGate('Die Erinnerungen zu Schülern');
-        const all = Vault.data.rem.slice(), open = all.filter((r) => !r.done).sort((a, b) => (a.d || '9') < (b.d || '9') ? -1 : 1), done = all.filter((r) => r.done).sort((a, b) => b.done - a.done);
-        const row = (r) => { const c = S.classes.find((k) => k.id === r.cid), s = c && c.students.find((x) => x.id === r.sid), cb = h('input', { type: 'checkbox', id: 'sr' + r.id }); cb.checked = !!r.done; cb.onchange = () => { r.done = cb.checked ? Date.now() : 0; Vault.save(); draw(); bus.emit('org'); };
-          const n = r.d ? dayDiff(r.d) : null;
-          return h('div', { class: 'org-row' + (r.done ? ' done' : '') + (n != null && n < 0 && !r.done ? ' late' : '') }, cb, h('label', { for: 'sr' + r.id }, h('b', s ? s.name : 'Schüler'), ' ' + r.t, c ? h('span', { class: 'tag' }, c.name) : null), r.d ? h('small', fmtLong(r.d) + (r.time ? ', ' + r.time + ' Uhr' : '') + (r.done ? '' : ' · ' + relDay(r.d))) : null, r.src === 'brief' && !r.done && c && s ? h('button', { type: 'button', class: 'btn small primary', onclick: () => Briefe.letter(c, s, r.typ, r.fach || '') }, 'Brief erstellen') : null, !r.done && r.d && r.d >= isoToday() ? ibtn('cal', 'Im Kalender erinnern', () => remToCal(r)) : null, ibtn('x', 'Löschen', () => { Vault.data.rem = Vault.data.rem.filter((x) => x !== r); Vault.save(); draw(); bus.emit('org'); })); };
-        return h('section', { class: 'card' }, h('div', { class: 'row between' }, h('button', { type: 'button', class: 'btn primary', onclick: () => remDialog(S.currentClass, null).then(draw) }, icon('plus', 20), 'Erinnerung zu einem Schüler'), Vault.isEnc() ? h('button', { type: 'button', class: 'btn small', onclick: () => Vault.lock() }, icon('lock', 18), 'Sperren') : null),
-          open.length ? h('div', { class: 'org-list' }, open.map(row)) : h('p', { class: 'hint' }, 'Keine offenen Erinnerungen.'),
-          done.length ? h('details', { class: 'org-past' }, h('summary', 'Erledigt (' + done.length + ')'), done.map(row)) : null,
-          h('p', { class: 'hint' }, 'Diese Erinnerungen stehen auch beim jeweiligen Schüler im Notenbuch.'));
+        const item = (x) => { const d = new Date(x.d + 'T12:00:00');
+          return h('div', { class: 'org-ev wg-row' + (x.d < T ? ' past' : '') }, h('button', { type: 'button', class: 'org-evmain', onclick: () => edit(x) },
+            h('span', { class: 'org-evd' + (x.d === T ? ' now' : '') }, h('small', WTAG[d.getDay()]), h('b', String(d.getDate()))),
+            h('span', { class: 'ir-t' }, h('span', { class: 'org-evt' }, x.t), h('small', [x.typ === 'frist' && 'Frist', x.time && x.time + ' Uhr', x.d >= T && relDay(x.d)].filter(Boolean).join(' · ')))),
+          x.d >= T ? ibtn('cal', 'In den Kalender übernehmen', () => saveBlob(icsFor([x]), safeName(x.t) + '.ics')) : null, h('span', { class: 'ir-chev' }, icon('right', 16))); };
+        return h('div', { class: 'ios-page-in' },
+          iosSec(null, [iosRow('Neuer Termin', null, { fn: () => edit(null), act: true, icon: 'plus' }), ...(fut.length ? [iosRow('Alle in den Kalender', null, { fn: () => saveBlob(icsFor(fut), 'Termine.ics'), act: true, icon: 'cal' })] : [])]),
+          fut.length ? Object.keys(groups).map((k) => iosSec(MON[+k.slice(5) - 1] + ' ' + k.slice(0, 4), groups[k].map(item))) : null,
+          past.length ? h('div', { class: 'row org-donebar' }, h('button', { type: 'button', class: 'ios-gh-btn', onclick: () => { showDone = !showDone; draw(); } }, showDone ? 'Vergangene ausblenden' : past.length + ' Vergangene zeigen')) : null,
+          past.length && showDone ? iosSec(null, past.slice(0, 40).map(item)) : null);
       },
     };
     const draw = () => { body.replaceChildren(views[tab]()); };
-    root.append(h('div', { class: 'page org' }, h('div', { class: 'row' }, tabs), body));
+    root.append(h('div', { class: 'page org ios-page' }, h('div', { class: 'row' }, tabs), body));
     ['org', 'vault', 'class', 'classes'].forEach((ev) => bus.on(ev, () => { if (root.isConnected && !root.contains(document.activeElement)) draw(); else if (ev === 'vault') draw(); }));
     this.draw = draw; draw();
   },
@@ -9463,7 +9533,7 @@ const teamPrefs = () => Object.assign({ kind: 'sp', balance: true }, Store.get('
 /* ---------- Mappe: Klassenübersicht im Stil einer Klassenmappe ---------- */
 const MP_TABS = [['uebersicht', 'Übersicht'], ['schueler', 'Schüler'], ['noten', 'Noten'], ['striche', 'Strichliste'], ['erinnern', 'Erinnern'], ['sitzplan', 'Sitzplan'], ['listen', 'Eintragungslisten'], ['teams', 'Teams'], ['turniere', 'Turniere']];
 const MP_EMBED = { noten: 'noten', erinnern: 'aufgaben' };
-const MP_TOOLS = { heute: 'Stundenplan und Notizen', klassen: 'Klassenlisten', archiv: 'Archiv und Sicherung', einst: 'Einstellungen', aufgaben: 'Aufgaben und Termine' };
+const MP_TOOLS = { heute: 'Stundenplan und Notizen', klassen: 'Klassenlisten', archiv: 'Sicherung', einst: 'Einstellungen', aufgaben: 'Aufgaben und Termine' };
 const Mappe = {
   tab: Store.get('mappe.tab', 'uebersicht'), extra: null, root: null, ui: null, embedded: null,
   open(id) {
@@ -9629,7 +9699,7 @@ const Mappe = {
       const box = h('div', { class: 'mp-embed km-embed' });
       hl.append(kmIco('back', 'Zurück', () => { this.extra = null; this.draw(); }));
       hr.append(kmToolsBtn(c));
-      main.replaceChildren(h('div', { class: 'mp-head km-head' }, hl, tabs, hr), h('div', { class: 'km-xtitle' }, kmPageTitle(MP_TOOLS[this.extra] || '', c)), box);
+      main.replaceChildren(h('div', { class: 'mp-head km-head' }, hl, tabs, hr), h('div', { class: 'km-xtitle' }, kmPageTitle(MP_TOOLS[this.extra] || '', this.extra === 'klassen' ? c : null)), box);
       this.embed(box, this.extra); return;
     }
     if (more) { hl.append(kmIco('back', 'Zur Übersicht', () => this.open('uebersicht'))); hr.append(kmToolsBtn(c)); }
@@ -9799,8 +9869,7 @@ function mpTeams(body, c) {
       h('button', { type: 'button', class: 'btn', onclick: () => { teamsPublish(c, teams, st.kind); Store.set('sitz.show', null); Mode.set('unterricht', 'teams'); } }, icon('show', 20), 'An der Tafel zeigen'),
       h('button', { type: 'button', class: 'btn primary', onclick: () => tuQuickStart(c, teams.map((t) => t.map((p) => uName(p)))) }, icon('trophy', 20), 'Turnier starten'))),
       grid,
-      null,
-      outNames.length ? h('p', { class: 'mp-dim mp-note' }, '🩹 Machen heute nicht mit: ' + outNames.join(', ')) : null);
+      ...(outNames.length ? [h('p', { class: 'mp-dim mp-note' }, '🩹 Machen heute nicht mit: ' + outNames.join(', '))] : []));
   };
   show();
   body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, c.kind === 'gruppe' ? h('button', { type: 'button', class: 'btn small', onclick: () => mpGroupDialog(c) }, icon('edit', 18), 'Gruppe bearbeiten') : null),
@@ -11904,6 +11973,17 @@ function mpChkView(body, c, x, back) {
   body.append(h('div', { class: 'mp-scroll km-scroll chk-page' + (view === 'sitz' ? ' sitz' : '') }, head, segEl, main));
 }
 
+/* Tag wählen (Kursbuch, Sitzplan): Datum links, daneben ‹ Heute › wie in der Wochenansicht */
+function kbDayNav(date, inp, setDate) {
+  const today = date === isoToday();
+  inp.addEventListener('click', () => { try { inp.showPicker(); } catch (e) { /* öffnet sich von selbst */ } });
+  const b = (ic, l, k) => h('button', { type: 'button', class: 'kb-navb', 'aria-label': l, title: l, onclick: () => setDate(kbShift(date, k)) }, icon(ic, 18));
+  return h('div', { class: 'kb-nav' },
+    h('label', { class: 'km-dline' }, h('b', new Date(date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), icon('down', 15), inp),
+    h('div', { class: 'wk-today' }, b('back', 'Schultag davor', -1),
+      h('button', { type: 'button', class: 'kb-navb wk-heute' + (today ? ' on' : ''), onclick: () => setDate(isoToday()) }, 'Heute'),
+      b('right', 'Nächster Schultag', 1)));
+}
 function kbShift(iso, k) { const d = new Date(iso + 'T12:00:00'); do { d.setDate(d.getDate() + k); } while (d.getDay() === 0 || d.getDay() === 6); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function kbLessons(c, iso) {
   const day = new Date(iso + 'T12:00:00').getDay() - 1; if (day < 0 || day > 4) return [];
@@ -12360,7 +12440,7 @@ registerTool({
           ibtn('trash', 'Schritt entfernen', () => { rows.splice(i, 1); drawRows(); }));
       }), h('button', { type: 'button', class: 'btn small', onclick: () => { rows.push({ t: '', p: '' }); drawRows(); const all = list.querySelectorAll('input'); if (all.length) all[all.length - 1].focus(); } }, icon('plus', 18), 'Schritt hinzufügen'));
       drawRows();
-      const res = await Dialog.open({ title: isNew ? 'Neues Ritual' : 'Ritual bearbeiten', wide: true, body: [h('label', { class: 'field' }, h('span', 'Name'), name), h('div', { class: 'field' }, h('span', 'Schritte (Bild antippen, um ein anderes Piktogramm zu wählen)'), list), h('div', { class: 'field' }, h('span', 'Zeit dafür'), stepper(min, 0, 15, (v) => { min = v; }, (v) => (v ? v + ' min' : 'ohne Zeit')))],
+      const res = await Dialog.open({ title: isNew ? 'Neues Ritual' : 'Ritual bearbeiten', wide: true, body: [h('label', { class: 'field' }, h('span', 'Name'), name), h('div', { class: 'field' }, h('span', 'Schritte'), list), h('div', { class: 'field' }, h('span', 'Zeit dafür'), stepper(min, 0, 15, (v) => { min = v; }, (v) => (v ? v + ' min' : 'ohne Zeit')))],
         buttons: [isNew ? null : { label: 'Löschen', value: 'del', danger: true }, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
       const pp = document.querySelector('.rt-picpop'); if (pp) pp.remove();
       if (res === 'ok') { const keep = rows.filter((x) => x.t.trim()); r.name = name.value.trim() || 'Ritual'; r.items = keep.map((x) => x.t.trim()); r.pics = keep.map((x) => x.p || ''); r.min = min; if (isNew) R.list.push(r); R.cur = r.id; delete R.done[r.id]; }
@@ -13633,8 +13713,8 @@ async function trView(box) {
     });
     const empty = async () => { if (!items.length) return; if (!(await Dialog.confirm('Alle ' + items.length + ' Einträge im Papierkorb endgültig löschen?', 'Papierkorb leeren', true))) return; await trPurge(true); draw(); };
     if (xt) xt.replaceChildren(kmPageTitle('Papierkorb', null, items.length ? [h('button', { type: 'button', class: 'btn small danger', onclick: empty }, 'Papierkorb leeren')] : null));
-    area.replaceChildren(h('p', { class: 'tr-hint' }, 'Gelöschtes bleibt ' + TR_DAYS + ' Tage hier und lässt sich wiederherstellen. Danach verschwindet es von selbst.' + (Vault.open() ? '' : ' Einträge aus dem Notenbuch erscheinen erst nach dem Entsperren.')),
-      items.length ? kmGroup(null, rows) : h('div', { class: 'mp-empty' }, h('div', { class: 'mp-book' }, icon('trash', 54)), h('h2', 'Der Papierkorb ist leer')));
+    const note = 'Gelöschtes bleibt ' + TR_DAYS + ' Tage hier.' + (Vault.open() ? '' : ' Einträge aus dem Notenbuch erscheinen nach dem Entsperren.');
+    area.replaceChildren(...(items.length ? [kmGroup(null, rows), h('p', { class: 'ios-gf' }, note)] : [emptyState('trash', 'Der Papierkorb ist leer', note)]));
   };
   draw();
 }
@@ -13694,7 +13774,7 @@ registerTool({
           h('span', { class: 'cd-when' }, (cur.ferien ? 'ab ' : 'am ') + when + (unit === 'schul' ? ' · das sind ' + days + (days === 1 ? ' Tag' : ' Tage') : ' · davon ' + school + (school === 1 ? ' Schultag' : ' Schultage')))));
       const el = stage.querySelector('.cd-n'); if (el && !KM_REDUCE()) el.animate([{ transform: 'scale(.86)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, easing: KM_EASE });
       foot.replaceChildren(seg([['schul', 'Schultage'], ['tage', 'Tage']], unit, (v) => { cfg.unit = v; CD.set(cfg); draw(); }),
-        cur.own ? h('button', { type: 'button', class: 'btn small', onclick: () => cdEdit(cfg.ev.find((y) => y.id === cur.id), draw) }, icon('edit', 17), 'Bearbeiten') : null,
+        ...(cur.own ? [h('button', { type: 'button', class: 'btn small', onclick: () => cdEdit(cfg.ev.find((y) => y.id === cur.id), draw) }, icon('edit', 17), 'Bearbeiten')] : []),
         h('button', { type: 'button', class: 'btn small', onclick: () => cdSettings(draw) }, icon('gear', 17), 'Einstellen'));
     };
     this.draw = draw; draw();
@@ -13706,10 +13786,11 @@ registerTool({
 async function cdSettings(done) {
   const cfg = CD.get();
   const next = FERIEN_NI.filter(([, , b]) => b >= isoToday()).slice(0, 6);
-  await Dialog.open({ title: 'Countdown einstellen', body: [toggle('Ferien in Niedersachsen anzeigen', cfg.ferien, (v) => { cfg.ferien = v; CD.set(cfg); }, 'cdFer'),
-    h('p', { class: 'hint' }, 'Schultage zählen ab heute, ohne Wochenenden, Feiertage und Ferien. Eingetragen sind die Ferien bis Sommer 2028:'),
-    h('div', { class: 'cd-flist' }, next.map(([n, a, b]) => h('div', h('b', n), h('span', fmtLong(a) + ' ' + a.slice(0, 4) + (a !== b ? ' bis ' + fmtLong(b) + ' ' + b.slice(0, 4) : ''))))),
-    h('p', { class: 'hint' }, 'Bewegliche Ferientage der Schule lassen sich als eigener Countdown eintragen.')] });
+  const span = (a, b) => { const d = (x) => +x.slice(8) + '.' + +x.slice(5, 7) + '.'; return (a === b ? d(a) : d(a) + ' bis ' + d(b)) + b.slice(0, 4); };
+  await Dialog.open({ title: 'Countdown', sheet: true, body: [
+    iosSec(null, [iosRow(toggle('Ferien in Niedersachsen anzeigen', cfg.ferien, (v) => { cfg.ferien = v; CD.set(cfg); }, 'cdFer'))], 'Schultage zählen ohne Wochenenden, Feiertage und Ferien.'),
+    iosSec('Eingetragene Ferien', next.map(([n, a, b]) => iosRow(n, h('span', { class: 'ir-v' }, span(a, b)))))],
+  buttons: [{ label: 'Fertig', value: true, primary: true }] });
   done();
 }
 Object.assign(ICONS, {
@@ -14537,7 +14618,7 @@ function ksFz({ C, E, st, draw, body, del }) {
   body.append(tabs,
     ksSec('Unentschuldigt abwesend', line(U, 'unentschuldigte'), card(U, 'red')),
     ksSec('Entschuldigt abwesend', line(Ee, 'entschuldigte'), card(Ee, 'yellow')),
-    O.length ? ksSec('Noch nicht entschieden', line(O, 'offene'), card(O, 'grey')) : null,
+    ...(O.length ? [ksSec('Noch nicht entschieden', line(O, 'offene'), card(O, 'grey'))] : []),
     ksSec('Verspätungen', Vs.length + (Vs.length === 1 ? ' Verspätung' : ' Verspätungen') + (mins ? ' und ' + mins + ' Minuten' : ''),
       Vs.length ? ksCards(Vs, (e) => kmDate(e.d), (e) => ksKurz(e.fach) + ' | ' + (e.text || 'verspätet'), (el, e) => mpPop(el, [['trash', 'Löschen', () => del(e), true]]), 'blue') : null));
 }
@@ -14870,15 +14951,10 @@ function kmKursbuch(body, c) {
   }
 
   body.append(h('div', { class: 'mp-scroll km-scroll' + (edit ? ' kb-editing' : '') },
-    h('div', { class: 'kb-nav' },
-      h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Schultag davor', onclick: () => setDate(kbShift(date, -1)) }, icon('back', 22)),
-      h('button', { type: 'button', class: 'kb-navb' + (isToday ? ' on' : ''), onclick: () => setDate(isoToday()) }, 'Heute'),
-      h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Nächster Schultag', onclick: () => setDate(kbShift(date, 1)) }, icon('right', 22))),
-    h('label', { class: 'km-dline' }, h('b', dLong + (isToday ? ' | Heute' : '')), dIn),
+    kbDayNav(date, dIn, setDate),
     fline,
     mode === 'ha' && F ? kbHaBar(C, F, date, keep) : null,
-    secs.filter(Boolean),
-    null), pick);
+    secs.filter(Boolean)), pick);
   saveUi();
   /* Beim Eintragen: Rückgängig und Wiederholen */
   if (Mappe.kbEdit && Vault.open() && Mappe.hr) { Undo.enter('kb:' + c.id, () => Mappe.drawMain()); Mappe.hr.prepend(...Undo.buttons(true)); }
@@ -15064,7 +15140,6 @@ function spLive(body, c, m) {
   const redo = () => { save(); Mappe.drawMain(); };
   let date = Mappe.kbDate || isoToday(); if (date < nbPeriod('sj').a) date = isoToday();
   const isToday = date === isoToday(), setDate = (d) => { Mappe.kbDate = d; redo(); };
-  const dLong = new Date(date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
   const P = nbPeriod('hj'), E = () => Vault.data.entries;
   const needF = ['ha', 'mat', 'bew'].includes(mode);
   const les = kbLessons(c, date), lesF = les.map((x) => C.faecher.find((F) => fold(F.name) === fold(x.cell.fach || ''))).filter(Boolean);
@@ -15188,11 +15263,7 @@ function spLive(body, c, m) {
   const unplaced = c.students.filter((s) => !pos[s.id]).length;
 
   body.append(h('div', { class: 'mp-col spl' }, kmPageTitle('Sitzplan', c, titleBtn),
-    h('div', { class: 'kb-nav' },
-      h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Schultag davor', onclick: () => setDate(kbShift(date, -1)) }, icon('back', 22)),
-      h('button', { type: 'button', class: 'kb-navb' + (isToday ? ' on' : ''), onclick: () => setDate(isoToday()) }, 'Heute'),
-      h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Nächster Schultag', onclick: () => setDate(kbShift(date, 1)) }, icon('right', 22))),
-    h('label', { class: 'km-dline' }, h('b', dLong + (isToday ? ' | Heute' : '')), h('input', { class: 'km-dhidden', type: 'date', value: date, 'aria-label': 'Datum wählen', onchange: (e) => setDate(e.target.value || isoToday()) })),
+    kbDayNav(date, h('input', { class: 'km-dhidden', type: 'date', value: date, 'aria-label': 'Datum wählen', onchange: (e) => setDate(e.target.value || isoToday()) }), setDate),
     h('div', { class: 'spl-slot' }, bar, sel), wrap,
     !Object.keys(pos).length ? h('p', { class: 'spl-hint' }, 'Noch niemand sitzt.') : unplaced ? h('p', { class: 'spl-hint' }, unplaced === 1 ? 'Ein Kind hat noch keinen Platz.' : unplaced + ' Kinder haben noch keinen Platz.') : null));
   save();
@@ -15290,46 +15361,34 @@ function schoolYear() { const a = nbPeriod('sj').a, y = +a.slice(0, 4); return y
   setTimeout(check, 2500); setInterval(check, 60000); bus.on('vault', () => setTimeout(check, 500));
 })();
 
-/* Einstellungen: neue Abschnitte im Stil der Klassenmappe */
-function kmSettingsCards() {
+/* Einstellungen: Abschnitte der Mappe */
+function kmSettingsSecs() {
   const o = KMSET(), so = KM_SOPT();
   const setSo = (k, v) => { const x = KM_SOPT(); x[k] = v; Store.set('km.sopt', x); };
-  const row = (label, ctl) => h('div', { class: 'ks-r kset-r' }, h('span', { class: 'kset-l' }, label), h('span', { class: 'kset-c' }, ctl));
-  const sw = (label, val, fn, id) => h('div', { class: 'ks-r kset-r' }, toggle(label, val, fn, id));
-  const sel = (id, opts, val, fn) => { const s = h('select', { class: 'inp kset-sel', id }, opts.map(([v, l]) => h('option', { value: v }, l))); s.value = val; s.onchange = () => fn(s.value); return s; };
-  const md = (id, val, fn) => { const yy = nbPeriod('sj').a.slice(0, 4); const i = h('input', { class: 'inp kset-date', type: 'date', id, value: yy + '-' + val }); i.onchange = () => { if (i.value) { fn(i.value.slice(5)); } }; return i; };
+  const sw = (label, val, fn, id) => iosRow(toggle(label, val, fn, id));
+  const sel = (id, opts, val, fn) => { const s = h('select', { class: 'inp', id }, opts.map(([v, l]) => h('option', { value: v }, l))); s.value = val; s.onchange = () => fn(s.value); return s; };
+  const md = (id, val, fn) => { const yy = nbPeriod('sj').a.slice(0, 4); const i = h('input', { class: 'inp', type: 'date', id, value: yy + '-' + val }); i.onchange = () => { if (i.value) { fn(i.value.slice(5)); } }; return i; };
+  const pct = (id, k) => h('span', { class: 'ir-pct' }, h('input', { class: 'inp', type: 'text', inputmode: 'numeric', id, value: o[k], onchange: (e) => kmSet(k, clamp(parseInt(e.target.value, 10) || 0, 0, 100)) }), '%');
   const sorts = [['nach', 'Nachname'], ['vor', 'Vorname'], ['jm', 'Jungen, Mädchen'], ['mj', 'Mädchen, Jungen'], ['grp', 'Gruppe'], ['ort', 'Wohnort']];
-  const card = (title, rows) => h('section', { class: 'card kset' }, h('h2', title), h('div', { class: 'ks-box' }, rows));
-  const wbox = h('div', { class: 'kset-w' + (o.calc === 'gj' ? '' : ' off') },
-    row('Gewicht 1. Halbjahr', h('span', { class: 'kset-pct' }, h('input', { class: 'inp', type: 'number', min: 0, max: 100, id: 'ksetW1', value: o.w1, onchange: (e) => kmSet('w1', +e.target.value || 0) }), '%')),
-    row('Gewicht 2. Halbjahr', h('span', { class: 'kset-pct' }, h('input', { class: 'inp', type: 'number', min: 0, max: 100, id: 'ksetW2', value: o.w2, onchange: (e) => kmSet('w2', +e.target.value || 0) }), '%')));
+  const w = [iosRow('Gewicht 1. Halbjahr', pct('ksetW1', 'w1')), iosRow('Gewicht 2. Halbjahr', pct('ksetW2', 'w2'))];
+  const showW = (v) => w.forEach((r) => { r.hidden = v !== 'gj'; }); showW(o.calc);
   return [
-    card('Schülerlisten', [
-      row('Primäre Sortierung', sel('ksetP', sorts, so.p, (v) => setSo('p', v))),
-      row('Sekundäre Sortierung', sel('ksetS', sorts, so.s, (v) => setSo('s', v))),
+    iosSec('Schülerlisten', [
+      iosRow('Sortieren nach', sel('ksetP', sorts, so.p, (v) => setSo('p', v))),
+      iosRow('Danach nach', sel('ksetS', sorts, so.s, (v) => setSo('s', v))),
       sw('Schüler:innen nummerieren', so.num, (v) => setSo('num', v), 'ksetNum'),
       sw('Geburtstage ausblenden', o.hideGeb, (v) => kmSet('hideGeb', v), 'ksetGeb')]),
-    card('Kursbuch', [sw('Verspätung automatisch berechnen', o.vspAuto, (v) => kmSet('vspAuto', v), 'ksetVsp')]),
-    card('Kalender', [
-      row('Beginn Schuljahr', md('ksetSj', o.sj, (v) => kmSet('sj', v))),
-      row('Beginn 2. Halbjahr', md('ksetHj', o.hj2, (v) => kmSet('hj2', v)))]),
-    card('Notenberechnung', [
-      row('Zeugnisnote im 2. Halbjahr', sel('ksetCalc', [['hj', 'Halbjahresschnitt'], ['gj', 'Ganzjahresschnitt']], o.calc, (v) => { kmSet('calc', v); wbox.classList.toggle('off', v !== 'gj'); })), wbox]),
-    card('PDF-Dokumente', [sw('Leere Felder statt Strich', o.blank, (v) => kmSet('blank', v), 'ksetBlank')]),
-    card('Hinweise und Erinnerungen', [
+    iosSec('Schuljahr', [
+      iosRow('Beginn Schuljahr', md('ksetSj', o.sj, (v) => kmSet('sj', v))),
+      iosRow('Beginn 2. Halbjahr', md('ksetHj', o.hj2, (v) => kmSet('hj2', v))),
+      iosRow('Zeugnisnote im 2. Halbjahr', sel('ksetCalc', [['hj', 'Halbjahresschnitt'], ['gj', 'Ganzjahresschnitt']], o.calc, (v) => { kmSet('calc', v); showW(v); })), ...w]),
+    iosSec('Kursbuch und Ausdrucke', [
+      sw('Verspätung automatisch berechnen', o.vspAuto, (v) => kmSet('vspAuto', v), 'ksetVsp'),
+      sw('Leere Felder statt Strich', o.blank, (v) => kmSet('blank', v), 'ksetBlank')]),
+    iosSec('Hinweise', [
       sw('Hinweis am Geburtstag', o.gebHint, (v) => kmSet('gebHint', v), 'ksetGh'),
-      row('Uhrzeit', h('input', { class: 'inp kset-time', type: 'time', id: 'ksetGt', value: o.gebTime, onchange: (e) => kmSet('gebTime', e.target.value || '07:30') }))])];
+      iosRow('Uhrzeit', h('input', { class: 'inp', type: 'time', id: 'ksetGt', value: o.gebTime, onchange: (e) => kmSet('gebTime', e.target.value || '07:30') }))])];
 }
-(() => {
-  const T = toolById.einst; if (!T) return;
-  T.create = ((orig) => function (root) {
-    const r = orig.call(this, root);
-    const page = root.querySelector('.page'); if (!page) return r;
-    const cards = [...page.children], anchor = cards[2] || null; /* nach Darstellung und Im Unterricht */
-    kmSettingsCards().forEach((c) => page.insertBefore(c, anchor));
-    return r;
-  })(T.create);
-})();
 
 /* ---------- Runde 3: Schülerliste, Plus wie KM (Nr. 31) ---------- */
 function kmFromSdb(c) {
@@ -15513,7 +15572,10 @@ async function spNoteDialog(s, e, C, F0) {
   }, true);
   document.addEventListener('pointerout', (e) => { if (cur && (!e.relatedTarget || !cur.contains(e.relatedTarget))) hide(); }, true);
   document.addEventListener('pointerdown', hide, true);
+  document.addEventListener('keydown', hide, true);
   window.addEventListener('scroll', hide, true);
+  /* Wird die Seite unter dem Zeiger neu gezeichnet, gehört die Beschreibung zu keinem Knopf mehr */
+  new MutationObserver(() => { if (cur && !cur.isConnected) hide(); }).observe(document.body, { childList: true, subtree: true });
 })();
 
 /* ---------- Teams und Partner gehören in den Unterricht ---------- */
@@ -16487,17 +16549,16 @@ setTimeout(() => ICloudTip.check(), 9000);
 
 function abkSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 function autoBkCard() {
-  const list = h('div', { class: 'abk-list' });
+  const list = h('div', { class: 'abk-list ios-group' });
   const hourSel = h('select', { class: 'inp small', id: 'abkHour', 'aria-label': 'Uhrzeit', onchange: () => { Store.set('abk.hour', +hourSel.value); Store.set('abk.day', ''); AutoBk.check(); } },
     [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((x) => h('option', { value: x }, x + ':00 Uhr')));
   hourSel.value = String(AutoBk.hour);
   const draw = async () => {
     const L = await AutoBk.list();
-    if (!L.length) return list.replaceChildren(h('p', { class: 'mp-dim abk-none' }, 'Noch keine.'));
+    if (!L.length) return list.replaceChildren(h('p', { class: 'wg-row mp-dim abk-none' }, 'Noch keine.'));
     list.replaceChildren(...L.map((x) => {
       const d = new Date(x.at);
-      return h('div', { class: 'abk-row' },
-        h('span', { class: 'abk-ic' }, icon('archiv', 20)),
+      return h('div', { class: 'abk-row wg-row' },
         h('span', { class: 'abk-t' }, h('b', fmtLong(x.id)), h('small', d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr · ' + abkSize(x.size || 0))),
         h('button', { type: 'button', class: 'btn small', onclick: async () => {
           let b; try { b = JSON.parse(x.data); } catch (e) { return Dialog.alert('Diese Sicherung ist beschädigt.', 'Laden nicht möglich'); }
@@ -16506,16 +16567,15 @@ function autoBkCard() {
         ibtn('download', 'Als Datei speichern', async () => { await saveBlob(new Blob([x.data], { type: 'application/json' }), 'Unterrichtsmanager-Sicherung-' + x.id + '.json'); Store.set('bk.last', Date.now()); }));
     }));
   };
-  const card = h('section', { class: 'card abk-card' },
-    h('div', { class: 'row between wrap' }, h('h2', 'Automatische Sicherung'),
-      h('button', { type: 'button', class: 'btn small', onclick: async () => { const b = await AutoBk.run(true); toast(b ? 'Gesichert' : 'Die Sicherung konnte nicht erstellt werden.'); } }, icon('cloudup', 17), 'Jetzt sichern')),
-    h('div', { class: 'abk-set' },
-      toggle('Täglich sichern', AutoBk.on, (v) => { Store.set('abk.on', v); AutoBk.check(); }, 'abkOn'),
-      h('label', { class: 'field inline' }, h('span', 'ab'), hourSel),
-      IS_IOS ? null : toggle('Zusätzlich als Datei speichern', AutoBk.file, (v) => Store.set('abk.file', v), 'abkFile'),
-      toggle(IS_IOS ? 'Täglich an iCloud erinnern' : 'Täglich an die Datei erinnern', ICloudTip.on, (v) => { Store.set('icl.on', v); ICloudTip.check(); }, 'iclOn')),
-    list,
-    h('p', { class: 'hint' }, 'Die letzten ' + AutoBk.KEEP + ' Tage bleiben auf diesem Gerät. Gegen Verlust des Geräts hilft nur die Sicherungsdatei.'));
+  const card = h('div', { class: 'ios-page-in abk-card' },
+    iosSec('Automatische Sicherung', [
+      iosRow(toggle('Täglich sichern', AutoBk.on, (v) => { Store.set('abk.on', v); AutoBk.check(); }, 'abkOn')),
+      iosRow('Ab', hourSel),
+      ...(IS_IOS ? [] : [iosRow(toggle('Zusätzlich als Datei speichern', AutoBk.file, (v) => Store.set('abk.file', v), 'abkFile'))]),
+      iosRow(toggle(IS_IOS ? 'Täglich an iCloud erinnern' : 'Täglich an die Datei erinnern', ICloudTip.on, (v) => { Store.set('icl.on', v); ICloudTip.check(); }, 'iclOn')),
+      iosRow('Jetzt sichern', null, { act: true, fn: async () => { const b = await AutoBk.run(true); toast(b ? 'Gesichert' : 'Die Sicherung konnte nicht erstellt werden.'); } })],
+    'Die letzten ' + AutoBk.KEEP + ' Tage bleiben auf diesem Gerät. Gegen Verlust des Geräts hilft nur die Sicherungsdatei.'),
+    h('section', { class: 'ios-sec' }, h('div', { class: 'ios-gh' }, 'Gesicherte Stände'), list));
   bus.on('autobk', () => { if (card.isConnected) draw(); });
   draw(); return card;
 }
@@ -16790,6 +16850,8 @@ const Sync = {
     const idx = (await r.json()) || {};
     if (!first && !Object.keys(idx).length) throw new Error('leer');
     if (first && Object.keys(idx).length) throw new Error('schon');
+    /* Vor dem Verbinden den eigenen Stand sichern (Sicherung → Gesicherte Stände) */
+    if (!first && S.classes.length) await AutoBk.run(true);
     this.space = space; this.key = null; Store.set('sync.space', space); Store.set('sync.k', raw);
     this.idx = idx; this.meta = {}; this.hash = {}; this.dirtyAt = {};
     if (!first) await this.pull(true);
@@ -16797,11 +16859,10 @@ const Sync = {
   },
   off() { if (this.es) this.es.close(); this.es = null; this.space = ''; this.key = null; ['sync.space', 'sync.k', 'sync.meta', 'sync.h', 'sync.last'].forEach((k) => localStorage.removeItem('um.' + k)); this.meta = {}; this.hash = {}; this.idx = {}; bus.emit('sync'); },
   start() {
-    if (!this.on) return;
-    this.listen(); this.kick(4000);
-    window.addEventListener('online', () => { this.listen(); this.kick(500); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.scan(); else { if (!this.es || this.es.readyState === 2) this.listen(); this.kick(800); } });
-    bus.on('vault', () => { if (Vault.open()) { this.pull(); this.kick(); } });
+    window.addEventListener('online', () => { if (this.on) { this.listen(); this.kick(500); } });
+    document.addEventListener('visibilitychange', () => { if (!this.on) return; if (document.hidden) this.scan(); else { if (!this.es || this.es.readyState === 2) this.listen(); this.kick(800); } });
+    bus.on('vault', () => { if (this.on && Vault.open()) { this.pull(); this.kick(); } });
+    if (this.on) { this.listen(); this.kick(4000); }
   },
 };
 syncKick = () => Sync.kick();
@@ -16842,22 +16903,24 @@ async function syncSetupDialog() {
   return p;
 }
 function syncCard() {
-  const st = h('div', { class: 'sync-st abk-row' }), card = h('section', { class: 'card sync-card' });
-  const draw = () => {
-    if (!card.isConnected && card.parentNode) return;
-    const t = Sync.lastOk ? new Date(Sync.lastOk) : null;
-    st.replaceChildren(h('span', { class: 'abk-ic' + (Sync.err ? ' warn' : '') }, icon(Sync.on ? 'cloudup' : 'cloud', 20)),
-      h('span', { class: 'abk-t' }, h('b', Sync.on ? (Sync.err ? 'Abgleich unterbrochen' : 'Abgleich ist eingeschaltet') : 'Abgleich ist aus'),
-        h('small', Sync.on ? (Sync.err || (t ? 'Zuletzt ' + (isoToday() === t.toISOString().slice(0, 10) ? 'heute' : fmtLong(t.toISOString().slice(0, 10))) + ', ' + t.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr' : 'Noch nicht abgeglichen')) : 'iPad und Macs bekommen dieselben Daten, Ende-zu-Ende-verschlüsselt.')),
-      ...(Sync.on ? [h('button', { type: 'button', class: 'btn small', onclick: () => { Sync.listen(); Sync.scan(); } }, icon('reset', 17), 'Jetzt abgleichen')] : []));
+  const when = () => {
+    if (!Sync.lastOk) return 'Noch nicht abgeglichen';
+    const t = new Date(Sync.lastOk), d = t.toLocaleDateString('sv-SE');
+    return (d === isoToday() ? 'Heute' : fmtLong(d)) + ', ' + t.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
   };
-  card.append(h('div', { class: 'row between wrap' }, h('h2', 'Abgleich mit anderen Geräten'),
-    h('button', { type: 'button', class: 'btn small' + (Sync.on ? '' : ' primary'), onclick: async () => {
-      if (!Sync.on) { await syncSetupDialog(); refill(); return; }
-      if (!(await Dialog.confirm('Den Abgleich auf diesem Gerät ausschalten? Die Daten hier bleiben erhalten.', 'Ausschalten', true))) return;
-      Sync.off(); refill();
-    } }, Sync.on ? 'Ausschalten' : 'Einschalten')), st);
-  const refill = () => { const n = syncCard(); card.replaceWith(n); };
+  const card = h('div', { class: 'ios-page-in sync-card' });
+  const draw = () => {
+    if (!card.isConnected && card.childElementCount) return;
+    const tg = toggle('Abgleich', Sync.on, async (v) => {
+      if (v) await syncSetupDialog();
+      else if (await Dialog.confirm('Den Abgleich auf diesem Gerät ausschalten? Die Daten hier bleiben erhalten.', 'Ausschalten', true)) Sync.off();
+      draw();
+    }, 'syncOn');
+    card.replaceChildren(iosSec('iPad und Macs', [iosRow(tg), ...(Sync.on ? [
+      iosRow(Sync.err ? 'Unterbrochen' : 'Zuletzt', h('span', { class: 'ir-v sync-st' + (Sync.err ? ' warn' : '') }, Sync.err || when())),
+      iosRow('Jetzt abgleichen', null, { act: true, fn: () => { Sync.listen(); Sync.scan(); } })] : [])],
+    'Alle Geräte bekommen dieselben Daten, Ende-zu-Ende-verschlüsselt. Präsentationen bleiben auf dem Gerät.'));
+  };
   bus.on('sync', draw); draw();
   return card;
 }

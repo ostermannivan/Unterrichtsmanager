@@ -32,7 +32,7 @@ registerTool({
       sel.value = fClass;
       filt.replaceChildren(sel, seg([['', 'Alles'], ['mindmap', 'Mindmaps'], ['tafel', 'Tafelbilder']], fKind, (v) => { fKind = v; draw(); }));
       const items = docs.filter((d) => (!fClass || d.classId === fClass) && (!fKind || d.kind === fKind));
-      if (!items.length) return grid.replaceChildren(emptyState('archiv', docs.length ? 'Nichts gefunden' : 'Noch nichts gespeichert', 'Mindmaps und Tafelbilder werden beim Arbeiten automatisch gesichert und erscheinen hier, sortiert nach Datum.'));
+      if (!items.length) return grid.replaceChildren(emptyState('archiv', docs.length ? 'Nichts gefunden' : 'Noch nichts gespeichert', 'Mindmaps und Tafelbilder erscheinen hier von selbst.'));
       grid.replaceChildren(...items.map((d) => h('div', { class: 'doc-card' },
         h('button', { type: 'button', class: 'doc-open', onclick: () => openDoc(d) }, d.thumb ? h('img', { src: d.thumb, alt: '' }) : h('div', { class: 'doc-noimg' }, icon(d.kind === 'mindmap' ? 'mindmap' : 'tafel', 32)), h('b', d.title || 'Ohne Titel'), h('small', [d.kind === 'mindmap' ? 'Mindmap' : 'Tafelbild', className(d.classId), fmtDate(d.updated)].filter(Boolean).join(' · '))),
         h('div', { class: 'doc-actions' },
@@ -49,25 +49,23 @@ registerTool({
             draw();
           })))));
     };
-    root.append(h('div', { class: 'page' },
-      h('section', { class: 'card' }, h('div', { class: 'row between wrap' }, h('h2', 'Gespeicherte Mindmaps und Tafelbilder'), filt), grid),
-        h('section', { class: 'card' }, h('h2', 'Sicherung'),
-          h('p', 'Alle Daten liegen nur im Browser dieses Geräts. Eine Sicherungsdatei schützt vor Verlust und bringt Klassenlisten, Stundenplan, Notizen, Mindmaps und Tafelbilder auf ein zweites Gerät.'),
-          h('div', { class: 'row wrap' },
-            h('button', { type: 'button', class: 'btn primary', onclick: async () => { try { const b = await makeBackup(); await saveBlob(new Blob([JSON.stringify(b)], { type: 'application/json' }), 'Unterrichtsmanager-Sicherung-' + Zufall.today() + '.json'); Store.set('bk.last', Date.now()); } catch (e) { toast('Die Sicherung konnte nicht erstellt werden.'); } } }, icon('download', 20), 'Sicherung speichern'),
-            h('button', { type: 'button', class: 'btn', onclick: async () => {
-              const f = await pickFiles('.json,application/json', false); if (!f.length) return;
-              try { const b = JSON.parse(await readAsText(f[0])); if (b.app !== 'unterrichtsmanager') throw new Error('format');
-                if (!(await bkConfirm(b))) return;
-                await applyBackup(b); draw(); toast('Sicherung geladen');
-              } catch (e) { Dialog.alert('Diese Datei ist keine Sicherung des Unterrichtsmanagers.', 'Laden nicht möglich'); }
-            } }, icon('upload', 20), 'Sicherung laden')),
-          h('p', { class: 'hint' }, 'Präsentationen sind nicht Teil der Sicherung. Sie lassen sich auf dem zweiten Gerät einfach erneut hinzufügen.'))));
+    const saveBk = async () => { try { const b = await makeBackup(); await saveBlob(new Blob([JSON.stringify(b)], { type: 'application/json' }), 'Unterrichtsmanager-Sicherung-' + Zufall.today() + '.json'); Store.set('bk.last', Date.now()); } catch (e) { toast('Die Sicherung konnte nicht erstellt werden.'); } };
+    const loadBk = async () => {
+      const f = await pickFiles('.json,application/json', false); if (!f.length) return;
+      try { const b = JSON.parse(await readAsText(f[0])); if (b.app !== 'unterrichtsmanager') throw new Error('format');
+        if (!(await bkConfirm(b))) return;
+        await applyBackup(b); draw(); toast('Sicherung geladen');
+      } catch (e) { Dialog.alert('Diese Datei ist keine Sicherung des Unterrichtsmanagers.', 'Laden nicht möglich'); }
+    };
+    root.append(h('div', { class: 'page ios-page' },
+      syncCard(),
+      autoBkCard(),
+      iosSec('Sicherungsdatei', [
+        iosRow('Sicherung speichern', null, { fn: saveBk, act: true, icon: 'download' }),
+        iosRow('Sicherung laden', null, { fn: loadBk, act: true, icon: 'upload' })], 'Enthält alles außer den Präsentationen.'),
+      h('section', { class: 'ios-sec ar-docs' }, h('div', { class: 'ios-gh ef-gh' }, 'Mindmaps und Tafelbilder', filt), h('div', { class: 'ios-group ar-grid' }, grid))));
     bus.on('docs', () => { if (root.isConnected) draw(); }); bus.on('classes', () => { if (root.isConnected) draw(); });
     this.draw = draw; draw();
-    /* Automatische Sicherung im Browser, direkt nach der Sicherungskarte */
-    const page = root.querySelector('.page');
-    if (page) { const cards = page.querySelectorAll(':scope > section.card'), sich = cards[cards.length - 1]; if (sich) { const a = autoBkCard(); sich.after(a); a.before(syncCard()); } else page.append(syncCard(), autoBkCard()); }
   },
   onShow() { if (this.draw) this.draw(); },
 });
@@ -76,23 +74,25 @@ registerTool({
 registerTool({
   id: 'einst', name: 'Einstellungen', short: 'Einstellungen', icon: 'gear', group: 'orga',
   create(root) {
-    const st = (label, key, hint, after) => h('div', { class: 'setting' }, toggle(label, S.settings[key], (v) => { S.settings[key] = v; save('settings'); if (after) after(); }, 'set-' + key), h('small', hint));
-    root.append(h('div', { class: 'page' },
-      h('section', { class: 'card' }, h('h2', 'Darstellung'),
-          h('div', { class: 'setting' }, h('div', { class: 'row wrap' }, h('b', 'Design'), seg([['hell', 'Hell'], ['dunkel', 'Dunkel'], ['auto', 'Wie das Gerät']], S.settings.theme || 'hell', (v) => { S.settings.theme = v; save('settings'); Shell.applyTheme(); }))),
-          h('div', { class: 'setting' }, h('b', 'Farbwelt'), palPicker()),
-          h('div', { class: 'setting' }, h('div', { class: 'row wrap' }, h('b', 'Design der Mappe'), seg([['dunkel', 'Dunkel'], ['hell', 'Hell'], ['auto', 'Wie das Gerät']], S.settings.mappeTheme || 'dunkel', (v) => { S.settings.mappeTheme = v; save('settings'); Shell.applyTheme(); }))),
-          h('div', { class: 'setting' }, h('div', { class: 'row wrap' }, h('b', 'Werkzeugleiste'), h('button', { type: 'button', class: 'btn small', onclick: () => railDialog() }, icon('gear', 18), 'Reihenfolge anpassen')))),
-      h('section', { class: 'card' }, h('h2', 'Im Unterricht'),
-          st('Klasse nach Stundenplan wählen', 'autoClass', 'Zu Beginn jeder Stunde wechselt die App auf die Klasse aus dem Stundenplan.'),
-          st('Bildschirm wach halten', 'wake', 'Verhindert, dass das Gerät während der Stunde in den Ruhezustand geht.', () => Shell.applyWake()),
-          st('Auch mit dem Finger zeichnen', 'fingerDraw', 'Aus: Sobald der Apple Pencil benutzt wird, verschiebt der Finger nur noch die Ansicht.')),
+    const st = (label, key, after) => iosRow(toggle(label, S.settings[key], (v) => { S.settings[key] = v; save('settings'); if (after) after(); }, 'set-' + key));
+    const design = (key, def) => seg([['hell', 'Hell'], ['dunkel', 'Dunkel'], ['auto', 'Automatisch']], S.settings[key] || def, (v) => { S.settings[key] = v; save('settings'); Shell.applyTheme(); });
+    const tip = (title, text) => () => Dialog.alert(text, title);
+    root.append(h('div', { class: 'page ios-page' },
+      iosSec('Darstellung', [
+        iosRow('Mappe', design('mappeTheme', 'dunkel')),
+        iosRow('Unterricht', design('theme', 'hell')),
+        iosRow('Farbwelt', palPicker(), { col: true }),
+        iosRow('Werkzeugleiste anpassen', null, { fn: () => railDialog() })]),
+      iosSec('Im Unterricht', [
+        st('Klasse nach Stundenplan wählen', 'autoClass'),
+        st('Bildschirm wach halten', 'wake', () => Shell.applyWake()),
+        st('Auch mit dem Finger zeichnen', 'fingerDraw')], 'Ist das Zeichnen mit dem Finger aus, verschiebt der Finger nur die Ansicht, sobald der Apple Pencil benutzt wird.'),
+      ...kmSettingsSecs(),
       notenbuchSettings(),
-      h('section', { class: 'card' }, h('h2', 'Einrichten auf deinen Geräten'),
-        h('div', { class: 'setup' },
-          h('div', h('h3', 'Laptop'), h('p', 'Die Datei im Browser öffnen und als Lesezeichen in die Leiste legen. Liegt die App unter einer https-Adresse, lässt sie sich in Chrome und Edge über das Installieren-Symbol in der Adressleiste, in Safari über Ablage › Zum Dock hinzufügen als eigene App ablegen.')),
-          h('div', h('h3', 'iPad'), h('p', 'Die https-Adresse in Safari öffnen, auf Teilen tippen und »Zum Home-Bildschirm« wählen. Die App startet danach im Vollbild und funktioniert nach dem ersten Öffnen auch ohne WLAN.')),
-          h('div', h('h3', 'Mikrofon'), h('p', 'Die Lautstärkeampel braucht die Erlaubnis für das Mikrofon. Browser geben es nur unter einer https-Adresse zuverlässig frei. Der Ton wird nur ausgewertet, nichts wird aufgenommen oder gesendet.'))))));
+      iosSec('Installieren', [
+        iosRow('Auf dem Mac', null, { fn: tip('Auf dem Mac', 'Die Seite in Safari öffnen und im Menü Ablage »Zum Dock hinzufügen« wählen.') }),
+        iosRow('Auf dem iPad', null, { fn: tip('Auf dem iPad', 'Die Seite in Safari öffnen, auf Teilen tippen und »Zum Home-Bildschirm« wählen. Danach funktioniert die App auch ohne WLAN.') }),
+        iosRow('Mikrofon', null, { fn: tip('Mikrofon', 'Die Lautstärkeampel fragt beim ersten Mal nach dem Mikrofon. Der Ton wird nur ausgewertet, nichts wird aufgenommen oder gesendet.') })])));
   },
 });
 
@@ -106,7 +106,7 @@ function anstehendCard() {
 }
 /* Einstellungen zum Notenbuch */
 function notenbuchSettings() {
-  const box = h('section', { class: 'card' });
+  const box = h('div', { class: 'ios-page-in' });
   const pwDialog = async (title, fields, ok) => Dialog.open({ title, body: fields, buttons: [{ label: 'Abbrechen', value: false }, { label: ok, value: true, primary: true }] });
   const draw = () => {
     const enc = Vault.isEnc();
@@ -125,19 +125,20 @@ function notenbuchSettings() {
       }
     }, 'set-pw');
     const lockSeg = seg([[5, '5 min'], [15, '15 min'], [30, '30 min'], [0, 'nie']], lockMinutes(), (v) => { S.settings.lockMin = +v; save('settings'); });
-    box.replaceChildren(h('h2', 'Notenbuch und Schülerdaten'),
-      h('div', { class: 'setting' }, pwToggle, h('small', enc ? 'Die Daten sind mit AES-256 verschlüsselt, auch in der Sicherungsdatei.' : 'Aus: Das Notenbuch öffnet sich ohne Passwort. Die Daten liegen nur auf diesem Gerät, in der Sicherungsdatei aber lesbar.')),
-      ...(enc ? [
-        h('div', { class: 'setting' }, h('div', { class: 'row wrap' }, h('b', 'Automatisch sperren nach'), lockSeg), h('small', 'Gilt, wenn niemand die App bedient oder sie im Hintergrund ist.')),
-        h('div', { class: 'row wrap' },
-          h('button', { type: 'button', class: 'btn small', onclick: async () => {
+    const changePw = async () => {
             const a = h('input', { class: 'inp', type: 'password', id: 'pwOld', autocomplete: 'current-password', 'data-focus': '' }), b = h('input', { class: 'inp', type: 'password', id: 'pwNew', autocomplete: 'new-password' }), c2 = h('input', { class: 'inp', type: 'password', id: 'pwNew2', autocomplete: 'new-password' });
             const ok = await pwDialog('Passwort ändern', [h('label', { class: 'field' }, h('span', 'Bisheriges Passwort'), a), h('label', { class: 'field' }, h('span', 'Neues Passwort (mindestens 8 Zeichen)'), b), h('label', { class: 'field' }, h('span', 'Neues Passwort wiederholen'), c2)], 'Ändern');
             if (!ok) return; if (b.value.length < 8) return toast('Das neue Passwort braucht mindestens 8 Zeichen.'); if (b.value !== c2.value) return toast('Die beiden neuen Passwörter stimmen nicht überein.');
             try { await Vault.changePw(a.value, b.value); toast('Passwort geändert'); } catch (e) { toast(e.message === 'passwort' ? 'Das bisherige Passwort stimmt nicht.' : 'Bitte zuerst das Notenbuch entsperren.'); }
-          } }, icon('lock', 18), 'Passwort ändern'),
-          Vault.open() ? h('button', { type: 'button', class: 'btn small', onclick: () => Vault.lock() }, icon('lock', 18), 'Jetzt sperren') : null)] : []),
-      h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn small danger', onclick: async () => { if (await Dialog.confirm('Alle Noten, Einträge und Erinnerungen zu Schülern auf diesem Gerät endgültig löschen? Das lässt sich nur mit einer Sicherungsdatei rückgängig machen.', 'Endgültig löschen', true)) { await Vault.reset(); toast('Notenbuch gelöscht'); } } }, 'Notenbuch löschen')));
+          };
+    const wipe = async () => { if (await Dialog.confirm('Alle Noten, Einträge und Erinnerungen zu Schülern auf diesem Gerät endgültig löschen? Das lässt sich nur mit einer Sicherungsdatei rückgängig machen.', 'Endgültig löschen', true)) { await Vault.reset(); toast('Notenbuch gelöscht'); } };
+    box.replaceChildren(
+      iosSec('Notenbuch und Schülerdaten', [iosRow(pwToggle), ...(enc ? [
+        iosRow('Automatisch sperren nach', lockSeg),
+        iosRow('Passwort ändern', null, { fn: changePw }),
+        ...(Vault.open() ? [iosRow('Jetzt sperren', null, { fn: () => Vault.lock(), act: true })] : [])] : [])],
+      enc ? 'Verschlüsselt mit AES-256, auch in der Sicherungsdatei.' : 'Ohne Passwortschutz ist die Sicherungsdatei lesbar.'),
+      iosSec(null, [iosRow('Notenbuch löschen', null, { fn: wipe, danger: true })]));
   };
   bus.on('vault', () => { if (box.isConnected) draw(); });
   draw(); return box;

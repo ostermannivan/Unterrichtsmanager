@@ -67,6 +67,7 @@ const Dialog = {
         const cancel = defs.find((b) => !b.primary && !b.danger && /^(abbrechen|schließen|zurück|nein)$/i.test(b.label)) || null;
         const prim = defs.find((b) => b.primary) || null;
         const rest = defs.filter((b) => b !== cancel && b !== prim);
+        iosForm(bodyEl);
         const nav = h('div', { class: 'ios-nav' }, h('div', { class: 'ios-l' }, cancel ? mk(cancel) : null), title ? h('h2', title) : h('span'), h('div', { class: 'ios-r' }, prim ? mk(prim) : null));
         /* weitere Knöpfe (z. B. »Fach löschen«) wie bei iOS am Ende des Formulars, als schlichte Zeile */
         if (rest.length) bodyEl.append(h('div', { class: 'modal-btns ios-x' }, rest.map(mk)));
@@ -96,6 +97,34 @@ const Dialog = {
     return Dialog.open({ title, body: [opts.hint && h('p', { class: 'hint' }, opts.hint), inp], buttons: [{ label: 'Abbrechen', value: null }, { label: opts.ok || 'Übernehmen', value: () => inp.value, primary: true }] }).then((v) => (v == null ? null : v));
   },
 };
+/* Formulare wie in iOS: Aufeinanderfolgende Felder werden zu einer gruppierten Liste (Bezeichnung links, Wert rechts).
+   Die Elemente bleiben dieselben, sie werden nur umgehängt. */
+const IF_TITLE = /^(Was\?|Woran\?|Wofür\?|Text|Titel|Was soll .*\?)$/;
+function iosForm(body) {
+  if (body.querySelector('.ios-group')) return;
+  const single = (el) => el.matches('input.inp:not([type=checkbox]),textarea.inp,select.inp');
+  const isField = (el) => el.matches('.field:not(.inline),.tu-f,.toggle') || single(el);
+  const flat = [];
+  [...body.children].forEach((el) => { if (el.classList.contains('row') && el.children.length && [...el.children].every(isField)) flat.push(...el.children); else flat.push(el); });
+  if (!flat.some(isField)) return;
+  let grp = null; const out = [];
+  flat.forEach((el) => {
+    if (el.tagName === 'DATALIST') { out.push(el); return; }
+    if (el.matches('p.hint') && grp) { el.classList.add('ios-gf'); out.push(el); grp = null; return; }
+    if (!isField(el)) { grp = null; out.push(el); return; }
+    if (!grp) { grp = h('div', { class: 'ios-group if-group' }); out.push(grp); }
+    if (single(el)) { grp.append(h('div', { class: 'wg-row if-row if-full' }, el)); return; }
+    el.classList.add('wg-row', 'if-row');
+    if (el.classList.contains('toggle')) { el.classList.add('if-tog'); grp.append(el); return; }
+    const lab = el.firstElementChild, ctl = lab && lab.nextElementSibling;
+    if (!lab || lab.tagName !== 'SPAN' || !ctl || el.children.length > 2) el.classList.add('if-col');
+    else if (ctl.tagName === 'TEXTAREA' || (ctl.tagName === 'INPUT' && IF_TITLE.test(lab.textContent.trim()))) { el.classList.add('if-full'); if (!ctl.placeholder) ctl.placeholder = lab.textContent.trim(); }
+    else if (!single(ctl) && !ctl.matches('.seg,.stepper')) el.classList.add('if-col');
+    else if (ctl.tagName === 'INPUT' && !/^(date|time)$/.test(ctl.type) && lab.textContent.length > 26) { el.classList.add('if-full'); ctl.placeholder = lab.textContent.trim(); }
+    grp.append(el);
+  });
+  body.replaceChildren(...out);
+}
 function typingTarget(e) {
   const t = e.target;
   return !!($('.modal-back') || (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')));

@@ -79,63 +79,45 @@ registerTool({
     const tabs = seg([['todos', 'To-dos'], ['termine', 'Termine und Fristen']], tab, (v) => { tab = v; Store.set('org.tab', v); showDone = false; draw(); });
     const views = {
       todos() {
-        const t = h('input', { class: 'inp big', id: 'todoText', placeholder: 'Neues To-do, z. B. Kopien für Mittwoch', autocomplete: 'off' }), due = h('input', { class: 'inp', type: 'date', id: 'todoDue', 'aria-label': 'Fällig am' });
-        const add = () => { if (!t.value.trim()) return; ORG.todos.push({ id: uid(), t: t.value.trim(), due: due.value || '', cid: S.currentClass || '', done: 0, at: Date.now() }); orgSave(); draw(); setTimeout(() => { const x = $('#todoText'); if (x) x.focus(); }, 30); };
+        const t = h('input', { class: 'inp', id: 'todoText', placeholder: 'Neues To-do', 'aria-label': 'Neues To-do', autocomplete: 'off', enterkeyhint: 'done' }), due = h('input', { class: 'inp', type: 'date', id: 'todoDue', 'aria-label': 'Fällig am' });
+        const add = () => { if (!t.value.trim()) { t.focus(); return; } ORG.todos.push({ id: uid(), t: t.value.trim(), due: due.value || '', cid: S.currentClass || '', done: 0, at: Date.now() }); orgSave(); draw(); setTimeout(() => { const x = $('#todoText'); if (x) x.focus(); }, 30); };
         [t, due].forEach((x) => x.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }));
         const open = ORG.todos.filter((x) => !x.done).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : a.at - b.at), done = ORG.todos.filter((x) => x.done).sort((a, b) => b.done - a.done);
-        const row = (x) => { const cb = h('input', { type: 'checkbox', id: 'td' + x.id }); cb.checked = !!x.done; cb.onchange = () => { x.done = cb.checked ? Date.now() : 0; orgSave(); draw(); };
-          const n = x.due ? dayDiff(x.due) : null;
-          return h('div', { class: 'org-row' + (x.done ? ' done' : '') + (n != null && n < 0 && !x.done ? ' late' : '') }, cb, h('button', { type: 'button', class: 'org-tdmain', onclick: () => todoDialog(x).then((r) => { if (r) draw(); }) }, h('span', { class: 'org-tdt' }, x.t, x.cid && className(x.cid) ? h('span', { class: 'tag' }, className(x.cid)) : null, x.note ? h('small', { class: 'org-tdn' }, x.note) : null), x.due ? h('small', fmtLong(x.due) + (x.done ? '' : ' · ' + relDay(x.due))) : null, h('span', { class: 'org-chev' }, icon('right', 15)))); };
-        return h('section', { class: 'card' }, h('div', { class: 'row org-add' }, t, due, h('button', { type: 'button', class: 'btn primary', onclick: add }, icon('plus', 20), 'Hinzufügen')),
-          open.length ? h('div', { class: 'org-list' }, open.map(row)) : h('p', { class: 'hint' }, 'Alles erledigt.'),
-          done.length ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: () => { showDone = !showDone; draw(); } }, (showDone ? 'Erledigte ausblenden' : 'Erledigte zeigen') + ' (' + done.length + ')'), showDone ? h('button', { type: 'button', class: 'btn small danger', onclick: () => { ORG.todos = ORG.todos.filter((x) => !x.done); orgSave(); draw(); } }, 'Erledigte löschen') : null) : null,
-          showDone ? h('div', { class: 'org-list' }, done.map(row)) : null);
+        const row = (x) => {
+          const n = x.due ? dayDiff(x.due) : null, late = n != null && n < 0 && !x.done;
+          const flip = () => { const was = x.done; x.done = was ? 0 : Date.now(); orgSave(); draw(); if (!was) toastUndo('Erledigt: ' + x.t, () => { x.done = 0; orgSave(); draw(); }); };
+          const del = () => { const i = ORG.todos.indexOf(x); ORG.todos = ORG.todos.filter((y) => y !== x); orgSave(); draw(); toastUndo('To-do gelöscht', () => { ORG.todos.splice(Math.max(0, i), 0, x); orgSave(); draw(); }); };
+          const sub = [x.cid && className(x.cid), x.due && (fmtLong(x.due) + (x.done ? '' : ' · ' + relDay(x.due)))].filter(Boolean).join(' · ');
+          const el = h('div', { class: 'org-row wg-row' + (x.done ? ' done' : '') + (late ? ' late' : '') },
+            h('button', { type: 'button', class: 'org-chk', role: 'checkbox', 'aria-checked': String(!!x.done), 'aria-label': x.t + ' erledigt', onclick: flip }, x.done ? icon('check', 15) : null),
+            h('button', { type: 'button', class: 'org-tdmain', onclick: () => todoDialog(x).then((r) => { if (r) draw(); }) }, h('span', { class: 'ir-t' }, h('span', { class: 'org-tdt' }, x.t), x.note ? h('small', { class: 'org-tdn' }, x.note) : null, sub ? h('small', { class: 'org-due' }, sub) : null), h('span', { class: 'ir-chev' }, icon('right', 16))));
+          return kmSwipe(el, { ctx: [{ label: 'Bearbeiten', icon: 'edit', run: () => todoDialog(x).then((r) => { if (r) draw(); }) }],
+            lead: [{ label: x.done ? 'Offen' : 'Erledigt', icon: 'check', color: 'green', run: flip }], trail: [{ label: 'Löschen', icon: 'trash', color: 'red', destructive: true, run: del }] });
+        };
+        return h('div', { class: 'ios-page-in' },
+          iosSec(null, [h('div', { class: 'wg-row org-add' }, h('button', { type: 'button', class: 'org-plus', 'aria-label': 'Hinzufügen', title: 'Hinzufügen', onclick: add }, icon('plus', 15)), t, due), ...open.map(row)]),
+          done.length ? h('div', { class: 'row org-donebar' }, h('button', { type: 'button', class: 'ios-gh-btn', onclick: () => { showDone = !showDone; draw(); } }, showDone ? 'Erledigte ausblenden' : done.length + ' Erledigte zeigen'), showDone ? h('button', { type: 'button', class: 'ios-gh-btn', onclick: () => { const old = ORG.todos; ORG.todos = ORG.todos.filter((x) => !x.done); orgSave(); draw(); toastUndo('Erledigte gelöscht', () => { ORG.todos = old; orgSave(); draw(); }); } }, 'Löschen') : null) : null,
+          showDone && done.length ? iosSec(null, done.map(row)) : null);
       },
       termine() {
         const edit = (x) => terminDialog(x).then((r) => { if (r) draw(); });
         const T = isoToday(), fut = ORG.termine.filter((x) => x.d >= T).sort((a, b) => (a.d + (a.time || '')).localeCompare(b.d + (b.time || ''))), past = ORG.termine.filter((x) => x.d < T).sort((a, b) => (a.d < b.d ? 1 : -1));
         const groups = {}; fut.forEach((x) => { const k = x.d.slice(0, 7); (groups[k] = groups[k] || []).push(x); });
         const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-        const item = (x) => h('div', { class: 'org-ev t-' + x.typ + (x.d < T ? ' past' : '') }, h('button', { type: 'button', class: 'org-evmain', onclick: () => edit(x) }, h('span', { class: 'org-evd' }, fmtLong(x.d)), h('b', x.t), h('small', [x.typ === 'frist' ? 'Frist' : 'Termin', x.time && x.time + ' Uhr', x.d >= T && relDay(x.d), x.rem >= 0 && 'Erinnerung ' + REM_OPTS.find((o) => o[0] === x.rem)[1]].filter(Boolean).join(' · '))),
-          x.d >= T ? ibtn('cal', 'In den Kalender übernehmen', () => saveBlob(icsFor([x]), safeName(x.t) + '.ics')) : null);
-        return h('section', { class: 'card' }, h('div', { class: 'row between wrap' }, h('button', { type: 'button', class: 'btn primary', onclick: () => edit(null) }, icon('plus', 20), 'Termin oder Frist'),
-          fut.length ? h('button', { type: 'button', class: 'btn small', onclick: () => saveBlob(icsFor(fut), 'Termine.ics') }, icon('cal', 18), 'Alle in den Kalender') : null),
-          fut.length ? Object.keys(groups).map((k) => h('div', { class: 'org-month' }, h('h3', MON[+k.slice(5) - 1] + ' ' + k.slice(0, 4)), groups[k].map(item))) : h('p', { class: 'hint' }, 'Keine anstehenden Termine.'),
-          past.length ? h('details', { class: 'org-past' }, h('summary', 'Vergangene Termine (' + past.length + ')'), past.slice(0, 40).map(item)) : null);
-      },
-      abgaben() {
-        const c = curClass();
-        if (!c) return h('section', { class: 'card' }, emptyState('todo', 'Keine Klasse gewählt', 'Abgaben gehören zu einer Klasse. Oben eine Klasse wählen.'));
-        if (!c.students.length) return h('section', { class: 'card' }, emptyState('klassen', 'Die Klasse ' + c.name + ' hat noch keine Namen', 'Erst Namen in den Klassenlisten eintragen.'));
-        const add = async () => {
-          const t = h('input', { class: 'inp', id: 'abT', placeholder: 'z. B. Einverständniserklärung Ausflug', 'data-focus': '' }), d = h('input', { class: 'inp', type: 'date', id: 'abD' }), b = h('input', { class: 'inp', id: 'abB', placeholder: 'z. B. 12,50 €' });
-          const ok = await Dialog.open({ title: 'Neue Abgabe für ' + c.name, body: [h('label', { class: 'field' }, h('span', 'Was soll abgegeben werden?'), t), h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Bis wann? (freiwillig)'), d), h('label', { class: 'field' }, h('span', 'Betrag (freiwillig)'), b))], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Anlegen', value: true, primary: true }] });
-          if (!ok || !t.value.trim()) return; ORG.abgaben.unshift({ id: uid(), cid: c.id, t: t.value.trim(), due: d.value || '', betrag: b.value.trim(), got: {}, at: Date.now() }); orgSave(); draw();
-        };
-        const list = ORG.abgaben.filter((x) => x.cid === c.id);
-        return h('div', { class: 'org-abg' }, h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn primary', onclick: add }, icon('plus', 20), 'Neue Abgabe für ' + c.name)),
-          list.length ? list.map((x) => {
-            const n = c.students.filter((s) => x.got[s.id]).length, miss = c.students.filter((s) => !x.got[s.id]);
-            return h('section', { class: 'card' + (miss.length ? '' : ' org-complete') }, h('div', { class: 'row between wrap' }, h('div', h('h3', x.t), h('small', { class: 'hint' }, [x.due && 'bis ' + fmtLong(x.due), x.betrag].filter(Boolean).join(' · '))), h('div', { class: 'row' }, h('b', { class: 'org-count' }, n + ' / ' + c.students.length), ibtn('trash', 'Abgabe löschen', async () => { if (await Dialog.confirm('Die Abgabe „' + x.t + '“ löschen?', 'Löschen', true)) { ORG.abgaben = ORG.abgaben.filter((y) => y !== x); orgSave(); draw(); } }))),
-              h('div', { class: 'org-prog' }, h('i', { style: `width:${(n / c.students.length) * 100}%` })),
-              h('div', { class: 'chips' }, c.students.map((s) => h('button', { type: 'button', class: 'chip' + (x.got[s.id] ? ' on' : ''), 'aria-pressed': String(!!x.got[s.id]), onclick: () => { if (x.got[s.id]) delete x.got[s.id]; else x.got[s.id] = Date.now(); orgSave(); draw(); } }, s.name))),
-              miss.length ? h('p', { class: 'hint' }, 'Fehlt noch: ' + miss.map((s) => s.name).join(', ')) : h('p', { class: 'org-ok' }, 'Alle haben abgegeben.'));
-          }) : h('section', { class: 'card' }, h('p', { class: 'hint' }, 'Noch keine Abgaben für ' + c.name + '. Antippen der Namen hakt ab, wer schon abgegeben hat.')));
-      },
-      rem() {
-        if (!Vault.open()) return vaultGate('Die Erinnerungen zu Schülern');
-        const all = Vault.data.rem.slice(), open = all.filter((r) => !r.done).sort((a, b) => (a.d || '9') < (b.d || '9') ? -1 : 1), done = all.filter((r) => r.done).sort((a, b) => b.done - a.done);
-        const row = (r) => { const c = S.classes.find((k) => k.id === r.cid), s = c && c.students.find((x) => x.id === r.sid), cb = h('input', { type: 'checkbox', id: 'sr' + r.id }); cb.checked = !!r.done; cb.onchange = () => { r.done = cb.checked ? Date.now() : 0; Vault.save(); draw(); bus.emit('org'); };
-          const n = r.d ? dayDiff(r.d) : null;
-          return h('div', { class: 'org-row' + (r.done ? ' done' : '') + (n != null && n < 0 && !r.done ? ' late' : '') }, cb, h('label', { for: 'sr' + r.id }, h('b', s ? s.name : 'Schüler'), ' ' + r.t, c ? h('span', { class: 'tag' }, c.name) : null), r.d ? h('small', fmtLong(r.d) + (r.time ? ', ' + r.time + ' Uhr' : '') + (r.done ? '' : ' · ' + relDay(r.d))) : null, r.src === 'brief' && !r.done && c && s ? h('button', { type: 'button', class: 'btn small primary', onclick: () => Briefe.letter(c, s, r.typ, r.fach || '') }, 'Brief erstellen') : null, !r.done && r.d && r.d >= isoToday() ? ibtn('cal', 'Im Kalender erinnern', () => remToCal(r)) : null, ibtn('x', 'Löschen', () => { Vault.data.rem = Vault.data.rem.filter((x) => x !== r); Vault.save(); draw(); bus.emit('org'); })); };
-        return h('section', { class: 'card' }, h('div', { class: 'row between' }, h('button', { type: 'button', class: 'btn primary', onclick: () => remDialog(S.currentClass, null).then(draw) }, icon('plus', 20), 'Erinnerung zu einem Schüler'), Vault.isEnc() ? h('button', { type: 'button', class: 'btn small', onclick: () => Vault.lock() }, icon('lock', 18), 'Sperren') : null),
-          open.length ? h('div', { class: 'org-list' }, open.map(row)) : h('p', { class: 'hint' }, 'Keine offenen Erinnerungen.'),
-          done.length ? h('details', { class: 'org-past' }, h('summary', 'Erledigt (' + done.length + ')'), done.map(row)) : null,
-          h('p', { class: 'hint' }, 'Diese Erinnerungen stehen auch beim jeweiligen Schüler im Notenbuch.'));
+        const item = (x) => { const d = new Date(x.d + 'T12:00:00');
+          return h('div', { class: 'org-ev wg-row' + (x.d < T ? ' past' : '') }, h('button', { type: 'button', class: 'org-evmain', onclick: () => edit(x) },
+            h('span', { class: 'org-evd' + (x.d === T ? ' now' : '') }, h('small', WTAG[d.getDay()]), h('b', String(d.getDate()))),
+            h('span', { class: 'ir-t' }, h('span', { class: 'org-evt' }, x.t), h('small', [x.typ === 'frist' && 'Frist', x.time && x.time + ' Uhr', x.d >= T && relDay(x.d)].filter(Boolean).join(' · ')))),
+          x.d >= T ? ibtn('cal', 'In den Kalender übernehmen', () => saveBlob(icsFor([x]), safeName(x.t) + '.ics')) : null, h('span', { class: 'ir-chev' }, icon('right', 16))); };
+        return h('div', { class: 'ios-page-in' },
+          iosSec(null, [iosRow('Neuer Termin', null, { fn: () => edit(null), act: true, icon: 'plus' }), ...(fut.length ? [iosRow('Alle in den Kalender', null, { fn: () => saveBlob(icsFor(fut), 'Termine.ics'), act: true, icon: 'cal' })] : [])]),
+          fut.length ? Object.keys(groups).map((k) => iosSec(MON[+k.slice(5) - 1] + ' ' + k.slice(0, 4), groups[k].map(item))) : null,
+          past.length ? h('div', { class: 'row org-donebar' }, h('button', { type: 'button', class: 'ios-gh-btn', onclick: () => { showDone = !showDone; draw(); } }, showDone ? 'Vergangene ausblenden' : past.length + ' Vergangene zeigen')) : null,
+          past.length && showDone ? iosSec(null, past.slice(0, 40).map(item)) : null);
       },
     };
     const draw = () => { body.replaceChildren(views[tab]()); };
-    root.append(h('div', { class: 'page org' }, h('div', { class: 'row' }, tabs), body));
+    root.append(h('div', { class: 'page org ios-page' }, h('div', { class: 'row' }, tabs), body));
     ['org', 'vault', 'class', 'classes'].forEach((ev) => bus.on(ev, () => { if (root.isConnected && !root.contains(document.activeElement)) draw(); else if (ev === 'vault') draw(); }));
     this.draw = draw; draw();
   },

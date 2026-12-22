@@ -133,6 +133,8 @@ const Sync = {
     const idx = (await r.json()) || {};
     if (!first && !Object.keys(idx).length) throw new Error('leer');
     if (first && Object.keys(idx).length) throw new Error('schon');
+    /* Vor dem Verbinden den eigenen Stand sichern (Sicherung → Gesicherte Stände) */
+    if (!first && S.classes.length) await AutoBk.run(true);
     this.space = space; this.key = null; Store.set('sync.space', space); Store.set('sync.k', raw);
     this.idx = idx; this.meta = {}; this.hash = {}; this.dirtyAt = {};
     if (!first) await this.pull(true);
@@ -140,11 +142,10 @@ const Sync = {
   },
   off() { if (this.es) this.es.close(); this.es = null; this.space = ''; this.key = null; ['sync.space', 'sync.k', 'sync.meta', 'sync.h', 'sync.last'].forEach((k) => localStorage.removeItem('um.' + k)); this.meta = {}; this.hash = {}; this.idx = {}; bus.emit('sync'); },
   start() {
-    if (!this.on) return;
-    this.listen(); this.kick(4000);
-    window.addEventListener('online', () => { this.listen(); this.kick(500); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.scan(); else { if (!this.es || this.es.readyState === 2) this.listen(); this.kick(800); } });
-    bus.on('vault', () => { if (Vault.open()) { this.pull(); this.kick(); } });
+    window.addEventListener('online', () => { if (this.on) { this.listen(); this.kick(500); } });
+    document.addEventListener('visibilitychange', () => { if (!this.on) return; if (document.hidden) this.scan(); else { if (!this.es || this.es.readyState === 2) this.listen(); this.kick(800); } });
+    bus.on('vault', () => { if (this.on && Vault.open()) { this.pull(); this.kick(); } });
+    if (this.on) { this.listen(); this.kick(4000); }
   },
 };
 syncKick = () => Sync.kick();
@@ -185,22 +186,24 @@ async function syncSetupDialog() {
   return p;
 }
 function syncCard() {
-  const st = h('div', { class: 'sync-st abk-row' }), card = h('section', { class: 'card sync-card' });
-  const draw = () => {
-    if (!card.isConnected && card.parentNode) return;
-    const t = Sync.lastOk ? new Date(Sync.lastOk) : null;
-    st.replaceChildren(h('span', { class: 'abk-ic' + (Sync.err ? ' warn' : '') }, icon(Sync.on ? 'cloudup' : 'cloud', 20)),
-      h('span', { class: 'abk-t' }, h('b', Sync.on ? (Sync.err ? 'Abgleich unterbrochen' : 'Abgleich ist eingeschaltet') : 'Abgleich ist aus'),
-        h('small', Sync.on ? (Sync.err || (t ? 'Zuletzt ' + (isoToday() === t.toISOString().slice(0, 10) ? 'heute' : fmtLong(t.toISOString().slice(0, 10))) + ', ' + t.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr' : 'Noch nicht abgeglichen')) : 'iPad und Macs bekommen dieselben Daten, Ende-zu-Ende-verschlüsselt.')),
-      ...(Sync.on ? [h('button', { type: 'button', class: 'btn small', onclick: () => { Sync.listen(); Sync.scan(); } }, icon('reset', 17), 'Jetzt abgleichen')] : []));
+  const when = () => {
+    if (!Sync.lastOk) return 'Noch nicht abgeglichen';
+    const t = new Date(Sync.lastOk), d = t.toLocaleDateString('sv-SE');
+    return (d === isoToday() ? 'Heute' : fmtLong(d)) + ', ' + t.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
   };
-  card.append(h('div', { class: 'row between wrap' }, h('h2', 'Abgleich mit anderen Geräten'),
-    h('button', { type: 'button', class: 'btn small' + (Sync.on ? '' : ' primary'), onclick: async () => {
-      if (!Sync.on) { await syncSetupDialog(); refill(); return; }
-      if (!(await Dialog.confirm('Den Abgleich auf diesem Gerät ausschalten? Die Daten hier bleiben erhalten.', 'Ausschalten', true))) return;
-      Sync.off(); refill();
-    } }, Sync.on ? 'Ausschalten' : 'Einschalten')), st);
-  const refill = () => { const n = syncCard(); card.replaceWith(n); };
+  const card = h('div', { class: 'ios-page-in sync-card' });
+  const draw = () => {
+    if (!card.isConnected && card.childElementCount) return;
+    const tg = toggle('Abgleich', Sync.on, async (v) => {
+      if (v) await syncSetupDialog();
+      else if (await Dialog.confirm('Den Abgleich auf diesem Gerät ausschalten? Die Daten hier bleiben erhalten.', 'Ausschalten', true)) Sync.off();
+      draw();
+    }, 'syncOn');
+    card.replaceChildren(iosSec('iPad und Macs', [iosRow(tg), ...(Sync.on ? [
+      iosRow(Sync.err ? 'Unterbrochen' : 'Zuletzt', h('span', { class: 'ir-v sync-st' + (Sync.err ? ' warn' : '') }, Sync.err || when())),
+      iosRow('Jetzt abgleichen', null, { act: true, fn: () => { Sync.listen(); Sync.scan(); } })] : [])],
+    'Alle Geräte bekommen dieselben Daten, Ende-zu-Ende-verschlüsselt. Präsentationen bleiben auf dem Gerät.'));
+  };
   bus.on('sync', draw); draw();
   return card;
 }

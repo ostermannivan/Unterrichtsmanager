@@ -1,7 +1,7 @@
 /* ---------- Mappe: Klassenübersicht im Stil einer Klassenmappe ---------- */
 const MP_TABS = [['uebersicht', 'Übersicht'], ['schueler', 'Schüler'], ['noten', 'Noten'], ['striche', 'Strichliste'], ['erinnern', 'Erinnern'], ['sitzplan', 'Sitzplan'], ['listen', 'Eintragungslisten'], ['teams', 'Teams'], ['turniere', 'Turniere']];
 const MP_EMBED = { noten: 'noten', erinnern: 'aufgaben' };
-const MP_TOOLS = { heute: 'Stundenplan und Notizen', klassen: 'Klassenlisten', archiv: 'Archiv und Sicherung', einst: 'Einstellungen', aufgaben: 'Aufgaben und Termine' };
+const MP_TOOLS = { heute: 'Stundenplan und Notizen', klassen: 'Klassenlisten', archiv: 'Sicherung', einst: 'Einstellungen', aufgaben: 'Aufgaben und Termine' };
 const Mappe = {
   tab: Store.get('mappe.tab', 'uebersicht'), extra: null, root: null, ui: null, embedded: null,
   open(id) {
@@ -167,7 +167,7 @@ const Mappe = {
       const box = h('div', { class: 'mp-embed km-embed' });
       hl.append(kmIco('back', 'Zurück', () => { this.extra = null; this.draw(); }));
       hr.append(kmToolsBtn(c));
-      main.replaceChildren(h('div', { class: 'mp-head km-head' }, hl, tabs, hr), h('div', { class: 'km-xtitle' }, kmPageTitle(MP_TOOLS[this.extra] || '', c)), box);
+      main.replaceChildren(h('div', { class: 'mp-head km-head' }, hl, tabs, hr), h('div', { class: 'km-xtitle' }, kmPageTitle(MP_TOOLS[this.extra] || '', this.extra === 'klassen' ? c : null)), box);
       this.embed(box, this.extra); return;
     }
     if (more) { hl.append(kmIco('back', 'Zur Übersicht', () => this.open('uebersicht'))); hr.append(kmToolsBtn(c)); }
@@ -337,8 +337,7 @@ function mpTeams(body, c) {
       h('button', { type: 'button', class: 'btn', onclick: () => { teamsPublish(c, teams, st.kind); Store.set('sitz.show', null); Mode.set('unterricht', 'teams'); } }, icon('show', 20), 'An der Tafel zeigen'),
       h('button', { type: 'button', class: 'btn primary', onclick: () => tuQuickStart(c, teams.map((t) => t.map((p) => uName(p)))) }, icon('trophy', 20), 'Turnier starten'))),
       grid,
-      null,
-      outNames.length ? h('p', { class: 'mp-dim mp-note' }, '🩹 Machen heute nicht mit: ' + outNames.join(', ')) : null);
+      ...(outNames.length ? [h('p', { class: 'mp-dim mp-note' }, '🩹 Machen heute nicht mit: ' + outNames.join(', '))] : []));
   };
   show();
   body.append(h('div', { class: 'mp-scroll' }, mpTitle(c, c.kind === 'gruppe' ? h('button', { type: 'button', class: 'btn small', onclick: () => mpGroupDialog(c) }, icon('edit', 18), 'Gruppe bearbeiten') : null),

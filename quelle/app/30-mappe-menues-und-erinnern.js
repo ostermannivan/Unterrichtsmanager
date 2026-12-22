@@ -95,6 +95,17 @@ function mpChkView(body, c, x, back) {
   body.append(h('div', { class: 'mp-scroll km-scroll chk-page' + (view === 'sitz' ? ' sitz' : '') }, head, segEl, main));
 }
 
+/* Tag wählen (Kursbuch, Sitzplan): Datum links, daneben ‹ Heute › wie in der Wochenansicht */
+function kbDayNav(date, inp, setDate) {
+  const today = date === isoToday();
+  inp.addEventListener('click', () => { try { inp.showPicker(); } catch (e) { /* öffnet sich von selbst */ } });
+  const b = (ic, l, k) => h('button', { type: 'button', class: 'kb-navb', 'aria-label': l, title: l, onclick: () => setDate(kbShift(date, k)) }, icon(ic, 18));
+  return h('div', { class: 'kb-nav' },
+    h('label', { class: 'km-dline' }, h('b', new Date(date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), icon('down', 15), inp),
+    h('div', { class: 'wk-today' }, b('back', 'Schultag davor', -1),
+      h('button', { type: 'button', class: 'kb-navb wk-heute' + (today ? ' on' : ''), onclick: () => setDate(isoToday()) }, 'Heute'),
+      b('right', 'Nächster Schultag', 1)));
+}
 function kbShift(iso, k) { const d = new Date(iso + 'T12:00:00'); do { d.setDate(d.getDate() + k); } while (d.getDay() === 0 || d.getDay() === 6); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function kbLessons(c, iso) {
   const day = new Date(iso + 'T12:00:00').getDay() - 1; if (day < 0 || day > 4) return [];

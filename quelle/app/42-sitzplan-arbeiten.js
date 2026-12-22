@@ -27,7 +27,6 @@ function spLive(body, c, m) {
   const redo = () => { save(); Mappe.drawMain(); };
   let date = Mappe.kbDate || isoToday(); if (date < nbPeriod('sj').a) date = isoToday();
   const isToday = date === isoToday(), setDate = (d) => { Mappe.kbDate = d; redo(); };
-  const dLong = new Date(date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
   const P = nbPeriod('hj'), E = () => Vault.data.entries;
   const needF = ['ha', 'mat', 'bew'].includes(mode);
   const les = kbLessons(c, date), lesF = les.map((x) => C.faecher.find((F) => fold(F.name) === fold(x.cell.fach || ''))).filter(Boolean);
@@ -151,11 +150,7 @@ function spLive(body, c, m) {
   const unplaced = c.students.filter((s) => !pos[s.id]).length;
 
   body.append(h('div', { class: 'mp-col spl' }, kmPageTitle('Sitzplan', c, titleBtn),
-    h('div', { class: 'kb-nav' },
-      h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Schultag davor', onclick: () => setDate(kbShift(date, -1)) }, icon('back', 22)),
-      h('button', { type: 'button', class: 'kb-navb' + (isToday ? ' on' : ''), onclick: () => setDate(isoToday()) }, 'Heute'),
-      h('button', { type: 'button', class: 'kb-navb', 'aria-label': 'Nächster Schultag', onclick: () => setDate(kbShift(date, 1)) }, icon('right', 22))),
-    h('label', { class: 'km-dline' }, h('b', dLong + (isToday ? ' | Heute' : '')), h('input', { class: 'km-dhidden', type: 'date', value: date, 'aria-label': 'Datum wählen', onchange: (e) => setDate(e.target.value || isoToday()) })),
+    kbDayNav(date, h('input', { class: 'km-dhidden', type: 'date', value: date, 'aria-label': 'Datum wählen', onchange: (e) => setDate(e.target.value || isoToday()) }), setDate),
     h('div', { class: 'spl-slot' }, bar, sel), wrap,
     !Object.keys(pos).length ? h('p', { class: 'spl-hint' }, 'Noch niemand sitzt.') : unplaced ? h('p', { class: 'spl-hint' }, unplaced === 1 ? 'Ein Kind hat noch keinen Platz.' : unplaced + ' Kinder haben noch keinen Platz.') : null));
   save();

@@ -559,8 +559,8 @@ async function trView(box) {
     });
     const empty = async () => { if (!items.length) return; if (!(await Dialog.confirm('Alle ' + items.length + ' Einträge im Papierkorb endgültig löschen?', 'Papierkorb leeren', true))) return; await trPurge(true); draw(); };
     if (xt) xt.replaceChildren(kmPageTitle('Papierkorb', null, items.length ? [h('button', { type: 'button', class: 'btn small danger', onclick: empty }, 'Papierkorb leeren')] : null));
-    area.replaceChildren(h('p', { class: 'tr-hint' }, 'Gelöschtes bleibt ' + TR_DAYS + ' Tage hier und lässt sich wiederherstellen. Danach verschwindet es von selbst.' + (Vault.open() ? '' : ' Einträge aus dem Notenbuch erscheinen erst nach dem Entsperren.')),
-      items.length ? kmGroup(null, rows) : h('div', { class: 'mp-empty' }, h('div', { class: 'mp-book' }, icon('trash', 54)), h('h2', 'Der Papierkorb ist leer')));
+    const note = 'Gelöschtes bleibt ' + TR_DAYS + ' Tage hier.' + (Vault.open() ? '' : ' Einträge aus dem Notenbuch erscheinen nach dem Entsperren.');
+    area.replaceChildren(...(items.length ? [kmGroup(null, rows), h('p', { class: 'ios-gf' }, note)] : [emptyState('trash', 'Der Papierkorb ist leer', note)]));
   };
   draw();
 }
@@ -620,7 +620,7 @@ registerTool({
           h('span', { class: 'cd-when' }, (cur.ferien ? 'ab ' : 'am ') + when + (unit === 'schul' ? ' · das sind ' + days + (days === 1 ? ' Tag' : ' Tage') : ' · davon ' + school + (school === 1 ? ' Schultag' : ' Schultage')))));
       const el = stage.querySelector('.cd-n'); if (el && !KM_REDUCE()) el.animate([{ transform: 'scale(.86)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, easing: KM_EASE });
       foot.replaceChildren(seg([['schul', 'Schultage'], ['tage', 'Tage']], unit, (v) => { cfg.unit = v; CD.set(cfg); draw(); }),
-        cur.own ? h('button', { type: 'button', class: 'btn small', onclick: () => cdEdit(cfg.ev.find((y) => y.id === cur.id), draw) }, icon('edit', 17), 'Bearbeiten') : null,
+        ...(cur.own ? [h('button', { type: 'button', class: 'btn small', onclick: () => cdEdit(cfg.ev.find((y) => y.id === cur.id), draw) }, icon('edit', 17), 'Bearbeiten')] : []),
         h('button', { type: 'button', class: 'btn small', onclick: () => cdSettings(draw) }, icon('gear', 17), 'Einstellen'));
     };
     this.draw = draw; draw();
@@ -632,10 +632,11 @@ registerTool({
 async function cdSettings(done) {
   const cfg = CD.get();
   const next = FERIEN_NI.filter(([, , b]) => b >= isoToday()).slice(0, 6);
-  await Dialog.open({ title: 'Countdown einstellen', body: [toggle('Ferien in Niedersachsen anzeigen', cfg.ferien, (v) => { cfg.ferien = v; CD.set(cfg); }, 'cdFer'),
-    h('p', { class: 'hint' }, 'Schultage zählen ab heute, ohne Wochenenden, Feiertage und Ferien. Eingetragen sind die Ferien bis Sommer 2028:'),
-    h('div', { class: 'cd-flist' }, next.map(([n, a, b]) => h('div', h('b', n), h('span', fmtLong(a) + ' ' + a.slice(0, 4) + (a !== b ? ' bis ' + fmtLong(b) + ' ' + b.slice(0, 4) : ''))))),
-    h('p', { class: 'hint' }, 'Bewegliche Ferientage der Schule lassen sich als eigener Countdown eintragen.')] });
+  const span = (a, b) => { const d = (x) => +x.slice(8) + '.' + +x.slice(5, 7) + '.'; return (a === b ? d(a) : d(a) + ' bis ' + d(b)) + b.slice(0, 4); };
+  await Dialog.open({ title: 'Countdown', sheet: true, body: [
+    iosSec(null, [iosRow(toggle('Ferien in Niedersachsen anzeigen', cfg.ferien, (v) => { cfg.ferien = v; CD.set(cfg); }, 'cdFer'))], 'Schultage zählen ohne Wochenenden, Feiertage und Ferien.'),
+    iosSec('Eingetragene Ferien', next.map(([n, a, b]) => iosRow(n, h('span', { class: 'ir-v' }, span(a, b)))))],
+  buttons: [{ label: 'Fertig', value: true, primary: true }] });
   done();
 }
 Object.assign(ICONS, {

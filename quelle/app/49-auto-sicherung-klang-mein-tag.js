@@ -148,17 +148,16 @@ setTimeout(() => ICloudTip.check(), 9000);
 
 function abkSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 function autoBkCard() {
-  const list = h('div', { class: 'abk-list' });
+  const list = h('div', { class: 'abk-list ios-group' });
   const hourSel = h('select', { class: 'inp small', id: 'abkHour', 'aria-label': 'Uhrzeit', onchange: () => { Store.set('abk.hour', +hourSel.value); Store.set('abk.day', ''); AutoBk.check(); } },
     [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((x) => h('option', { value: x }, x + ':00 Uhr')));
   hourSel.value = String(AutoBk.hour);
   const draw = async () => {
     const L = await AutoBk.list();
-    if (!L.length) return list.replaceChildren(h('p', { class: 'mp-dim abk-none' }, 'Noch keine.'));
+    if (!L.length) return list.replaceChildren(h('p', { class: 'wg-row mp-dim abk-none' }, 'Noch keine.'));
     list.replaceChildren(...L.map((x) => {
       const d = new Date(x.at);
-      return h('div', { class: 'abk-row' },
-        h('span', { class: 'abk-ic' }, icon('archiv', 20)),
+      return h('div', { class: 'abk-row wg-row' },
         h('span', { class: 'abk-t' }, h('b', fmtLong(x.id)), h('small', d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr · ' + abkSize(x.size || 0))),
         h('button', { type: 'button', class: 'btn small', onclick: async () => {
           let b; try { b = JSON.parse(x.data); } catch (e) { return Dialog.alert('Diese Sicherung ist beschädigt.', 'Laden nicht möglich'); }
@@ -167,16 +166,15 @@ function autoBkCard() {
         ibtn('download', 'Als Datei speichern', async () => { await saveBlob(new Blob([x.data], { type: 'application/json' }), 'Unterrichtsmanager-Sicherung-' + x.id + '.json'); Store.set('bk.last', Date.now()); }));
     }));
   };
-  const card = h('section', { class: 'card abk-card' },
-    h('div', { class: 'row between wrap' }, h('h2', 'Automatische Sicherung'),
-      h('button', { type: 'button', class: 'btn small', onclick: async () => { const b = await AutoBk.run(true); toast(b ? 'Gesichert' : 'Die Sicherung konnte nicht erstellt werden.'); } }, icon('cloudup', 17), 'Jetzt sichern')),
-    h('div', { class: 'abk-set' },
-      toggle('Täglich sichern', AutoBk.on, (v) => { Store.set('abk.on', v); AutoBk.check(); }, 'abkOn'),
-      h('label', { class: 'field inline' }, h('span', 'ab'), hourSel),
-      IS_IOS ? null : toggle('Zusätzlich als Datei speichern', AutoBk.file, (v) => Store.set('abk.file', v), 'abkFile'),
-      toggle(IS_IOS ? 'Täglich an iCloud erinnern' : 'Täglich an die Datei erinnern', ICloudTip.on, (v) => { Store.set('icl.on', v); ICloudTip.check(); }, 'iclOn')),
-    list,
-    h('p', { class: 'hint' }, 'Die letzten ' + AutoBk.KEEP + ' Tage bleiben auf diesem Gerät. Gegen Verlust des Geräts hilft nur die Sicherungsdatei.'));
+  const card = h('div', { class: 'ios-page-in abk-card' },
+    iosSec('Automatische Sicherung', [
+      iosRow(toggle('Täglich sichern', AutoBk.on, (v) => { Store.set('abk.on', v); AutoBk.check(); }, 'abkOn')),
+      iosRow('Ab', hourSel),
+      ...(IS_IOS ? [] : [iosRow(toggle('Zusätzlich als Datei speichern', AutoBk.file, (v) => Store.set('abk.file', v), 'abkFile'))]),
+      iosRow(toggle(IS_IOS ? 'Täglich an iCloud erinnern' : 'Täglich an die Datei erinnern', ICloudTip.on, (v) => { Store.set('icl.on', v); ICloudTip.check(); }, 'iclOn')),
+      iosRow('Jetzt sichern', null, { act: true, fn: async () => { const b = await AutoBk.run(true); toast(b ? 'Gesichert' : 'Die Sicherung konnte nicht erstellt werden.'); } })],
+    'Die letzten ' + AutoBk.KEEP + ' Tage bleiben auf diesem Gerät. Gegen Verlust des Geräts hilft nur die Sicherungsdatei.'),
+    h('section', { class: 'ios-sec' }, h('div', { class: 'ios-gh' }, 'Gesicherte Stände'), list));
   bus.on('autobk', () => { if (card.isConnected) draw(); });
   draw(); return card;
 }

@@ -42,7 +42,10 @@ async function spNoteDialog(s, e, C, F0) {
   }, true);
   document.addEventListener('pointerout', (e) => { if (cur && (!e.relatedTarget || !cur.contains(e.relatedTarget))) hide(); }, true);
   document.addEventListener('pointerdown', hide, true);
+  document.addEventListener('keydown', hide, true);
   window.addEventListener('scroll', hide, true);
+  /* Wird die Seite unter dem Zeiger neu gezeichnet, gehört die Beschreibung zu keinem Knopf mehr */
+  new MutationObserver(() => { if (cur && !cur.isConnected) hide(); }).observe(document.body, { childList: true, subtree: true });
 })();
 
 /* ---------- Teams und Partner gehören in den Unterricht ---------- */
