@@ -302,7 +302,9 @@ function iosRow(label, ctl, opt = {}) {
   if (label && label.classList && label.classList.contains('toggle')) { label.classList.add('wg-row', 'if-row', 'if-tog'); return label; }
   const t = h('span', { class: 'ir-t' }, h('span', label), opt.sub ? h('small', opt.sub) : null), ic = opt.icon ? h('span', { class: 'ir-ic', style: opt.color ? `--c:${opt.color}` : null }, icon(opt.icon, 18)) : null;
   if (opt.fn) return h('button', { type: 'button', class: 'wg-row ir ir-b' + (opt.danger ? ' danger' : opt.act ? ' act' : ''), onclick: opt.fn }, ic, t, ctl, opt.act || opt.danger ? null : h('span', { class: 'ir-chev' }, icon('right', 16)));
-  return h('div', { class: 'wg-row ir' + (opt.col ? ' ir-col' : '') }, ic, t, ctl);
+  const row = h('div', { class: 'wg-row ir' + (opt.col ? ' ir-col' : '') }, ic, t, ctl);
+  if (ctl && ctl.matches && ctl.matches('input[type=date],input[type=time]')) dtLeer(row, ctl);
+  return row;
 }
 function emptyState(ic, title, text, ...actions) {
   return h('div', { class: 'empty' }, icon(ic, 44), h('h3', title), text && h('p', text), actions.length ? h('div', { class: 'row center' }, actions) : null);

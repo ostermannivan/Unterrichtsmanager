@@ -154,18 +154,33 @@ function nbFachForLesson(C) {
   if (want) { const hit = C.faecher.find((F) => { const n = fold(F.name); return n === want || (want.length >= 3 && (n.startsWith(want) || want.startsWith(n))); }); if (hit) return hit.id; }
   return null;
 }
-async function gradePicker(title, current) {
-  return new Promise((resolve) => {
-    let done = false;
-    const pick = (v) => { if (done) return; done = true; const m = grid.closest('.modal'); if (m) m._close(v); };
-    const rows = [1, 2, 3, 4, 5].map((n) => h('div', { class: 'gp-row' }, ['+', '', '-'].map((t) => { const r = n + t; return h('button', { type: 'button', class: 'gp-btn' + (current === r ? ' on' : ''), onclick: () => pick(r) }, r); })));
-    rows.push(h('div', { class: 'gp-row' }, h('button', { type: 'button', class: 'gp-btn' + (current === '6' ? ' on' : ''), onclick: () => pick('6') }, '6')));
-    const grid = h('div', { class: 'gp' }, rows);
-    Dialog.open({ title, body: grid, buttons: [current ? { label: 'Note entfernen', value: '', danger: true } : null, { label: 'Andere Note …', value: '?' }, { label: 'Abbrechen', value: null }].filter(Boolean) }).then(async (v) => {
-      if (v === '?') { const x = await Dialog.prompt(title, current || '', { hint: 'Zum Beispiel 2,5 oder 3-', placeholder: 'Note' }); if (x == null) return resolve(null); if (!x.trim()) return resolve(''); const g = parseGrade(x); if (!g) { toast('Bitte eine Note von 1 bis 6 eingeben, z. B. 2,5 oder 3-.'); return resolve(null); } return resolve(g.raw); }
-      resolve(v === undefined ? null : v);
-    });
-  });
+/* Note antippen: 1 bis 6, darüber mit Plus, darunter mit Minus. steps = {go(d) → {title, sub, cur} | null, set(note), pos}:
+   dann bleibt das Feld offen und zeigt nach jeder Note das nächste Kind */
+function gradePicker(title, current, steps) {
+  let who = steps ? steps.go(0) : { title, sub: '', cur: current }, busy = false;
+  const box = h('div', { class: 'gp-box', tabindex: '-1', 'data-focus': '' });
+  const close = (v) => { const m = box.closest('.modal'); if (m) m._close(v); };
+  const show = (d) => { const n = steps && steps.go(d); if (n) { who = n; draw(); } return !!n; };
+  const pick = (v) => {
+    if (busy) return;
+    if (!steps) { close(v); return; }
+    steps.set(v); who.cur = v; draw();
+    if (v) { busy = true; setTimeout(() => { busy = false; if (box.isConnected && !show(1)) close(null); }, 260); }
+  };
+  const draw = () => {
+    const btn = (r, voll) => h('button', { type: 'button', class: 'gp-btn' + (voll ? ' voll' : '') + (who.cur === r ? ' on' : ''), 'aria-pressed': String(who.cur === r), onclick: () => pick(r) }, r.replace('-', '−'));
+    const N6 = [1, 2, 3, 4, 5, 6], own = who.cur && !/^[1-6][+-]?$/.test(who.cur) ? who.cur : '';
+    const inp = h('input', { class: 'inp', value: own, placeholder: 'Andere Note, z. B. 2,5', 'aria-label': 'Andere Note', inputmode: 'decimal', autocomplete: 'off', enterkeyhint: 'done' });
+    inp.addEventListener('change', () => { const x = inp.value.trim(); if (!x) return; const g = parseGrade(x); if (g) pick(g.raw); else { toast('Bitte eine Note von 1 bis 6 eingeben, z. B. 2,5 oder 3-.'); inp.value = own; } });
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+    const go = (d, ic, l, off) => h('button', { type: 'button', class: 'gp-go', 'aria-label': l, title: l, disabled: off || null, onclick: () => show(d) }, icon(ic, 20));
+    box.replaceChildren(
+      ...(steps ? [h('div', { class: 'gp-who' }, go(-1, 'back', 'Vorheriges Kind', who.first), h('div', h('b', who.title), who.sub ? h('small', who.sub) : null), go(1, 'right', 'Nächstes Kind', who.last))] : []),
+      h('div', { class: 'gp' }, N6.map((n) => (parseGrade(n + '+') && n < 6 ? btn(n + '+') : h('span'))), N6.map((n) => btn(String(n), true)), N6.map((n) => (n < 6 ? btn(n + '-') : h('span')))),
+      h('div', { class: 'ios-group gp-more' }, h('div', { class: 'wg-row if-row' }, inp, who.cur ? h('button', { type: 'button', class: 'gp-del', onclick: () => pick('') }, 'Löschen') : null)));
+  };
+  draw();
+  return Dialog.open({ title: steps ? steps.head : title, sheet: true, body: box, buttons: steps ? [{ label: 'Fertig', value: null, primary: true }] : [{ label: 'Abbrechen', value: null }] }).then((v) => (v === undefined ? null : v));
 }
 const coarse = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 
@@ -325,9 +340,17 @@ registerTool({
       const kats = K.filter((k) => cols[k.id].length || k.w > 0).map((k) => k.id);
       const addCol = (k) => editCol(F, C, null, k);
       const touch = coarse();
+      /* Antippen: Notenfeld für dieses Kind, danach weiter in derselben Spalte. Die Zeile ist in der Tabelle markiert */
+      const tapCell = (b, s0) => {
+        const L = c.students; let i = L.indexOf(s0);
+        const mark = () => { const R = body.querySelectorAll('.nb-table tbody tr'); R.forEach((r, k) => r.classList.toggle('nb-now', k === i)); if (R[i]) R[i].scrollIntoView({ block: 'nearest' }); };
+        const info = () => ({ title: L[i].name, sub: (i + 1) + ' von ' + L.length, cur: b.n[L[i].id] || '', first: i === 0, last: i === L.length - 1 });
+        const steps = { head: b.t || nbKat(F, b.kat).name, go: (d) => { if (!L[i + d]) return null; i += d; mark(); return info(); }, set: (v) => { if (v) b.n[L[i].id] = v; else delete b.n[L[i].id]; Vault.save(); draw(); mark(); } };
+        mark(); gradePicker('', '', steps).then(() => body.querySelectorAll('.nb-now').forEach((r) => r.classList.remove('nb-now')));
+      };
       const cell = (b, s) => {
         const raw = b.n[s.id] || '', g = parseGrade(raw);
-        if (touch) return h('td', h('button', { type: 'button', class: 'nb-cell ' + gradeTone(g && g.v), 'aria-label': s.name + ', ' + b.t, onclick: async () => { const v = await gradePicker(b.t + ' · ' + s.name, raw); if (v == null) return; if (v) b.n[s.id] = v; else delete b.n[s.id]; Vault.save(); draw(); } }, raw));
+        if (touch) return h('td', h('button', { type: 'button', class: 'nb-cell ' + gradeTone(g && g.v), 'aria-label': s.name + ', ' + b.t, onclick: () => tapCell(b, s) }, raw));
         const inp = h('input', { class: 'nb-in ' + gradeTone(g && g.v), value: raw, 'aria-label': s.name + ', ' + b.t, 'data-s': s.id, 'data-b': b.id, enterkeyhint: 'next', autocomplete: 'off', spellcheck: 'false' });
         inp.addEventListener('change', () => { const x = inp.value.trim(); if (!x) delete b.n[s.id]; else { const p = parseGrade(x); if (!p) { toast('„' + x + '“ ist keine Note. Beispiele: 2, 2-, 2,5'); inp.value = raw; return; } b.n[s.id] = p.raw; } Vault.save(); draw(); });
         /* Enter, Tab und Pfeile: weiter in derselben Spalte. Beim Verlassen wird neu gezeichnet, darum das Feld danach frisch suchen */

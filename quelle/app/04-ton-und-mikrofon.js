@@ -14,7 +14,7 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     let live = s.getTracks().length;
     s.getTracks().forEach((t) => {
       const st = t.stop.bind(t); let done = false;
-      const end = () => { if (done) return; done = true; if (--live <= 0) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); } };
+      const end = () => { if (done) return; done = true; if (--live <= 0) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); if (IS_IOS) Snd.stale = true; } };
       t.stop = () => { st(); end(); }; t.addEventListener('ended', end);
     });
     return s;
@@ -116,7 +116,23 @@ const SND_GEN = {
 };
 const Snd = {
   ctx: null,
-  unlock() { MicSession.apply(); try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { /* kein Ton */ } return this.ctx; },
+  stale: false,
+  /* Ton-Ausgabe bereitstellen. Auf dem iPad bleibt sie nach dem Hintergrund oder nach dem Mikrofon manchmal stumm, obwohl sie sich
+     als laufend meldet; dann bei der nächsten Berührung eine neue anlegen (nur dann erlaubt Safari das) */
+  unlock() {
+    const ua = navigator.userActivation, touch = !ua || ua.isActive;
+    try {
+      if (this.ctx && (this.ctx.state === 'closed' || (this.stale && touch && !MicSession.n))) this.renew();
+      MicSession.apply();
+      if (!this.ctx) { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.stale = false; }
+      if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+    } catch (e) { /* kein Ton */ }
+    return this.ctx;
+  },
+  renew() {
+    const old = this.ctx; this.ctx = null; this.verb = null; this.verbIn = null; this.stale = false;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; if (old && old.state !== 'closed') old.close().catch(() => {}); } catch (e) { /* schon zu */ }
+  },
   tone(freq, start, dur, vol = 0.25, type = 'sine') {
     const c = this.ctx; if (!c) return;
     const o = c.createOscillator(), g = c.createGain();
@@ -162,11 +178,31 @@ const Snd = {
     const src = c.createBufferSource(), dry = c.createGain(), w = c.createGain(); src.buffer = buf; dry.gain.value = 1; w.gain.value = wet;
     src.connect(dry).connect(c.destination); src.connect(w).connect(this.verbIn); src.start(c.currentTime + 0.02);
   },
-  /* Ton erst abspielen, wenn das iPad die Audio-Ausgabe aufgeweckt hat */
-  play(name) {
-    const c = this.unlock();
-    if (c && c.state !== 'running' && c.resume) c.resume().then(() => this.playNow(name)).catch(() => this.playNow(name));
-    else this.playNow(name);
+  /* Ton erst abspielen, wenn das iPad die Audio-Ausgabe aufgeweckt hat. Bleibt sie stumm, dieselbe Datei als Audio-Element */
+  async play(name) {
+    const c = this.unlock(), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    if (c && c.state !== 'running') await Promise.race([c.resume().catch(() => {}), wait(350)]);
+    if (c && c.state === 'running' && c === this.ctx) {
+      const t = c.currentTime; this.playNow(name); await wait(250);
+      if (c.currentTime > t) return;
+    }
+    this.stale = true; await this.playFile(name);
+  },
+  files: {},
+  async playFile(name) {
+    try {
+      if (!this.files[name]) this.files[name] = URL.createObjectURL(await this.render(name));
+      const a = new Audio(this.files[name]); await a.play();
+    } catch (e) { toast('Der Ton ließ sich nicht abspielen. Bitte noch einmal antippen.'); }
+  },
+  /* Klang ohne Ausgabe berechnen und als WAV verpacken */
+  async render(name) {
+    const sr = 44100, sec = { klangschale: 9, ruhe: 9, glocke: 6 }[name] || 5, oc = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, sr * sec, sr);
+    const o = Object.create(this); Object.assign(o, { ctx: oc, verb: null, verbIn: null, nbuf: null, bufs: {}, prep: (n, p) => Snd.prep.call({ ctx: oc, bufs: {} }, n, p) }); o.playNow(name);
+    const d = (await oc.startRendering()).getChannelData(0), v = new DataView(new ArrayBuffer(44 + d.length * 2)), w = (p, t) => { for (let i = 0; i < t.length; i++) v.setUint8(p + i, t.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + d.length * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, d.length * 2, true);
+    for (let i = 0; i < d.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
+    return new Blob([v], { type: 'audio/wav' });
   },
   playNow(name) {
     const T = (f, s, d, v, ty) => this.tone(f, s, d, v, ty);
@@ -183,8 +219,9 @@ const Snd = {
     }
   },
 };
-/* Die erste Berührung weckt die Audio-Ausgabe */
-(() => { const first = () => { Snd.unlock(); Snd.warm(); document.removeEventListener('pointerdown', first, true); }; document.addEventListener('pointerdown', first, true); })();
+/* Berührungen wecken die Audio-Ausgabe: die erste und jede, solange sie nicht läuft. Nach dem Hintergrund neu anlegen */
+['pointerdown', 'touchend', 'click'].forEach((ev) => document.addEventListener(ev, () => { if (!Snd.ctx || Snd.stale || Snd.ctx.state !== 'running') Snd.unlock(); Snd.warm(); }, true));
+document.addEventListener('visibilitychange', () => { if (document.hidden && IS_IOS) Snd.stale = true; });
 const SOUNDS = [['gong', 'Gong'], ['glocke', 'Glocke'], ['ruhe', 'Klangschale'], ['richtig', 'Richtig'], ['falsch', 'Falsch'], ['applaus', 'Applaus'], ['trommel', 'Trommelwirbel'], ['tusch', 'Tusch'], ['countdown', '3 – 2 – 1']];
 
 const bus = { m: {}, on(ev, fn) { (this.m[ev] = this.m[ev] || []).push(fn); }, emit(ev, d) { (this.m[ev] || []).forEach((f) => { try { f(d); } catch (e) { console.error(e); } }); } };

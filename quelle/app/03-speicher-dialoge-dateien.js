@@ -121,9 +121,15 @@ function iosForm(body) {
     else if (ctl.tagName === 'TEXTAREA' || (ctl.tagName === 'INPUT' && IF_TITLE.test(lab.textContent.trim()))) { el.classList.add('if-full'); if (!ctl.placeholder) ctl.placeholder = lab.textContent.trim(); }
     else if (!single(ctl) && !ctl.matches('.seg,.stepper')) el.classList.add('if-col');
     else if (ctl.tagName === 'INPUT' && !/^(date|time)$/.test(ctl.type) && lab.textContent.length > 26) { el.classList.add('if-full'); ctl.placeholder = lab.textContent.trim(); }
+    if (ctl && ctl.matches('input[type=date],input[type=time]') && ctl.parentNode === el && !el.classList.contains('if-col')) dtLeer(el, ctl);
     grp.append(el);
   });
   body.replaceChildren(...out);
+}
+/* Leeres Datum/leere Uhrzeit ist auf dem iPad nur ein leerer Fleck: die Zeile zeigt dann »Wählen« */
+function dtLeer(row, inp) {
+  const set = () => row.classList.toggle('dt-leer', !inp.value);
+  inp.addEventListener('input', set); inp.addEventListener('change', set); set(); setTimeout(set, 0);
 }
 function typingTarget(e) {
   const t = e.target;
