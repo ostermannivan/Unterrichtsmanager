@@ -152,10 +152,9 @@ async function kmNewBew(c, F) {
 function kmNotenTabelle(body, c) {
   if (!Vault.cls(c.id).faecher.length) { Store.set('km.nview', 'faecher'); kmNoten(body, c); return; }
   const t = kmNb(); if (t.openTab) t.openTab('noten');
-  Mappe.hr.append(kmIco('plus', 'Neue Bewertung', () => kmNewBew(c, null)));
+  Mappe.hr.append(kmIco('plus', 'Neue Bewertung', () => t.addNote()));
   const box = h('div', { class: 'mp-embed km-tab' }); body.append(box);
   Mappe.embed(box, 'noten');
-  body.append(kmBottom(kmPick('Ansicht', [['faecher', 'Fächerliste'], ['tabelle', 'Notentabelle']], 'tabelle', (v) => { Store.set('km.nview', v); Mappe.drawMain(); })));
 }
 function kmPrintNoten(c, P) {
   const C = Vault.cls(c.id);

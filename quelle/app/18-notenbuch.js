@@ -180,19 +180,28 @@ registerTool({
     this.openTab = (t) => { st.tab = t; saveUi(); draw(); };
     this.editCol = (F, C, b, k) => editCol(F, C, b, k);
     this.editFach = (c, C, F) => editFach(c, C, F);
+    this.addNote = () => { const c = curClass(), C = c && Vault.cls(c.id), F = C && C.faecher.find((x) => x.id === st.fach[c.id]); if (F) editCol(F, C, null, null); else kmNewBew(c, null); };
     this.setFach = (cid, fid, per) => { st.fach[cid] = fid; if (per) st.per = per; if (st.tab !== 'noten') st.tab = 'noten'; saveUi(); draw(); };
     const draw = () => {
       if (!Vault.open()) { body.replaceChildren(vaultGate('Das Notenbuch')); return; }
       const c = curClass();
       if (st.tab === 'erfassen' || st.tab === 'import') st.tab = 'noten'; const tabs = st.tab === 'noten' ? null : h('button', { type: 'button', class: 'btn small', onclick: () => { if (st.tab === 'schueler' && typeof Mappe !== 'undefined') { Mappe.stud = null; Mappe.open('schueler'); } else { st.tab = 'noten'; saveUi(); draw(); } } }, icon('back', 18), st.tab === 'schueler' ? 'Alle Schüler' : 'Zu den Noten');
+      const perSeg = () => seg([['hj', nbPeriod('hj').label], ['sj', 'Schuljahr']], st.per, (v) => { st.per = v; saveUi(); draw(); });
       const head = h('div', { class: 'row between wrap nb-head' }, tabs, h('div', { class: 'row' },
-        st.tab === 'noten' || st.tab === 'schueler' ? seg([['hj', nbPeriod('hj').label], ['sj', 'Schuljahr']], st.per, (v) => { st.per = v; saveUi(); draw(); }) : null,
+        st.tab === 'schueler' ? perSeg() : null,
         Vault.isEnc() ? h('button', { type: 'button', class: 'btn small', onclick: () => Vault.lock() }, icon('lock', 18), 'Sperren') : null));
       if (st.tab === 'import') { body.replaceChildren(head, viewImport()); return; }
       if (!c) { body.replaceChildren(head, h('section', { class: 'card' }, emptyState('klassen', 'Keine Klasse gewählt', 'Oben eine Klasse wählen.'))); return; }
       if (!c.students.length) { body.replaceChildren(head, h('section', { class: 'card' }, emptyState('klassen', 'Die Klasse ' + c.name + ' hat noch keine Namen', 'Namen in den Klassenlisten eintragen.', h('button', { type: 'button', class: 'btn', onclick: () => Shell.show('klassen') }, 'Zu den Klassenlisten'), h('button', { type: 'button', class: 'btn primary', onclick: () => { st.tab = 'import'; draw(); } }, 'Klassenmappe einlesen')))); return; }
       const C = Vault.cls(c.id);
-      body.replaceChildren(head, st.tab === 'erfassen' ? viewErfassen(c, C) : st.tab === 'noten' ? viewNoten(c, C) : viewSchueler(c, C));
+      if (st.tab === 'noten') {
+        /* Nach dem Eintragen an derselben Stelle bleiben */
+        const old = body.querySelector('.nb-table-wrap'), key = c.id + '|' + st.per, pos = old && [old.dataset.key, old.scrollTop, old.scrollLeft], v = viewNoten(c, C, perSeg()), w = v.querySelector('.nb-table-wrap');
+        body.replaceChildren(...(Vault.isEnc() ? [head] : []), v);
+        if (w) { w.dataset.key = key + '|' + st.fach[c.id]; if (pos && pos[0] === w.dataset.key) { w.scrollTop = pos[1]; w.scrollLeft = pos[2]; } }
+        return;
+      }
+      body.replaceChildren(head, st.tab === 'erfassen' ? viewErfassen(c, C) : viewSchueler(c, C));
     };
     const addFach = async (c, C) => {
       const name = await Dialog.prompt('Neues Fach für ' + c.name, '', { placeholder: 'z. B. Mathematik' });
@@ -306,9 +315,11 @@ registerTool({
       else return;
       Vault.save(); draw();
     };
-    const viewNoten = (c, C) => {
+    const viewNoten = (c, C, per) => {
       const chips = fachSel(c, C, draw), fid = st.fach[c.id], F = C.faecher.find((x) => x.id === fid), P = nbPeriod(st.per);
-      if (!F) return h('div', { class: 'nb-noten' }, chips, h('section', { class: 'card' }, emptyState('grade', 'Noch kein Fach', 'Lege ein Fach an.')));
+      const bar = (...right) => h('div', { class: 'nb-bar' }, per, chips, h('div', { class: 'nb-bar-r' }, right,
+        kmPick('Ansicht', [['faecher', 'Fächerliste'], ['tabelle', 'Notentabelle']], 'tabelle', (v) => { Store.set('km.nview', v); Mappe.drawMain(); })));
+      if (!F) return h('div', { class: 'nb-noten' }, bar(), h('section', { class: 'card' }, emptyState('grade', 'Noch kein Fach', 'Lege ein Fach an.')));
       const K = nbKats(F, C), cols = {}; K.forEach((k) => { cols[k.id] = []; });
       C.bew.filter((b) => b.fid === F.id && inP(b.d, P)).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)).forEach((b) => (cols[b.kat] = cols[b.kat] || []).push(b));
       const kats = K.filter((k) => cols[k.id].length || k.w > 0).map((k) => k.id);
@@ -316,25 +327,29 @@ registerTool({
       const touch = coarse();
       const cell = (b, s) => {
         const raw = b.n[s.id] || '', g = parseGrade(raw);
-        if (touch) return h('td', h('button', { type: 'button', class: 'nb-cell ' + gradeTone(g && g.v), 'aria-label': s.name + ', ' + b.t, onclick: async () => { const v = await gradePicker(b.t + ' · ' + s.name, raw); if (v == null) return; if (v) b.n[s.id] = v; else delete b.n[s.id]; Vault.save(); draw(); } }, raw || '·'));
-        const inp = h('input', { class: 'nb-in ' + gradeTone(g && g.v), value: raw, 'aria-label': s.name + ', ' + b.t, enterkeyhint: 'next', autocomplete: 'off', spellcheck: 'false' });
+        if (touch) return h('td', h('button', { type: 'button', class: 'nb-cell ' + gradeTone(g && g.v), 'aria-label': s.name + ', ' + b.t, onclick: async () => { const v = await gradePicker(b.t + ' · ' + s.name, raw); if (v == null) return; if (v) b.n[s.id] = v; else delete b.n[s.id]; Vault.save(); draw(); } }, raw));
+        const inp = h('input', { class: 'nb-in ' + gradeTone(g && g.v), value: raw, 'aria-label': s.name + ', ' + b.t, 'data-s': s.id, 'data-b': b.id, enterkeyhint: 'next', autocomplete: 'off', spellcheck: 'false' });
         inp.addEventListener('change', () => { const x = inp.value.trim(); if (!x) delete b.n[s.id]; else { const p = parseGrade(x); if (!p) { toast('„' + x + '“ ist keine Note. Beispiele: 2, 2-, 2,5'); inp.value = raw; return; } b.n[s.id] = p.raw; } Vault.save(); draw(); });
-        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Tab' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const td = inp.closest('td'), tr = td.parentElement, i = [...tr.children].indexOf(td), next = e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey) ? tr.previousElementSibling : tr.nextElementSibling; inp.blur(); setTimeout(() => { const t = next && next.children[i] && next.children[i].querySelector('input'); if (t) { t.focus(); t.select(); } }, 30); } });
+        /* Enter, Tab und Pfeile: weiter in derselben Spalte. Beim Verlassen wird neu gezeichnet, darum das Feld danach frisch suchen */
+        inp.addEventListener('keydown', (e) => {
+          if (!['Enter', 'Tab', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+          e.preventDefault(); const to = c.students[c.students.indexOf(s) + (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey) ? -1 : 1)]; inp.blur();
+          const t = to && [...body.querySelectorAll('.nb-in')].find((x) => x.dataset.s === to.id && x.dataset.b === b.id); if (t) { t.focus(); t.select(); }
+        });
         return h('td', inp);
       };
       const tw = K.reduce((a, k) => a + (k.w || 0), 0);
-      const hr1 = h('tr', h('th', { rowspan: 2, class: 'nb-sticky' }, 'Name'), kats.map((k) => { const kk = nbKat(F, k); return h('th', { colspan: cols[k].length + 2, class: 'nb-grp', style: `--kc:${kk.farbe}` }, kk.name + ' ' + (tw ? Math.round((kk.w / tw) * 100) : 0) + ' %'); }), h('th', { rowspan: 2, class: 'nb-z' }, 'Zeugnis'));
-      const hr2 = h('tr', kats.map((k) => { const kk = nbKat(F, k); return [cols[k].map((b) => h('th', { style: `--kc:${kk.farbe}` }, h('button', { type: 'button', class: 'nb-colh', title: 'Spalte bearbeiten', onclick: () => editCol(F, C, b) }, h('small', h('b', { class: 'nb-kurz' }, b.kurz || kk.kurz), ' ' + (b.src === 'kdb' ? 'KM · ' : '') + fmtD(b.d) + (b.g && b.g !== 1 ? ' · ' + gwLabel(b.g) : '')), h('span', b.t)))),
-        h('th', { style: `--kc:${kk.farbe}` }, h('button', { type: 'button', class: 'nb-add', title: 'Neue Spalte: ' + kk.name, 'aria-label': 'Neue Spalte ' + kk.name, onclick: () => addCol(k) }, icon('plus', 16))),
-        h('th', { class: 'nb-avg', style: `--kc:${kk.farbe}` }, 'Ø')]; }));
-      const rows = c.students.map((s) => { const z = nbCalc(C, F, s.id, P); return h('tr', h('th', { class: 'nb-sticky', scope: 'row' }, s.name), kats.map((k) => [cols[k].map((b) => cell(b, s)), h('td'), h('td', { class: 'nb-avg ' + gradeTone(z[k]) }, fmtG(z[k]))]), h('td', { class: 'nb-z ' + gradeTone(z.z) }, fmtG(z.z))); });
+      /* Je Kategorie: Notenspalten, dann ihr Schnitt. Rechts daneben die Gesamtnote; die leere letzte Spalte nimmt den übrigen Platz */
+      const kc = (k) => `--kc:${nbKat(F, k).farbe}`;
+      const hr1 = h('tr', h('th', { rowspan: 2, class: 'nb-sticky' }, 'Name'), kats.map((k) => { const kk = nbKat(F, k); return h('th', { colspan: cols[k].length + 1, class: 'nb-grp', style: kc(k) }, h('span', { class: 'nb-grp-i' }, h('span', kk.name + ' ' + (tw ? Math.round((kk.w / tw) * 100) : 0) + ' %'), h('button', { type: 'button', class: 'nb-add', title: 'Neue Spalte: ' + kk.name, 'aria-label': 'Neue Spalte ' + kk.name, onclick: () => addCol(k) }, icon('plus', 16)))); }), h('th', { rowspan: 2, class: 'nb-z' }, 'Gesamt'), h('th', { rowspan: 2, class: 'nb-fill' }));
+      const hr2 = h('tr', kats.map((k) => { const kk = nbKat(F, k); return [cols[k].map((b, i) => h('th', { class: 'nb-c' + (i ? '' : ' first'), style: kc(k) }, h('button', { type: 'button', class: 'nb-colh', title: 'Spalte bearbeiten', onclick: () => editCol(F, C, b) }, h('small', h('b', { class: 'nb-kurz' }, b.kurz || kk.kurz), ' ' + fmtD(b.d)), b.g && b.g !== 1 ? h('small', 'zählt ' + gwLabel(b.g)) : null, b.t && b.t !== kk.name ? h('span', b.t) : null))),
+        h('th', { class: 'nb-avg' + (cols[k].length ? '' : ' first'), style: kc(k) }, 'Ø')]; }));
+      const avgCell = (k, v) => h('td', { class: 'nb-avg' + (cols[k].length ? '' : ' first'), style: kc(k) }, h('span', { class: gradeTone(v) }, fmtG(v)));
+      const rows = c.students.map((s) => { const z = nbCalc(C, F, s.id, P); return h('tr', h('th', { class: 'nb-sticky', scope: 'row' }, h('span', { class: 'nb-nm' }, s.name)), kats.map((k) => [cols[k].map((b, i) => { const td = cell(b, s); td.className = 'nb-c' + (i ? '' : ' first'); return td; }), avgCell(k, z[k])]), h('td', { class: 'nb-z' }, h('span', { class: gradeTone(z.z) }, fmtG(z.z))), h('td', { class: 'nb-fill' })); });
       const avgOf = (vals) => { const v = vals.filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
-      const foot = h('tr', h('th', { class: 'nb-sticky' }, 'Ø Klasse'), kats.map((k) => [cols[k].map((b) => h('td', fmtG(avgOf(c.students.map((s) => { const g = parseGrade(b.n[s.id]); return g ? g.v : null; }))))), h('td'), h('td', { class: 'nb-avg' }, fmtG(avgOf(c.students.map((s) => nbCalc(C, F, s.id, P)[k]))))]), h('td', { class: 'nb-z' }, fmtG(avgOf(c.students.map((s) => nbCalc(C, F, s.id, P).z)))));
-      const legend = h('div', { class: 'kat-legend' }, h('div', { class: 'kat-bar' }, K.map((k) => h('i', { style: `width:${tw ? (k.w / tw) * 100 : 0}%;background:${k.farbe}` }))), h('div', { class: 'chips' }, K.map((k) => h('span', { class: 'kat-chip', style: `--kc:${k.farbe}` }, h('b', k.kurz), k.name + ' ' + (tw ? Math.round((k.w / tw) * 100) : 0) + ' %'))));
-      return h('div', { class: 'nb-noten' }, h('div', { class: 'row between wrap' }, chips, h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn small primary', onclick: () => addCol(null) }, icon('plus', 18), 'Neue Note'), h('button', { type: 'button', class: 'btn small', onclick: () => editFach(c, C, F) }, icon('gear', 18), 'Fach, Farbe und Gewichtung'))),
-        legend,
-        h('div', { class: 'nb-table-wrap' }, h('table', { class: 'nb-table' }, h('thead', hr1, hr2), h('tbody', rows), h('tfoot', foot))),
-        h('p', { class: 'hint' }, (touch ? 'Feld antippen und Note wählen.' : 'Noten direkt eintippen, z. B. 2, 2-, 2+ oder 2,5; Tab oder Enter springt zur nächsten Zeile.') + ' Spaltenkopf antippen, um Kürzel, Datum, Kategorie und Gewicht zu ändern. Grün bis ' + fmtG(NB_GOOD) + ', rot ab ' + fmtG(NB_BAD) + '. ' + P.label + '.'));
+      const foot = h('tr', h('th', { class: 'nb-sticky' }, 'Ø Klasse'), kats.map((k) => [cols[k].map((b, i) => h('td', { class: 'nb-c' + (i ? '' : ' first') }, fmtG(avgOf(c.students.map((s) => { const g = parseGrade(b.n[s.id]); return g ? g.v : null; }))))), h('td', { class: 'nb-avg' + (cols[k].length ? '' : ' first'), style: kc(k) }, fmtG(avgOf(c.students.map((s) => nbCalc(C, F, s.id, P)[k]))))]), h('td', { class: 'nb-z' }, fmtG(avgOf(c.students.map((s) => nbCalc(C, F, s.id, P).z)))), h('td', { class: 'nb-fill' }));
+      return h('div', { class: 'nb-noten' }, bar(kmIco('gear', 'Fach, Farbe und Gewichtung', () => editFach(c, C, F))),
+        h('div', { class: 'nb-table-wrap' }, h('table', { class: 'nb-table' }, h('thead', hr1, hr2), h('tbody', rows), h('tfoot', foot))));
     };
     /* ----- Schüleransicht ----- */
     const viewSchueler = (c, C) => {
