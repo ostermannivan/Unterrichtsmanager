@@ -497,13 +497,15 @@ class Board {
       this.instPinch = { ids: [A0.id, e.pointerId], inst: it, a0: Math.atan2(w2[1] - w1[1], w2[0] - w1[0]), m0: [(w1[0] + w2[0]) / 2, (w1[1] + w2[1]) / 2], x0: it.x, y0: it.y, r0: it.rot };
       this.action = null; return;
     }
+    const zl = this.mode !== 'hand' && !e.button && this.instHit(...this.toWorld(e.clientX, e.clientY)); if (zl && zl.part === 'zk-lock') { zl.inst.lock = !zl.inst.lock; this.renderInst(); return; }
     this.coreDown(e);
     const A = this.action; if (!A || A.id !== e.pointerId) return;
     if (A.inst && A.inst.type === 'zirkel' && A.type === 'inst-move') {
       const ih = this.zkHit(A.inst, A.wx, A.wy), it = A.inst;
-      if (ih && ih.part === 'zk-pencil') A.type = 'zk-adj';
-      else if (ih && ih.part === 'zk-grip') {
-        const { G } = zkGeo(it); A.type = 'zk-draw'; A.off = Math.atan2(G[1] - it.y, G[0] - it.x) - it.a; A.last = it.a; A.cum = 0; A.min = 0; A.max = 0; A.a0 = it.a;
+      if (ih && ih.part === 'zk-pencil' && !it.lock) { A.type = 'zk-adj'; A.r0 = it.r; }
+      else if (ih && (ih.part === 'zk-grip' || ih.part === 'zk-pencil')) {
+        /* Eingerastet zeichnet auch die Mine: der Radius bleibt fest */
+        const { G, P } = zkGeo(it), F = ih.part === 'zk-grip' ? G : P; A.type = 'zk-draw'; A.off = Math.atan2(F[1] - it.y, F[0] - it.x) - it.a; A.last = it.a; A.cum = 0; A.min = 0; A.max = 0; A.a0 = it.a;
         A.col = this.color === '#FFFFFF' && this.doc.bg !== 'tafel' ? INK[0] : this.color; A.w = this.width;
       }
     }
@@ -541,6 +543,8 @@ class Board {
     const A = this.action;
     if (A && A.id === e.pointerId && (A.type === 'zk-adj' || A.type === 'zk-draw')) {
       this.ptrs.delete(e.pointerId); this.action = null; this.mq = null; this.renderSel();
+      /* Nach dem Einstellen rastet der Radius ein; das Schloss löst ihn wieder */
+      if (A.type === 'zk-adj' && A.inst.r !== A.r0) { A.inst.lock = true; this.renderInst(); }
       if (A.type === 'zk-draw' && A.pts && A.max - A.min > 0.03) { this.addStroke({ pts: A.pts, c: A.col, w: A.w }, true); this.commit(); }
       return;
     }
@@ -876,10 +880,11 @@ Object.assign(Board.prototype, {
     const B = (ic, label, val) => h('button', { type: 'button', class: 'menu-btn', onclick: (e) => e.currentTarget.closest('.modal')._close(val) }, icon(ic, 30), h('b', label));
     const r = await Dialog.open({ title: 'Mathe-Werkzeuge', wide: true, body: h('div', { class: 'menu-grid' },
       B('ruler', has('lineal') ? 'Lineal weglegen' : 'Lineal', 'lineal'), B('tri', has('geo') ? 'Geodreieck weglegen' : 'Geodreieck', 'geo'),
-      B('compass', has('zirkel') ? 'Zirkel weglegen' : 'Zirkel', 'zirkel'), B('circleDraw', 'Kreis aufziehen', 'circle'), B('fx', 'Funktion zeichnen', 'fx')), buttons: [{ label: 'Schließen', value: null }] });
+      B('compass', has('zirkel') ? 'Zirkel weglegen' : 'Zirkel', 'zirkel'), B('circleDraw', 'Kreis aufziehen', 'circle'), B('fx', 'Funktion zeichnen', 'fx'), MATHE.list.map((t) => B(t.icon, t.name, 'mt:' + t.id))), buttons: [{ label: 'Schließen', value: null }] });
     if (r === 'lineal' || r === 'geo' || r === 'zirkel') { this.toggleInst(r); if (this.mode === 'select' && has(r) && r !== 'zirkel') this.setMode('pen'); }
     else if (r === 'circle') { this.setMode('circle'); this.syncMath(); }
     else if (r === 'fx') this.plotDialog();
+    else if (r && r.startsWith('mt:')) { Shell.show('mathe'); MATHE.open(r.slice(3)); }
   },
   async plotDialog() {
     const v = await Dialog.prompt('Funktion zeichnen', this.lastFn || '0,5x^2 - 3', { hint: 'f(x) = … Erlaubt sind + − · : ^, Klammern, Komma sowie sin, cos, tan, wurzel und pi. Ein Kästchen entspricht einer Einheit.', ok: 'Zeichnen', placeholder: 'z. B. 2x + 1' });
@@ -1061,11 +1066,15 @@ Object.assign(Board.prototype, {
     const lean = N[0] + P[0] - 2 * H[0], side = lean > 1 ? -1 : 1, cx = H[0] + side * 44, cy = H[1] + 12;
     g.append(sv('circle', { cx: r1(cx), cy: r1(cy), r: 14, fill: '#D8433B', stroke: '#FFFFFF', 'stroke-width': 2 }), sv('path', { d: `M${r1(cx - 5)} ${r1(cy - 5)}l10 10M${r1(cx + 5)} ${r1(cy - 5)}l-10 10`, stroke: '#FFFFFF', 'stroke-width': 2.6, 'stroke-linecap': 'round' }));
     it._close = [cx, cy];
+    /* Schloss: Radius fest oder frei */
+    const lx = cx + side * 36, ly = cy, ic = icon(it.lock ? 'lock' : 'unlock', 18); setAttrs(ic, { x: r1(lx - 9), y: r1(ly - 9), width: 18, height: 18 }, true); ic.style.color = it.lock ? '#FFFFFF' : '#12292B';
+    g.append(sv('circle', { cx: r1(lx), cy: r1(ly), r: 16, fill: it.lock ? '#0E5A61' : '#FFFFFF', stroke: it.lock ? '#FFFFFF' : '#12292B', 'stroke-width': 2 }), ic); it._lock = [lx, ly];
     return g;
   },
   zkHit(it, wx, wy) {
     const { N, P, H, G } = zkGeo(it), k = this.view.k, R = 30 / Math.min(1, k), d = (q) => Math.hypot(wx - q[0], wy - q[1]);
     if (it._close && d(it._close) < 18 / Math.min(1, k)) return { inst: it, part: 'close' };
+    if (it._lock && d(it._lock) < 20 / Math.min(1, k)) return { inst: it, part: 'zk-lock' };
     if (d(G) < R) return { inst: it, part: 'zk-grip' };
     if (d(P) < R) return { inst: it, part: 'zk-pencil' };
     if (d(N) < R || d(H) < R) return { inst: it, part: 'body' };

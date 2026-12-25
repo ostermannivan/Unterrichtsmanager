@@ -20,7 +20,7 @@ function tallyMarks(n) {
 }
 
 const Briefe = {
-  cfg() { return Object.assign({ mat: [3, 5], vsp: [3, 5], proFach: true, lehrkraft: '', zwei: true }, Store.get('brief.cfg2', {})); },
+  cfg() { return Object.assign({ mat: [3, 5], vsp: [3, 5], proFach: true, lehrkraft: '', doppelt: false }, Store.get('brief.cfg2', {})); },
   std() { return Object.assign({}, BRIEF_STD, Store.get('brief.std', {})); },
   tpl(typ) { return Object.assign({ titel: BRIEF_TYP[typ].titel, text: BRIEF_TYP[typ].text }, (Store.get('brief.tpl2', {}) || {})[typ]); },
   kopf() { return Object.assign({}, BRIEF_KOPF, Store.get('brief.kopf2', {})); },
@@ -94,7 +94,7 @@ const Briefe = {
     const datum = h('input', { class: 'inp', type: 'date', id: 'brDatum', value: isoToday() }), am = h('input', { class: 'inp', type: 'date', id: 'brAm', value: last ? last.d : isoToday() });
     const anz = h('input', { class: 'inp', type: 'number', min: 1, id: 'brAnz', value: st.n || 1 }), fachIn = h('input', { class: 'inp', id: 'brFach', value: g.fach, placeholder: 'Fach' });
     const titel = h('input', { class: 'inp', id: 'brTitel', value: tpl.titel }), text = h('textarea', { class: 'inp brief-ta', id: 'brText', rows: 11 });
-    let nach = BRIEF_TYP[typ].box && st.level > 0, zwei = cfg.zwei;
+    let nach = BRIEF_TYP[typ].box && st.level > 0, doppelt = cfg.doppelt;
     const naD = h('input', { class: 'inp', type: 'date', id: 'brNaD' }), naS = h('input', { class: 'inp', id: 'brNaS', placeholder: 'z. B. 7.', style: 'max-width:110px' });
     const refill = () => { text.value = this.fill(tpl.text, { name: natName(s.name), vorname: firstName(s.name), klasse: c.name, fach: fachIn.value.trim() || '_____________', am: this.dlong(am.value), anzahl: anz.value || '__', datum: this.dlong(datum.value), lehrkraft: cfg.lehrkraft }); };
     refill(); [datum, am, anz, fachIn].forEach((x) => x.addEventListener('change', refill));
@@ -102,7 +102,7 @@ const Briefe = {
       h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Datum des Briefs'), datum), h('label', { class: 'field' }, h('span', 'Vergessen am'), am), h('label', { class: 'field' }, h('span', 'zum … Mal'), anz), typ !== 'vsp' ? h('label', { class: 'field' }, h('span', 'Fach'), fachIn) : null),
       BRIEF_TYP[typ].box ? h('div', { class: 'br-na' }, toggle('Nacharbeit ankreuzen', nach, (v) => { nach = v; }, 'brNach'), h('label', { class: 'field' }, h('span', 'am'), naD), h('label', { class: 'field' }, h('span', 'in der … Stunde'), naS)) : null,
       h('label', { class: 'field' }, h('span', 'Überschrift'), titel), h('label', { class: 'field' }, h('span', 'Text (aus deiner Vorlage, hier frei änderbar)'), text),
-      toggle('Zwei Exemplare auf A4 quer, wie in deiner Vorlage', zwei, (v) => { zwei = v; }, 'brZwei'),
+      toggle('Zweites Exemplar rechts daneben', doppelt, (v) => { doppelt = v; }, 'brZwei'),
       h('p', { class: 'hint' }, 'Briefkopf mit Logo, Nacharbeit-Kasten und Abschnitt zur Kenntnisnahme kommen wie in der Vorlage dazu. Leere Felder werden als Linie gedruckt.')],
     buttons: [{ label: 'Abbrechen', value: null }, { label: 'Nur vermerken', value: 'mark' }, { label: 'Vermerken und PDF zeigen', value: 'print', primary: true }] });
     if (!r) return;
@@ -110,9 +110,9 @@ const Briefe = {
     this.list().push({ id: uid(), cid: c.id, sid: s.id, typ, d: datum.value || isoToday(), fach: g.fach, n, stufe: Math.max(st.due || 0, n), nach: nach ? { d: naD.value, std: naS.value } : null });
     Vault.data.rem.forEach((x) => { if (!x.done && x.src === 'brief' && x.sid === s.id && x.typ === typ && (x.fach || '') === (g.fach || '')) x.done = Date.now(); });
     if (nach && naD.value) Vault.data.rem.push({ id: uid(), cid: c.id, sid: s.id, d: naD.value, t: 'Nacharbeit Hausaufgaben' + (fachIn.value.trim() ? ' ' + fachIn.value.trim() : '') + (naS.value ? ', ' + naS.value + ' Stunde' : ''), done: 0 });
-    if (cfg.zwei !== zwei) Store.set('brief.cfg2', Object.assign(cfg, { zwei }));
+    if (cfg.doppelt !== doppelt) Store.set('brief.cfg2', Object.assign(cfg, { doppelt }));
     Vault.save(); bus.emit('org'); bus.emit('briefe');
-    if (r === 'print') this.printLetter(c, s, typ, { datum: datum.value || isoToday(), titel: titel.value.trim(), text: text.value, nach, naDatum: naD.value, naStunde: naS.value, lehrkraft: cfg.lehrkraft, zwei });
+    if (r === 'print') this.printLetter(c, s, typ, { datum: datum.value || isoToday(), titel: titel.value.trim(), text: text.value, nach, naDatum: naD.value, naStunde: naS.value, lehrkraft: cfg.lehrkraft, doppelt });
     else toast('Brief vermerkt.');
   },
   /* Alle Fächer, die irgendwo vorkommen */

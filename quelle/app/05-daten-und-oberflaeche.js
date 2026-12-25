@@ -113,11 +113,11 @@ const Shell = {
     this.refresh();
   },
   /* Leiste nach Einsatzhäufigkeit: das Wichtigste oben, Selteneres aufklappbar unter »Mehr«. Die Reihenfolge lässt sich anpassen. */
-  RAIL_DEFAULT: { main: ['tafel', 'timer', 'ampel', 'praes', 'auftrag', 'mindmap', 'zufall', 'rituale'], more: ['teams', 'turnier', 'sport', 'qr', 'vote'] },
+  RAIL_DEFAULT: { main: ['tafel', 'mathe', 'timer', 'ampel', 'praes', 'auftrag', 'mindmap', 'zufall', 'rituale'], more: ['teams', 'turnier', 'sport', 'qr', 'vote'] },
   railCfg() {
     const st = Store.get('rail', null), d = this.RAIL_DEFAULT, ok = (a) => (Array.isArray(a) ? a.filter((id, i) => toolById[id] && id !== 'einst' && id !== 'szene' && !Mode.MAPPE.includes(id) && a.indexOf(id) === i) : []);
     const cfg = st ? { main: ok(st.main), more: ok(st.more).filter((id) => !st.main.includes(id)) } : { main: ok(d.main), more: ok(d.more) };
-    Tools.forEach((t) => { if (t.id !== 'einst' && t.id !== 'szene' && !Mode.MAPPE.includes(t.id) && !cfg.main.includes(t.id) && !cfg.more.includes(t.id)) (d.more.includes(t.id) ? cfg.more : cfg.main).push(t.id); });
+    Tools.forEach((t) => { if (t.id !== 'einst' && t.id !== 'szene' && !Mode.MAPPE.includes(t.id) && !cfg.main.includes(t.id) && !cfg.more.includes(t.id)) { const i = d.main.indexOf(t.id); if (i >= 0) cfg.main.splice(i, 0, t.id); else (d.more.includes(t.id) ? cfg.more : cfg.main).push(t.id); } });
     return cfg;
   },
   buildRail() {

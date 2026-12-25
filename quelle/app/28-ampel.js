@@ -37,8 +37,8 @@ const Ampel = {
   },
   async retry(n) {
     if (this.starting) return;
-    this.starting = true; MicSession.n++; /* Sitzung beim Wechsel auf Aufnahme halten */
-    try { await this.listen(n); if (!this.on) this.release(); } catch (e) { this.stop(); Dialog.alert(micErrorText(e), 'Kein Mikrofon'); } finally { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); this.starting = false; this.last = performance.now(); }
+    this.starting = true;
+    try { await this.listen(n); if (!this.on) this.release(); } catch (e) { this.stop(); Dialog.alert(micErrorText(e), 'Kein Mikrofon'); } finally { this.starting = false; this.last = performance.now(); }
   },
   /* Ein echtes Mikrofon rauscht immer. Lauter Nullen heißt: es kommt kein Ton an */
   watch(sum, dt) {

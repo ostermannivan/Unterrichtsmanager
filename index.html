@@ -300,6 +300,7 @@ button.doc-card{border:1.5px solid var(--line);background:var(--surface)}
 .pres-name{flex:1;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pres-pos{border:0;background:var(--soft);height:38px;min-width:76px;border-radius:9px;font-weight:600;font-variant-numeric:tabular-nums}
 .pres-card{cursor:default}
+.pptx-host{position:absolute;inset:0;overflow:hidden;background:#fff}
 
 /* ---------- QR und Abstimmung ---------- */
 .qr{height:100%;min-height:380px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px}
@@ -3041,6 +3042,51 @@ body.m-mappe.mp-light{--g-bg:var(--mp-bg);--g-card:var(--mp-card)}
 .gp-del{border:0;background:none;color:var(--bad);font:inherit;font-size:1.0625rem;padding:8px 0 8px 12px;cursor:pointer}
 .modal.ios-form:has(.gp-box){width:min(440px,calc(100vw - 32px))}
 .nb-table tr.nb-now>:is(.nb-sticky,.nb-z,.nb-fill,.nb-c){background-color:var(--brand-soft)}
+
+/* ---------- Mathe ---------- */
+.mt-tool{display:flex;flex-direction:column;overflow:hidden!important}
+.mt-home{flex:1;overflow:auto;display:grid;place-items:center;padding:24px}
+.mt-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;width:min(960px,100%)}
+.mt-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:170px;padding:20px 12px;border:0;border-radius:20px;background:var(--surface);box-shadow:var(--shadow);font-size:1.0625rem;transition:transform .16s}
+.mt-tile:active{transform:scale(.97)} .mt-tile .ic{color:var(--brand)} .mt-tile b{font-weight:600}
+.mt-bar{flex:none;display:flex;align-items:center;gap:8px 12px;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+.mt-title{white-space:nowrap;font-weight:600} .mt-ctl{flex:1;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 10px}
+.mt-ctl .stepper output{min-width:78px} .mt-ctl .swatch{margin:0 2px}
+.mt-box{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.dn-board{flex:1;min-height:0;display:grid;grid-template-columns:3fr 3fr 1.7fr 1.7fr;gap:10px;padding:12px 12px 0}
+.dn-board:not(.dn-wide){grid-template-columns:2.2fr 3fr 2fr 2fr}
+.dn-col{min-width:0;display:flex;flex-direction:column;background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.dn-col header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;color:var(--c);font-weight:600;border-bottom:2px solid var(--c)} .dn-col header b{font-size:1.5rem;font-variant-numeric:tabular-nums;min-height:1.4em}
+.dn-area{flex:1;min-height:0;padding:6px;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:6px;overflow:hidden}
+.dn-p{touch-action:none;cursor:grab;line-height:0} .dn-p.drag{position:relative;z-index:20;cursor:grabbing;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))} .dn-area:has(.drag){overflow:visible} .dn-col:has(.drag){overflow:visible;z-index:5}
+.dn-ghost{position:fixed;z-index:900;pointer-events:none;line-height:0}
+.dn-col footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px} .dn-mid{display:flex;flex-wrap:wrap;justify-content:center;gap:4px} .dn-b.off{display:none} .dn-b{padding:0 8px;gap:2px}
+.dn-col .ibtn{background:var(--soft);border-radius:50%} .dn-col .ibtn:disabled{opacity:.35}
+.dn-foot{flex:none;display:flex;align-items:baseline;justify-content:center;gap:16px;padding:6px 16px max(10px,env(safe-area-inset-bottom));min-height:76px}
+.dn-num{border:0;background:none;font-size:3rem;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:.06em;padding:0 10px} .dn-num b{color:var(--c,var(--ink));font-weight:700} .dn-num sub{font-size:.42em;color:var(--ink2);letter-spacing:0}
+.dn-sum{font-size:1.25rem;color:var(--ink2)}
+.mt-hundert{align-items:center;justify-content:center} .hd-grid{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);background:var(--line);gap:1.5px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none;box-shadow:var(--shadow)}
+.hd-c{border:0;padding:0;background:var(--surface);font-size:1em;font-weight:600;font-variant-numeric:tabular-nums;position:relative;min-width:0} .hd-c.on{background:var(--m);color:#12292B} .hd-c.hid{background:var(--brand-soft)}
+.hd-c.mul:not(.hid)::after{content:"";position:absolute;inset:8%;border:3px solid var(--brand);border-radius:50%;pointer-events:none} .hd-c.on.mul::after{border-color:#0E5A61}
+.mt-zehner{align-items:center;justify-content:center;gap:18px} .zf-wrap{display:flex;flex-direction:column;gap:20px}
+.zf-f{display:grid;grid-template-columns:repeat(5,var(--z,90px));grid-auto-rows:var(--z,90px);border:3px solid var(--ink2);border-radius:14px;overflow:hidden;background:var(--ink2);gap:2px}
+.zf-c{border:0;padding:12%;background:var(--surface);display:grid;place-items:stretch} .zf-d{border-radius:50%;background:#D8433B;box-shadow:inset 0 -4px 8px rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.2)} .zf-d.c2{background:#1F6FD0} .zf-hide .zf-d{visibility:hidden} .zf-hide .zf-c{background:var(--soft)}
+.zf-term{font-size:2.5rem;font-weight:600;font-variant-numeric:tabular-nums;min-height:1.4em} .zf-term .c1{color:#D8433B} .zf-term .c2{color:#1F6FD0}
+.sr-in{width:112px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600} .sr-ops button{min-width:40px;font-size:1.15rem} .sr-op{font-size:1.15rem}
+.sr-main{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+.sr-sheet{--a:48px;position:relative;width:calc((var(--cols) + 2)*var(--a));height:calc((var(--rows) + 2)*var(--a));background:#fff linear-gradient(#C9DDEB 1px,transparent 1px) 0 0/var(--a) var(--a);border-radius:12px;box-shadow:var(--shadow);cursor:pointer;color:#12292B;overflow:hidden}
+.sr-sheet::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#C9DDEB 1px,transparent 1px) 0 0/var(--a) var(--a)}
+.sr-c{position:absolute;left:calc((var(--c) + 1)*var(--a));top:calc((var(--r) + 1)*var(--a));width:var(--a);height:var(--a);display:grid;place-items:center;font-size:calc(var(--a)*.68);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.sr-c em{position:absolute;right:calc(var(--a)*-.1);bottom:calc(var(--a)*.06);font-style:normal;z-index:1}
+.sr-c.k-res{color:#0E5A61;font-weight:700} .sr-c.k-carry{font-size:calc(var(--a)*.4);color:#D8433B;align-items:end;padding-bottom:calc(var(--a)*.06)} .sr-c.k-new{font-size:calc(var(--a)*.46);color:#D8433B;align-items:end;padding-bottom:calc(var(--a)*.08)} .sr-c.k-new2{color:#1F6FD0} .sr-c.sr-two{letter-spacing:-.04em}
+.sr-c.strike::after{content:"";position:absolute;left:16%;right:16%;top:50%;height:3px;background:#D8433B;transform:rotate(-38deg);border-radius:2px}
+.sr-l{position:absolute;left:calc((var(--c) + 1)*var(--a));top:calc((var(--r) + 2)*var(--a) - 1px);width:calc(var(--n)*var(--a));height:3px;background:#12292B;border-radius:2px}
+.sr-hi{position:absolute;left:calc((var(--c) + 1)*var(--a));top:calc((var(--r) + 1)*var(--a));width:calc(var(--n)*var(--a));height:var(--a);background:rgba(244,180,0,.3);border-radius:8px}
+.sr-c.nu{animation:srnu .28s ease-out} @keyframes srnu{from{opacity:0;transform:scale(.6)}}
+.sr-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 16px max(10px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);min-height:66px} .sr-txt{min-width:0} .sr-note{font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums} .sr-check{color:var(--ink2)}
+.sr-foot .ibtn{width:48px;height:48px}
+@media (prefers-reduced-motion:reduce){.sr-c.nu{animation:none}}
+@media (max-width:900px){.mt-bar{flex-wrap:wrap} .mt-ctl{flex-basis:100%;justify-content:flex-start} .dn-mid{flex-direction:column} .dn-board,.dn-board:not(.dn-wide){grid-template-columns:1.8fr 2.1fr 1.7fr 1.7fr;gap:6px;padding:8px 8px 0} .dn-b{font-size:.8rem;min-height:32px;padding:0 6px} .dn-b .ic{display:none} .dn-col footer{padding:4px;gap:2px} .dn-col .ibtn{width:34px;height:34px}}
 </style>
 </head>
 <body>
@@ -6120,22 +6166,39 @@ const canvasBlob = (c, type, q) => new Promise((res) => c.toBlob(res, type, q));
 function safeName(s) { return (s || 'Unbenannt').replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 60) || 'Unbenannt'; }
 function fmtDate(ts) { const d = new Date(ts); return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`; }
 /* ---------- Audio-Sitzung und Mikrofon ---------- */
-/* Die Audio-Sitzung steht auf »playback«, damit Töne am iPad trotz Stummschalter klingen. Damit gibt Safari das Mikrofon
-   aber nicht frei. Solange ein Mikrofon läuft, steht die Sitzung deshalb auf »play-and-record«. */
+/* Solange die Sitzung auf »playback« steht, verweigert Safari das Mikrofon (InvalidStateError). Sie steht deshalb nur während eines
+   Tons auf »playback« (damit er trotz Stummschalter klingt) und sonst auf »auto«: dann gibt es für das Mikrofon keine Sperre */
 const MicSession = {
-  n: 0,
-  type() { return this.n ? 'play-and-record' : 'playback'; },
-  apply() { try { if (navigator.audioSession && navigator.audioSession.type !== this.type()) navigator.audioSession.type = this.type(); } catch (e) { /* älteres iPadOS */ } },
+  n: 0, busy: 0, timer: 0, retries: 0,
+  /* Immer schreiben, nicht vergleichen: der gelesene Wert kann vom wirklichen Zustand der Ton-Ausgabe abweichen */
+  set(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* älteres iPadOS */ } },
+  loud() {
+    if (this.n || this.busy) return;
+    clearTimeout(this.timer); this.set('playback');
+    this.timer = setTimeout(() => { if (!this.n && !this.busy) this.set('auto'); }, 12000);
+  },
+  free() { clearTimeout(this.timer); this.set('auto'); },
 };
 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+  const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  /* Der erste Versuch läuft sofort, die weiteren erst, nachdem die Ton-Ausgabe geschlossen ist und das iPad umschalten konnte */
+  const open = async (c) => {
+    const steps = [['auto', 0], ['play-and-record', 0], ['auto', 300], ['play-and-record', 700], ['auto', 1200]];
+    for (let i = 0; ; i++) {
+      const [type, ms] = steps[i]; MicSession.retries = i;
+      if (ms) { await Snd.close(); MicSession.set('auto'); await wait(ms); }
+      clearTimeout(MicSession.timer); MicSession.set(type);
+      try { return await gum(c); } catch (e) { if (!e || e.name !== 'InvalidStateError' || i === steps.length - 1) throw e; }
+    }
+  };
   navigator.mediaDevices.getUserMedia = async function (c) {
-    MicSession.n++; MicSession.apply();
-    let s; try { s = await gum(c); } catch (e) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); throw e; }
+    MicSession.busy++;
+    let s; try { s = await open(c); } catch (e) { if (!MicSession.n) MicSession.free(); throw e; } finally { MicSession.busy--; }
+    MicSession.n++;
     let live = s.getTracks().length;
     s.getTracks().forEach((t) => {
       const st = t.stop.bind(t); let done = false;
-      const end = () => { if (done) return; done = true; if (--live <= 0) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); if (IS_IOS) Snd.stale = true; } };
+      const end = () => { if (done) return; done = true; if (--live > 0) return; MicSession.n = Math.max(0, MicSession.n - 1); if (!MicSession.n && !MicSession.busy) MicSession.free(); if (IS_IOS) Snd.stale = true; };
       t.stop = () => { st(); end(); }; t.addEventListener('ended', end);
     });
     return s;
@@ -6145,7 +6208,7 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
 function micErrorText(e) {
   const n = e && e.name;
   if (n === 'NotAllowedError' || n === 'SecurityError') return 'Das Mikrofon ist für diese Seite gesperrt. Am iPad: Einstellungen › Apps › Safari › Mikrofon › Fragen oder Erlauben. Am Mac in Safari: Einstellungen › Websites › Mikrofon.';
-  if (n === 'InvalidStateError') return 'Das iPad gibt das Mikrofon gerade nicht frei. Bitte die App ganz schließen, neu öffnen und noch einmal versuchen.';
+  if (n === 'InvalidStateError') return 'Das iPad gibt das Mikrofon nicht frei. (' + [e.message, navigator.audioSession ? navigator.audioSession.type : 'ohne Sitzung', Snd.ctx ? Snd.ctx.state : 'kein Ton', MicSession.retries + 1 + '. Versuch'].filter(Boolean).join(' · ') + ')';
   if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Es wurde kein Mikrofon gefunden.';
   if (n === 'NotReadableError' || n === 'AbortError') return 'Das Mikrofon wird gerade von einer anderen App benutzt. Bitte die andere App schließen und noch einmal versuchen.';
   return 'Das Mikrofon ließ sich nicht starten' + (n ? ' (' + n + ').' : '.');
@@ -6240,19 +6303,22 @@ const Snd = {
   stale: false,
   /* Ton-Ausgabe bereitstellen. Auf dem iPad bleibt sie nach dem Hintergrund oder nach dem Mikrofon manchmal stumm, obwohl sie sich
      als laufend meldet; dann bei der nächsten Berührung eine neue anlegen (nur dann erlaubt Safari das) */
-  unlock() {
+  unlock() { MicSession.loud(); return this.wake(); },
+  /* Nur aufwecken: Berührungen lassen die Sitzung unverändert */
+  wake() {
     const ua = navigator.userActivation, touch = !ua || ua.isActive;
     try {
-      if (this.ctx && (this.ctx.state === 'closed' || (this.stale && touch && !MicSession.n))) this.renew();
-      MicSession.apply();
+      if (this.ctx && (this.ctx.state === 'closed' || (this.stale && touch && !MicSession.n && !MicSession.busy))) this.renew();
       if (!this.ctx) { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.stale = false; }
       if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
     } catch (e) { /* kein Ton */ }
     return this.ctx;
   },
-  renew() {
-    const old = this.ctx; this.ctx = null; this.verb = null; this.verbIn = null; this.stale = false;
-    try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; if (old && old.state !== 'closed') old.close().catch(() => {}); } catch (e) { /* schon zu */ }
+  renew() { this.stale = false; this.close(); },
+  /* Ausgabe schließen; der nächste Ton oder die nächste Berührung legt eine neue an */
+  async close() {
+    const old = this.ctx; this.ctx = null; this.verb = null; this.verbIn = null;
+    try { if (old && old.state !== 'closed') await old.close(); } catch (e) { /* schon zu */ }
   },
   tone(freq, start, dur, vol = 0.25, type = 'sine') {
     const c = this.ctx; if (!c) return;
@@ -6341,7 +6407,7 @@ const Snd = {
   },
 };
 /* Berührungen wecken die Audio-Ausgabe: die erste und jede, solange sie nicht läuft. Nach dem Hintergrund neu anlegen */
-['pointerdown', 'touchend', 'click'].forEach((ev) => document.addEventListener(ev, () => { if (!Snd.ctx || Snd.stale || Snd.ctx.state !== 'running') Snd.unlock(); Snd.warm(); }, true));
+['pointerdown', 'touchend', 'click'].forEach((ev) => document.addEventListener(ev, () => { if (!Snd.ctx || Snd.stale || Snd.ctx.state !== 'running') Snd.wake(); Snd.warm(); }, true));
 document.addEventListener('visibilitychange', () => { if (document.hidden && IS_IOS) Snd.stale = true; });
 const SOUNDS = [['gong', 'Gong'], ['glocke', 'Glocke'], ['ruhe', 'Klangschale'], ['richtig', 'Richtig'], ['falsch', 'Falsch'], ['applaus', 'Applaus'], ['trommel', 'Trommelwirbel'], ['tusch', 'Tusch'], ['countdown', '3 – 2 – 1']];
 
@@ -6462,11 +6528,11 @@ const Shell = {
     this.refresh();
   },
   /* Leiste nach Einsatzhäufigkeit: das Wichtigste oben, Selteneres aufklappbar unter »Mehr«. Die Reihenfolge lässt sich anpassen. */
-  RAIL_DEFAULT: { main: ['tafel', 'timer', 'ampel', 'praes', 'auftrag', 'mindmap', 'zufall', 'rituale'], more: ['teams', 'turnier', 'sport', 'qr', 'vote'] },
+  RAIL_DEFAULT: { main: ['tafel', 'mathe', 'timer', 'ampel', 'praes', 'auftrag', 'mindmap', 'zufall', 'rituale'], more: ['teams', 'turnier', 'sport', 'qr', 'vote'] },
   railCfg() {
     const st = Store.get('rail', null), d = this.RAIL_DEFAULT, ok = (a) => (Array.isArray(a) ? a.filter((id, i) => toolById[id] && id !== 'einst' && id !== 'szene' && !Mode.MAPPE.includes(id) && a.indexOf(id) === i) : []);
     const cfg = st ? { main: ok(st.main), more: ok(st.more).filter((id) => !st.main.includes(id)) } : { main: ok(d.main), more: ok(d.more) };
-    Tools.forEach((t) => { if (t.id !== 'einst' && t.id !== 'szene' && !Mode.MAPPE.includes(t.id) && !cfg.main.includes(t.id) && !cfg.more.includes(t.id)) (d.more.includes(t.id) ? cfg.more : cfg.main).push(t.id); });
+    Tools.forEach((t) => { if (t.id !== 'einst' && t.id !== 'szene' && !Mode.MAPPE.includes(t.id) && !cfg.main.includes(t.id) && !cfg.more.includes(t.id)) { const i = d.main.indexOf(t.id); if (i >= 0) cfg.main.splice(i, 0, t.id); else (d.more.includes(t.id) ? cfg.more : cfg.main).push(t.id); } });
     return cfg;
   },
   buildRail() {
@@ -7451,13 +7517,15 @@ class Board {
       this.instPinch = { ids: [A0.id, e.pointerId], inst: it, a0: Math.atan2(w2[1] - w1[1], w2[0] - w1[0]), m0: [(w1[0] + w2[0]) / 2, (w1[1] + w2[1]) / 2], x0: it.x, y0: it.y, r0: it.rot };
       this.action = null; return;
     }
+    const zl = this.mode !== 'hand' && !e.button && this.instHit(...this.toWorld(e.clientX, e.clientY)); if (zl && zl.part === 'zk-lock') { zl.inst.lock = !zl.inst.lock; this.renderInst(); return; }
     this.coreDown(e);
     const A = this.action; if (!A || A.id !== e.pointerId) return;
     if (A.inst && A.inst.type === 'zirkel' && A.type === 'inst-move') {
       const ih = this.zkHit(A.inst, A.wx, A.wy), it = A.inst;
-      if (ih && ih.part === 'zk-pencil') A.type = 'zk-adj';
-      else if (ih && ih.part === 'zk-grip') {
-        const { G } = zkGeo(it); A.type = 'zk-draw'; A.off = Math.atan2(G[1] - it.y, G[0] - it.x) - it.a; A.last = it.a; A.cum = 0; A.min = 0; A.max = 0; A.a0 = it.a;
+      if (ih && ih.part === 'zk-pencil' && !it.lock) { A.type = 'zk-adj'; A.r0 = it.r; }
+      else if (ih && (ih.part === 'zk-grip' || ih.part === 'zk-pencil')) {
+        /* Eingerastet zeichnet auch die Mine: der Radius bleibt fest */
+        const { G, P } = zkGeo(it), F = ih.part === 'zk-grip' ? G : P; A.type = 'zk-draw'; A.off = Math.atan2(F[1] - it.y, F[0] - it.x) - it.a; A.last = it.a; A.cum = 0; A.min = 0; A.max = 0; A.a0 = it.a;
         A.col = this.color === '#FFFFFF' && this.doc.bg !== 'tafel' ? INK[0] : this.color; A.w = this.width;
       }
     }
@@ -7495,6 +7563,8 @@ class Board {
     const A = this.action;
     if (A && A.id === e.pointerId && (A.type === 'zk-adj' || A.type === 'zk-draw')) {
       this.ptrs.delete(e.pointerId); this.action = null; this.mq = null; this.renderSel();
+      /* Nach dem Einstellen rastet der Radius ein; das Schloss löst ihn wieder */
+      if (A.type === 'zk-adj' && A.inst.r !== A.r0) { A.inst.lock = true; this.renderInst(); }
       if (A.type === 'zk-draw' && A.pts && A.max - A.min > 0.03) { this.addStroke({ pts: A.pts, c: A.col, w: A.w }, true); this.commit(); }
       return;
     }
@@ -7830,10 +7900,11 @@ Object.assign(Board.prototype, {
     const B = (ic, label, val) => h('button', { type: 'button', class: 'menu-btn', onclick: (e) => e.currentTarget.closest('.modal')._close(val) }, icon(ic, 30), h('b', label));
     const r = await Dialog.open({ title: 'Mathe-Werkzeuge', wide: true, body: h('div', { class: 'menu-grid' },
       B('ruler', has('lineal') ? 'Lineal weglegen' : 'Lineal', 'lineal'), B('tri', has('geo') ? 'Geodreieck weglegen' : 'Geodreieck', 'geo'),
-      B('compass', has('zirkel') ? 'Zirkel weglegen' : 'Zirkel', 'zirkel'), B('circleDraw', 'Kreis aufziehen', 'circle'), B('fx', 'Funktion zeichnen', 'fx')), buttons: [{ label: 'Schließen', value: null }] });
+      B('compass', has('zirkel') ? 'Zirkel weglegen' : 'Zirkel', 'zirkel'), B('circleDraw', 'Kreis aufziehen', 'circle'), B('fx', 'Funktion zeichnen', 'fx'), MATHE.list.map((t) => B(t.icon, t.name, 'mt:' + t.id))), buttons: [{ label: 'Schließen', value: null }] });
     if (r === 'lineal' || r === 'geo' || r === 'zirkel') { this.toggleInst(r); if (this.mode === 'select' && has(r) && r !== 'zirkel') this.setMode('pen'); }
     else if (r === 'circle') { this.setMode('circle'); this.syncMath(); }
     else if (r === 'fx') this.plotDialog();
+    else if (r && r.startsWith('mt:')) { Shell.show('mathe'); MATHE.open(r.slice(3)); }
   },
   async plotDialog() {
     const v = await Dialog.prompt('Funktion zeichnen', this.lastFn || '0,5x^2 - 3', { hint: 'f(x) = … Erlaubt sind + − · : ^, Klammern, Komma sowie sin, cos, tan, wurzel und pi. Ein Kästchen entspricht einer Einheit.', ok: 'Zeichnen', placeholder: 'z. B. 2x + 1' });
@@ -8015,11 +8086,15 @@ Object.assign(Board.prototype, {
     const lean = N[0] + P[0] - 2 * H[0], side = lean > 1 ? -1 : 1, cx = H[0] + side * 44, cy = H[1] + 12;
     g.append(sv('circle', { cx: r1(cx), cy: r1(cy), r: 14, fill: '#D8433B', stroke: '#FFFFFF', 'stroke-width': 2 }), sv('path', { d: `M${r1(cx - 5)} ${r1(cy - 5)}l10 10M${r1(cx + 5)} ${r1(cy - 5)}l-10 10`, stroke: '#FFFFFF', 'stroke-width': 2.6, 'stroke-linecap': 'round' }));
     it._close = [cx, cy];
+    /* Schloss: Radius fest oder frei */
+    const lx = cx + side * 36, ly = cy, ic = icon(it.lock ? 'lock' : 'unlock', 18); setAttrs(ic, { x: r1(lx - 9), y: r1(ly - 9), width: 18, height: 18 }, true); ic.style.color = it.lock ? '#FFFFFF' : '#12292B';
+    g.append(sv('circle', { cx: r1(lx), cy: r1(ly), r: 16, fill: it.lock ? '#0E5A61' : '#FFFFFF', stroke: it.lock ? '#FFFFFF' : '#12292B', 'stroke-width': 2 }), ic); it._lock = [lx, ly];
     return g;
   },
   zkHit(it, wx, wy) {
     const { N, P, H, G } = zkGeo(it), k = this.view.k, R = 30 / Math.min(1, k), d = (q) => Math.hypot(wx - q[0], wy - q[1]);
     if (it._close && d(it._close) < 18 / Math.min(1, k)) return { inst: it, part: 'close' };
+    if (it._lock && d(it._lock) < 20 / Math.min(1, k)) return { inst: it, part: 'zk-lock' };
     if (d(G) < R) return { inst: it, part: 'zk-grip' };
     if (d(P) < R) return { inst: it, part: 'zk-pencil' };
     if (d(N) < R || d(H) < R) return { inst: it, part: 'body' };
@@ -8028,16 +8103,22 @@ Object.assign(Board.prototype, {
   },
 });
 /* ---------- Präsentation ---------- */
-const Pres = { cover: false, coverY: 0, spot: 0, spotX: 0.5, spotY: 0.5, list: [], cur: null, pdf: null, imgs: null, page: 1, pages: 1, tool: 'nav', color: '#D8433B', token: 0, task: null, aspect: 16 / 9, ui: null, saveT: 0, ready: false };
+const Pres = { cover: false, coverY: 0, spot: 0, spotX: 0.5, spotY: 0.5, list: [], cur: null, pdf: null, imgs: null, page: 1, pages: 1, tool: 'nav', color: '#D8433B', token: 0, task: null, aspect: 16 / 9, ui: null, saveT: 0, ready: false, px: null, enter: 0 };
 function presSetup() {
   if (Pres.ready || !window.pdfjsLib) return; Pres.ready = true;
   try { pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([$('#pdfWorkerSrc').textContent], { type: 'text/javascript' })); } catch (e) { /* läuft dann ohne Worker */ }
 }
 function presSave() { clearTimeout(Pres.saveT); Pres.saveT = setTimeout(() => { if (Pres.cur) DB.put('pres', Pres.cur).catch(() => {}); }, 600); }
 async function presAddFiles() {
-  const files = await pickFiles('.pdf,application/pdf,image/*,.pptx,.ppt,.key,.odp', true); if (!files.length) return;
-  const office = files.filter((f) => /\.(pptx?|key|odp)$/i.test(f.name));
-  if (office.length) await Dialog.alert('PowerPoint- und Keynote-Dateien lassen sich im Browser nicht originalgetreu anzeigen. Bitte die Präsentation einmal als PDF sichern: in PowerPoint über Datei › Exportieren › PDF, in Keynote über Ablage › Exportieren › PDF. Das PDF kann danach hier hinzugefügt werden.', 'Bitte als PDF exportieren');
+  const files = await pickFiles('.pptx,.ppsx,.pptm,application/vnd.openxmlformats-officedocument.presentationml.presentation,.pdf,application/pdf,image/*,.ppt,.key,.odp', true); if (!files.length) return;
+  if (files.some((f) => /\.(ppt|key|odp)$/i.test(f.name))) await Dialog.alert('Dieses Format lässt sich nicht öffnen. Bitte in PowerPoint oder Keynote als .pptx oder PDF sichern.', 'Bitte als .pptx sichern');
+  for (const f of files.filter((x) => /\.(pptx|ppsx|pptm)$/i.test(x.name))) {
+    try {
+      const buf = await readAsBuffer(f), P = await pptxParse(buf);
+      const rec = { id: uid(), name: f.name.replace(/\.(pptx|ppsx|pptm)$/i, ''), tag: '', type: 'pptx', pages: P.slides.length, page: 1, ink: {}, added: Date.now(), opened: Date.now(), thumb: await pptxThumb(buf) };
+      await DB.put('presdata', { id: rec.id, data: buf }); await DB.put('pres', rec);
+    } catch (e) { console.error(e); toast(window.PptxLib ? '„' + f.name + '“ konnte nicht gelesen werden.' : 'Für die erste PowerPoint wird einmal Internet gebraucht.'); }
+  }
   presSetup();
   const pdfs = files.filter((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf'), imgs = files.filter((f) => f.type.startsWith('image/'));
   for (const f of pdfs) {
@@ -8073,9 +8154,9 @@ async function presDrawLib() {
   if (Pres.filter && !tags.includes(Pres.filter)) Pres.filter = '';
   u.tags.replaceChildren(...(tags.length ? [['', 'Alle'], ...tags.map((t) => [t, t])].map(([v, l]) => h('button', { type: 'button', class: 'chip' + ((Pres.filter || '') === v ? ' on' : ''), onclick: () => { Pres.filter = v; presDrawLib(); } }, l)) : []));
   const items = Pres.list.filter((p) => !Pres.filter || p.tag === Pres.filter);
-  if (!Pres.list.length) { u.grid.replaceChildren(emptyState('praes', 'Noch keine Präsentation', 'PDF, Bilder oder einen Online-Link hinzufügen. Die Dateien bleiben auf diesem Gerät gespeichert und stehen danach in jeder Stunde bereit.')); return; }
+  if (!Pres.list.length) { u.grid.replaceChildren(emptyState('praes', 'Noch keine Präsentation', 'PowerPoint, PDF, Bilder oder einen Online-Link hinzufügen. Die Dateien bleiben auf diesem Gerät gespeichert und stehen danach in jeder Stunde bereit.')); return; }
   u.grid.replaceChildren(...items.map((p) => h('div', { class: 'doc-card pres-card' },
-    h('button', { type: 'button', class: 'doc-open', onclick: () => presOpen(p) }, p.thumb ? h('img', { src: p.thumb, alt: '' }) : h('div', { class: 'doc-noimg' }, icon(p.type === 'link' ? 'link' : 'praes', 32)), h('b', p.name), h('small', [p.tag, p.type === 'link' ? 'Online-Link' : p.pages + (p.pages === 1 ? ' Seite' : ' Seiten')].filter(Boolean).join(' · '))),
+    h('button', { type: 'button', class: 'doc-open', onclick: () => presOpen(p) }, p.thumb ? h('img', { src: p.thumb, alt: '' }) : h('div', { class: 'doc-noimg' }, icon(p.type === 'link' ? 'link' : 'praes', 32)), h('b', p.name), h('small', [p.tag, p.type === 'link' ? 'Online-Link' : p.pages + (p.type === 'pptx' ? (p.pages === 1 ? ' Folie' : ' Folien') : p.pages === 1 ? ' Seite' : ' Seiten')].filter(Boolean).join(' · '))),
     h('div', { class: 'doc-actions' },
       ibtn('edit', 'Name und Fach ändern', async () => {
         const n = h('input', { class: 'inp', id: 'presName', value: p.name, 'data-focus': '' }), t = h('input', { class: 'inp', id: 'presTag', value: p.tag || '', placeholder: 'z. B. Erdkunde 8b', list: 'presTagList' });
@@ -8087,8 +8168,9 @@ async function presDrawLib() {
 async function presOpen(rec) {
   const u = Pres.ui; presSetup();
   try {
-    Pres.pdf = null; Pres.imgs = null;
+    Pres.pdf = null; Pres.imgs = null; Pres.enter = 0; if (Pres.px) { pptxClose(Pres.px); Pres.px = null; }
     if (rec.type === 'pdf') { const d = await DB.get('presdata', rec.id); if (!d) throw new Error('fehlt'); Pres.pdf = await pdfjsLib.getDocument({ data: new Uint8Array(d.data.slice(0)) }).promise; rec.pages = Pres.pdf.numPages; }
+    else if (rec.type === 'pptx') { const d = await DB.get('presdata', rec.id); if (!d) throw new Error('fehlt'); Pres.px = await pptxParse(d.data); rec.pages = Pres.px.slides.length; }
     else if (rec.type === 'images') { const d = await DB.get('presdata', rec.id); if (!d) throw new Error('fehlt'); Pres.imgs = d.images; rec.pages = d.images.length; }
   } catch (e) { console.error(e); return toast('Diese Präsentation lässt sich nicht öffnen.'); }
   Pres.cur = rec; rec.ink = rec.ink || {}; rec.opened = Date.now(); Pres.pages = rec.pages || 1; Pres.page = clamp(rec.page || 1, 1, Pres.pages);
@@ -8096,7 +8178,7 @@ async function presOpen(rec) {
   u.ext.hidden = rec.type !== 'link'; if (rec.type === 'link') u.ext.href = rec.url;
   presTool('nav'); presSave(); presRender();
 }
-function presClose() { const u = Pres.ui; if (Pres.pdf) { try { Pres.pdf.destroy(); } catch (e) { /* schon zu */ } } Pres.pdf = null; Pres.imgs = null; Pres.cur = null; u.page.replaceChildren(); u.view.hidden = true; u.lib.hidden = false; presDrawLib(); }
+function presClose() { const u = Pres.ui; if (Pres.pdf) { try { Pres.pdf.destroy(); } catch (e) { /* schon zu */ } } if (Pres.px) { pptxClose(Pres.px); Pres.px = null; } Pres.pdf = null; Pres.imgs = null; Pres.cur = null; u.page.replaceChildren(); u.view.hidden = true; u.lib.hidden = false; presDrawLib(); }
 function presFit() {
   const r = Pres.ui.stage.getBoundingClientRect(), a = Pres.aspect; let w = r.width, hh = w / a; if (hh > r.height) { hh = r.height; w = hh * a; }
   return { w: Math.max(50, Math.floor(w)), h: Math.max(50, Math.floor(hh)) };
@@ -8131,7 +8213,7 @@ function presInk() {
     if (nav && nav.id === e.pointerId && e.type === 'pointerup') {
       const dx = e.clientX - nav.x, dy = e.clientY - nav.y, r = svg.getBoundingClientRect();
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) presGo(dx < 0 ? 1 : -1);
-      else if (Math.hypot(dx, dy) < 10 && Date.now() - nav.t < 500) presGo(nav.x - r.left < r.width * 0.3 ? -1 : 1);
+      else if (Math.hypot(dx, dy) < 10 && Date.now() - nav.t < 500 && !(Pres.px && pptxStage.tap(e.clientX, e.clientY))) presGo(nav.x - r.left < r.width * 0.3 ? -1 : 1);
     }
     nav = null;
   };
@@ -8141,8 +8223,8 @@ function presInk() {
 async function presRender() {
   const u = Pres.ui, rec = Pres.cur; if (!rec) return; const token = ++Pres.token;
   u.pos.textContent = rec.type === 'link' ? 'Online' : Pres.page + ' / ' + Pres.pages;
-  u.prev.disabled = Pres.page <= 1; u.next.disabled = Pres.page >= Pres.pages;
-  let content;
+  presArrows();
+  let content, px = null;
   try {
     if (rec.type === 'pdf') {
       const page = await Pres.pdf.getPage(Pres.page), v1 = page.getViewport({ scale: 1 }); if (token !== Pres.token) return;
@@ -8152,6 +8234,8 @@ async function presRender() {
       if (Pres.task) { try { Pres.task.cancel(); } catch (e) { /* fertig */ } }
       Pres.task = page.render({ canvasContext: content.getContext('2d'), viewport: vp });
       try { await Pres.task.promise; } catch (e) { return; }
+    } else if (rec.type === 'pptx') {
+      Pres.aspect = Pres.px.pres.width / Pres.px.pres.height; px = pptxSlide(Pres.px, Pres.page - 1, presFit().w, Pres.enter); content = px.host;
     } else if (rec.type === 'images') {
       const img = await loadImage(Pres.imgs[Pres.page - 1]); Pres.aspect = img.naturalWidth / img.naturalHeight; content = img; img.alt = '';
     } else {
@@ -8162,9 +8246,20 @@ async function presRender() {
   if (token !== Pres.token) return;
   const f = presFit(); u.page.style.width = f.w + 'px'; u.page.style.height = f.h + 'px';
   u.page.replaceChildren(content, presInk(), ...presOverlays(f));
+  if (px) { px.start(); presArrows(); }
   if (rec.page !== Pres.page) { rec.page = Pres.page; presSave(); }
 }
-function presGo(d) { if (!Pres.cur) return; const n = clamp(Pres.page + d, 1, Pres.pages); if (n !== Pres.page) { Pres.page = n; Pres.coverY = 0; presRender(); } }
+/* Bei PowerPoint geht »Weiter« erst durch die Animationen der Folie, dann zur nächsten */
+function presArrows() {
+  const u = Pres.ui, T = Pres.px && pptxStage.T;
+  u.prev.disabled = Pres.page <= 1 && !(T && pptxStage.step > (T.steps[0] && T.steps[0].auto ? 1 : 0)); u.next.disabled = Pres.page >= Pres.pages && !(T && pptxStage.step < T.steps.length);
+}
+function presGo(d) {
+  if (!Pres.cur) return;
+  if (Pres.px && pptxStage.T && (d > 0 ? pptxStage.forward() : pptxStage.back())) { Pres.enter = pptxStage.step; presArrows(); return; }
+  const n = clamp(Pres.page + d, 1, Pres.pages); if (n === Pres.page) return;
+  Pres.page = n; Pres.coverY = 0; Pres.enter = d < 0 ? 1e6 : 0; presRender();
+}
 function presOverlays(f) {
   const out = [], page = Pres.ui.page;
   if (Pres.cover) {
@@ -8195,11 +8290,11 @@ registerTool({
     const grid = h('div', { class: 'doc-grid' }), tags = h('div', { class: 'chips' });
     const lib = h('div', { class: 'pres-lib' },
       h('div', { class: 'row between wrap' }, h('h2', 'Meine Präsentationen'), h('div', { class: 'row' },
-        h('button', { type: 'button', class: 'btn primary', onclick: presAddFiles }, icon('upload', 20), 'PDF oder Bilder hinzufügen'),
+        h('button', { type: 'button', class: 'btn primary', onclick: presAddFiles }, icon('upload', 20), 'Hinzufügen'),
         h('button', { type: 'button', class: 'btn', onclick: presAddLink }, icon('link', 20), 'Online-Link'))),
-      h('p', { class: 'hint' }, 'PowerPoint und Keynote bitte vorher als PDF exportieren. Auf den Folien lässt sich mit dem Stift schreiben, die Notizen bleiben je Folie erhalten.'), tags, grid);
+      tags, grid);
     const page = h('div', { class: 'pres-page' }), stage = h('div', { class: 'pres-stage' }, page);
-    const name = h('b', { class: 'pres-name' }), pos = h('button', { type: 'button', class: 'pres-pos', title: 'Zu einer Seite springen', onclick: async () => { if (!Pres.cur || Pres.cur.type === 'link') return; const v = await Dialog.prompt('Zu Seite springen', String(Pres.page), { inputmode: 'numeric', hint: '1 bis ' + Pres.pages }); const n = parseInt(v, 10); if (n) { Pres.page = clamp(n, 1, Pres.pages); presRender(); } } });
+    const name = h('b', { class: 'pres-name' }), pos = h('button', { type: 'button', class: 'pres-pos', title: 'Zu einer Seite springen', onclick: async () => { if (!Pres.cur || Pres.cur.type === 'link') return; const v = await Dialog.prompt('Zu Seite springen', String(Pres.page), { inputmode: 'numeric', hint: '1 bis ' + Pres.pages }); const n = parseInt(v, 10); if (n) { Pres.page = clamp(n, 1, Pres.pages); Pres.enter = 0; presRender(); } } });
     const prev = ibtn('left', 'Zurück', () => presGo(-1)), next = ibtn('right', 'Weiter', () => presGo(1), 'strong');
     const penBtn = ibtn('pen', 'Auf die Folie schreiben', () => presTool(Pres.tool === 'pen' ? 'nav' : 'pen')), eraBtn = ibtn('eraser', 'Radierer', () => presTool(Pres.tool === 'eraser' ? 'nav' : 'eraser'));
     const laserBtn = ibtn('laser', 'Laserpointer', () => presTool(Pres.tool === 'laser' ? 'nav' : 'laser'));
@@ -8220,7 +8315,7 @@ registerTool({
       if (!Pres.cur || !root.isConnected || !Shell.isActive(this) || typingTarget(e)) return;
       if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); presGo(1); }
       else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); presGo(-1); }
-      else if (e.key === 'Home') { Pres.page = 1; presRender(); } else if (e.key === 'End') { Pres.page = Pres.pages; presRender(); }
+      else if (e.key === 'Home') { Pres.page = 1; Pres.enter = 0; presRender(); } else if (e.key === 'End') { Pres.page = Pres.pages; Pres.enter = 0; presRender(); }
     });
     presDrawLib();
   },
@@ -11197,7 +11292,7 @@ function tallyMarks(n) {
 }
 
 const Briefe = {
-  cfg() { return Object.assign({ mat: [3, 5], vsp: [3, 5], proFach: true, lehrkraft: '', zwei: true }, Store.get('brief.cfg2', {})); },
+  cfg() { return Object.assign({ mat: [3, 5], vsp: [3, 5], proFach: true, lehrkraft: '', doppelt: false }, Store.get('brief.cfg2', {})); },
   std() { return Object.assign({}, BRIEF_STD, Store.get('brief.std', {})); },
   tpl(typ) { return Object.assign({ titel: BRIEF_TYP[typ].titel, text: BRIEF_TYP[typ].text }, (Store.get('brief.tpl2', {}) || {})[typ]); },
   kopf() { return Object.assign({}, BRIEF_KOPF, Store.get('brief.kopf2', {})); },
@@ -11271,7 +11366,7 @@ const Briefe = {
     const datum = h('input', { class: 'inp', type: 'date', id: 'brDatum', value: isoToday() }), am = h('input', { class: 'inp', type: 'date', id: 'brAm', value: last ? last.d : isoToday() });
     const anz = h('input', { class: 'inp', type: 'number', min: 1, id: 'brAnz', value: st.n || 1 }), fachIn = h('input', { class: 'inp', id: 'brFach', value: g.fach, placeholder: 'Fach' });
     const titel = h('input', { class: 'inp', id: 'brTitel', value: tpl.titel }), text = h('textarea', { class: 'inp brief-ta', id: 'brText', rows: 11 });
-    let nach = BRIEF_TYP[typ].box && st.level > 0, zwei = cfg.zwei;
+    let nach = BRIEF_TYP[typ].box && st.level > 0, doppelt = cfg.doppelt;
     const naD = h('input', { class: 'inp', type: 'date', id: 'brNaD' }), naS = h('input', { class: 'inp', id: 'brNaS', placeholder: 'z. B. 7.', style: 'max-width:110px' });
     const refill = () => { text.value = this.fill(tpl.text, { name: natName(s.name), vorname: firstName(s.name), klasse: c.name, fach: fachIn.value.trim() || '_____________', am: this.dlong(am.value), anzahl: anz.value || '__', datum: this.dlong(datum.value), lehrkraft: cfg.lehrkraft }); };
     refill(); [datum, am, anz, fachIn].forEach((x) => x.addEventListener('change', refill));
@@ -11279,7 +11374,7 @@ const Briefe = {
       h('div', { class: 'row wrap' }, h('label', { class: 'field' }, h('span', 'Datum des Briefs'), datum), h('label', { class: 'field' }, h('span', 'Vergessen am'), am), h('label', { class: 'field' }, h('span', 'zum … Mal'), anz), typ !== 'vsp' ? h('label', { class: 'field' }, h('span', 'Fach'), fachIn) : null),
       BRIEF_TYP[typ].box ? h('div', { class: 'br-na' }, toggle('Nacharbeit ankreuzen', nach, (v) => { nach = v; }, 'brNach'), h('label', { class: 'field' }, h('span', 'am'), naD), h('label', { class: 'field' }, h('span', 'in der … Stunde'), naS)) : null,
       h('label', { class: 'field' }, h('span', 'Überschrift'), titel), h('label', { class: 'field' }, h('span', 'Text (aus deiner Vorlage, hier frei änderbar)'), text),
-      toggle('Zwei Exemplare auf A4 quer, wie in deiner Vorlage', zwei, (v) => { zwei = v; }, 'brZwei'),
+      toggle('Zweites Exemplar rechts daneben', doppelt, (v) => { doppelt = v; }, 'brZwei'),
       h('p', { class: 'hint' }, 'Briefkopf mit Logo, Nacharbeit-Kasten und Abschnitt zur Kenntnisnahme kommen wie in der Vorlage dazu. Leere Felder werden als Linie gedruckt.')],
     buttons: [{ label: 'Abbrechen', value: null }, { label: 'Nur vermerken', value: 'mark' }, { label: 'Vermerken und PDF zeigen', value: 'print', primary: true }] });
     if (!r) return;
@@ -11287,9 +11382,9 @@ const Briefe = {
     this.list().push({ id: uid(), cid: c.id, sid: s.id, typ, d: datum.value || isoToday(), fach: g.fach, n, stufe: Math.max(st.due || 0, n), nach: nach ? { d: naD.value, std: naS.value } : null });
     Vault.data.rem.forEach((x) => { if (!x.done && x.src === 'brief' && x.sid === s.id && x.typ === typ && (x.fach || '') === (g.fach || '')) x.done = Date.now(); });
     if (nach && naD.value) Vault.data.rem.push({ id: uid(), cid: c.id, sid: s.id, d: naD.value, t: 'Nacharbeit Hausaufgaben' + (fachIn.value.trim() ? ' ' + fachIn.value.trim() : '') + (naS.value ? ', ' + naS.value + ' Stunde' : ''), done: 0 });
-    if (cfg.zwei !== zwei) Store.set('brief.cfg2', Object.assign(cfg, { zwei }));
+    if (cfg.doppelt !== doppelt) Store.set('brief.cfg2', Object.assign(cfg, { doppelt }));
     Vault.save(); bus.emit('org'); bus.emit('briefe');
-    if (r === 'print') this.printLetter(c, s, typ, { datum: datum.value || isoToday(), titel: titel.value.trim(), text: text.value, nach, naDatum: naD.value, naStunde: naS.value, lehrkraft: cfg.lehrkraft, zwei });
+    if (r === 'print') this.printLetter(c, s, typ, { datum: datum.value || isoToday(), titel: titel.value.trim(), text: text.value, nach, naDatum: naD.value, naStunde: naS.value, lehrkraft: cfg.lehrkraft, doppelt });
     else toast('Brief vermerkt.');
   },
   /* Alle Fächer, die irgendwo vorkommen */
@@ -11526,8 +11621,8 @@ const Ampel = {
   },
   async retry(n) {
     if (this.starting) return;
-    this.starting = true; MicSession.n++; /* Sitzung beim Wechsel auf Aufnahme halten */
-    try { await this.listen(n); if (!this.on) this.release(); } catch (e) { this.stop(); Dialog.alert(micErrorText(e), 'Kein Mikrofon'); } finally { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); this.starting = false; this.last = performance.now(); }
+    this.starting = true;
+    try { await this.listen(n); if (!this.on) this.release(); } catch (e) { this.stop(); Dialog.alert(micErrorText(e), 'Kein Mikrofon'); } finally { this.starting = false; this.last = performance.now(); }
   },
   /* Ein echtes Mikrofon rauscht immer. Lauter Nullen heißt: es kommt kein Ton an */
   watch(sum, dt) {
@@ -12596,9 +12691,9 @@ async function briefPdf(c, s, typ, o) {
   if (url) { const sz = await imgSize(url); if (sz) logo = { url, w: sz[0], h: sz[1], fmt: /^data:image\/jpe?g/i.test(url) ? 'JPEG' : 'PNG' }; }
   let doc;
   for (let fs = 10; fs >= 8; fs -= 0.5) {
-    doc = o.zwei ? new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' }) : new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a5' });
+    doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
     const ok = hbDraw(doc, 0, typ, o, k, logo, fs);
-    if (o.zwei) hbDraw(doc, 421, typ, o, k, logo, fs);
+    if (o.doppelt) hbDraw(doc, 421, typ, o, k, logo, fs);
     if (ok) break;
   }
   doc.setProperties({ title: 'Elternbrief ' + natName(s.name), creator: 'Unterrichtsmanager' });
@@ -17122,6 +17217,497 @@ function syncCard() {
   bus.on('sync', draw); draw();
   return card;
 }
+/* ---------- PowerPoint: Folien mit Animationen, Links und Auslösern ---------- */
+/* Das Anzeigen der Folien übernimmt pptx.js (eigene Datei, wird erst bei Bedarf geladen). Diese Datei liest die Animationen
+   aus der Folie und spielt sie beim Weiterblättern ab. Jeder Klick ist ein Schritt, wie in PowerPoint */
+let pptxLibP = null;
+function loadPptxLib() {
+  if (window.PptxLib) return Promise.resolve(window.PptxLib);
+  return (pptxLibP = pptxLibP || new Promise((res, rej) => {
+    const s = h('script', { src: './pptx.js' }); s.onload = () => window.PptxLib.loadFonts().then(() => res(window.PptxLib)); s.onerror = () => { pptxLibP = null; s.remove(); rej(new Error('pptx.js fehlt')); };
+    document.head.append(s);
+  }));
+}
+async function pptxParse(buf) {
+  const L = await loadPptxLib(), files = await L.parseZip(buf.slice(0), Object.assign({}, L.RECOMMENDED_ZIP_LIMITS, { maxEntryUncompressedBytes: 256 << 20, maxTotalUncompressedBytes: 768 << 20, maxMediaBytes: 640 << 20 }));
+  const pres = L.buildPresentation(files);
+  /* Ausgeblendete Folien überspringt PowerPoint beim Vorführen */
+  const shown = pres.slides.filter((s) => !s.hidden), slides = shown.length ? shown : pres.slides;
+  return { L, files, pres, slides, media: new Map(), anim: new Map(), step: 0, handle: null };
+}
+/* Vorschaubild, das PowerPoint selbst in die Datei legt */
+async function pptxThumb(buf) {
+  try {
+    const v = new DataView(buf), n = buf.byteLength; let e = n - 22; while (e > 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+    let p = v.getUint32(e + 16, true); const cnt = v.getUint16(e + 10, true), dec = new TextDecoder();
+    for (let i = 0; i < cnt; i++) {
+      const m = v.getUint16(p + 10, true), sz = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true), name = dec.decode(new Uint8Array(buf, p + 46, nl));
+      if (/^docProps\/thumbnail\.jpe?g$/i.test(name)) {
+        const s = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), raw = new Blob([new Uint8Array(buf, s, sz)]);
+        const b = m === 8 ? await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob() : raw;
+        return await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result.replace(/^data:[^;,]*/, 'data:image/jpeg')); f.onerror = () => r(''); f.readAsDataURL(b); });
+      }
+      p += 46 + nl + xl + cl;
+    }
+  } catch (err) { /* ohne Vorschaubild */ }
+  return '';
+}
+
+/* ---------- Animationen lesen ---------- */
+const PX_NS = 'http://schemas.openxmlformats.org/presentationml/2006/main';
+const pxKids = (el, name) => (el ? [...el.children].filter((x) => !name || x.localName === name) : []);
+const pxKid = (el, ...path) => path.reduce((x, n) => x && pxKids(x, n)[0], el) || null;
+const pxDeep = (el, name) => (el ? [...el.getElementsByTagNameNS('*', name)] : []);
+function pxDelay(ctn) { const c = pxKids(pxKid(ctn, 'stCondLst'), 'cond')[0], d = c && c.getAttribute('delay'); return d && d !== 'indefinite' ? +d || 0 : 0; }
+/* Eine Animation: Ziel (Form, Absätze), Art (Eingang, Ausgang, Hervorheben, Pfad), Beginn und Dauer in Millisekunden */
+function pxEffect(ctn, base) {
+  const cls = ctn.getAttribute('presetClass') || '', tgt = pxDeep(ctn, 'spTgt')[0]; if (!tgt) return null;
+  const rg = pxDeep(tgt, 'pRg')[0], durs = pxDeep(ctn, 'cTn').filter((x) => x !== ctn).map((x) => (+x.getAttribute('dur') || 0) + pxDelay(x));
+  const E = { sp: tgt.getAttribute('spid'), cls, id: +ctn.getAttribute('presetID') || 0, sub: +ctn.getAttribute('presetSubtype') || 0, at: base + pxDelay(ctn), dur: Math.min(8000, Math.max(0, ...durs)), rep: Math.min(20, (+ctn.getAttribute('repeatCount') || 1000) / 1000) || 20 };
+  if (rg) E.p = [+rg.getAttribute('st'), +rg.getAttribute('end')];
+  const mo = pxDeep(ctn, 'animMotion')[0]; if (mo) E.path = mo.getAttribute('path');
+  const sc = pxDeep(ctn, 'animScale')[0], by = sc && (pxKid(sc, 'by') || pxKid(sc, 'to')); if (by) E.by = [(+by.getAttribute('x') || 100000) / 100000, (+by.getAttribute('y') || 100000) / 100000];
+  const ro = pxDeep(ctn, 'animRot')[0]; if (ro) E.rot = (+ro.getAttribute('by') || 0) / 60000;
+  if (cls === 'mediacall' || pxDeep(ctn, 'cmd').length) E.media = (pxDeep(ctn, 'cmd')[0] || ctn).getAttribute('cmd') || 'playFrom';
+  return E;
+}
+/* Klick-Schritte einer Folge: drei Ebenen (Klick, »Nach vorheriger«, einzelne Animation) */
+function pxSteps(seq) {
+  const out = [];
+  pxKids(pxKid(seq, 'cTn', 'childTnLst'), 'par').forEach((click, i) => {
+    const eff = []; let auto = false;
+    pxKids(pxKid(click, 'cTn', 'childTnLst'), 'par').forEach((grp) => {
+      const g = pxKid(grp, 'cTn'), t = pxDelay(g);
+      pxKids(pxKid(g, 'childTnLst'), 'par').forEach((x) => { const c = pxKid(x, 'cTn'); if (!c) return; if (!eff.length && i === 0 && /^(after|with)Effect$/.test(c.getAttribute('nodeType') || '')) auto = true; const E = pxEffect(c, t); if (E) eff.push(E); });
+    });
+    if (eff.length) out.push(Object.assign(eff, { auto }));
+  });
+  return out;
+}
+function pptxTiming(P, slide) {
+  if (P.anim.has(slide)) return P.anim.get(slide);
+  const T = { steps: [], trig: [], fade: false };
+  try {
+    const doc = new DOMParser().parseFromString(P.files.slides.get(slide.slidePath) || '', 'application/xml');
+    T.fade = doc.getElementsByTagNameNS(PX_NS, 'transition').length > 0;
+    pxDeep(doc, 'seq').forEach((seq) => {
+      const c = pxKid(seq, 'cTn'), kind = c && c.getAttribute('nodeType');
+      if (kind === 'mainSeq') T.steps = pxSteps(seq);
+      else if (kind === 'interactiveSeq') { const on = pxDeep(pxKid(c, 'stCondLst'), 'spTgt')[0]; if (on) T.trig.push({ on: on.getAttribute('spid'), steps: pxSteps(seq), i: 0 }); }
+    });
+  } catch (e) { console.error(e); }
+  P.anim.set(slide, T); return T;
+}
+
+/* ---------- Animationen abspielen ---------- */
+const PX_DIR = { 1: [0, -1], 2: [1, 0], 4: [0, 1], 8: [-1, 0], 3: [1, -1], 6: [1, 1], 9: [-1, -1], 12: [-1, 1] };
+const pptxStage = {
+  el: null, P: null, T: null, step: 0, w: 0, h: 0, timers: [], run: [],
+  mount(P, slide, el, step) {
+    this.clear(); this.P = P; this.el = el; this.w = P.pres.width; this.h = P.pres.height; this.T = pptxTiming(P, slide); this.T.trig.forEach((t) => { t.i = 0; });
+    const auto = this.T.steps[0] && this.T.steps[0].auto;
+    this.step = Math.min(step, this.T.steps.length); this.settle();
+    if (auto && !step) this.forward();
+  },
+  clear() { this.timers.forEach(clearTimeout); this.timers = []; this.run.forEach((a) => { try { a.cancel(); } catch (e) { /* vorbei */ } }); this.run = []; },
+  targets(E) {
+    const n = this.el && this.el.querySelector('[data-nid="' + CSS.escape(E.sp || '') + '"]'); if (!n) return [];
+    if (!E.p) return [n];
+    return [...n.querySelectorAll('[data-pi]')].filter((x) => +x.dataset.pi >= E.p[0] && +x.dataset.pi <= E.p[1]);
+  },
+  st(n) { return n._px || (n._px = { x: 0, y: 0, sx: 1, sy: 1, rot: 0, hid: false }); },
+  put(n) { const s = this.st(n); n.style.visibility = s.hid ? 'hidden' : ''; n.style.translate = s.x || s.y ? s.x + 'px ' + s.y + 'px' : ''; n.style.scale = s.sx !== 1 || s.sy !== 1 ? s.sx + ' ' + s.sy : ''; n.style.rotate = s.rot ? s.rot + 'deg' : ''; },
+  end(E, n) {
+    const s = this.st(n);
+    if (E.cls === 'entr') s.hid = false; else if (E.cls === 'exit') s.hid = true;
+    else if (E.cls === 'path' && E.path) { const pts = this.motion(E.path); if (pts.length) { const l = pts[pts.length - 1]; s.x += l[0]; s.y += l[1]; } }
+    else if (E.cls === 'emph') { if (E.by) { s.sx *= E.by[0]; s.sy *= E.by[1]; } if (E.rot) s.rot += E.rot; }
+  },
+  /* Zustand vor dem nächsten Klick ohne Bewegung herstellen */
+  settle() {
+    this.clear(); const seen = new Set(), all = [...this.T.steps.flat(), ...this.T.trig.flatMap((t) => t.steps.flat())];
+    all.forEach((E) => this.targets(E).forEach((n) => { n._px = null; }));
+    all.forEach((E) => this.targets(E).forEach((n) => { if (seen.has(n)) return; if (E.cls === 'entr' || E.cls === 'exit') { seen.add(n); this.st(n).hid = E.cls === 'entr'; } }));
+    this.T.steps.slice(0, this.step).forEach((s) => s.forEach((E) => this.targets(E).forEach((n) => this.end(E, n))));
+    this.T.trig.forEach((t) => t.steps.slice(0, t.i).forEach((s) => s.forEach((E) => this.targets(E).forEach((n) => this.end(E, n)))));
+    all.forEach((E) => this.targets(E).forEach((n) => this.put(n)));
+  },
+  motion(path) {
+    const p = sv('path', { d: String(path).replace(/E\s*$/i, '').trim() }), out = [];
+    try { const L = p.getTotalLength(); for (let i = 0; i <= 40; i++) { const q = p.getPointAtLength((L * i) / 40); out.push([q.x * this.w, q.y * this.h]); } } catch (e) { /* kein Pfad */ }
+    return out;
+  },
+  frames(E, n) {
+    const s = this.st(n), r = { x: n.offsetLeft || 0, y: n.offsetTop || 0, w: n.offsetWidth || 1, h: n.offsetHeight || 1 }, T = (x, y) => s.x + x + 'px ' + (s.y + y) + 'px', S = (k) => s.sx * k + ' ' + s.sy * k;
+    if (E.cls === 'entr' || E.cls === 'exit') {
+      const d = PX_DIR[E.sub] || [0, 1], far = (k) => T(d[0] * (d[0] > 0 ? this.w - r.x : r.x + r.w) * k, d[1] * (d[1] > 0 ? this.h - r.y : r.y + r.h) * k); let f;
+      if (E.id === 1) f = null;
+      else if (E.id === 2 || E.id === 7 || E.id === 12 || E.id === 26) f = [{ translate: far(1), opacity: 1 }, { translate: T(0, 0), opacity: 1 }];
+      else if (E.id === 22 || E.id === 16 || E.id === 18 || E.id === 3 || E.id === 5) { const c = { 1: 'inset(0 0 100% 0)', 2: 'inset(0 0 0 100%)', 4: 'inset(100% 0 0 0)', 8: 'inset(0 100% 0 0)' }[E.sub] || 'inset(0 100% 0 0)'; f = [{ clipPath: c }, { clipPath: 'inset(0 0 0 0)' }]; }
+      else if (E.id === 6 || E.id === 4 || E.id === 8 || E.id === 20 || E.id === 21) f = [{ clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)' }];
+      else if (E.id === 23 || E.id === 53 || E.id === 17 || E.id === 50) f = [{ scale: S(0.05), opacity: 0 }, { scale: S(1), opacity: 1 }];
+      else if (E.id === 31 || E.id === 49 || E.id === 19 || E.id === 45) f = [{ scale: S(0.05), rotate: s.rot - 180 + 'deg', opacity: 0 }, { scale: S(1), rotate: s.rot + 'deg', opacity: 1 }];
+      else if (E.id === 42 || E.id === 37 || E.id === 47) f = [{ translate: T(0, this.h * 0.1), opacity: 0 }, { translate: T(0, 0), opacity: 1 }];
+      else f = [{ opacity: 0 }, { opacity: 1 }];
+      return f && (E.cls === 'exit' ? f.reverse() : f);
+    }
+    if (E.cls === 'path' && E.path) return this.motion(E.path).map(([x, y]) => ({ translate: T(x, y) }));
+    if (E.cls === 'emph') {
+      const a = { scale: S(1), rotate: s.rot + 'deg' }; if (E.by) return [a, { scale: s.sx * E.by[0] + ' ' + s.sy * E.by[1], rotate: a.rotate }];
+      if (E.rot) return [a, { scale: a.scale, rotate: s.rot + E.rot + 'deg' }];
+      return [a, { scale: S(1.06), rotate: a.rotate }, a];
+    }
+    return null;
+  },
+  play(step) {
+    step.forEach((E) => {
+      const go = () => this.targets(E).forEach((n) => {
+        if (E.media) { const m = n.matches('video,audio') ? n : n.querySelector('video,audio'); if (m) { if (/^pause|toggle/i.test(E.media)) (m.paused ? m.play().catch(() => {}) : m.pause()); else if (/^stop/i.test(E.media)) { m.pause(); m.currentTime = 0; } else m.play().catch(() => {}); } if (!/entr|exit|emph|path/.test(E.cls)) return; }
+        const f = reduceMotion() ? null : this.frames(E, n), dur = Math.max(E.dur, E.id === 1 ? 0 : 200);
+        if (E.cls === 'entr') { this.st(n).hid = false; this.put(n); }
+        if (!f || !dur) { this.end(E, n); this.put(n); return; }
+        const a = n.animate(f, { duration: dur, easing: E.cls === 'path' ? 'ease-in-out' : 'ease-out', fill: 'both', iterations: E.rep }); this.run.push(a);
+        a.onfinish = () => { this.end(E, n); this.put(n); a.cancel(); };
+      });
+      if (E.at > 0) this.timers.push(setTimeout(go, E.at)); else go();
+    });
+  },
+  busy() { return this.timers.length > 0 && this.run.some((a) => a.playState === 'running'); },
+  forward() { if (!this.T || this.step >= this.T.steps.length) return false; this.settle(); const s = this.T.steps[this.step++]; this.play(s); return true; },
+  back() { const min = this.T && this.T.steps[0] && this.T.steps[0].auto ? 1 : 0; if (!this.T || this.step <= min) return false; this.step--; this.settle(); return true; },
+  /* Antippen: Auslöser, Link, Video. Liefert true, wenn etwas davon getroffen ist */
+  tap(x, y) {
+    const root = this.el && this.el.getRootNode(); if (!root) return false;
+    for (const n of root.elementsFromPoint(x, y)) {
+      if (!this.el.contains(n) || n === this.el) continue;
+      const box = n.closest('[data-nid]'), t = box && this.T.trig.find((q) => q.on === box.dataset.nid);
+      if (t) { this.settle(); if (t.i >= t.steps.length) { t.i = 0; this.settle(); } this.play(t.steps[t.i++]); return true; }
+      const m = n.closest('video,audio'); if (m) { if (m.paused) m.play().catch(() => {}); else m.pause(); return true; }
+      const a = n.closest('a[href],[role=link]'); if (a) { a.click(); return true; }
+      for (let q = n; q && q !== this.el; q = q.parentElement) if (q.style.cursor === 'pointer') { q.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true })); return true; }
+      if (getComputedStyle(n).visibility !== 'hidden' && box) return false;
+    }
+    return false;
+  },
+};
+/* Folie als Element in voller Größe, passend verkleinert; eigene Gestaltung bleibt durch das Schatten-DOM getrennt */
+function pptxSlide(P, index, w, step) {
+  if (P.handle) { P.handle.dispose(); P.handle = null; }
+  const slide = P.slides[index], host = h('div', { class: 'pptx-host' }), root = host.attachShadow({ mode: 'open' });
+  const go = (t) => {
+    if (t.url) { window.open(t.url, '_blank', 'noopener'); return; }
+    const target = P.pres.slides[t.slideIndex], i = P.slides.indexOf(target); if (i >= 0) { Pres.page = i + 1; Pres.enter = 0; presRender(); }
+  };
+  const H = P.handle = P.L.renderSlide(P.pres, slide, { mediaUrlCache: P.media, externalMedia: 'block', pdfjs: false, onNavigate: go, onNodeError: (id, e) => console.warn('PowerPoint-Element', id, e) });
+  H.element.style.transform = 'scale(' + w / P.pres.width + ')'; H.element.style.transformOrigin = '0 0';
+  root.append(h('style', '*{box-sizing:content-box} video,audio{pointer-events:auto}'), H.element);
+  return { host, start: () => { pptxStage.mount(P, slide, H.element, step); if (pptxStage.T.fade && !step && !reduceMotion()) host.animate([{ opacity: 0 }, { opacity: 1 }], 350); } };
+}
+function pptxClose(P) { pptxStage.clear(); pptxStage.el = null; pptxStage.T = null; if (P.handle) P.handle.dispose(); P.media.forEach((u) => URL.revokeObjectURL(u)); }
+/* ---------- Mathe: Anschauungsmaterial und schriftliches Rechnen ---------- */
+/* Jedes Werkzeug steht in MATHE.list: { id, name, icon, make(box, bar) }. make baut den Inhalt in box und die Bedienelemente in bar
+   und gibt fit() zurück; fit läuft bei jeder Größenänderung */
+Object.assign(ICONS, {
+  mathe: '<path d="M4 7.5h7M7.5 4v7M14 7.500h6M4.8 14.800l5 5M9.8 14.800l-5 5M14 17.300h6"/><path d="M17 14.300h.01M17 20.300h.01" stroke-width="2.4"/>',
+  dienes: '<rect x="3" y="9" width="11" height="11" rx="1"/><path d="M6.7 9v11M10.3 9v11M3 12.700h11M3 16.300h11"/><rect x="17.5" y="9" width="3.5" height="11" rx="1"/><path d="M17.5 12.700H21M17.5 16.300H21"/><rect x="3" y="3" width="3.5" height="3.5" rx=".8"/>',
+  hundert: '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.200h17M3.5 14.800h17M9.2 3.500v17M14.8 3.500v17"/>',
+  zehner: '<rect x="2.5" y="7" width="19" height="10" rx="1.5"/><path d="M2.5 12h19M6.3 7v10M10.1 7v10M13.9 7v10M17.7 7v10"/><circle cx="4.4" cy="9.5" r=".9" fill="currentColor"/><circle cx="8.2" cy="9.5" r=".9" fill="currentColor"/><circle cx="12" cy="9.5" r=".9" fill="currentColor"/>',
+  schrift: '<path d="M8 5h9M8 10h9M5 10h.01M4 14h15M8 19h9" /><path d="M3.5 8.500v3M2 10h3"/>',
+  unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.500V8a4 4 0 0 1 7.6-1.700M12 14.500v2"/>',
+  eyeoff: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20 20 4"/>',
+});
+const MT_DIG = '0123456789ABCDEF';
+const mtStr = (n, b) => (n === 0 ? '0' : (() => { let s = ''; for (let x = n; x > 0; x = Math.floor(x / b)) s = MT_DIG[x % b] + s; return s; })());
+const MT_SUB = '₀₁₂₃₄₅₆₇₈₉', mtSub = (b) => String(b).split('').map((d) => MT_SUB[+d]).join('');
+/* Zahl im b-adischen System lesen; null, wenn eine Ziffer nicht erlaubt ist */
+function mtParse(s, b) { let n = 0; const t = String(s).trim().toUpperCase(); if (!t) return null; for (const c of t) { const d = MT_DIG.indexOf(c); if (d < 0 || d >= b) return null; n = n * b + d; } return n; }
+const mtBadDigit = (b) => 'Im ' + b + 'er-System gibt es die Ziffern 0 bis ' + MT_DIG[b - 1] + '.';
+const mtBase = (b, max, fn) => stepper(b, 2, max, fn, (v) => 'Basis ' + v);
+const mtEye = (on, fn) => { let v = on; const b = ibtn(v ? 'eye' : 'eyeoff', 'Zahl zeigen oder verdecken', () => { v = !v; b.replaceChildren(icon(v ? 'eye' : 'eyeoff')); fn(v); }); return b; };
+
+/* ---------- Dienes-Material: Einerwürfel, Stange, Platte, Block; auch in anderen Zahlensystemen ---------- */
+const DN_COL = ['#2E9E5B', '#1F6FD0', '#D8433B', '#2E9E5B'], DN_NAME = ['Einer', 'Zehner', 'Hunderter', 'Tausender'];
+function dnPiece(k, b, s) {
+  const w = s * (k >= 2 ? b : 1), hh = s * (k >= 1 ? b : 1), d = s * (k === 3 ? b * 0.32 : 0.34), c = DN_COL[k], cell = (x, n, v) => { let p = ''; for (let i = 1; i < n; i++) p += v ? `M${r1(i * s)} ${r1(d)}v${r1(hh)}` : `M0 ${r1(d + i * s)}h${r1(w)}`; return p; };
+  let top = '', side = '';
+  if (k >= 2) for (let i = 1; i < b; i++) top += `M${r1(i * s)} ${r1(d)}l${r1(d)} ${r1(-d)}`;
+  if (k >= 1) for (let i = 1; i < b; i++) side += `M${r1(w)} ${r1(d + i * s)}l${r1(d)} ${r1(-d)}`;
+  if (k === 3) for (let i = 1; i < b; i++) { const q = (d * i) / b; top += `M${r1(q)} ${r1(d - q)}h${r1(w)}`; side += `M${r1(w + q)} ${r1(d - q)}v${r1(hh)}`; }
+  const g = sv('svg', { viewBox: `-1 -1 ${r1(w + d + 2)} ${r1(hh + d + 2)}`, width: r1(w + d + 2), height: r1(hh + d + 2) },
+    sv('path', { d: `M0 ${r1(d)}l${r1(d)} ${r1(-d)}h${r1(w)}l${r1(-d)} ${r1(d)}z`, fill: `color-mix(in srgb,${c} 55%,#fff)` }),
+    sv('path', { d: `M${r1(w)} ${r1(d)}l${r1(d)} ${r1(-d)}v${r1(hh)}l${r1(-d)} ${r1(d)}z`, fill: `color-mix(in srgb,${c} 78%,#000)` }),
+    sv('rect', { x: 0, y: r1(d), width: r1(w), height: r1(hh), fill: c }),
+    sv('path', { d: cell(0, k >= 2 ? b : 1, true) + cell(0, k >= 1 ? b : 1, false) + top + side, stroke: 'rgba(255,255,255,.55)', 'stroke-width': Math.max(0.6, s / 18), fill: 'none' }),
+    sv('path', { d: `M0 ${r1(d)}l${r1(d)} ${r1(-d)}h${r1(w)}v${r1(hh)}l${r1(-d)} ${r1(d)}h${r1(-w)}zM0 ${r1(d)}h${r1(w)}v${r1(hh)}M${r1(w)} ${r1(d)}l${r1(d)} ${r1(-d)}`, stroke: `color-mix(in srgb,${c} 60%,#000)`, 'stroke-width': 1, 'stroke-linejoin': 'round', fill: 'none' }));
+  return { el: g, w: w + d + 2, h: hh + d + 2 };
+}
+function mtDienes(box, bar) {
+  const st = Object.assign({ b: 10, c: [4, 3, 2, 0], show: true }, Store.get('mathe.dienes', {})), MAX = 20;
+  const val = () => st.c.reduce((a, n, k) => a + n * Math.pow(st.b, k), 0);
+  const cols = [3, 2, 1, 0].map((k) => {
+    const o = { k, area: h('div', { class: 'dn-area' }), cnt: h('b'), name: h('span'),
+      minus: ibtn('minus', 'Eins weniger', () => add(k, -1)), plus: ibtn('plus', 'Eins mehr', () => add(k, 1)) };
+    o.bund = k < 3 ? h('button', { type: 'button', class: 'btn small dn-b', onclick: () => bundle(k) }, icon('left', 16), 'Bündeln') : null;
+    o.unb = k > 0 ? h('button', { type: 'button', class: 'btn small dn-b', onclick: () => unbundle(k) }, 'Tauschen', icon('right', 16)) : null;
+    o.el = h('section', { class: 'dn-col', style: `--c:${DN_COL[k]}`, 'data-k': k }, h('header', o.name, o.cnt), o.area, h('footer', o.minus, h('div', { class: 'dn-mid' }, o.bund, o.unb), o.plus));
+    return o;
+  }), col = (k) => cols[3 - k];
+  const num = h('button', { type: 'button', class: 'dn-num', title: 'Zahl eingeben', onclick: () => ask() }), sum = h('span', { class: 'dn-sum' });
+  const board = h('div', { class: 'dn-board' }, cols.map((c) => c.el)); let S = 12;
+  box.append(board, h('div', { class: 'dn-foot' }, num, sum));
+  const base = h('span', { class: 'mt-slot' });
+  const setBase = (v) => { const n = val(); st.b = v; set(n) || set(0); };
+  const drawBase = () => base.replaceChildren(mtBase(st.b, 12, setBase));
+  bar.append(base, mtEye(st.show, (v) => { st.show = v; draw(); }), ibtn('trash', 'Leeren', () => { const old = st.c.slice(); st.c = [0, 0, 0, 0]; draw(); toastUndo('Geleert.', () => { st.c = old; draw(); }); }));
+  function set(n) { const c = [0, 0, 0, 0]; let r = n; for (let k = 3; k >= 0; k--) { const p = Math.pow(st.b, k); c[k] = Math.floor(r / p); r -= c[k] * p; } if (c[3] > MAX) return false; st.c = c; draw(); return true; }
+  async function ask() {
+    const v = await Dialog.prompt('Zahl eingeben', mtStr(val(), st.b), { inputmode: st.b > 10 ? 'text' : 'numeric', ok: 'Legen' }); if (v == null || !v.trim()) return;
+    const n = mtParse(v, st.b); if (n == null) return toast(mtBadDigit(st.b)); if (!set(n)) toast('So viel Material passt nicht auf die Fläche.');
+  }
+  function add(k, d) { const n = st.c[k] + d; if (n < 0 || n > MAX) return; st.c[k] = n; draw(); if (d > 0) { const p = col(k).area.lastElementChild; if (p && !reduceMotion()) p.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,1.3,.4,1)' }); } }
+  /* Stücke fliegen zusammen oder auseinander */
+  const rects = (els) => els.map((e) => e.getBoundingClientRect());
+  const fly = (els, from, to) => { if (reduceMotion()) return; els.forEach((e, i) => { const a = from[i % from.length], z = to[i % to.length], g = e.cloneNode(true); g.classList.add('dn-ghost'); g.style.cssText = `left:${a.left}px;top:${a.top}px`; document.body.append(g);
+    g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${z.left + z.width / 2 - a.left - a.width / 2}px,${z.top + z.height / 2 - a.top - a.height / 2}px)`, opacity: 0.25 }], { duration: 460, delay: i * 18, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }).onfinish = () => g.remove(); }); };
+  const appear = (els) => { if (!reduceMotion()) els.forEach((e) => e.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], 640)); };
+  function bundle(k) {
+    if (st.c[k] < st.b || st.c[k + 1] >= MAX) return; const old = [...col(k).area.children].slice(-st.b), from = rects(old);
+    st.c[k] -= st.b; st.c[k + 1]++; draw(); const nu = col(k + 1).area.lastElementChild; fly(old, from, rects([nu])); appear([nu]);
+  }
+  function unbundle(k) {
+    if (st.c[k] < 1) return; if (st.c[k - 1] + st.b > MAX + st.b) return toast('Dort liegt schon zu viel Material.');
+    const old = col(k).area.lastElementChild, from = rects([old]);
+    st.c[k]--; st.c[k - 1] += st.b; draw(); const nu = [...col(k - 1).area.children].slice(-st.b); fly(nu, from, rects(nu)); appear(nu);
+  }
+  /* Größte Würfelkante, bei der in jeder Spalte alles Platz hat */
+  function fit() {
+    const R = cols.map((c) => { const r = c.area.getBoundingClientRect(); return { k: c.k, w: r.width - 12, h: r.height - 12 }; }); if (R[0].h < 30) return;
+    let s = 26;
+    for (; s > 3; s -= 0.5) if (R.every((r) => { const n = Math.max(1, st.c[r.k]), d = s * (r.k === 3 ? st.b * 0.32 : 0.34) + 2, w = s * (r.k >= 2 ? st.b : 1) + d, hh = s * (r.k >= 1 ? st.b : 1) + d, c = Math.floor((r.w + 6) / (w + 6)); return c >= 1 && Math.ceil(n / c) * (hh + 6) - 6 <= r.h; })) break;
+    S = s;
+    cols.forEach((c) => c.area.replaceChildren(...Array.from({ length: st.c[c.k] }, () => { const e = h('div', { class: 'dn-p' }, dnPiece(c.k, st.b, S).el); drag(e, c.k); return e; })));
+  }
+  /* Ziehen: in die Nachbarspalte rechts tauschen, links bündeln, aus der Fläche heraus wegnehmen */
+  function drag(e, k) {
+    e.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault(); const x0 = ev.clientX, y0 = ev.clientY; let on = false; try { e.setPointerCapture(ev.pointerId); } catch (err) { /* egal */ }
+      const mv = (m) => { const dx = m.clientX - x0, dy = m.clientY - y0; if (!on && Math.hypot(dx, dy) < 6) return; on = true; e.classList.add('drag'); e.style.transform = `translate(${dx}px,${dy}px)`; };
+      const up = (m) => {
+        e.removeEventListener('pointermove', mv); e.removeEventListener('pointerup', up); e.removeEventListener('pointercancel', up); if (!on) return;
+        const t = cols.find((c) => { const r = c.el.getBoundingClientRect(); return m.clientX >= r.left && m.clientX < r.right && m.clientY >= r.top && m.clientY <= r.bottom; });
+        if (m.type === 'pointerup' && !t) { add(k, -1); return; }
+        if (m.type === 'pointerup' && t.k === k - 1) { unbundle(k); return; }
+        if (m.type === 'pointerup' && t.k === k + 1 && st.c[k] >= st.b) { bundle(k); return; }
+        e.classList.remove('drag'); e.style.transform = '';
+      };
+      e.addEventListener('pointermove', mv); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
+    });
+  }
+  function draw() {
+    Store.set('mathe.dienes', st); const top = st.b === 10 || st.c[3] || false; board.classList.toggle('dn-wide', !!top);
+    cols.forEach((c) => {
+      const n = st.c[c.k]; c.name.textContent = st.b === 10 ? DN_NAME[c.k] : c.k === 0 ? 'Einer' : Math.pow(st.b, c.k) + 'er'; c.cnt.textContent = st.show ? String(n) : '';
+      if (c.bund) c.bund.classList.toggle('off', n < st.b); if (c.unb) c.unb.classList.toggle('off', n < 1); c.minus.disabled = n < 1; c.plus.disabled = n >= MAX;
+    });
+    const v = val(), s = mtStr(v, st.b);
+    num.replaceChildren(...(st.show ? [...s.split('').map((d, i) => h('b', { style: `--c:${DN_COL[Math.min(3, s.length - 1 - i)]}` }, d)), st.b !== 10 ? h('sub', String(st.b)) : null].filter(Boolean) : [h('b', '?')]));
+    sum.textContent = st.show && v ? (st.b === 10 ? '' : '= ' + v + ' im Zehnersystem') : '';
+    fit();
+  }
+  drawBase(); draw(); return fit;
+}
+
+/* ---------- Hundertertafel ---------- */
+const MT_PEN = ['#F4B400', '#5BB6E8', '#7CC68D', '#F08A7E', '#B79BE0'];
+function mtHundert(box, bar) {
+  const st = Object.assign({ from: 0, mark: {}, mode: 'mark', col: 0, mul: 0 }, Store.get('mathe.hundert', {})); let open = new Set(), painting = null;
+  const grid = h('div', { class: 'hd-grid', role: 'grid' }), save = () => Store.set('mathe.hundert', st);
+  const cells = Array.from({ length: 100 }, (_, i) => { const c = h('button', { type: 'button', class: 'hd-c', 'data-i': i }); return c; }); grid.append(...cells);
+  const draw = () => {
+    cells.forEach((c, i) => { const n = st.from + i + 1, hid = st.mode === 'hide' && !open.has(i); c.textContent = hid ? '' : String(n); c.classList.toggle('hid', hid); c.classList.toggle('mul', !!st.mul && n % st.mul === 0); const m = st.mark[n]; c.style.setProperty('--m', m == null ? 'transparent' : MT_PEN[m]); c.classList.toggle('on', m != null); c.setAttribute('aria-label', hid ? 'Verdeckt' : String(n)); });
+    pens.hidden = st.mode !== 'mark'; $$('button', pens).forEach((b, i) => b.classList.toggle('on', i === st.col)); all.hidden = st.mode !== 'hide'; save();
+  };
+  /* Antippen oder darüberstreichen färbt oder deckt auf */
+  const at = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest('.hd-c'); return c && grid.contains(c) ? +c.dataset.i : -1; };
+  const apply = (i) => { if (i < 0) return; const n = st.from + i + 1; if (st.mode === 'hide') { if (painting.v) open.add(i); else open.delete(i); } else if (painting.v == null) delete st.mark[n]; else st.mark[n] = painting.v; draw(); };
+  grid.addEventListener('pointerdown', (e) => { const i = at(e); if (i < 0) return; e.preventDefault(); try { grid.setPointerCapture(e.pointerId); } catch (err) { /* egal */ } const n = st.from + i + 1; painting = { id: e.pointerId, v: st.mode === 'hide' ? !open.has(i) : st.mark[n] === st.col ? null : st.col }; apply(i); });
+  grid.addEventListener('pointermove', (e) => { if (painting && painting.id === e.pointerId) apply(at(e)); });
+  ['pointerup', 'pointercancel'].forEach((t) => grid.addEventListener(t, () => { painting = null; }));
+  grid.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; const c = e.target.closest('.hd-c'); if (!c) return; e.preventDefault(); const i = +c.dataset.i, n = st.from + i + 1; painting = { v: st.mode === 'hide' ? !open.has(i) : st.mark[n] === st.col ? null : st.col }; apply(i); painting = null; });
+  const pens = h('div', { class: 'bd-group' }, MT_PEN.map((c, i) => h('button', { type: 'button', class: 'swatch', style: `--c:${c}`, 'aria-label': 'Farbe ' + (i + 1), onclick: () => { st.col = i; draw(); } })));
+  const all = ibtn('show', 'Alle aufdecken oder verdecken', () => { open = open.size ? new Set() : new Set(cells.map((_, i) => i)); draw(); });
+  const mul = h('button', { type: 'button', class: 'btn small', onclick: () => kmMenu(mul, [{ label: 'Keine', check: !st.mul, fn: () => setMul(0) }, ...Array.from({ length: 11 }, (_, i) => i + 2).map((n) => ({ label: 'Vielfache von ' + n, check: st.mul === n, fn: () => setMul(n) }))]) });
+  const setMul = (n) => { st.mul = n; mul.textContent = n ? 'Vielfache von ' + n : 'Vielfache'; mul.classList.toggle('primary', !!n); draw(); };
+  bar.append(seg([['mark', 'Färben'], ['hide', 'Verdecken']], st.mode, (v) => { st.mode = v; open = new Set(); draw(); }), pens, all, mul,
+    stepper(st.from / 100, 0, 9, (v) => { st.from = v * 100; open = new Set(); draw(); }, (v) => (v * 100 + 1) + ' bis ' + (v * 100 + 100)),
+    ibtn('trash', 'Farben löschen', () => { const old = st.mark; st.mark = {}; setMul(0); toastUndo('Farben gelöscht.', () => { st.mark = old; draw(); }); }));
+  const fit = () => { const r = box.getBoundingClientRect(), a = Math.floor(Math.min(r.width - 24, r.height - 24)); if (a > 60) { grid.style.width = grid.style.height = a + 'px'; grid.style.fontSize = Math.round(a / 27) + 'px'; } };
+  box.append(grid); setMul(st.mul); fit(); return fit;
+}
+
+/* ---------- Zehnerfeld und Zwanzigerfeld mit Wendeplättchen ---------- */
+function mtZehner(box, bar) {
+  const st = Object.assign({ n: 10, p: [], show: true }, Store.get('mathe.zehner', {})); let hidden = false, flash = 0;
+  const wrap = h('div', { class: 'zf-wrap' }), term = h('div', { class: 'zf-term' });
+  const draw = () => {
+    Store.set('mathe.zehner', st); wrap.classList.toggle('zf-hide', hidden);
+    wrap.replaceChildren(...Array.from({ length: st.n / 10 }, (_, f) => h('div', { class: 'zf-f' }, Array.from({ length: 10 }, (_, j) => { const i = f * 10 + j, v = st.p[i] || 0; return h('button', { type: 'button', class: 'zf-c', 'aria-label': v === 1 ? 'Rot' : v === 2 ? 'Blau' : 'Leer', onclick: () => tap(i) }, v ? h('i', { class: 'zf-d c' + v }) : null); }))));
+    const a = st.p.slice(0, st.n).filter((v) => v === 1).length, b = st.p.slice(0, st.n).filter((v) => v === 2).length;
+    term.replaceChildren(...(st.show && !hidden ? (a && b ? [h('b', { class: 'c1' }, String(a)), ' + ', h('b', { class: 'c2' }, String(b)), ' = ' + (a + b)] : [h('b', { class: a ? 'c1' : b ? 'c2' : '' }, String(a + b))]) : ['\u00a0'])); fit();
+  };
+  const tap = (i) => { if (hidden) { hidden = false; draw(); return; } st.p[i] = ((st.p[i] || 0) + 1) % 3; draw(); const d = wrap.querySelectorAll('.zf-c')[i].firstElementChild; if (d && !reduceMotion()) d.animate(st.p[i] === 2 ? [{ transform: 'rotateY(180deg)' }, { transform: 'none' }] : [{ transform: 'scale(.5)' }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }); };
+  const fill = (a, b) => { st.p = Array.from({ length: st.n }, (_, i) => (i < a ? 1 : i < a + b ? 2 : 0)); draw(); };
+  const fit = () => { const r = box.getBoundingClientRect(), k = st.n / 10, c = Math.floor(Math.min((r.width - 40) / 5.2, (r.height - 110 - (k - 1) * 20) / (2 * k), 150)); if (c > 10) wrap.style.setProperty('--z', c + 'px'); };
+  bar.append(seg([['10', 'Zehnerfeld'], ['20', 'Zwanzigerfeld']], String(st.n), (v) => { st.n = +v; draw(); }), mtEye(st.show, (v) => { st.show = v; draw(); }),
+    /* Blitzblick: Aufgabe kurz zeigen, dann verdecken; Antippen deckt wieder auf */
+    h('button', { type: 'button', class: 'btn small', onclick: () => { clearTimeout(flash); const t = 1 + Math.floor(Math.random() * st.n), a = Math.random() < 0.5 ? t : Math.floor(Math.random() * (t + 1)); hidden = false; const s = st.show; st.show = false; fill(a, t - a); st.show = s; flash = setTimeout(() => { hidden = true; if (wrap.isConnected) draw(); }, 1200); } }, icon('eye', 18), 'Blitzblick'),
+    ibtn('trash', 'Leeren', () => { hidden = false; st.p = []; draw(); }));
+  box.append(wrap, term); draw(); return fit;
+}
+
+/* ---------- Schriftlich rechnen, Schritt für Schritt, in Zahlensystemen von 2 bis 16 ---------- */
+/* Ergebnis: { cells: feste Zeichen, lines, steps: [{ cells, lines, note }], cols, rows, res }. Zeichen { r, c, t, k, comma }, k: '' | 'carry' | 'res' | 'strike' | 'new' */
+function mtDigits(s, b) { const [i, f = ''] = String(s).toUpperCase().replace('.', ',').split(','); const d = (i + f).split('').map((c) => MT_DIG.indexOf(c)); return !i || /,.*,/.test(s) || d.some((x) => x < 0 || x >= b) ? null : { d, f: f.length }; }
+const mtNum = (d, b) => d.reduce((a, x) => a * b + x, 0);
+function mtAdd(list, b) {
+  const F = Math.max(...list.map((x) => x.f)), pad = list.map((x) => x.d.concat(Array(F - x.f).fill(0))), L = Math.max(...pad.map((d) => d.length)) + (list.length > 2 && b < 3 ? 2 : 1), N = list.length, cells = [], steps = [];
+  list.forEach((x, r) => { const o = L - (x.d.length + F - x.f); x.d.forEach((v, i) => cells.push({ r, c: 1 + o + i, t: MT_DIG[v], comma: x.f && i === x.d.length - x.f - 1 })); if (r) cells.push({ r, c: 0, t: '+' }); });
+  let carry = 0; const out = [];
+  for (let p = 0; p < L; p++) {
+    const vs = pad.map((d, r) => (p < d.length && p >= F - list[r].f ? d[d.length - 1 - p] : null)).filter((v) => v != null); if (!vs.length && !carry) break;
+    const s = vs.reduce((a, v) => a + v, 0) + carry, dig = s % b, nc = Math.floor(s / b), parts = vs.map((v) => MT_DIG[v]).concat(carry ? [mtStr(carry, b)] : []), c = L - p, st = [{ r: N + 1, c, t: MT_DIG[dig], k: 'res', comma: F && p === F }];
+    if (nc) st.push({ r: N, c: c - 1, t: mtStr(nc, b), k: 'carry' });
+    steps.push({ cells: st, note: parts.length > 1 || nc ? parts.join(' + ') + ' = ' + mtStr(s, b) : '' }); out.unshift(dig); carry = nc;
+  }
+  return { cells, lines: [{ r: N, a: 0, b: L }], steps, cols: L + 1, rows: N + 2, res: out, f: F };
+}
+function mtSubt(x, y, b, how) {
+  const F = Math.max(x.f, y.f), A = x.d.concat(Array(F - x.f).fill(0)), B = y.d.concat(Array(F - y.f).fill(0)), L = Math.max(A.length, B.length), cells = [], steps = [], lend = how === 'ent', R = lend ? 1 : 0;
+  while (A.length < L) A.unshift(0); while (B.length < L) B.unshift(0);
+  if (mtNum(A, b) < mtNum(B, b)) return null;
+  const pa = L - x.d.length - (F - x.f), pb = L - y.d.length - (F - y.f), lead = (d, from) => (i) => i >= from;
+  A.forEach((v, i) => { if (lead(A, pa)(i)) cells.push({ r: R, c: 1 + i, t: MT_DIG[v], comma: F && i === L - F - 1 }); });
+  B.forEach((v, i) => { if (i >= pb && i < L - (F - y.f)) cells.push({ r: R + 1, c: 1 + i, t: MT_DIG[v], comma: y.f && i === L - F - 1 }); });
+  cells.push({ r: R + 1, c: 0, t: '−' });
+  const out = [], a = A.slice(); let carry = 0, last = 0; const total = mtNum(A, b) - mtNum(B, b), len = Math.max(mtStr(total, b).length, F + 1);
+  for (let i = L - 1; i >= 0; i--) {
+    const p = L - 1 - i, st = []; let note, dig;
+    if (lend) {
+      if (a[i] < B[i]) {
+        let j = i - 1; while (a[j] === 0) j--;
+        for (let q = j; q < i; q++) { a[q] = q === j ? a[q] - 1 : b - 1; st.push({ r: R, c: 1 + q, k: 'strike' }, { r: R - 1, c: 1 + q, t: MT_DIG[a[q]], k: 'new' }); }
+        a[i] += b; st.push({ r: R, c: 1 + i, k: 'strike' }, { r: R - 1, c: 1 + i, t: mtStr(a[i], b), k: 'new' });
+      }
+      dig = a[i] - B[i]; note = mtStr(a[i], b) + ' − ' + MT_DIG[B[i]] + ' = ' + MT_DIG[dig];
+    } else {
+      const need = B[i] + carry, top = A[i] < need ? A[i] + b : A[i]; dig = top - need;
+      note = mtStr(need, b) + ' + ' + MT_DIG[dig] + ' = ' + mtStr(top, b); carry = top !== A[i] ? 1 : 0; if (carry) st.push({ r: R + 2, c: i, t: '1', k: 'carry' });
+    }
+    out.unshift(dig); if (p < len) { st.push({ r: R + 3, c: 1 + i, t: MT_DIG[dig], k: 'res', comma: F && p === F }); last = p; }
+    if (p >= len && !st.length) continue; steps.push({ cells: st, note });
+  }
+  return { cells, lines: [{ r: R + 2, a: 0, b: L }], steps, cols: L + 1, rows: R + 4, res: out.slice(L - 1 - last), f: F };
+}
+function mtMul(x, y, b) {
+  const la = x.d.length, lb = y.d.length, F = x.f + y.f, cells = [], steps = [], lines = [{ r: 0, a: 1, b: la + lb + 1 }], many = lb > 1;
+  x.d.forEach((v, i) => cells.push({ r: 0, c: 1 + i, t: MT_DIG[v], comma: x.f && i === la - x.f - 1 })); cells.push({ r: 0, c: la + 1, t: '·' }); y.d.forEach((v, i) => cells.push({ r: 0, c: la + 2 + i, t: MT_DIG[v], comma: y.f && i === lb - y.f - 1 }));
+  const at = Array.from({ length: la + lb }, () => []);
+  y.d.forEach((q, j) => {
+    let carry = 0; const end = la + 2 + j;
+    for (let i = la - 1; i >= 0; i--) { const p = q * x.d[i], s = p + carry, dig = s % b, c = end - (la - 1 - i), nc = Math.floor(s / b), st = [{ r: 1 + j, c, t: MT_DIG[dig], k: many ? '' : 'res' }];
+      if (i === 0 && nc) st.push({ r: 1 + j, c: c - 1, t: MT_DIG[nc], k: many ? '' : 'res' });
+      at[lb - 1 - j + la - 1 - i].push(dig); if (i === 0 && nc) at[lb - 1 - j + la].push(nc);
+      steps.push({ cells: st, note: MT_DIG[q] + ' · ' + MT_DIG[x.d[i]] + ' = ' + mtStr(p, b) + (carry ? ',  ' + mtStr(p, b) + ' + ' + MT_DIG[carry] + ' = ' + mtStr(s, b) : '') }); carry = nc; }
+    if (many && j) steps[steps.length - la].cells.push({ r: 1 + j, c: 0, t: j === lb - 1 ? '+' : '' });
+  });
+  const res = []; let r = 1;
+  if (many) {
+    let carry = 0; const end = la + 1 + lb; r = lb + 2;
+    for (let p = 0; p < la + lb; p++) { const vs = at[p]; if (!vs.length && !carry) break; const s = vs.reduce((a, v) => a + v, 0) + carry, dig = s % b, nc = Math.floor(s / b), st = [{ r, c: end - p, t: MT_DIG[dig], k: 'res' }], parts = vs.map((v) => MT_DIG[v]).concat(carry ? [mtStr(carry, b)] : []); if (nc) st.push({ r: r - 1, c: end - p - 1, t: mtStr(nc, b), k: 'carry' });
+      steps.push({ cells: st, lines: p ? null : [{ r: r - 1, a: 0, b: end }], note: parts.length > 1 ? parts.join(' + ') + ' = ' + mtStr(s, b) : '' }); res.unshift(dig); carry = nc; }
+  } else steps.forEach((s) => s.cells.filter((c) => c.k === 'res').forEach((c) => res.unshift(MT_DIG.indexOf(c.t))));
+  if (F) { const end = many ? la + 1 + lb : la + 2, c = end - F, all = []; while (res.length <= F) { all.push({ r, c: end - res.length, t: '0', k: 'res' }); res.unshift(0); }
+    steps.push({ cells: all, comma: { r, c }, note: F + (F === 1 ? ' Stelle' : ' Stellen') + ' nach dem Komma' }); }
+  return { cells, lines, steps, cols: la + lb + 2, rows: r + 1, res, f: F };
+}
+function mtDiv(x, y, b) {
+  const D = mtNum(y.d, b); if (!D || x.f || y.f) return null; const la = x.d.length, lb = y.d.length, cells = [], steps = [], qc = la + 1 + 1 + lb + 1;
+  x.d.forEach((v, i) => cells.push({ r: 0, c: 1 + i, t: MT_DIG[v] })); cells.push({ r: 0, c: la + 1, t: ':' }); y.d.forEach((v, i) => cells.push({ r: 0, c: la + 2 + i, t: MT_DIG[v] })); cells.push({ r: 0, c: la + 2 + lb, t: '=' });
+  let i = 0, cur = x.d[0], r = 1, qn = 0; const q = []; while (cur < D && i < la - 1) cur = cur * b + x.d[++i];
+  for (;;) {
+    const d = Math.floor(cur / D), p = d * D, rest = cur - p, ps = mtStr(p, b), rs = mtStr(rest, b), end = 1 + i, cs = mtStr(cur, b);
+    steps.push({ cells: [{ r: 0, c: qc + qn, t: MT_DIG[d], k: 'res' }], hi: { r: r - 1, a: end - cs.length + 1, b: end }, note: cs + ' : ' + mtStr(D, b) + ' = ' + MT_DIG[d] + (rest ? ' Rest ' + rs : '') });
+    q.push(d); qn++;
+    steps.push({ cells: ps.split('').map((t, j) => ({ r, c: end - ps.length + 1 + j, t })).concat({ r, c: end - Math.max(ps.length, cs.length), t: '−' }), lines: [{ r, a: end - Math.max(ps.length, cs.length), b: end }], note: MT_DIG[d] + ' · ' + mtStr(D, b) + ' = ' + ps });
+    const down = i < la - 1, st = rs.split('').map((t, j) => ({ r: r + 1, c: end - rs.length + 1 + j, t, k: down ? '' : 'res' })); steps.push({ cells: st, note: cs + ' − ' + ps + ' = ' + rs });
+    if (!down) { if (rest) steps.push({ cells: [{ r: 0, c: qc + qn, t: 'R', k: 'res' }].concat(rs.split('').map((t, j) => ({ r: 0, c: qc + qn + 1 + j, t, k: 'res' }))), note: '' }); cells.w = qc + qn + (rest ? 1 + rs.length : 0); return { cells, lines: [], steps, cols: cells.w, rows: r + 2, res: q, rest, f: 0 }; }
+    i++; steps.push({ cells: [{ r: r + 1, c: 1 + i, t: MT_DIG[x.d[i]], k: 'new2' }], note: MT_DIG[x.d[i]] + ' herunterholen' }); cur = rest * b + x.d[i]; r += 2;
+  }
+}
+function mtSchrift(box, bar) {
+  const st = Object.assign({ b: 10, op: '+', x: '347', y: '285', z: '', how: 'erg' }, Store.get('mathe.schrift', {})); let M = null, k = 0, play = 0;
+  const inp = (key, ph) => { const i = h('input', { class: 'inp sr-in', inputmode: st.b > 10 ? 'text' : 'decimal', value: st[key], autocomplete: 'off', maxlength: 9, 'aria-label': ph, placeholder: '' }); i.addEventListener('change', () => { st[key] = i.value.trim().toUpperCase().replace('.', ','); start(); }); i.addEventListener('keydown', (e) => { if (e.key === 'Enter') i.blur(); }); return i; };
+  const ix = inp('x', 'Erste Zahl'), iy = inp('y', 'Zweite Zahl'), iz = inp('z', 'Dritte Zahl'), op3 = h('b', { class: 'sr-op' }, '+'), sheet = h('div', { class: 'sr-sheet' }), note = h('div', { class: 'sr-note' }), check = h('div', { class: 'sr-check' });
+  const prev = ibtn('left', 'Schritt zurück', () => go(k - 1)), next = ibtn('right', 'Nächster Schritt', () => go(k + 1), 'strong'), end = ibtn('check', 'Ganze Rechnung zeigen', () => go(1e6)), again = ibtn('reset', 'Von vorn', () => go(0));
+  const howSeg = seg([['erg', 'Ergänzen'], ['ent', 'Entbündeln']], st.how, (v) => { st.how = v; start(); });
+  const opSeg = seg([['+', '+'], ['-', '−'], ['*', '·'], [':', ':']], st.op, (v) => { st.op = v; start(); }); opSeg.classList.add('sr-ops');
+  const base = mtBase(st.b, 16, (v) => { const old = st.b; st.b = v; ['x', 'y', 'z'].forEach((key, i) => { const n = mtParse(String(st[key]).split(',')[0], old); st[key] = n == null ? '' : mtStr(n, v); [ix, iy, iz][i].value = st[key]; [ix, iy, iz][i].inputMode = v > 10 ? 'text' : 'decimal'; }); start(); });
+  const rnd = () => { const L = st.op === ':' ? [3, 1] : st.op === '*' ? [3, 1 + Math.round(Math.random())] : [3, 3], mk = (n) => MT_DIG[1 + Math.floor(Math.random() * (st.b - 1))] + Array.from({ length: n - 1 }, () => MT_DIG[Math.floor(Math.random() * st.b)]).join('');
+    let a = mk(L[0]), b2 = mk(L[1]); if (st.op === ':' && b2 === '1' && st.b > 2) b2 = '2'; if (st.op === ':' && st.b < 4) b2 = mk(2); if (st.op === '-' && mtParse(a, st.b) < mtParse(b2, st.b)) [a, b2] = [b2, a]; st.x = a; st.y = b2; st.z = ''; ix.value = a; iy.value = b2; iz.value = ''; start(); };
+  bar.append(ix, opSeg, iy, op3, iz, ibtn('zufall', 'Neue Aufgabe', rnd), howSeg, base);
+  box.append(h('div', { class: 'sr-main' }, sheet), h('div', { class: 'sr-foot' }, h('div', { class: 'sr-txt' }, note, check), h('div', { class: 'bd-group' }, again, prev, next, end)));
+  sheet.addEventListener('click', () => go(k + 1));
+  function start() {
+    Store.set('mathe.schrift', st); howSeg.hidden = st.op !== '-'; op3.hidden = iz.hidden = st.op !== '+'; const b = st.b, x = mtDigits(st.x, b), y = mtDigits(st.y, b), z = st.op === '+' && st.z ? mtDigits(st.z, b) : null;
+    k = 0; M = null; let why = '';
+    if (!st.x || !st.y) why = '\u00a0'; else if (!x || !y || (st.op === '+' && st.z && !z)) why = mtBadDigit(b);
+    else if (st.op === '+') M = mtAdd([x, y, z].filter(Boolean), b); else if (st.op === '-') { M = mtSubt(x, y, b, st.how); why = 'Die erste Zahl muss größer sein.'; } else if (st.op === '*') M = mtMul(x, y, b); else { M = mtDiv(x, y, b); why = mtNum(y.d, b) ? 'Teilen geht hier ohne Komma.' : 'Durch 0 lässt sich nicht teilen.'; }
+    go(0); if (!M) note.textContent = why;
+  }
+  function go(n) {
+    if (!M) { sheet.replaceChildren(); check.textContent = ''; [prev, next, end, again].forEach((b) => { b.disabled = true; }); note.textContent = ''; return; }
+    const fwd = n > k; k = clamp(n, 0, M.steps.length); const done = M.steps.slice(0, k), map = new Map(), key = (c) => c.r + ':' + c.c, out = [];
+    const put = (c, nu) => { const o = map.get(key(c)) || {}; map.set(key(c), Object.assign(o, c.k === 'strike' ? { r: c.r, c: c.c, strike: true } : Object.assign({}, c, { nu, t: c.t }))); };
+    M.cells.forEach((c) => put(c, false)); done.forEach((s, i) => { s.cells.forEach((c) => put(c, fwd && i === k - 1)); if (s.comma) { const c = map.get(key(s.comma)); if (c) c.comma = true; } });
+    const hi = k < M.steps.length && M.steps[k].hi ? null : k && M.steps[k - 1].hi;
+    if (hi) out.push(h('i', { class: 'sr-hi', style: `--r:${hi.r};--c:${hi.a};--n:${hi.b - hi.a + 1}` }));
+    map.forEach((c) => { if (c.t) out.push(h('span', { class: 'sr-c' + (c.k ? ' k-' + c.k : '') + (c.strike ? ' strike' : '') + (c.nu ? ' nu' : '') + (c.t.length > 1 ? ' sr-two' : ''), style: `--r:${c.r};--c:${c.c}` }, c.t, c.comma ? h('em', ',') : null)); });
+    M.lines.concat(...done.map((s) => s.lines || [])).forEach((l) => out.push(h('i', { class: 'sr-l', style: `--r:${l.r};--c:${l.a};--n:${l.b - l.a + 1}` })));
+    sheet.style.setProperty('--cols', M.cols); sheet.style.setProperty('--rows', M.rows); sheet.replaceChildren(...out);
+    note.textContent = k ? M.steps[k - 1].note : ''; prev.disabled = again.disabled = k === 0; next.disabled = end.disabled = k === M.steps.length;
+    const b = st.b, V = (s) => mtParse(s, b); check.textContent = k === M.steps.length && b !== 10 && ![st.x, st.y, st.z].some((s) => String(s).includes(',')) ? 'Im Zehnersystem: ' + V(st.x) + ' ' + { '+': '+', '-': '−', '*': '·', ':': ':' }[st.op] + ' ' + V(st.y) + (st.op === '+' && st.z ? ' + ' + V(st.z) : '') + ' = ' + mtNum(M.res, b) + (M.rest ? ' Rest ' + M.rest : '') : '';
+    fit();
+  }
+  const fit = () => { if (!M) return; const r = sheet.parentElement.getBoundingClientRect(), a = Math.floor(Math.min((r.width - 40) / (M.cols + 2), (r.height - 24) / (M.rows + 2), 72)); if (a > 8) sheet.style.setProperty('--a', a + 'px'); };
+  /* Pfeiltasten am Mac */
+  mtSchrift.key = (e) => { if (e.key === 'ArrowRight' || e.key === ' ') go(k + 1); else if (e.key === 'ArrowLeft') go(k - 1); else return; e.preventDefault(); };
+  start(); return fit;
+}
+
+const MATHE = {
+  list: [
+    { id: 'dienes', name: 'Dienes-Material', icon: 'dienes', make: mtDienes },
+    { id: 'hundert', name: 'Hundertertafel', icon: 'hundert', make: mtHundert },
+    { id: 'zehner', name: 'Zehnerfeld', icon: 'zehner', make: mtZehner },
+    { id: 'schrift', name: 'Schriftlich rechnen', icon: 'schrift', make: mtSchrift },
+  ],
+  cur: null, fit: null, root: null,
+  open(id) {
+    const t = this.list.find((x) => x.id === id), R = this.root; this.cur = t ? id : null; this.fit = null;
+    if (!t) { R.replaceChildren(h('div', { class: 'mt-home' }, h('div', { class: 'mt-tiles' }, this.list.map((x) => h('button', { type: 'button', class: 'mt-tile', onclick: () => this.open(x.id) }, icon(x.icon, 44), h('b', x.name)))))); return; }
+    const bar = h('div', { class: 'mt-ctl' }), box = h('div', { class: 'mt-box mt-' + id });
+    R.replaceChildren(h('div', { class: 'mt-bar' }, h('button', { type: 'button', class: 'btn small mt-back', onclick: () => this.open(null) }, icon('left', 18), 'Mathe'), h('b', { class: 'mt-title' }, t.name), bar), box);
+    this.fit = t.make(box, bar);
+  },
+};
+registerTool({
+  id: 'mathe', name: 'Mathe', icon: 'mathe', group: 'tafel',
+  create(root) {
+    root.classList.add('mt-tool'); MATHE.root = root; MATHE.open(null);
+    new ResizeObserver(() => { if (MATHE.fit) MATHE.fit(); }).observe(root);
+    document.addEventListener('keydown', (e) => { if (MATHE.cur === 'schrift' && Shell.isActive(this) && !typingTarget(e) && !document.querySelector('.modal')) mtSchrift.key(e); });
+  },
+});
 /* ---------- Start ---------- */
 (function init() {
   const chip = $('#timerChip'); chip.prepend(icon('timer', 18)); chip.onclick = () => Shell.show('timer');

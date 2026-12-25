@@ -143,9 +143,9 @@ async function briefPdf(c, s, typ, o) {
   if (url) { const sz = await imgSize(url); if (sz) logo = { url, w: sz[0], h: sz[1], fmt: /^data:image\/jpe?g/i.test(url) ? 'JPEG' : 'PNG' }; }
   let doc;
   for (let fs = 10; fs >= 8; fs -= 0.5) {
-    doc = o.zwei ? new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' }) : new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a5' });
+    doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
     const ok = hbDraw(doc, 0, typ, o, k, logo, fs);
-    if (o.zwei) hbDraw(doc, 421, typ, o, k, logo, fs);
+    if (o.doppelt) hbDraw(doc, 421, typ, o, k, logo, fs);
     if (ok) break;
   }
   doc.setProperties({ title: 'Elternbrief ' + natName(s.name), creator: 'Unterrichtsmanager' });

@@ -1,20 +1,37 @@
 /* ---------- Audio-Sitzung und Mikrofon ---------- */
-/* Die Audio-Sitzung steht auf »playback«, damit Töne am iPad trotz Stummschalter klingen. Damit gibt Safari das Mikrofon
-   aber nicht frei. Solange ein Mikrofon läuft, steht die Sitzung deshalb auf »play-and-record«. */
+/* Solange die Sitzung auf »playback« steht, verweigert Safari das Mikrofon (InvalidStateError). Sie steht deshalb nur während eines
+   Tons auf »playback« (damit er trotz Stummschalter klingt) und sonst auf »auto«: dann gibt es für das Mikrofon keine Sperre */
 const MicSession = {
-  n: 0,
-  type() { return this.n ? 'play-and-record' : 'playback'; },
-  apply() { try { if (navigator.audioSession && navigator.audioSession.type !== this.type()) navigator.audioSession.type = this.type(); } catch (e) { /* älteres iPadOS */ } },
+  n: 0, busy: 0, timer: 0, retries: 0,
+  /* Immer schreiben, nicht vergleichen: der gelesene Wert kann vom wirklichen Zustand der Ton-Ausgabe abweichen */
+  set(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* älteres iPadOS */ } },
+  loud() {
+    if (this.n || this.busy) return;
+    clearTimeout(this.timer); this.set('playback');
+    this.timer = setTimeout(() => { if (!this.n && !this.busy) this.set('auto'); }, 12000);
+  },
+  free() { clearTimeout(this.timer); this.set('auto'); },
 };
 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+  const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  /* Der erste Versuch läuft sofort, die weiteren erst, nachdem die Ton-Ausgabe geschlossen ist und das iPad umschalten konnte */
+  const open = async (c) => {
+    const steps = [['auto', 0], ['play-and-record', 0], ['auto', 300], ['play-and-record', 700], ['auto', 1200]];
+    for (let i = 0; ; i++) {
+      const [type, ms] = steps[i]; MicSession.retries = i;
+      if (ms) { await Snd.close(); MicSession.set('auto'); await wait(ms); }
+      clearTimeout(MicSession.timer); MicSession.set(type);
+      try { return await gum(c); } catch (e) { if (!e || e.name !== 'InvalidStateError' || i === steps.length - 1) throw e; }
+    }
+  };
   navigator.mediaDevices.getUserMedia = async function (c) {
-    MicSession.n++; MicSession.apply();
-    let s; try { s = await gum(c); } catch (e) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); throw e; }
+    MicSession.busy++;
+    let s; try { s = await open(c); } catch (e) { if (!MicSession.n) MicSession.free(); throw e; } finally { MicSession.busy--; }
+    MicSession.n++;
     let live = s.getTracks().length;
     s.getTracks().forEach((t) => {
       const st = t.stop.bind(t); let done = false;
-      const end = () => { if (done) return; done = true; if (--live <= 0) { MicSession.n = Math.max(0, MicSession.n - 1); MicSession.apply(); if (IS_IOS) Snd.stale = true; } };
+      const end = () => { if (done) return; done = true; if (--live > 0) return; MicSession.n = Math.max(0, MicSession.n - 1); if (!MicSession.n && !MicSession.busy) MicSession.free(); if (IS_IOS) Snd.stale = true; };
       t.stop = () => { st(); end(); }; t.addEventListener('ended', end);
     });
     return s;
@@ -24,7 +41,7 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
 function micErrorText(e) {
   const n = e && e.name;
   if (n === 'NotAllowedError' || n === 'SecurityError') return 'Das Mikrofon ist für diese Seite gesperrt. Am iPad: Einstellungen › Apps › Safari › Mikrofon › Fragen oder Erlauben. Am Mac in Safari: Einstellungen › Websites › Mikrofon.';
-  if (n === 'InvalidStateError') return 'Das iPad gibt das Mikrofon gerade nicht frei. Bitte die App ganz schließen, neu öffnen und noch einmal versuchen.';
+  if (n === 'InvalidStateError') return 'Das iPad gibt das Mikrofon nicht frei. (' + [e.message, navigator.audioSession ? navigator.audioSession.type : 'ohne Sitzung', Snd.ctx ? Snd.ctx.state : 'kein Ton', MicSession.retries + 1 + '. Versuch'].filter(Boolean).join(' · ') + ')';
   if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Es wurde kein Mikrofon gefunden.';
   if (n === 'NotReadableError' || n === 'AbortError') return 'Das Mikrofon wird gerade von einer anderen App benutzt. Bitte die andere App schließen und noch einmal versuchen.';
   return 'Das Mikrofon ließ sich nicht starten' + (n ? ' (' + n + ').' : '.');
@@ -119,19 +136,22 @@ const Snd = {
   stale: false,
   /* Ton-Ausgabe bereitstellen. Auf dem iPad bleibt sie nach dem Hintergrund oder nach dem Mikrofon manchmal stumm, obwohl sie sich
      als laufend meldet; dann bei der nächsten Berührung eine neue anlegen (nur dann erlaubt Safari das) */
-  unlock() {
+  unlock() { MicSession.loud(); return this.wake(); },
+  /* Nur aufwecken: Berührungen lassen die Sitzung unverändert */
+  wake() {
     const ua = navigator.userActivation, touch = !ua || ua.isActive;
     try {
-      if (this.ctx && (this.ctx.state === 'closed' || (this.stale && touch && !MicSession.n))) this.renew();
-      MicSession.apply();
+      if (this.ctx && (this.ctx.state === 'closed' || (this.stale && touch && !MicSession.n && !MicSession.busy))) this.renew();
       if (!this.ctx) { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.stale = false; }
       if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
     } catch (e) { /* kein Ton */ }
     return this.ctx;
   },
-  renew() {
-    const old = this.ctx; this.ctx = null; this.verb = null; this.verbIn = null; this.stale = false;
-    try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; if (old && old.state !== 'closed') old.close().catch(() => {}); } catch (e) { /* schon zu */ }
+  renew() { this.stale = false; this.close(); },
+  /* Ausgabe schließen; der nächste Ton oder die nächste Berührung legt eine neue an */
+  async close() {
+    const old = this.ctx; this.ctx = null; this.verb = null; this.verbIn = null;
+    try { if (old && old.state !== 'closed') await old.close(); } catch (e) { /* schon zu */ }
   },
   tone(freq, start, dur, vol = 0.25, type = 'sine') {
     const c = this.ctx; if (!c) return;
@@ -220,7 +240,7 @@ const Snd = {
   },
 };
 /* Berührungen wecken die Audio-Ausgabe: die erste und jede, solange sie nicht läuft. Nach dem Hintergrund neu anlegen */
-['pointerdown', 'touchend', 'click'].forEach((ev) => document.addEventListener(ev, () => { if (!Snd.ctx || Snd.stale || Snd.ctx.state !== 'running') Snd.unlock(); Snd.warm(); }, true));
+['pointerdown', 'touchend', 'click'].forEach((ev) => document.addEventListener(ev, () => { if (!Snd.ctx || Snd.stale || Snd.ctx.state !== 'running') Snd.wake(); Snd.warm(); }, true));
 document.addEventListener('visibilitychange', () => { if (document.hidden && IS_IOS) Snd.stale = true; });
 const SOUNDS = [['gong', 'Gong'], ['glocke', 'Glocke'], ['ruhe', 'Klangschale'], ['richtig', 'Richtig'], ['falsch', 'Falsch'], ['applaus', 'Applaus'], ['trommel', 'Trommelwirbel'], ['tusch', 'Tusch'], ['countdown', '3 – 2 – 1']];
 
