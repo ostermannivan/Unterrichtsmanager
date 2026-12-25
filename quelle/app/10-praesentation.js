@@ -6,13 +6,14 @@ function presSetup() {
 }
 function presSave() { clearTimeout(Pres.saveT); Pres.saveT = setTimeout(() => { if (Pres.cur) DB.put('pres', Pres.cur).catch(() => {}); }, 600); }
 async function presAddFiles() {
+  const neu = [];
   const files = await pickFiles('.pptx,.ppsx,.pptm,application/vnd.openxmlformats-officedocument.presentationml.presentation,.pdf,application/pdf,image/*,.ppt,.key,.odp', true); if (!files.length) return;
   if (files.some((f) => /\.(ppt|key|odp)$/i.test(f.name))) await Dialog.alert('Dieses Format lässt sich nicht öffnen. Bitte in PowerPoint oder Keynote als .pptx oder PDF sichern.', 'Bitte als .pptx sichern');
   for (const f of files.filter((x) => /\.(pptx|ppsx|pptm)$/i.test(x.name))) {
     try {
       const buf = await readAsBuffer(f), P = await pptxParse(buf);
       const rec = { id: uid(), name: f.name.replace(/\.(pptx|ppsx|pptm)$/i, ''), tag: '', type: 'pptx', pages: P.slides.length, page: 1, ink: {}, added: Date.now(), opened: Date.now(), thumb: await pptxThumb(buf) };
-      await DB.put('presdata', { id: rec.id, data: buf }); await DB.put('pres', rec);
+      await DB.put('presdata', { id: rec.id, data: buf }); await DB.put('pres', rec); neu.push(rec.id);
     } catch (e) { console.error(e); toast(window.PptxLib ? '„' + f.name + '“ konnte nicht gelesen werden.' : 'Für die erste PowerPoint wird einmal Internet gebraucht.'); }
   }
   presSetup();
@@ -23,7 +24,7 @@ async function presAddFiles() {
       const page = await doc.getPage(1), vp = page.getViewport({ scale: 400 / page.getViewport({ scale: 1 }).width }), c = h('canvas', { width: Math.round(vp.width), height: Math.round(vp.height) });
       await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
       const rec = { id: uid(), name: f.name.replace(/\.pdf$/i, ''), tag: '', type: 'pdf', pages: doc.numPages, page: 1, ink: {}, added: Date.now(), opened: Date.now(), thumb: c.toDataURL('image/jpeg', 0.75) };
-      await DB.put('presdata', { id: rec.id, data: buf }); await DB.put('pres', rec); doc.destroy();
+      await DB.put('presdata', { id: rec.id, data: buf }); await DB.put('pres', rec); neu.push(rec.id); doc.destroy();
     } catch (e) { console.error(e); toast('„' + f.name + '“ konnte nicht gelesen werden.'); }
   }
   if (imgs.length) {
@@ -31,35 +32,82 @@ async function presAddFiles() {
       const arr = []; for (const f of imgs) arr.push((await shrinkImage(f, 2400)).src);
       const t = await loadImage(arr[0]), c = h('canvas', { width: 400, height: Math.round((400 * t.naturalHeight) / t.naturalWidth) }); c.getContext('2d').drawImage(t, 0, 0, c.width, c.height);
       const rec = { id: uid(), name: imgs[0].name.replace(/\.[^.]+$/, '') + (imgs.length > 1 ? ' (' + imgs.length + ' Bilder)' : ''), tag: '', type: 'images', pages: arr.length, page: 1, ink: {}, added: Date.now(), opened: Date.now(), thumb: c.toDataURL('image/jpeg', 0.75) };
-      await DB.put('presdata', { id: rec.id, images: arr }); await DB.put('pres', rec);
+      await DB.put('presdata', { id: rec.id, images: arr }); await DB.put('pres', rec); neu.push(rec.id);
     } catch (e) { toast('Die Bilder konnten nicht gelesen werden.'); }
   }
-  presDrawLib();
+  presNeu(neu);
 }
 async function presAddLink() {
   const url = h('input', { class: 'inp', id: 'presUrl', type: 'url', placeholder: 'https://…', 'data-focus': '' }), name = h('input', { class: 'inp', id: 'presLinkName', placeholder: 'Name, z. B. Vulkane (Canva)' });
   const ok = await Dialog.open({ title: 'Online-Präsentation verknüpfen', body: [h('label', { class: 'field' }, h('span', 'Link'), url), h('label', { class: 'field' }, h('span', 'Name'), name), h('p', { class: 'hint' }, 'Geeignet sind Einbetten- oder Veröffentlichen-Links, etwa aus Canva oder Google Präsentationen. Manche Seiten verbieten das Einbetten. Dann bleibt die Fläche leer, und der Link lässt sich über die Schaltfläche »Im Browser öffnen« aufrufen.')], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Hinzufügen', value: true, primary: true }] });
   let u = url.value.trim(); if (!ok || !u) return; if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
-  await DB.put('pres', { id: uid(), name: name.value.trim() || u.replace(/^https?:\/\//, '').slice(0, 40), tag: '', type: 'link', url: u, pages: 1, page: 1, ink: {}, added: Date.now(), opened: Date.now() });
-  presDrawLib();
+  const id = uid(); await DB.put('pres', { id, name: name.value.trim() || u.replace(/^https?:\/\//, '').slice(0, 40), tag: '', type: 'link', url: u, pages: 1, page: 1, ink: {}, added: Date.now(), opened: Date.now() });
+  presNeu([id]);
+}
+/* Ablage: jede Präsentation kann zu mehreren Klassen (kl = IDs) und einem Fach gehören. Ältere Einträge haben nur tag (freier Text). */
+const presClasses = () => S.classes.filter((c) => c.kind !== 'gruppe');
+function presKl(p) {
+  if (Array.isArray(p.kl)) return p.kl.filter((id) => S.classes.some((c) => c.id === id));
+  const w = ' ' + fold(p.tag || '').replace(/[,;/·]+/g, ' ').replace(/\s+/g, ' ') + ' '; return p.tag ? presClasses().filter((c) => w.includes(' ' + fold(c.name).trim() + ' ')).map((c) => c.id) : [];
+}
+function presFach(p) {
+  if (p.fach != null) return p.fach; let t = ' ' + (p.tag || '').replace(/[,;/·]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+  presKl(p).forEach((id) => { const n = ' ' + className(id).trim() + ' ', i = t.toLowerCase().indexOf(n.toLowerCase()); if (i >= 0) t = t.slice(0, i) + ' ' + t.slice(i + n.length); }); return t.replace(/\b(klasse|kl\.?)(?=\s|$)/gi, '').replace(/\s+/g, ' ').trim();
+}
+function presFaecher() {
+  const m = new Map(), add = (n) => { n = String(n || '').trim(); if (n && !m.has(fachKey(n))) m.set(fachKey(n), n); };
+  Object.values((S.plan && S.plan.cells) || {}).forEach((c) => add(c && c.fach)); Pres.list.forEach((p) => add(presFach(p))); return [...m.values()].sort((a, b) => a.localeCompare(b, 'de'));
+}
+/* Klassen und Fach zuordnen, für eine oder mehrere Präsentationen; mit Namensfeld, wenn es nur eine ist */
+async function presAssign(L, title, pre) {
+  const one = L.length === 1 && !pre ? L[0] : null, kl = new Set(pre ? pre.kl : one ? presKl(one) : presKl(L[0]).filter((id) => L.every((p) => presKl(p).includes(id)))); let fach = pre ? pre.fach : L.every((p) => presFach(p) === presFach(L[0])) ? presFach(L[0]) : null;
+  const n = one ? h('input', { class: 'inp', id: 'presName', value: one.name }) : null, F = presFaecher(), kBox = h('div', { class: 'chips pres-pick', id: 'presKl' }), fBox = h('div', { class: 'chips pres-pick', id: 'presFach' });
+  const draw = () => {
+    kBox.replaceChildren(...presClasses().map((c) => h('button', { type: 'button', class: 'chip' + (kl.has(c.id) ? ' on' : ''), 'aria-pressed': String(kl.has(c.id)), onclick: () => { if (kl.has(c.id)) kl.delete(c.id); else kl.add(c.id); draw(); } }, c.name)));
+    const own = fach && !F.some((x) => fachKey(x) === fachKey(fach)) ? [fach] : [];
+    fBox.replaceChildren(...F.concat(own).map((x) => { const on = fach && fachKey(fach) === fachKey(x); return h('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), 'aria-pressed': String(!!on), onclick: () => { fach = on ? '' : x; draw(); } }, x); }), neu);
+  };
+  const neu = h('input', { class: 'inp pres-neu', id: 'presFachNeu', placeholder: 'Anderes Fach', onchange: () => { if (neu.value.trim()) { fach = neu.value.trim(); neu.value = ''; draw(); } } }); draw();
+  const ok = await Dialog.open({ title: title || 'Präsentation', body: [n ? h('label', { class: 'field' }, h('span', 'Name'), n) : null, kBox.children.length ? h('h3', { class: 'pres-h' }, 'Klassen') : null, kBox.children.length ? kBox : null, h('h3', { class: 'pres-h' }, 'Fach'), fBox].filter(Boolean), buttons: [{ label: pre ? 'Später' : 'Abbrechen', value: false }, { label: 'Sichern', value: true, primary: true }] });
+  if (!ok) return false; if (neu.value.trim()) fach = neu.value.trim();
+  for (const p of L) { p.kl = [...kl]; if (fach != null) p.fach = fach; else p.fach = presFach(p); p.tag = [p.fach, ...p.kl.map(className)].filter(Boolean).join(' '); if (n) p.name = n.value.trim() || p.name; await DB.put('pres', p); }
+  return true;
+}
+/* Frisch hinzugefügt: gleich einsortieren, vorbelegt mit dem offenen Ordner oder der gewählten Klasse */
+async function presNeu(ids) {
+  await presDrawLib(); const L = Pres.list.filter((p) => ids.includes(p.id)); if (!L.length) return; const o = Pres.ordner, kl = o && o.k === 'kl' ? [o.v] : S.currentClass && presClasses().some((c) => c.id === S.currentClass) ? [S.currentClass] : [];
+  if (await presAssign(L, 'Einsortieren', { kl: kl.filter(Boolean), fach: o && o.k === 'fach' ? o.v : '' })) presDrawLib();
 }
 async function presDrawLib() {
   const u = Pres.ui; if (!u) return;
   Pres.list = (await DB.all('pres')).sort((a, b) => b.opened - a.opened);
-  const tags = [...new Set(Pres.list.map((p) => p.tag).filter(Boolean))].sort();
-  if (Pres.filter && !tags.includes(Pres.filter)) Pres.filter = '';
-  u.tags.replaceChildren(...(tags.length ? [['', 'Alle'], ...tags.map((t) => [t, t])].map(([v, l]) => h('button', { type: 'button', class: 'chip' + ((Pres.filter || '') === v ? ' on' : ''), onclick: () => { Pres.filter = v; presDrawLib(); } }, l)) : []));
-  const items = Pres.list.filter((p) => !Pres.filter || p.tag === Pres.filter);
-  if (!Pres.list.length) { u.grid.replaceChildren(emptyState('praes', 'Noch keine Präsentation', 'PowerPoint, PDF, Bilder oder einen Online-Link hinzufügen. Die Dateien bleiben auf diesem Gerät gespeichert und stehen danach in jeder Stunde bereit.')); return; }
-  u.grid.replaceChildren(...items.map((p) => h('div', { class: 'doc-card pres-card' },
-    h('button', { type: 'button', class: 'doc-open', onclick: () => presOpen(p) }, p.thumb ? h('img', { src: p.thumb, alt: '' }) : h('div', { class: 'doc-noimg' }, icon(p.type === 'link' ? 'link' : 'praes', 32)), h('b', p.name), h('small', [p.tag, p.type === 'link' ? 'Online-Link' : p.pages + (p.type === 'pptx' ? (p.pages === 1 ? ' Folie' : ' Folien') : p.pages === 1 ? ' Seite' : ' Seiten')].filter(Boolean).join(' · '))),
-    h('div', { class: 'doc-actions' },
-      ibtn('edit', 'Name und Fach ändern', async () => {
-        const n = h('input', { class: 'inp', id: 'presName', value: p.name, 'data-focus': '' }), t = h('input', { class: 'inp', id: 'presTag', value: p.tag || '', placeholder: 'z. B. Erdkunde 8b', list: 'presTagList' });
-        const ok = await Dialog.open({ title: 'Präsentation', body: [h('label', { class: 'field' }, h('span', 'Name'), n), h('label', { class: 'field' }, h('span', 'Fach oder Klasse'), t), h('datalist', { id: 'presTagList' }, tags.map((x) => h('option', { value: x })))], buttons: [{ label: 'Abbrechen', value: false }, { label: 'Speichern', value: true, primary: true }] });
-        if (ok) { p.name = n.value.trim() || p.name; p.tag = t.value.trim(); await DB.put('pres', p); presDrawLib(); }
-      }),
-      ibtn('trash', 'Löschen', async () => { if (await Dialog.confirm('„' + p.name + '“ von diesem Gerät löschen?', 'Löschen', true)) { await DB.del('pres', p.id); await DB.del('presdata', p.id); presDrawLib(); } })))));
+  const L = Pres.list, view = Store.get('pres.view', 'kl'), sel = Pres.sel; let o = Pres.ordner;
+  const kids = (k, v) => L.filter((p) => (k === 'kl' ? (v ? presKl(p).includes(v) : !presKl(p).length) : fachKey(presFach(p)) === fachKey(v)));
+  if (o && (o.k !== view || !kids(o.k, o.v).length)) o = Pres.ordner = null;
+  const name = (k, v) => (k === 'kl' ? (v ? className(v) : 'Ohne Klasse') : v || 'Ohne Fach');
+  u.title.textContent = o ? name(o.k, o.v) : 'Präsentationen'; u.back.hidden = !o; u.seg.hidden = !L.length || !!o; u.selBtn.hidden = !L.length || (!o && view !== 'alle'); u.selBtn.textContent = sel ? 'Fertig' : 'Auswählen'; u.add.hidden = u.link.hidden = !!sel; u.selBar.hidden = !sel;
+  if (sel) { [...sel].forEach((id) => { if (!L.some((p) => p.id === id)) sel.delete(id); }); u.selN.textContent = sel.size + ' ausgewählt'; $$('button', u.selBar).forEach((b) => { b.disabled = !sel.size; }); }
+  if (!L.length) { u.grid.className = ''; u.grid.replaceChildren(emptyState('praes', 'Noch keine Präsentation', 'PowerPoint, PDF, Bilder oder einen Online-Link hinzufügen.')); return; }
+  const thumb = (p) => (p.thumb ? h('img', { src: p.thumb, alt: '' }) : h('div', { class: 'doc-noimg' }, icon(p.type === 'link' ? 'link' : 'praes', 32)));
+  const card = (p, sub) => h('div', { class: 'doc-card pres-card' + (sel && sel.has(p.id) ? ' sel' : ''), 'data-id': p.id },
+    h('button', { type: 'button', class: 'doc-open', onclick: () => { if (!sel) return presOpen(p); if (sel.has(p.id)) sel.delete(p.id); else sel.add(p.id); presDrawLib(); } }, thumb(p), h('b', p.name), h('small', [sub, p.type === 'link' ? 'Online-Link' : p.pages + (p.type === 'pptx' ? (p.pages === 1 ? ' Folie' : ' Folien') : p.pages === 1 ? ' Seite' : ' Seiten')].filter(Boolean).join(' · '))),
+    sel ? h('span', { class: 'pres-chk' }, sel.has(p.id) ? icon('check', 16) : null) : h('div', { class: 'doc-actions' },
+      ibtn('edit', 'Name, Klassen und Fach ändern', async () => { if (await presAssign([p])) presDrawLib(); }),
+      ibtn('trash', 'Löschen', () => presDelete([p]))));
+  const klT = (p) => presKl(p).map(className).join(', ');
+  if (!o && view === 'alle') { u.grid.className = 'doc-grid'; u.grid.replaceChildren(...L.map((p) => card(p, [presFach(p), klT(p)].filter(Boolean).join(' ')))); return; }
+  if (!o) {
+    const V = view === 'kl' ? presClasses().map((c) => c.id) : presFaecher(), G = V.concat('').map((v) => [v, kids(view, v)]).filter((g) => g[1].length);
+    u.grid.className = 'pres-folders'; u.grid.replaceChildren(...G.map(([v, X]) => h('button', { type: 'button', class: 'pres-folder', 'data-v': v, onclick: () => { Pres.ordner = { k: view, v }; presDrawLib(); } }, h('div', { class: 'pres-minis' }, X.slice(0, 4).map(thumb)), h('b', name(view, v)), h('small', String(X.length))))); return;
+  }
+  /* Im Ordner nach dem jeweils anderen Merkmal gegliedert */
+  const X = kids(o.k, o.v), S2 = new Map(); X.forEach((p) => { (o.k === 'kl' ? [presFach(p)] : presKl(p).length ? presKl(p) : ['']).forEach((v) => { const k = o.k === 'kl' ? fachKey(v) : v; if (!S2.has(k)) S2.set(k, [v, []]); S2.get(k)[1].push(p); }); });
+  const G = [...S2.values()].map(([v, P]) => [name(o.k === 'kl' ? 'fach' : 'kl', v), P, !v]).sort((a, b) => a[2] - b[2] || a[0].localeCompare(b[0], 'de', { numeric: true }));
+  u.grid.className = 'pres-secs'; u.grid.replaceChildren(...G.map(([t, P]) => h('section', G.length > 1 || S2.keys().next().value ? h('h3', { class: 'pres-h' }, t) : null, h('div', { class: 'doc-grid' }, P.map((p) => card(p, ''))))));
+}
+async function presDelete(L) {
+  if (!L.length || !(await Dialog.confirm(L.length === 1 ? '„' + L[0].name + '“ von diesem Gerät löschen?' : L.length + ' Präsentationen von diesem Gerät löschen?', 'Löschen', true))) return;
+  for (const p of L) { await DB.del('pres', p.id); await DB.del('presdata', p.id); } presDrawLib();
 }
 async function presOpen(rec) {
   const u = Pres.ui; presSetup();
@@ -183,12 +231,11 @@ function presTool(t) {
 registerTool({
   id: 'praes', name: 'Präsentation', short: 'Präsentation', icon: 'praes', group: 'tafel',
   create(root) {
-    const grid = h('div', { class: 'doc-grid' }), tags = h('div', { class: 'chips' });
-    const lib = h('div', { class: 'pres-lib' },
-      h('div', { class: 'row between wrap' }, h('h2', 'Meine Präsentationen'), h('div', { class: 'row' },
-        h('button', { type: 'button', class: 'btn primary', onclick: presAddFiles }, icon('upload', 20), 'Hinzufügen'),
-        h('button', { type: 'button', class: 'btn', onclick: presAddLink }, icon('link', 20), 'Online-Link'))),
-      tags, grid);
+    const grid = h('div', { class: 'doc-grid' }), title = h('h2'), back = h('button', { type: 'button', class: 'btn small pres-back', hidden: true, onclick: () => { Pres.ordner = null; Pres.sel = null; presDrawLib(); } }, icon('left', 18), 'Ordner');
+    const add = h('button', { type: 'button', class: 'btn primary', onclick: presAddFiles }, icon('upload', 20), 'Hinzufügen'), link = h('button', { type: 'button', class: 'btn', onclick: presAddLink }, icon('link', 20), 'Online-Link'), selBtn = h('button', { type: 'button', class: 'btn pres-sel', onclick: () => { Pres.sel = Pres.sel ? null : new Set(); presDrawLib(); } }, 'Auswählen');
+    const picked = () => Pres.list.filter((p) => Pres.sel && Pres.sel.has(p.id)), selN = h('b'), selBar = h('div', { class: 'pres-selbar', hidden: true }, selN, h('button', { type: 'button', class: 'btn primary', onclick: async () => { if (await presAssign(picked(), 'Einsortieren')) { Pres.sel = null; presDrawLib(); } } }, icon('folder', 20), 'Einsortieren'), h('button', { type: 'button', class: 'btn', onclick: () => presDelete(picked()) }, icon('trash', 20), 'Löschen'));
+    const sg = seg([['kl', 'Klassen'], ['fach', 'Fächer'], ['alle', 'Alle']], Store.get('pres.view', 'kl'), (v) => { Store.set('pres.view', v); Pres.ordner = null; Pres.sel = null; presDrawLib(); }), sgBox = h('div', { class: 'pres-seg' }, sg);
+    const lib = h('div', { class: 'pres-lib' }, h('div', { class: 'row between wrap' }, h('div', { class: 'row' }, back, title), sgBox, h('div', { class: 'row' }, selBtn, link, add)), grid, selBar);
     const page = h('div', { class: 'pres-page' }), stage = h('div', { class: 'pres-stage' }, page);
     const name = h('b', { class: 'pres-name' }), pos = h('button', { type: 'button', class: 'pres-pos', title: 'Zu einer Seite springen', onclick: async () => { if (!Pres.cur || Pres.cur.type === 'link') return; const v = await Dialog.prompt('Zu Seite springen', String(Pres.page), { inputmode: 'numeric', hint: '1 bis ' + Pres.pages }); const n = parseInt(v, 10); if (n) { Pres.page = clamp(n, 1, Pres.pages); Pres.enter = 0; presRender(); } } });
     const prev = ibtn('left', 'Zurück', () => presGo(-1)), next = ibtn('right', 'Weiter', () => presGo(1), 'strong');
@@ -205,7 +252,7 @@ registerTool({
       h('div', { class: 'bd-group' }, laserBtn, coverBtn, spotBtn));
     const view = h('div', { class: 'pres-view', hidden: true }, stage, bar);
     root.append(lib, view);
-    Pres.ui = { lib, view, grid, tags, page, stage, name, pos, prev, next, penBtn, eraBtn, laserBtn, ext };
+    Pres.ui = { lib, view, grid, title, back, add, link, selBtn, selBar, selN, seg: sgBox, page, stage, name, pos, prev, next, penBtn, eraBtn, laserBtn, ext };
     let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (Pres.cur) presRender(); }, 180); }).observe(stage);
     document.addEventListener('keydown', (e) => {
       if (!Pres.cur || !root.isConnected || !Shell.isActive(this) || typingTarget(e)) return;

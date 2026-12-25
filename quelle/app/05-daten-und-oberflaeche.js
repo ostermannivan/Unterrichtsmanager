@@ -136,8 +136,8 @@ const Shell = {
     this.einstBtn = btn('einst', 'rail-einst');
     /* Einstellungen gibt es in der Mappe; im Unterricht (an der Tafel) braucht es den Knopf nicht */
     this.einstBtn.hidden = true;
-    rail.replaceChildren(this.railTools, this.moreBtn, h('div', { class: 'rail-fill' }), this.einstBtn);
-    document.body.append(this.moreBox);
+    rail.replaceChildren(this.railTools, this.moreBtn, h('div', { class: 'rail-fill' }), this.einstBtn, this.lockBtn = h('button', { type: 'button', class: 'rail-btn rail-lock', onclick: () => this.railLock(!this.railFree) }));
+    document.body.append(this.moreBox); this.railLock(!!this.railFree);
     this.btnFn = btn;
     this.fitRail();
     if (!this.railRO && window.ResizeObserver) { this.railRO = new ResizeObserver(() => this.fitRail()); this.railRO.observe(rail); }
@@ -149,7 +149,7 @@ const Shell = {
     const W = rail.clientWidth; if (!W) return;
     this.mainBtns.forEach((b) => { b.hidden = false; });
     const cs = getComputedStyle(rail), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-    const reserve = 128 + this.einstBtn.offsetWidth + 12;
+    const reserve = 172 + this.einstBtn.offsetWidth + 12;
     const avail = W - pad - reserve;
     let used = 0; const over = [];
     this.mainBtns.forEach((b, i) => {

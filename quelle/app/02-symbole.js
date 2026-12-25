@@ -75,6 +75,7 @@ const ICONS = {
   down: '<path d="M5 9l7 7 7-7"/>',
   ritual: '<path d="M4 6.5 5.5 8 8 5.5M11 7h9M4 12 5.5 13.5 8 11M11 12.5h9M4 17.5 5.5 19 8 16.5M11 18h9"/>',
   grade: '<path d="M6 3h10l3 3v15H6z"/><path d="M9.5 15.5 11.6 9h.8l2.1 6.5M10.2 13.4h3.6"/>',
+  unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 7.6-1.7M12 14.5v2"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2"/>',
   todo: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9.5l1.5 1.5L12 8.5M14 10h2.5M8 15l1.5 1.5L12 14M14 15.5h2.5"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/>',
