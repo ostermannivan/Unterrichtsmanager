@@ -80,66 +80,6 @@ function mtProzent(box, bar) {
 }
 MATHE.add({ id: 'prozent', name: 'Prozentstreifen', icon: 'mProzent', make: mtProzent });
 
-/* ---------- Zahlengerade: verschieben, zoomen, Zahlen setzen, Sprünge ---------- */
-function mtGeradeBase(svg, st, redraw) {
-  const B = { W: 1000, Y: 230, x: (v) => 500 + (v - st.m) * st.k, v: (x) => st.m + (x - 500) / st.k };
-  B.step = () => { const raw = 85 / st.k, e = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / e; return f <= 1 ? e : f <= 2 ? 2 * e : f <= 5 ? 5 * e : 10 * e; };
-  B.dec = (s) => Math.max(0, Math.min(8, -Math.floor(Math.log10(s) + 1e-9)));
-  B.axis = (labels = true, only) => {
-    const s = B.step(), d = B.dec(s), sub = s / (/^2/.test(String(s / Math.pow(10, Math.floor(Math.log10(s) + 1e-9)))) ? 4 : /^5/.test(String(Math.round(s / Math.pow(10, Math.floor(Math.log10(s) + 1e-9))))) ? 5 : 10), out = [mtP(`M10 ${B.Y}H985M972 ${B.Y - 9}L987 ${B.Y}L972 ${B.Y + 9}`, { w: 3 })]; let dd = '';
-    for (let i = Math.ceil(B.v(0) / sub); i * sub <= B.v(975); i++) dd += `M${r1(B.x(i * sub))} ${B.Y - 9}v18`; out.push(mtP(dd, { s: 'var(--ink2)', w: 1.5 })); dd = '';
-    for (let i = Math.ceil(B.v(0) / s); i * s <= B.v(975); i++) { const x = B.x(i * s); dd += `M${r1(x)} ${B.Y - 17}v34`; if (labels && (!only || only(i * s))) out.push(mtT(x, B.Y + 48, mtFmt(i * s, d), { s: 22, w: Math.abs(i) < 1e-9 ? 700 : 500 })); } out.push(mtP(dd, { w: 3 })); return out;
-  };
-  B.zoom = (f, cx = 500) => { const v = B.v(cx); st.k = clamp(st.k * f, 0.02, 4e6); st.m = v - (cx - 500) / st.k; redraw(); };
-  /* Rasten auf die feinen Striche */
-  B.snap = (v) => { const s = B.step() / 10, q = Math.round(v / s) * s; return Math.abs(q - v) * st.k < 6 ? +q.toFixed(9) : +v.toFixed(Math.min(9, B.dec(s) + 1)); };
-  svg.addEventListener('wheel', (e) => { e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { st.m += e.deltaX / st.k; redraw(); } else B.zoom(Math.exp(-e.deltaY * 0.003), mtPt(svg, e)[0]); }, { passive: false });
-  return B;
-}
-function mtGerade(box, bar) {
-  const pinch = (svg, B, st, redraw, o) => { const P = new Map(); let base = null;
-    svg.addEventListener('pointerdown', (e) => { P.set(e.pointerId, mtPt(svg, e)); if (P.size === 2) { const [a, b] = [...P.values()]; base = { d: Math.max(20, Math.abs(a[0] - b[0])), k: st.k, v: B.v((a[0] + b[0]) / 2) }; } }, true);
-    svg.addEventListener('pointermove', (e) => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, mtPt(svg, e)); if (P.size === 2 && base) { const [a, b] = [...P.values()]; st.k = clamp(base.k * (Math.max(20, Math.abs(a[0] - b[0])) / base.d), 0.02, 4e6); st.m = base.v - ((a[0] + b[0]) / 2 - 500) / st.k; redraw(); } }, true);
-    ['pointerup', 'pointercancel'].forEach((t) => svg.addEventListener(t, (e) => { P.delete(e.pointerId); base = null; }, true));
-    mtDrag(svg, { grab: (p, e) => { const g = o.grab ? o.grab(p, e) : null; return g != null ? g : { pan: p[0], m: st.m }; }, move: (p, g) => { if (P.size > 1) return; if (g.pan != null) { st.m = g.m - (p[0] - g.pan) / st.k; redraw(); } else o.move(p, g); }, up: (p, g, moved, c) => { if (!c && o.up) o.up(p, g, moved); } }); };
-  const frei = (el, own) => {
-    const st = Object.assign({ m: 0, k: 90, z: [0.5, -2], form: 'd' }, Store.get('mathe.gerade', {})), svg = mtStage(1000, 400); let B = null;
-    const name = (v) => { const f = mtFrac(v, 100); return st.form === 'b' && f && f[1] > 1 ? f : st.form === 'p' ? mtFmt(v * 100, 2) + ' %' : mtFmt(v, 4); };
-    const draw = () => {
-      Store.set('mathe.gerade', st); const out = B.axis(), used = []; [...st.z].sort((a, b) => a - b).forEach((v, i) => { const x = B.x(v); if (x < -40 || x > 1040) return; let lv = 0; while (used.some((u) => u.lv === lv && Math.abs(u.x - x) < 90)) lv++; used.push({ x, lv }); const y = B.Y - 58 - (lv % 3) * 56, c = MT_COLS[st.z.indexOf(v) % 8], n = name(v);
-        out.push(mtP(`M${r1(x)} ${B.Y}V${y + 16}`, { s: c, w: 3 }), sv('circle', { cx: r1(x), cy: B.Y, r: 11, fill: c, stroke: '#fff', 'stroke-width': 3 })); if (Array.isArray(n)) out.push(mtT(x, y - 14, (n[0] < 0 ? '−' : '') + Math.abs(n[0]), { s: 24, f: c, w: 700 }), mtP(`M${r1(x - 18)} ${y - 7}h36`, { s: c, w: 3 }), mtT(x, y + 15, n[1], { s: 24, f: c, w: 700 })); else out.push(mtT(x, y + 6, n, { s: 26, f: c, w: 700 })); });
-      svg.replaceChildren(...out); const l = [...st.z].sort((a, b) => a - b); ord.replaceChildren(...l.flatMap((v, i) => { const n = name(v); return [i ? h('i', '<') : null, h('b', { style: `color:${MT_COLS[st.z.indexOf(v) % 8]}` }, Array.isArray(n) ? mtFracEl(...n) : n)]; }).filter(Boolean));
-    }, ord = h('div', { class: 'mt-ord' }); B = mtGeradeBase(svg, st, draw);
-    pinch(svg, B, st, draw, { grab: (p) => { const i = st.z.findIndex((v) => Math.abs(B.x(v) - p[0]) < 24 && p[1] > 40 && p[1] < B.Y + 30); return i >= 0 ? { i } : null; }, move: (p, g) => { st.z[g.i] = B.snap(B.v(p[0])); draw(); }, up: (p, g, moved) => { if (g.pan != null && !moved && Math.abs(p[1] - B.Y) < 70 && st.z.length < 8) { st.z.push(B.snap(B.v(p[0]))); draw(); } else if (g.i != null && !moved) { st.z.splice(g.i, 1); draw(); } } });
-    const inp = mtField('Zahl setzen', '', (v) => { const z = v.includes('%') ? mtVal(v) / 100 : /^(√|wurzel)/i.test(v) ? Math.sqrt(mtVal(v.replace(/^(√|wurzel)\s*\(?/i, '').replace(')', ''))) : mtVal(v); inp.set(''); if (!isFinite(z)) return toast('Zum Beispiel 0,75 oder 3/4 oder √2.'); if (st.z.length > 7) st.z.shift(); st.z.push(z); if (B.x(z) < 60 || B.x(z) > 940) { st.m = z; } draw(); }, { text: true });
-    own.append(seg([['d', '0,5'], ['b', '1/2'], ['p', '50 %']], st.form, (v) => { st.form = v; draw(); }), ibtn('minus', 'Verkleinern', () => B.zoom(1 / 2.5)), ibtn('plus', 'Vergrößern', () => B.zoom(2.5)), ibtn('reset', 'Zur Null', () => { st.m = 0; st.k = 90; draw(); }), ibtn('trash', 'Zahlen entfernen', () => { const o = st.z; st.z = []; draw(); toastUndo('Zahlen entfernt.', () => { st.z = o; draw(); }); }));
-    el.append(h('div', { class: 'mt-fields' }, inp, ord), h('div', { class: 'mt-stage' }, svg)); draw();
-  };
-  /* Rechnen als Sprünge: Start und bis zu vier Sprünge, die Pfeilspitzen lassen sich ziehen */
-  const sprung = (el, own) => {
-    const st = Object.assign({ m: 0, k: 50, s: -3, j: [5, -4] }, Store.get('mathe.sprung', {})), svg = mtStage(1000, 400), term = h('div', { class: 'mt-term' }); let B = null; const zu = { v: false };
-    const ends = () => { const e = [st.s]; st.j.forEach((d) => e.push(e[e.length - 1] + d)); return e; }, num = (n) => (n < 0 ? '(' + mtFmt(n, 2) + ')' : mtFmt(n, 2));
-    const draw = () => { Store.set('mathe.sprung', st); const out = B.axis(), e = ends(); st.j.forEach((d, i) => { const a = B.x(e[i]), b = B.x(e[i + 1]), hh = clamp(Math.abs(b - a) * 0.45, 26, 130) + i * 26, c = d < 0 ? MT_C.d : MT_C.c; if (!d) return; out.push(mtP(`M${r1(a)} ${B.Y - 14}C${r1(a)} ${r1(B.Y - hh * 1.35)} ${r1(b)} ${r1(B.Y - hh * 1.35)} ${r1(b)} ${B.Y - 16}M${r1(b - 9)} ${B.Y - 32}L${r1(b)} ${B.Y - 14}L${r1(b + 9)} ${B.Y - 32}`, { s: c, w: 4 }), mtT((a + b) / 2, B.Y - hh - 14 - i * 4 - (i % 2) * 16, (d > 0 ? '+' : '') + mtFmt(d, 2), { s: 26, f: c, w: 700 })); });
-      out.push(sv('circle', { cx: r1(B.x(st.s)), cy: B.Y, r: 12, fill: MT_C.a, stroke: '#fff', 'stroke-width': 3 })); e.slice(1).forEach((v, i) => out.push(mtKnob(B.x(v), B.Y, i === e.length - 2 ? MT_C.b : MT_C.h, 11))); svg.replaceChildren(...out);
-      term.replaceChildren(mtFmt(st.s, 2) + st.j.map((d) => (zu.k ? (d < 0 ? ' − ' + mtFmt(-d, 2) : ' + ' + mtFmt(d, 2)) : ' + ' + num(d))).join('') + ' = ', h('b', { class: zu.v ? 'zu' : '', onclick: () => { zu.v = !zu.v; draw(); } }, zu.v ? '?' : mtFmt(e[e.length - 1], 2))); };
-    B = mtGeradeBase(svg, st, draw);
-    pinch(svg, B, st, draw, { grab: (p) => { const e = ends(); if (Math.abs(p[1] - B.Y) > 46) return null; for (let i = e.length - 1; i >= 0; i--) if (Math.abs(B.x(e[i]) - p[0]) < 24) return { i }; return null; }, move: (p, g) => { const s = B.step() / 2, v = +(Math.round(B.v(p[0]) / s) * s).toFixed(6); if (g.i === 0) st.s = v; else { const e = ends(), d = v - e[g.i - 1]; st.j[g.i - 1] = +d.toFixed(6); } draw(); } });
-    own.append(toggle('Klammern', !zu.k, (v) => { zu.k = !v; draw(); }), mtBtn('Sprung dazu', () => { if (st.j.length < 4) { st.j.push(mtPick([-3, -2, 2, 3])); draw(); } }), ibtn('minus', 'Letzten Sprung entfernen', () => { if (st.j.length > 1) { st.j.pop(); draw(); } }), ibtn('zufall', 'Neue Aufgabe', () => { st.s = mtRnd(-8, 8); st.j = Array.from({ length: st.j.length }, () => mtPick([-1, 1]) * mtRnd(1, 7)); st.m = 0; st.k = 45; zu.v = true; draw(); }));
-    el.append(term, h('div', { class: 'mt-stage' }, svg)); draw();
-  };
-  const ueben = (el) => {
-    const svg = mtStage(1000, 400), st = { m: 0, k: 90 }; let B = null, my = null, T = null, end = false;
-    const draw = () => { if (!T) return; const out = B.axis(true, (v) => T.L.some((l) => Math.abs(l - v) < 1e-9)); if (T.typ === 'lies') out.push(mtP(`M${B.x(T.z)} ${B.Y - 90}V${B.Y - 22}M${B.x(T.z) - 10} ${B.Y - 40}L${B.x(T.z)} ${B.Y - 20}L${B.x(T.z) + 10} ${B.Y - 40}`, { s: MT_C.d, w: 5 })); if (my != null) out.push(mtP(`M${r1(B.x(my))} ${B.Y}v-60`, { s: MT_C.a, w: 3 }), mtKnob(B.x(my), B.Y, MT_C.a, 13)); if (end && T.typ === 'setz') out.push(mtP(`M${r1(B.x(T.z))} ${B.Y}v-60`, { s: MT_C.c, w: 4 }), sv('circle', { cx: r1(B.x(T.z)), cy: B.Y, r: 11, fill: MT_C.c })); svg.replaceChildren(...out); };
-    const make = (lv) => { my = null; end = false; const typ = mtPick(['setz', 'setz', 'lies']); let z, q, L;
-      if (lv === 1) { const n = mtPick([2, 4, 5, 10]); st.k = 420; st.m = 1; z = mtRnd(1, 2 * n - 1) / n; L = [0, 1, 2]; q = mtPick([0, 1]) && z % 1 ? mtFracEl(Math.round(z * n) / mtGcd(Math.round(z * n), n), n / mtGcd(Math.round(z * n), n)) : mtFmt(z, 2); } else if (lv === 2) { st.k = 85; st.m = 0; z = mtRnd(-20, 20) / 4; if (!z) z = -1.25; L = [-5, 0, 5]; const f = mtFrac(z); q = mtPick([0, 1]) && f[1] > 1 ? mtFracEl(...f) : mtFmt(z, 2); } else { const a = mtRnd(-9, 9) / 10; st.k = 4200; st.m = a + 0.05; z = +(a + mtRnd(1, 19) / 200).toFixed(3); L = [a, +(a + 0.1).toFixed(1)]; q = mtFmt(z, 3); }
-      T = { typ, z, L }; const s = 14 / st.k; return typ === 'lies' ? { q: 'Welche Zahl zeigt der Pfeil?', a: z, tol: 1e-4, sol: mtFmt(z, 3) } : { q: ['Wo liegt ', q, '?'], a: z, get: () => my, ok: (v) => Math.abs(v - z) <= s, sol: 'grün markiert', show: () => { end = true; draw(); } }; };
-    B = mtGeradeBase(svg, st, draw); mtDrag(svg, { grab: (p) => { if (T.typ !== 'setz' || end) return null; my = B.v(p[0]); draw(); return 1; }, move: (p) => { my = B.v(p[0]); draw(); } });
-    el.append(h('div', { class: 'mt-stage' }, svg), mtQuiz('gerade', make, { onnew: () => draw() })); draw();
-  };
-  return mtViews('gerade', [['frei', 'Zahlen', frei], ['spr', 'Sprünge', sprung], ['ueb', 'Üben', ueben]], box, bar);
-}
-MATHE.add({ id: 'gerade', name: 'Zahlengerade', icon: 'mGerade', make: mtGerade });
-
 /* ---------- Brüche: Kreis, Streifen, Rechteck ---------- */
 /* Figur mit n Teilen, on = Menge gefärbter Teile; liefert Elemente, Teile tragen data-t */
 function mtBruchFig(form, x, y, w, hh, n, on, col) {
@@ -178,7 +118,7 @@ function mtBruch(box, bar) {
     const ctl = (key, c) => h('div', { class: 'br-ctl', style: `--c:${c}` }, [0, 1].map((i) => stepper(st[key][i], 1, 12, (v) => { st[key][i] = v; k = 0; draw(); })));
     const nx = ibtn('right', 'Nächster Schritt', () => { k++; draw(); }, 'strong'), bk = ibtn('left', 'Schritt zurück', () => { k--; draw(); });
     const build = () => pick.replaceChildren(ctl('a', MT_C.a), ops, ctl('b', MT_C.b)), ops = seg([['+', '+'], ['-', '−'], ['*', '·'], [':', ':']], st.op, (v) => { st.op = v; k = 0; draw(); }); ops.classList.add('sr-ops');
-    own.append(ibtn('zufall', 'Neue Aufgabe', () => { st.a = [mtRnd(1, 5), mtRnd(2, 8)]; st.b = [mtRnd(1, 4), mtRnd(2, 8)]; if (st.op === '-' && st.a[0] / st.a[1] < st.b[0] / st.b[1]) [st.a, st.b] = [st.b, st.a]; k = 0; build(); draw(); }));
+    own.append(ibtn('shuffle', 'Neue Aufgabe', () => { st.a = [mtRnd(1, 5), mtRnd(2, 8)]; st.b = [mtRnd(1, 4), mtRnd(2, 8)]; if (st.op === '-' && st.a[0] / st.a[1] < st.b[0] / st.b[1]) [st.a, st.b] = [st.b, st.a]; k = 0; build(); draw(); }));
     el.append(pick, h('div', { class: 'mt-stage' }, svg), h('div', { class: 'mt-foot' }, line, h('div', { class: 'bd-group' }, bk, nx))); build(); draw();
   };
   const ueben = (el) => {

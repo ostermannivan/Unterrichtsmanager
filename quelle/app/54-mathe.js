@@ -10,11 +10,9 @@ Object.assign(ICONS, {
   mDiag: '<path d="M4 4v16h16"/><path d="M8.5 16v-5M12.5 16V7M16.5 16v-7" stroke-width="2.8"/>',
   mZufall: '<circle cx="6" cy="12" r="1.8"/><circle cx="18" cy="6" r="1.8"/><circle cx="18" cy="18" r="1.8"/><path d="M7.7 11.2l8.6-4.4M7.7 12.8l8.6 4.4"/>',
   mGeo: '<path d="M4.5 17.5 9 6h10.500L15 17.500z"/><path d="M4.5 17.500h.01M9 6h.01M19.5 6h.01M15 17.500h.01" stroke-width="3.6"/>',
-  mGerade: '<path d="M2.5 12h19M5 8.500v7M9.7 10v4M14.3 10v4M19 8.500v7"/>',
   mBruch: '<circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.500M12 12l7.4 4.200M12 12l-7.4 4.2"/><path d="M12 12V3.500a8.5 8.5 0 0 1 7.4 12.700z" fill="currentColor" stroke="none" opacity=".35"/>',
   mEinheit: '<rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.3 8v3M10.1 8v4.500M13.9 8v3M17.7 8v4.5"/>',
   mKoerper: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.5 8-4.500M12 12v9"/>',
-  mRechner: '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.500h7"/><path d="M8.5 11.500h.01M12 11.500h.01M15.5 11.500h.01M8.5 14.700h.01M12 14.700h.01M15.5 14.700h.01M8.5 17.900h.01M12 17.900h.01M15.5 17.900h.01" stroke-width="2.4"/>',
   mWinkel: '<path d="M20 19H4L15 5"/><path d="M12 19a8 8 0 0 0-3.1-6.3"/>',
 });
 const MT_C = { a: '#1F6FD0', b: '#E8890C', c: '#2E9E5B', d: '#D8433B', e: '#8B4FC6', f: '#0E8C96', g: '#C2417B', h: '#7A8B8D' }, MT_COLS = Object.values(MT_C);
@@ -103,7 +101,7 @@ function mtQuiz(key, make, o = {}) {
 const MATHE = {
   list: [], cur: null, fit: null, root: null, off: null,
   /* Reihenfolge der Kacheln */
-  ORDER: ['prozent', 'waage', 'diagramm', 'zufall', 'geobrett', 'gerade', 'bruch', 'einheit', 'koerper', 'rechner', 'winkel'],
+  ORDER: ['prozent', 'waage', 'diagramm', 'zufall', 'geobrett', 'bruch', 'einheit', 'koerper', 'winkel'],
   add(t) { this.list.push(t); this.list.sort((a, b) => this.ORDER.indexOf(a.id) - this.ORDER.indexOf(b.id)); },
   open(id) {
     const t = this.list.find((x) => x.id === id), R = this.root; if (this.off) { this.off(); this.off = null; } this.cur = t ? id : null; this.fit = null; this.key = null;

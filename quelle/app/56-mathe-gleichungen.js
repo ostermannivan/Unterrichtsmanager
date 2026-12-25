@@ -76,7 +76,7 @@ function mtWaage(box, bar) {
     const tu = () => { const m = /^\s*([-−–+*·×:/])\s*(.+)$/.exec(inp.value); try { if (!m) throw new Error('op'); beide({ '−': '-', '–': '-', '·': '*', '×': '*', '/': ':' }[m[1]] || m[1], mtLin(m[2])); inp.value = ''; } catch (e) { toast('Zum Beispiel − 3 oder + 2x oder : 4.'); } };
     const B = (t, o, q) => mtBtn(t, () => beide(o, q)), X = { x: 1, n: 0 }, E = { x: 0, n: 1 }; let lv = Store.get('mathe.stufe.waagef', '1');
     const neu = () => { const g = mtGl(+lv); glf.set(g.t); setze(g.t); };
-    own.append(seg([['1', 'Leicht'], ['2', 'Mittel'], ['3', 'Schwer']], lv, (v) => { lv = v; Store.set('mathe.stufe.waagef', v); neu(); }), ibtn('zufall', 'Neue Gleichung', neu), undo, mtEye(show, (v) => { show = v; paint(); }, 'Wert von x zeigen'));
+    own.append(seg([['1', 'Leicht'], ['2', 'Mittel'], ['3', 'Schwer']], lv, (v) => { lv = v; Store.set('mathe.stufe.waagef', v); neu(); }), ibtn('shuffle', 'Neue Gleichung', neu), undo, mtEye(show, (v) => { show = v; paint(); }, 'Wert von x zeigen'));
     el.append(h('div', { class: 'wa-main' }, h('div', { class: 'mt-stage' }, svg), h('aside', { class: 'wa-side' }, glf, log)), h('div', { class: 'mt-foot wa-foot' }, h('b', 'Beide Seiten'), h('div', { class: 'mt-own' }, B('− x', '-', X), B('+ x', '+', X), B('− 1', '-', E), B('+ 1', '+', E), B(': 2', ':', { x: 0, n: 2 }), B(': 3', ':', { x: 0, n: 3 }), B('· 2', '*', { x: 0, n: 2 }), inp, ibtn('check', 'Auf beiden Seiten rechnen', tu, 'strong'))));
     MATHE.off = () => cancelAnimationFrame(raf); const t0 = Store.get('mathe.waage', '2x + 3 = x + 8'); glf.set(t0); setze(t0); if (!st) setze('2x + 3 = x + 8');
   };
@@ -94,68 +94,3 @@ function mtWaage(box, bar) {
   return mtViews('waage', [['frei', 'Waage', frei], ['ueb', 'Üben', ueben]], box, bar);
 }
 MATHE.add({ id: 'waage', name: 'Waage', icon: 'mWaage', make: mtWaage });
-
-/* ---------- Taschenrechner ---------- */
-/* Rechenbaum: n Zahl, b zwei Teile, k Klammer, w Wurzel, m Minus, p Prozent */
-const TR = {
-  parse(txt, ans = 0) {
-    const t = String(txt).replace(/\s/g, '').replace(/[−–]/g, '-').replace(/[×*]/g, '·').replace(/[÷/]/g, ':').replace(/²/g, '^2').replace(/³/g, '^3'), T = t.match(/\d+(?:,\d*)?|,\d+|Ans|[-+·:^√π%()]/g) || []; let i = 0; if (T.join('') !== t || !T.length) throw new Error('Zeichen');
-    const num = (v) => ({ t: 'n', v });
-    const at = () => { const q = T[i++]; if (q == null) throw new Error('Ende'); if (q === '(') { const a = sum(); if (T[i] === ')') i++; else if (i < T.length) throw new Error('Klammer'); return { t: 'k', a }; } if (q === '√') return { t: 'w', a: at() }; if (q === '-') return { t: 'm', a: pot() }; if (q === 'π') return num(Math.PI); if (q === 'Ans') return num(ans); if (/[\d,]/.test(q)) return num(+q.replace(',', '.')); throw new Error('Term'); };
-    const pot = () => { let a = at(); while (T[i] === '%') { i++; a = { t: 'p', a }; } if (T[i] === '^') { i++; a = { t: 'b', o: '^', a, b: pot() }; } return a; };
-    const pro = () => { let a = pot(); while (i < T.length && !/^[-+)]$/.test(T[i])) { let o = '·'; if (T[i] === '·' || T[i] === ':') o = T[i++]; a = { t: 'b', o, a, b: pot() }; } return a; };
-    const sum = () => { let a = pro(); while (T[i] === '+' || T[i] === '-') { const o = T[i++]; a = { t: 'b', o, a, b: pro() }; } return a; };
-    const r = sum(); if (i < T.length) throw new Error('Rest'); return r;
-  },
-  op(o, a, b) { const v = o === '+' ? a + b : o === '-' ? a - b : o === '·' ? a * b : o === ':' ? a / b : Math.pow(a, b); if (o === ':' && b === 0) throw new Error('null'); if (!isFinite(v)) throw new Error('undef'); return +v.toPrecision(13); },
-  /* Wie auf dem Handy: 80 − 20 % heißt 20 % von 80 weniger */
-  val(n) { const V = (x) => this.val(x); if (n.t === 'n') return n.v; if (n.t === 'k') return V(n.a); if (n.t === 'm') return -V(n.a); if (n.t === 'p') return V(n.a) / 100; if (n.t === 'w') { const a = V(n.a); if (a < 0) throw new Error('wurzel'); return +Math.sqrt(a).toPrecision(13); } if ((n.o === '+' || n.o === '-') && n.b.t === 'p') { const a = V(n.a); return this.op(n.o, a, this.op('·', a, V(n.b))); } return this.op(n.o, V(n.a), V(n.b)); },
-  str(n, in2) { const S = (x, q) => this.str(x, q); if (n.t === 'n') { const s = mtFmt(n.v, 6).replace(/\u202f/g, ''); return n.v < 0 && in2 ? '(' + s + ')' : s; } if (n.t === 'k') return n.a.t === 'n' ? S(n.a, in2) : '(' + S(n.a) + ')'; if (n.t === 'm') return (in2 ? '(−' : '−') + S(n.a, true) + (in2 ? ')' : ''); if (n.t === 'p') return S(n.a, true) + ' %'; if (n.t === 'w') return '√' + S(n.a, true); if (n.o === '^') return S(n.a, true) + ({ 2: '²', 3: '³' }[n.b.t === 'n' ? n.b.v : ''] || '^' + S(n.b, true)); return S(n.a, false) + ' ' + (n.o === '-' ? '−' : n.o) + ' ' + S(n.b, true); },
-  /* Ein Rechenschritt: Klammern und Punktrechnung zuerst, von links nach rechts */
-  step(n) {
-    const N = (v) => ({ t: 'n', v }), leaf = (x) => x.t === 'n' || (x.t === 'k' && x.a.t === 'n') || (x.t === 'm' && x.a.t === 'n'), sub = (x) => (leaf(x) ? null : this.step(x)), C = (o) => Object.assign({}, n, o);
-    if (leaf(n)) return null; if (n.t === 'k' || n.t === 'm' || n.t === 'w') { const a = sub(n.a); return a ? C({ a }) : N(this.val(n)); }
-    if (n.t === 'p') { const a = sub(n.a); return a ? C({ a }) : N(this.val(n)); }
-    if (n.b.t === 'p' && (n.o === '+' || n.o === '-') && leaf(n.b.a)) { const a = sub(n.a); if (a) return C({ a }); return C({ b: N(this.op('·', this.val(n.a), this.val(n.b))) }); }
-    const kl = (x) => x.t !== 'n' && (x.t === 'k' ? !leaf(x) : x.t === 'b' ? kl(x.a) || kl(x.b) : x.a ? kl(x.a) : false), rang = (x) => (kl(x) ? 4 : leaf(x) ? -1 : x.t === 'b' ? (x.o === '^' ? 3 : x.o === '+' || x.o === '-' ? (leaf(x.a) && leaf(x.b) ? 1 : Math.max(rang(x.a), rang(x.b), 1)) : 2) : 3);
-    const ra = rang(n.a), rb = rang(n.b); if (ra < 0 && rb < 0) return N(this.op(n.o, this.val(n.a), this.val(n.b))); return ra >= rb ? C({ a: this.step(n.a) }) : C({ b: this.step(n.b) });
-  },
-  steps(n) { const L = [this.str(n)]; for (let i = 0, q = this.step(n); q && i < 30; i++, q = this.step(q)) { const s = this.str(q); if (s !== L[L.length - 1]) L.push(s); } return L; },
-};
-const TR_ERR = { null: 'Durch 0 kann man nicht teilen', wurzel: 'Keine Wurzel aus negativen Zahlen', undef: 'Nicht lösbar' };
-/* Tastenfeld, das in ein eigenes Textfeld schreibt; aus = gesperrte Tasten */
-function trPad(on, aus = () => false) {
-  const K = ['(', ')', '√', '^', 'C', '7', '8', '9', ':', '⌫', '4', '5', '6', '·', '%', '1', '2', '3', '-', 'π', '0', ',', 'Ans', '+', '='];
-  const pad = h('div', { class: 'tr-pad' }, K.map((k) => h('button', { type: 'button', class: 'tr-k' + (/^[\d,]$/.test(k) ? '' : k === '=' ? ' eq' : k === 'C' || k === '⌫' ? ' del' : ' op'), 'data-k': k, 'aria-label': { '⌫': 'Zeichen löschen', C: 'Alles löschen', '^': 'Hoch' }[k] || k, onclick: () => on(k) }, k === '^' ? 'xʸ' : k === '-' ? '−' : k === '⌫' ? icon('left', 22) : k))); pad.sperr = () => $$('.tr-k', pad).forEach((b) => { b.disabled = aus(b.dataset.k); }); pad.sperr();
-  const map = { Enter: '=', '*': '·', '/': ':', '.': ',', Backspace: '⌫', Delete: 'C', x: '·' }; MATHE.key = (e) => { if (e.metaKey || e.ctrlKey || e.altKey) return; const k = map[e.key] || e.key; if (K.includes(k) && !aus(k)) { e.preventDefault(); on(k); } }; return pad;
-}
-function mtRechner(box, bar) {
-  const nice = (s) => s.replace(/-/g, '−').replace(/([+−·:])/g, ' $1 ').replace(/(^|\()\s*−\s*/g, '$1−').replace(/ {2,}/g, ' ');
-  const rech = (el, own) => {
-    let s = '', ans = 0, res = null, bruch = false, zeig = true, sch = Store.get('mathe.tr.s', true), hist = Store.get('mathe.tr.h', []), k = 0, L = [];
-    const ein = h('div', { class: 'tr-in' }), aus = h('button', { type: 'button', class: 'tr-out', title: 'Als Bruch oder Dezimalzahl zeigen', onclick: () => { if (!zeig) { zeig = true; draw(); return; } bruch = !bruch; draw(); } }), side = h('div', { class: 'tr-side' });
-    const zahl = (v) => { const f = bruch && mtFrac(v, 2000); return f && f[1] > 1 ? mtFracEl(...f) : Math.abs(v) >= 1e12 || (v && Math.abs(v) < 1e-7) ? v.toExponential(6).replace('.', ',').replace(/e\+?(-?\d+)/, ' · 10^$1') : mtFmt(v, 9); };
-    const draw = () => { ein.textContent = nice(s) || '0'; aus.className = 'tr-out' + (res && res.e ? ' err' : ''); if (res == null) aus.replaceChildren('\u00a0'); else if (res.e) aus.replaceChildren(res.e); else aus.replaceChildren('= ', zeig ? zahl(res.v) : '?');
-      if (sch && L.length > 1) side.replaceChildren(h('div', { class: 'tr-steps' }, L.slice(0, k + 1).map((t, i) => h('div', i ? '= ' : '', t))), k < L.length - 1 ? h('button', { type: 'button', class: 'btn primary', onclick: () => { k++; if (k === L.length - 1) zeig = true; draw(); } }, 'Nächster Schritt') : ''); else side.replaceChildren(...hist.map((q) => h('button', { type: 'button', class: 'tr-h', onclick: () => { s = q[0]; res = null; L = []; draw(); } }, h('span', nice(q[0])), h('b', '= ' + mtFmt(q[1], 6))))); };
-    const on = (t) => {
-      if (t === 'C') { s = ''; res = null; L = []; } else if (t === '⌫') { s = s.replace(/(Ans|.)$/, ''); res = null; L = []; } else if (t === '=') { if (!s) return; try { const n = TR.parse(s, ans), v = TR.val(n); res = { v }; L = TR.steps(n); k = 0; zeig = !(sch && L.length > 2) && !hid; ans = v; hist = [[s, v]].concat(hist.filter((q) => q[0] !== s)).slice(0, 12); Store.set('mathe.tr.h', hist); } catch (e) { res = { e: TR_ERR[e.message] || 'Da fehlt noch etwas' }; L = []; } } else { if (res && !res.e) { s = /^[-+·:^%]$/.test(t) ? 'Ans' : ''; } res = null; L = []; if (s.length < 60) s += t; } draw(); };
-    let hid = false; const b = mtBtn('Schritte', () => { sch = !sch; Store.set('mathe.tr.s', sch); b.classList.toggle('primary', sch); zeig = true; draw(); }, sch ? 'primary' : ''); own.append(b, toggle('Ergebnis verdecken', hid, (v) => { hid = v; if (v && res) zeig = false; else zeig = true; draw(); }), ibtn('trash', 'Verlauf leeren', () => { hist = []; Store.set('mathe.tr.h', []); L = []; draw(); }));
-    el.append(h('div', { class: 'tr-main' }, h('div', { class: 'tr-l' }, h('div', { class: 'tr-disp' }, ein, aus), trPad(on)), side)); draw();
-  };
-  const ueber = (el) => {
-    const bd = h('div', { class: 'eh-board' });
-    const make = (lv) => { const o = mtPick(lv === 1 ? ['+', '-', '·'] : ['·', ':', '%']); let t, a; if (o === '+' || o === '-') { const x = mtRnd(200, 990), y = mtRnd(100, 195 + (o === '+' ? 700 : 0)); a = o === '+' ? x + y : x - y; t = `${x} ${o === '-' ? '−' : '+'} ${y}`; } else if (o === '·') { const x = mtRnd(lv === 1 ? 11 : 102, lv === 1 ? 99 : 990) / (lv === 3 ? 10 : 1), y = mtRnd(lv === 1 ? 3 : 12, lv === 1 ? 9 : 98); a = x * y; t = `${mtFmt(x)} · ${y}`; } else if (o === ':') { const y = mtRnd(3, lv === 2 ? 9 : 48), x = mtRnd(300, 4900); a = x / y; t = `${mtFmt(x)} : ${y}`; } else { const p = mtPick(lv === 2 ? [9, 11, 19, 24, 26, 49, 51] : [4.8, 12.5, 32, 67, 74, 98]), G = mtRnd(41, 989); a = (G * p) / 100; t = `${mtFmt(p)} % von ${G} €`; } bd.replaceChildren(h('b', t), h('i', '≈')); return { q: 'Überschlage im Kopf.', a, tol: Math.abs(a) * (lv === 1 ? 0.12 : 0.15), sol: 'genau ' + mtFmt(a, 2) }; };
-    el.append(bd, mtQuiz('ueber', make));
-  };
-  /* Zahlenjagd: Zielzahl mit wenigen Tasten erreichen; die Zielzahl entsteht aus einer Rechnung mit genau diesen Tasten */
-  const jagd = (el, own) => {
-    let ok = new Set(), ziel = 0, s = '', los = '', lv = Store.get('mathe.stufe.jagd', '1'), done = false; const z = h('b', { class: 'tr-ziel' }), ein = h('div', { class: 'tr-in' }), aus = h('div', { class: 'tr-out' }), v = h('div', { class: 'tr-try' });
-    const neu = () => { for (let i = 0; i < 400; i++) { const D = [2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5).slice(0, lv === '1' ? 3 : 2), O = ['+', '-', '·', ':'].sort(() => Math.random() - 0.5).slice(0, lv === '3' ? 3 : 2), n = lv === '1' ? 2 : lv === '2' ? 3 : 4; let t = ''; for (let j = 0; j < n; j++) t += (j ? mtPick(O) : '') + mtPick(D) + (Math.random() < 0.35 ? mtPick(D) : ''); const w = TR.val(TR.parse(t)); if (Number.isInteger(w) && w > 9 && w < 1000 && !D.includes(w) && !new RegExp('^[' + D.join('') + ']+$').test(String(w))) { ok = new Set(D.map(String).concat(O, lv === '3' ? ['(', ')'] : [])); ziel = w; los = t; break; } } s = ''; done = false; v.replaceChildren(); aus.textContent = '\u00a0'; draw(); pad.sperr(); };
-    const draw = () => { z.textContent = ziel; ein.textContent = nice(s) || '0'; el.dataset.s = done ? 'ok' : ''; };
-    const on = (t) => { if (done) { if (t === '=') neu(); return; } if (t === 'C') s = ''; else if (t === '⌫') s = s.slice(0, -1); else if (t === '=') { if (!s) return; try { const w = TR.val(TR.parse(s)); aus.textContent = '= ' + mtFmt(w, 4); if (Math.abs(w - ziel) < 1e-9) done = true; else v.prepend(h('div', nice(s) + ' = ' + mtFmt(w, 4))); } catch (e) { aus.textContent = TR_ERR[e.message] || 'Da fehlt noch etwas'; } } else if (s.length < 24) { s += t; aus.textContent = '\u00a0'; } draw(); };
-    const pad = trPad(on, (t) => !ok.has(t) && !['C', '⌫', '='].includes(t)); own.append(seg([['1', 'Leicht'], ['2', 'Mittel'], ['3', 'Schwer']], lv, (x) => { lv = x; Store.set('mathe.stufe.jagd', x); neu(); }), ibtn('eye', 'Lösung zeigen', () => { s = los; on('='); }), ibtn('zufall', 'Neue Zahl', neu));
-    el.append(h('div', { class: 'tr-main' }, h('div', { class: 'tr-l' }, h('div', { class: 'tr-disp' }, ein, aus), pad), h('div', { class: 'tr-side jagd' }, h('span', 'Ziel'), z, v))); neu();
-  };
-  return mtViews('rechner', [['rech', 'Rechner', rech], ['ueber', 'Überschlag', ueber], ['jagd', 'Zahlenjagd', jagd]], box, bar);
-}
-MATHE.add({ id: 'rechner', name: 'Taschenrechner', icon: 'mRechner', make: mtRechner });
