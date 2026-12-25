@@ -53,7 +53,7 @@ registerTool({
         const txt = h('div', { class: 'gross-text' }), stage = h('div', { class: 'gross-stage' }, txt);
         const ta = h('textarea', { class: 'inp', id: 'grossTa', rows: 2, placeholder: 'Text, der groß erscheinen soll' }); ta.value = G.text;
         const list = h('div', { class: 'chips' });
-        const drawHist = () => list.replaceChildren(...G.hist.map((x) => h('button', { type: 'button', class: 'chip', onclick: () => { ta.value = x; G.text = x; upd(); } }, x.length > 28 ? x.slice(0, 27) + '…' : x)));
+        const drawHist = () => list.replaceChildren(...G.hist.map((x) => h('button', { type: 'button', class: 'chip', onclick: () => { ta.value = x; G.text = x; upd(); } }, x)));
         const upd = () => { txt.textContent = G.text || ' '; stage.style.background = SCH[G.scheme][0]; stage.style.color = SCH[G.scheme][1]; fitText(txt, stage); Store.set('gross', G); };
         ta.addEventListener('input', () => { G.text = ta.value; upd(); });
         ta.addEventListener('change', () => { const t = G.text.trim(); if (t) { G.hist = [t, ...G.hist.filter((x) => x !== t)].slice(0, 6); Store.set('gross', G); drawHist(); } });

@@ -156,7 +156,6 @@ function ksStamm({ c, s, I, body, draw, editGeb }) {
   const tel = (v) => (v ? 'tel:' + String(v).replace(/[^\d+]/g, '') : null);
   const adr = [I.str, [I.plz, I.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const map = adr ? h('a', { class: 'ks-map', href: 'https://maps.apple.com/?q=' + encodeURIComponent(adr), target: '_blank', rel: 'noopener', title: 'In Karten öffnen', 'aria-label': 'In Karten öffnen' }, icon('mappin', 19)) : null;
-  const edit = h('button', { type: 'button', class: 'km-link', onclick: () => kmStudentEdit(c, s, draw) }, icon('edit', 16), 'Bearbeiten');
   const X = Object.entries(I.x || {});
   body.append(
     ksSec('Kontaktdaten', null, ksRows([ksRow('Telefon', I.tel, { href: tel(I.tel) }), ksRow('Handy', I.mob, { href: tel(I.mob) }), ksRow('E-Mail', I.mail, { href: I.mail ? 'mailto:' + I.mail : null }), ksRow('Eltern', I.eltern)])),

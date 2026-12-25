@@ -77,7 +77,7 @@ function imgSize(url) { return new Promise((res) => { const im = new Image(); im
 const HB_COL = { gelb: [230, 225, 30], orange: [238, 127, 27], dunkel: [35, 31, 32], ink: [34, 34, 34], grau: [148, 143, 139], box: [253, 245, 206], linie: [185, 180, 175] };
 /* Ein A5-Brief ab x0 (linke Kante der Hälfte). false, wenn der Text nicht auf die Seite passt. */
 function hbDraw(doc, x0, typ, o, k, logo, fs) {
-  const L = x0 + 34, R = x0 + 387, W = R - L, lh = fs * 1.7, col = (c) => doc.setTextColor(...c), fill = (c) => doc.setFillColor(...c), stroke = (c) => doc.setDrawColor(...c);
+  const L = x0 + 34, R = x0 + 387, W = R - L, col = (c) => doc.setTextColor(...c), fill = (c) => doc.setFillColor(...c), stroke = (c) => doc.setDrawColor(...c);
   const font = (st, size) => { doc.setFont('times', st); doc.setFontSize(size); };
   /* Blocksatz, letzte Zeile eines Absatzes linksbündig */
   const para = (text, x, w, y, size, step) => {

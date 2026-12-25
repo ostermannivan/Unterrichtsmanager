@@ -84,6 +84,9 @@ function zufToggleHere(c, id) {
   Zufall.setDay(c.id, ab, out.filter((x) => !ab.has(x)));
 }
 
+/* Abstand zwischen zwei Karten: gleichmäßiger Takt, auch große Klassen sind nach knapp drei Sekunden verteilt */
+const zgTakt = (n) => clamp(2500 / Math.max(1, n), 60, 150);
+
 /* ---------- Gruppen: erst alle Namen, dann fliegen sie in die Gruppen ---------- */
 function zufGruppen(body) {
   const Z = Zufall, { c, all } = zufPeople();
@@ -109,9 +112,7 @@ function zufGruppen(body) {
     const layer = h('div', { class: 'zg-layer' }); document.body.append(layer);
     const lis = []; const maxLen = Math.max(...groups.map((g) => g.length));
     for (let r = 0; r < maxLen; r++) groups.forEach((g, gi) => { if (g[r]) lis.push([grid.querySelector(`.zg-card:nth-child(${gi + 1}) li:nth-child(${r + 1})`), gi]); });
-    const step = Math.max(22, Math.min(60, 1400 / Math.max(1, lis.length))), FLY = 560;
-    /* Klang im Takt der Karten: alle Anschläge werden vorab auf der Audio-Uhr geplant, genau zur Landung */
-    ZS.deal(lis.map((x, k) => (k * step + FLY) / 1000));
+    const step = zgTakt(lis.length), FLY = 560, ans = [];
     lis.forEach(([li, gi], k) => {
       if (!li) return;
       const to = li.getBoundingClientRect(), f = from.get(li.dataset.k) || { left: btnR.left + btnR.width / 2 - 40, top: btnR.top, width: 80, height: btnR.height };
@@ -121,8 +122,10 @@ function zufGruppen(body) {
       /* Wurfbahn: steigt weich auf, fällt dann zügig auf den Platz. So ist die Landung ein klarer Moment, genau dann klingt der Anschlag */
       const an = fly.animate([{ transform: `translate(${f.left - to.left}px,${f.top - to.top}px) scale(1)`, opacity: 1, easing: 'cubic-bezier(.2,.6,.4,1)' }, { transform: `translate(${(f.left - to.left) * 0.4}px,${(f.top - to.top) * 0.4 - 36}px) scale(1.1)`, offset: 0.5, easing: 'cubic-bezier(.5,0,.8,.5)' }, { transform: 'none', opacity: 1 }],
         { duration: FLY, delay: k * step, easing: 'linear', fill: 'backwards' });
-      an.onfinish = () => { li.style.opacity = ''; li.classList.add('land'); fly.remove(); };
+      ans.push([an, k * step + FLY, gi]); an.onfinish = () => { li.style.opacity = ''; li.classList.add('land'); fly.remove(); };
     });
+    /* Erst wenn die Karten wirklich fliegen, werden die Anschläge auf der Audio-Uhr geplant: je Karte einer, genau zur Landung */
+    ZS.ok(); if (ans.length) Promise.all(ans.map((a) => a[0].ready)).then(() => { const jetzt = document.timeline.currentTime; ZS.deal(ans.map(([an, d, gi]) => [(an.startTime + d - jetzt) / 1000, gi]), groups.length); }).catch(() => {});
     setTimeout(() => layer.remove(), lis.length * step + 900);
   };
   const roll = () => {
@@ -131,7 +134,7 @@ function zufGruppen(body) {
     const g = clamp(mode === 'size' ? Math.ceil(ppl.length / val) : val, 1, ppl.length);
     const groups = makeTeams(ppl, g, { balance: pf.balance && Vault.open() }).map((t) => t.map((p) => byId.get(p.id || p.name) || { id: p.id || p.name, name: p.name }));
     Z.groups = { cid: c ? c.id : null, day: Z.today(), mode, val, ids: groups.map((t) => t.map((p) => p.id)) };
-    show(groups, true); const nL = groups.reduce((a, t) => a + t.length, 0); setTimeout(() => { zufConfetti(grid, 0.5); }, reduceMotion() ? 50 : Math.min(2000, nL * Math.max(22, Math.min(60, 1400 / Math.max(1, nL))) + 570));
+    show(groups, true); const nL = groups.reduce((a, t) => a + t.length, 0); setTimeout(() => { zufConfetti(grid, 0.5); }, reduceMotion() ? 50 : nL * zgTakt(nL) + 570);
   };
   const go = h('button', { type: 'button', class: 'btn primary big', onclick: roll }, icon('shuffle', 24), h('span', 'Auslosen'));
   const back = h('button', { type: 'button', class: 'btn small', hidden: true, onclick: () => { Z.groups = null; grid.hidden = true; pool.hidden = false; back.hidden = true; go.lastChild.textContent = 'Auslosen'; paintPool(); } }, icon('reset', 18), 'Alle Namen');

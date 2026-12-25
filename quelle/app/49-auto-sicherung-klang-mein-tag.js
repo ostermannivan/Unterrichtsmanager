@@ -7,7 +7,6 @@ const ZS = {
   ok() { if (!this.on) return false; return !!Snd.unlock(); },
   /* Holzklötzchen: wird zum Ende hin tiefer und lauter */
   hop(k, n) { if (!this.ok()) return; const p = k / Math.max(1, n); Snd.tone(1250 - p * 420, 0, 0.045, 0.07 + p * 0.05, 'triangle'); Snd.noise(0, 0.03, 0.05, 'bandpass', 2600, 2); },
-  /* Stift am Glücksrad */
   /* Kurzer Anschlag ohne Einblenden: klingt wie Holz statt wie ein Piepen */
   knock(freq, vol, dur, t = 0) {
     const c = Snd.ctx; if (!c) return;
@@ -31,19 +30,28 @@ const ZS = {
     while (t < dur) { Snd.noise(t, 0.03, 0.07 + Math.random() * 0.06, 'bandpass', 1500 + Math.random() * 2200, 2.5); t += step * (0.6 + Math.random() * 0.8); }
   },
   clack(n = 1) { if (!this.ok()) return; for (let i = 0; i < Math.min(n, 4); i++) { Snd.noise(i * 0.06, 0.07, 0.22, 'bandpass', 900 + i * 150, 1.4); Snd.tone(180 + i * 20, i * 0.06, 0.08, 0.12, 'triangle'); } },
-  pop(k) { if (!this.ok() || k % 2) return; Snd.tone(620 + (k % 8) * 55, 0, 0.07, 0.06, 'sine'); },
-  /* Gruppen: kurzes Anheben aller Karten, dann je Karte ein leises Ablegen genau beim Landen (Zeiten in Sekunden ab jetzt) */
-  deal(times) {
-    if (!this.ok() || !times.length) return;
-    Snd.noise(0, 0.22, 0.05, 'bandpass', 1300, 0.8);
-    /* je Karte ein weicher Karten-Anschlag (Papier auf Tisch), leicht unterschiedlich */
-    times.forEach((t, k) => { this.knock(560 + ((k * 37) % 5) * 22, 0.055, 0.04, t); Snd.noise(t, 0.035, 0.05, 'bandpass', 1700 + ((k * 53) % 4) * 120, 1.1); });
+  /* Gruppen: je Karte ein Anschlag genau beim Landen. L = [Sekunden ab jetzt, Nummer der Gruppe] */
+  ARTEN: { stab: 'Klangstäbe', karte: 'Karten', tropfen: 'Tropfen' },
+  get art() { const a = Store.get('zufall.klang', 'stab'); return this.ARTEN[a] ? a : 'stab'; },
+  deal(L, n) {
+    if (!this.ok() || !L.length) return;
+    const c = Snd.ctx, spaet = c.outputLatency || c.baseLatency || 0;
+    L.forEach(([t, g], k) => this[this.art](c, c.currentTime + Math.max(0, t - spaet), g, n > 1 ? (g / (n - 1)) * 1.2 - 0.6 : 0, k));
   },
+  raus(c, pan) { if (!c.createStereoPanner) return c.destination; const p = c.createStereoPanner(); p.pan.value = pan; p.connect(c.destination); return p; },
+  huell(c, t, vol, dur, ziel) { const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0002, t + dur); g.connect(ziel); return g; },
+  sinus(c, t, f, vol, dur, ziel, f2) { const o = c.createOscillator(); o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * 0.55); o.connect(this.huell(c, t, vol, dur, ziel)); o.start(t); o.stop(t + dur + 0.02); },
+  /* Holzstab: jede Gruppe hat ihren eigenen Ton (fünfstufige Leiter, passt immer zusammen) */
+  stab(c, t, g, pan) { const f = [262, 294, 330, 392, 440][g % 5] * (Math.floor(g / 5) % 2 ? 2 : 1), z = this.raus(c, pan); this.sinus(c, t, f, 0.17, 0.42, z); this.sinus(c, t, f * 3.93, 0.045, 0.09, z); this.sinus(c, t, f * 9.2, 0.012, 0.03, z); },
+  /* Spielkarte auf dem Tisch: trockener Schnapper mit dumpfem Boden */
+  karte(c, t, g, pan, k) { const z = this.raus(c, pan), v = 0.9 + ((k * 37) % 7) / 30, s = c.createBufferSource(), f = c.createBiquadFilter(), n = Math.floor(c.sampleRate * 0.05), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.007)); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 3400 * v; s.connect(f).connect(this.huell(c, t, 0.3, 0.05, z)); s.start(t); this.sinus(c, t, 190 * v, 0.2, 0.06, z, 110 * v); },
+  /* Wassertropfen: kurzer Ton, der nach oben gleitet */
+  tropfen(c, t, g, pan) { const f = 420 + (g % 6) * 60; this.sinus(c, t, f, 0.16, 0.12, this.raus(c, pan), f * 2.1); },
 };
+/* Lautsprecher: Klang beim Einordnen in Gruppen wählen oder alle Töne im Zufall ausschalten */
 function zufSoundBtn() {
-  const b = h('button', { type: 'button', class: 'ibtn zuf-snd', title: 'Klänge ein oder aus', 'aria-label': 'Klänge ein oder aus' });
-  const set = () => { b.replaceChildren(icon(ZS.on ? 'sound' : 'mute', 20)); b.setAttribute('aria-pressed', String(ZS.on)); b.classList.toggle('off', !ZS.on); };
-  b.onclick = () => { ZS.on = !ZS.on; set(); if (ZS.on) ZS.pop(0); };
+  const set = () => { b.replaceChildren(icon(ZS.on ? 'sound' : 'mute', 20)); b.classList.toggle('off', !ZS.on); };
+  const b = h('button', { type: 'button', class: 'ibtn zuf-snd', title: 'Klänge', 'aria-label': 'Klänge', onclick: () => kmMenu(b, [...Object.entries(ZS.ARTEN).map(([k, l]) => ({ label: l, check: ZS.on && ZS.art === k, fn: () => { ZS.on = true; Store.set('zufall.klang', k); set(); ZS.deal([0, 1, 2, 3, 0, 1, 2, 3].map((g, i) => [0.05 + i * 0.12, g]), 4); } })), { sep: true }, { label: 'Alles stumm', check: !ZS.on, fn: () => { ZS.on = false; set(); } }]) });
   set(); return b;
 }
 

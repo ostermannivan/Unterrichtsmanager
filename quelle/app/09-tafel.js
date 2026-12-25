@@ -107,7 +107,7 @@ class Board {
         ibtn('image', 'Bild oder Foto einfügen und beschriften', () => this.pickImage()),
         mind ? null : ibtn('tpl', 'Vorlage einfügen', () => this.templateDialog()), mind ? null : (this.mathBtn = ibtn('tri', 'Mathe-Werkzeuge', () => this.mathMenu())),
         mb('cover', 'cover', 'Abdecken: Fläche aufziehen, später antippen zum Aufdecken'), mb('laser', 'laser', 'Laserpointer')),
-      h('div', { class: 'bd-group' }, this.bgSel, this.bgBtn, (this.moreBtn = ibtn('more', 'Weitere', () => this.moreMenu()))));
+      h('div', { class: 'bd-group' }, this.bgSel, this.bgBtn, ibtn('trash', mind ? 'Mindmap leeren' : 'Tafel leeren', () => this.clearAll()), (this.moreBtn = ibtn('more', 'Weitere', () => this.moreMenu()))));
     this.palette = h('div', { class: 'bd-palette' }, tools, h('span', { class: 'bd-psep' }),
       h('div', { class: 'bd-group bd-sw' }, this.swatches), h('span', { class: 'bd-psep' }), h('div', { class: 'bd-group' }, this.widthBtns, this.inkSeg));
     this.zoomPill = h('div', { class: 'bd-zoompill' }, ibtn('zoomout', 'Kleiner', () => this.zoomBtn(1 / 1.25)), this.zoomLab, ibtn('zoomin', 'Größer', () => this.zoomBtn(1.25)), ibtn('fit', 'Alles zeigen', () => this.fit()));
@@ -826,8 +826,8 @@ function buildInst(type) {
   } else {
     g.append(sv('path', { d: 'M-320 0H320L0-320z', fill: 'rgba(244,180,0,.24)', stroke: '#9A7400', 'stroke-width': 1.5 }));
     let d = ''; for (let i = -70; i <= 70; i++) d += `M${i * 4} 0v-${i % 10 === 0 ? 18 : i % 5 === 0 ? 12 : 7}`;
-    for (let a = 0; a <= 180; a += 5) { const c = Math.cos((a * Math.PI) / 180), s = Math.sin((a * Math.PI) / 180), r2 = 210 - (a % 10 === 0 ? 16 : 9); d += `M${r1(210 * c)} ${r1(-210 * s)}L${r1(r2 * c)} ${r1(-r2 * s)}`; }
-    g.append(sv('path', { d, stroke: ink, 'stroke-width': 1, fill: 'none' }), sv('path', { d: 'M0 0V-296', stroke: ink, 'stroke-width': 1, 'stroke-dasharray': '5 5', fill: 'none' }), sv('circle', { cx: 0, cy: 0, r: 4, fill: '#D8433B' }));
+    let fein = ''; for (let a = 0; a <= 180; a++) { const c = Math.cos((a * Math.PI) / 180), s = Math.sin((a * Math.PI) / 180), r2 = 210 - (a % 10 === 0 ? 17 : a % 5 === 0 ? 13 : 7), z = `M${r1(210 * c)} ${r1(-210 * s)}L${r1(r2 * c)} ${r1(-r2 * s)}`; if (a % 5) fein += z; else d += z; }
+    g.append(sv('path', { d, stroke: ink, 'stroke-width': 1, fill: 'none' }), sv('path', { d: fein, stroke: ink, 'stroke-width': 0.6, fill: 'none' }), sv('path', { d: 'M0 0V-296', stroke: ink, 'stroke-width': 1, 'stroke-dasharray': '5 5', fill: 'none' }), sv('circle', { cx: 0, cy: 0, r: 4, fill: '#D8433B' }));
     for (let c = -7; c <= 7; c++) g.append(sv('text', { x: c * 40, y: -24, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600 }, String(Math.abs(c))));
     for (let a = 20; a <= 160; a += 10) g.append(sv('text', { x: r1(180 * Math.cos((a * Math.PI) / 180)), y: r1(-180 * Math.sin((a * Math.PI) / 180) + 4), 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600 }, String(a)));
     g.append(...handle(0, -354), ...closeBtn(-352, -30), sv('text', { class: 'inst-ang', x: 0, y: -252, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700 }, '0°'));
@@ -996,9 +996,7 @@ Object.assign(Board.prototype, {
     kmMenu(this.moreBtn, [
       { icon: 'plus', label: mind ? 'Neue Mindmap' : 'Neues Tafelbild', fn: () => this.fresh() },
       { icon: 'folder', label: 'Öffnen', fn: () => this.openDialog() },
-      { icon: 'share', label: 'Exportieren', fn: () => this.exportDialog() },
-      { sep: true },
-      { icon: 'trash', label: mind ? 'Mindmap leeren' : 'Tafel leeren', danger: true, fn: () => this.clearAll() }]);
+      { icon: 'share', label: 'Exportieren', fn: () => this.exportDialog() }]);
   },
   eraserMenu() {
     kmMenu(this.modeBtns.eraser, [['obj', 'Ganze Striche'], ['s', 'Klein'], ['l', 'Groß']].map(([k, l]) => ({ label: l, check: this.eraseKind === k, fn: () => this.setEraseKind(k) })));
@@ -1048,7 +1046,7 @@ function zkGeo(it) {
 }
 Object.assign(Board.prototype, {
   renderZirkel(it) {
-    const { N, P, H, G, n } = zkGeo(it), k = this.view.k, col = this.color === '#FFFFFF' && this.doc.bg !== 'tafel' ? INK[0] : this.color;
+    const { N, P, H, G } = zkGeo(it), k = this.view.k, col = this.color === '#FFFFFF' && this.doc.bg !== 'tafel' ? INK[0] : this.color;
     const leg = (a, b, w) => sv('path', { d: `M${r1(a[0])} ${r1(a[1])}L${r1(b[0])} ${r1(b[1])}`, stroke: ZK_STEEL, 'stroke-width': w, 'stroke-linecap': 'round' });
     const tipBack = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
     const nt = tipBack(N, H, 34 / Math.hypot(H[0] - N[0], H[1] - N[1])), pt = tipBack(P, H, 40 / Math.hypot(H[0] - P[0], H[1] - P[1]));

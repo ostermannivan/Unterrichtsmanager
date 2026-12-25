@@ -130,7 +130,7 @@ registerTool({
   create(root) {
     const lamp = (s, label) => h('button', { type: 'button', class: 'lamp lamp-' + s, title: label + ' von Hand schalten', onclick: () => { if (Ampel.on) return toast('Bei eingeschaltetem Mikrofon schaltet die Ampel selbst.'); Ampel.setState(s); } });
     const light = h('div', { class: 'ampel-light' }, lamp('r', 'Rot'), lamp('y', 'Gelb'), lamp('g', 'Grün'));
-    const g = AmpGauge.build(); AmpGauge.ui = g;
+    const g = AmpGauge.build(); AmpGauge.uis.push(g);
     const formName = h('div', { class: 'ag-form' });
     const gaugeBox = h('div', { class: 'ag-box' }, g.svg, formName, h('div', { class: 'ag-scale' }, h('span', 'leise'), h('span', 'laut')));
     const mic = h('button', { type: 'button', class: 'btn big', onclick: () => (Ampel.on ? Ampel.stop() : Ampel.start()) });
@@ -201,7 +201,8 @@ const AmpForm = {
 };
 
 const AmpGauge = {
-  ui: null,
+  /* Alle sichtbaren Tachos: in der Ampel (mit Griffen) und in der Szene */
+  uis: [],
   CX: 120, CY: 120, R: 96,
   pt(v, r = this.R) { const a = Math.PI * (1 - v / 100); return [this.CX + r * Math.cos(a), this.CY - r * Math.sin(a)]; },
   arc(a, b, r = this.R) { const [x1, y1] = this.pt(a, r), [x2, y2] = this.pt(b, r); return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`; },
@@ -243,20 +244,17 @@ const AmpGauge = {
     if (u && u.inY) { u.inY.value = Ampel.yTh; u.outY.textContent = Ampel.yTh; u.inR.value = Ampel.rTh; u.outR.textContent = Ampel.rTh; }
     Ampel.draw(); this.drawForms();
   },
-  draw() {
-    const g = this.ui; if (!g) return;
+  draw() { this.uis.forEach((g) => this.drawOne(g)); this.drawNeedle(); },
+  drawOne(g) {
     g.zg.setAttribute('d', this.arc(0, Ampel.yTh)); g.zy.setAttribute('d', this.arc(Ampel.yTh, Ampel.rTh)); g.zr.setAttribute('d', this.arc(Ampel.rTh, 100));
     const [xy, yy] = this.pt(Ampel.yTh), [xr, yr] = this.pt(Ampel.rTh);
     g.hy.setAttribute('transform', `translate(${xy.toFixed(1)} ${yy.toFixed(1)})`); g.hr.setAttribute('transform', `translate(${xr.toFixed(1)} ${yr.toFixed(1)})`);
     g.hy.setAttribute('aria-valuenow', Ampel.yTh); g.hr.setAttribute('aria-valuenow', Ampel.rTh);
     g.svg.dataset.s = Ampel.state;
-    this.drawNeedle();
   },
   drawNeedle() {
-    const g = this.ui; if (!g) return;
     const v = Ampel.on ? Ampel.level : 0;
-    g.needle.setAttribute('transform', `rotate(${(-90 + 1.8 * v).toFixed(2)} ${this.CX} ${this.CY})`);
-    g.svg.classList.toggle('live', Ampel.on);
+    this.uis.forEach((g) => { g.needle.setAttribute('transform', `rotate(${(-90 + 1.8 * v).toFixed(2)} ${this.CX} ${this.CY})`); g.svg.classList.toggle('live', Ampel.on); });
   },
   drawForms() {
     const u = Ampel.ui; if (!u || !u.forms) return;

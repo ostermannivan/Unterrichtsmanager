@@ -69,12 +69,6 @@ function spLive(body, c, m) {
   const fBew = F ? C.bew.filter((b) => b.fid === F.id && !b.quick).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)) : [];
   const B = mode === 'bew' && F ? fBew.find((b) => b.id === ui.bew[c.id]) || null : null;
 
-  const newBew = async () => {
-    if (!F) return;
-    const n0 = C.bew.length; await kmNb().editCol(F, C, null, null);
-    if (C.bew.length > n0) { const b = C.bew[C.bew.length - 1]; if (!isToday && b.d === isoToday()) b.d = date; ui.bew[c.id] = b.id; Vault.save(); }
-    redo();
-  };
   const bewMenu = (anchor) => {
     const K = nbKats(F, C), newIn = async (kid) => { const n0 = C.bew.length; await kmNb().editCol(F, C, null, kid); if (C.bew.length > n0) { const b = C.bew[C.bew.length - 1]; if (!isToday && b.d === isoToday()) b.d = date; ui.bew[c.id] = b.id; Vault.save(); } redo(); };
     const del = async () => { if (!(await Dialog.confirm('Bewertung »' + (B.t || nbKat(F, B.kat).name) + '« mit allen Noten löschen?', 'Löschen', true))) return; const b0 = B, i0 = C.bew.indexOf(b0); C.bew = C.bew.filter((x) => x !== b0); ui.bew[c.id] = null; Vault.save(); redo(); toastUndo('Bewertung gelöscht', () => { C.bew.splice(i0, 0, b0); Vault.save(); redo(); }); };

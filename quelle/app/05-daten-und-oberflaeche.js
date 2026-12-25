@@ -194,7 +194,6 @@ const Shell = {
   },
   setActive(i) { if (!this.split) i = 0; if (i !== this.active) { this.active = i; this.refresh(); } },
   isActive(tool) { return this.panes[this.active].tool === tool; },
-  isShown(tool) { return this.panes[0].tool === tool || (this.split && this.panes[1].tool === tool); },
   toggleSplit(on = !this.split, toolId) {
     if (on && Mode.cur === 'mappe') return;
     this.split = on; Store.set('split', on);
@@ -239,10 +238,10 @@ const Shell = {
     if (li.cur) {
       const lab = cellLabel(li.cur.cell);
       chip.hidden = false;
-      chip.replaceChildren(h('b', li.cur.p.label + '. Std'), lab ? ' ' + lab + ' ' : ' ', h('span', { class: 'chip-dim' }, 'noch ' + li.cur.left + ' min'));
+      chip.replaceChildren(h('b', li.cur.p.label + '. Std'), lab ? h('span', lab) : '', h('span', { class: 'chip-dim' }, h('span', { class: 'chip-n' }, 'noch '), li.cur.left + ' min'));
     } else if (li.next) {
       chip.hidden = false;
-      chip.replaceChildren(h('span', { class: 'chip-dim' }, 'Als Nächstes '), h('b', li.next.p.label + '. Std'), ' ' + cellLabel(li.next.cell) + ' ', h('span', { class: 'chip-dim' }, li.next.p.start));
+      chip.replaceChildren(h('span', { class: 'chip-dim' }, 'Als Nächstes'), h('b', li.next.p.label + '. Std'), h('span', cellLabel(li.next.cell)), h('span', { class: 'chip-dim' }, li.next.p.start));
     } else chip.hidden = true;
     const key = li.cur ? li.day + '-' + li.cur.i : null;
     if (key !== this.lastLessonKey) {
@@ -303,6 +302,7 @@ function iosRow(label, ctl, opt = {}) {
   const t = h('span', { class: 'ir-t' }, h('span', label), opt.sub ? h('small', opt.sub) : null), ic = opt.icon ? h('span', { class: 'ir-ic', style: opt.color ? `--c:${opt.color}` : null }, icon(opt.icon, 18)) : null;
   if (opt.fn) return h('button', { type: 'button', class: 'wg-row ir ir-b' + (opt.danger ? ' danger' : opt.act ? ' act' : ''), onclick: opt.fn }, ic, t, ctl, opt.act || opt.danger ? null : h('span', { class: 'ir-chev' }, icon('right', 16)));
   const row = h('div', { class: 'wg-row ir' + (opt.col ? ' ir-col' : '') }, ic, t, ctl);
+  if (ctl && ctl.matches && ctl.matches('input,select,textarea') && typeof label === 'string' && !ctl.hasAttribute('aria-label')) ctl.setAttribute('aria-label', label);
   if (ctl && ctl.matches && ctl.matches('input[type=date],input[type=time]')) dtLeer(row, ctl);
   return row;
 }

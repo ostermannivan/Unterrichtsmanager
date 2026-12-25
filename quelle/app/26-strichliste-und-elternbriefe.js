@@ -66,24 +66,6 @@ const Briefe = {
   },
   fill(str, v) { return String(str || '').replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)).replace(/(\d\.)\./g, '$1'); },
   dlong: (iso) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : ''),
-  /* Ein A5-Brief im Layout der Vorlage »Vergessene Hausaufgaben« */
-  half(c, s, typ, o) {
-    const k = this.kopf(), logo = this.logo(), lines = (t) => String(t || '').split('\n').map((x, i) => (i ? [h('br'), x] : x));
-    const line = (val, label, cls) => h('div', { class: 'hb-line ' + (cls || '') }, h('div', { class: 'hb-l' }, val || '\u00a0'), h('span', label));
-    return h('section', { class: 'hb' },
-      h('header', { class: 'hb-head' }, logo ? h('img', { class: 'hb-logo', src: logo, alt: '' }) : h('span'), h('div', { class: 'hb-adr' }, h('span', k.schule), lines(k.zeilen))),
-      h('div', { class: 'hb-bars' }, h('i'), h('i'), h('i')),
-      h('p', { class: 'hb-ort' }, (k.ort ? k.ort + ', den ' : '') + this.dlong(o.datum)),
-      h('p', { class: 'hb-kick' }, 'Elterninformation'), h('h2', { class: 'hb-title' }, o.titel),
-      String(o.text || '').split(/\n\s*\n/).map((p) => h('p', { class: 'hb-p' }, lines(p))),
-      BRIEF_TYP[typ].box ? h('div', { class: 'hb-box' }, h('p', { class: 'hb-kick' }, 'Nur bei wiederholtem Versäumnis'), h('p', { class: 'hb-p' }, 'Da Hausaufgaben zur Schulpflicht gehören, werden sie bei wiederholtem Versäumnis in der Schule nachgearbeitet.'),
-        h('p', { class: 'hb-p hb-na' }, h('b', { class: 'hb-cb' }, o.nach ? '☒' : '☐'), ' Nacharbeit am ', h('u', o.nach && o.naDatum ? this.dlong(o.naDatum) : '\u00a0'.repeat(30)), ' in der ', h('u', o.nach && o.naStunde ? o.naStunde : '\u00a0'.repeat(5)), ' Stunde.')) : null,
-      h('p', { class: 'hb-p hb-gruss' }, 'Mit freundlichen Grüßen'),
-      line(o.lehrkraft, 'Unterschrift der Lehrkraft', 'hb-sig'),
-      h('div', { class: 'hb-ret' }, h('p', h('span', { class: 'hb-kick' }, 'Kenntnisnahme'), h('span', { class: 'hb-small' }, ' · bitte unterschrieben zurückgeben')),
-        h('p', { class: 'hb-p' }, 'Ich habe die vorstehende Mitteilung zur Kenntnis genommen und mit meinem Kind besprochen.' + (BRIEF_TYP[typ].box ? ' Einem Termin zur Nacharbeit – sofern oben angegeben – stimme ich zu.' : '')),
-        h('div', { class: 'hb-two' }, line('', 'Datum', 'hb-d'), line('', 'Unterschrift Erziehungsberechtigte/r', 'hb-u'))));
-  },
   async printLetter(c, s, typ, o) {
     pdfPreview(briefPdf(c, s, typ, o), pdfName('Elternbrief ' + natName(s.name) + ' ' + (o.datum || isoToday())), 'Elternbrief: ' + s.name);
   },
@@ -194,7 +176,6 @@ function mpStriche(body, c) {
       d ? h('button', { type: 'button', class: 'btn small primary st-brief', onclick: () => Briefe.letter(c, s, ui.typ, d.fach).then(redo) }, icon('letter', 16), (d.level + 1) + '. Brief' + (d.fach && ui.fach === '*' ? ' ' + d.fach : '')) : h('span'),
       h('div', { class: 'st-pm' }, h('button', { type: 'button', class: 'st-btn', 'aria-label': 'Strich entfernen bei ' + s.name, onclick: () => sub(s) }, '−'), h('button', { type: 'button', class: 'st-btn plus', 'aria-label': 'Strich für ' + s.name, onclick: () => add(s) }, '+')));
   });
-  const stInfo = ui.typ === 'ha' ? (ui.fach !== '*' ? ui.fach + ': ' + Briefe.stufen('ha', ui.fach).join(' und ') + ' Striche' : 'Hauptfächer ' + Briefe.std().haupt.join(' und ') + ', Nebenfächer ' + Briefe.std().neben.join(' und ') + ' Striche') : Briefe.cfg()[ui.typ].join(' und ') + ' Striche';
   const head = h('div', { class: 'st-head' },
     seg([['ha', 'Hausaufgaben'], ['mat', 'Material'], ['vsp', 'Verspätet']], ui.typ, (v) => { ui.typ = v; redo(); }),
     ui.typ !== 'vsp' ? h('div', { class: 'chips' }, [['*', 'Alle Fächer']].concat(faecher.map((f) => [f, f])).map(([v, l]) => h('button', { type: 'button', class: 'chip' + (v !== '*' ? ' fach-chip' : '') + (ui.fach === v ? ' on' : ''), style: v !== '*' ? `--fc:${fachColor(v)}` : null, onclick: () => { ui.fach = v; redo(); } }, v !== '*' ? h('i', { class: 'fach-dot' }) : null, l))) : null,

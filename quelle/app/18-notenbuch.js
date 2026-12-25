@@ -16,7 +16,6 @@ const Vault = {
     else if (this.rec.plain) this.data = Object.assign(this.blank(), this.rec.data || {});
     this.loaded = true; bus.emit('vault');
   },
-  exists() { return !!this.rec; },
   isEnc() { return !!(this.rec && !this.rec.plain); },
   open() { return !!this.data; },
   async derive(pw, salt, iter) {

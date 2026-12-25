@@ -41,12 +41,10 @@ bus.on('vault', () => { if (Mappe.ui && !Mappe.extra && ['noten', 'kursbuch', 'e
 
 /* ---------- Übersicht ---------- */
 function kmUebersicht(body, c) {
-  const P = nbPeriod('hj'), vOpen = Vault.open(), today = isoToday();
-  const i = S.classes.indexOf(c);
+  const P = nbPeriod('hj'), vOpen = Vault.open();
   Mappe.hr.append(kmToolsBtn(c));
   const rems = vOpen ? Vault.data.rem.filter((r) => r.cid === c.id && !r.done).sort((a, b) => String(a.d || '9').localeCompare(String(b.d || '9')) || String(a.time || '').localeCompare(String(b.time || ''))) : [];
   const due = vOpen && typeof Briefe !== 'undefined' ? Briefe.due().filter((x) => x.c.id === c.id) : [];
-  const nameOf = (sid) => { const s = c.students.find((x) => x.id === sid); return s ? s.name : ''; };
   const D = {
     tag() { return kmTagWidget(); },
     aufgaben() { return kmAufgWidget(c); },
