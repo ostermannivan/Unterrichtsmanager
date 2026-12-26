@@ -164,26 +164,28 @@ const MATHE = {
     this.fit = t.make(box, bar) || null; const zeig = () => { taf.style.visibility = box.querySelector('.mt-svg') ? '' : 'hidden'; }; new MutationObserver(zeig).observe(box, { childList: true, subtree: true }); zeig();
   },
 };
-/* Die größte Figur als Bild auf die Tafel legen, ohne Griffe zum Ziehen */
-async function mtAufTafel(box) {
-  const g = (e) => { const r = e.getBoundingClientRect(); return r.width * r.height; }, svg = [...box.querySelectorAll('.mt-svg')].sort((a, b) => g(b) - g(a))[0]; if (!svg) return;
-  const c = svg.cloneNode(true), A = [svg, ...svg.querySelectorAll('*')], B = [c, ...c.querySelectorAll('*')], P = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-size', 'font-weight', 'font-family', 'text-anchor', 'paint-order', 'color', 'display', 'visibility'];
+/* Zeichenfläche als Bild (canvas), ohne Griffe zum Ziehen; bg: Hintergrundfarbe, q0: höchste Vergrößerung */
+async function mtBild(svg, bg, q0 = 2.4) {
+  const c = svg.cloneNode(true), A = [svg, ...svg.querySelectorAll('*')], B = [c, ...c.querySelectorAll('*')], P = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-size', 'font-weight', 'font-family', 'font-style', 'text-anchor', 'paint-order', 'color', 'display', 'visibility'];
   A.forEach((e, i) => { const s = getComputedStyle(e); B[i].setAttribute('style', P.map((p) => p + ':' + s.getPropertyValue(p)).join(';').replace(/"/g, "'") + (s.transform !== 'none' && e.style.transform ? ';transform:' + s.transform + ';transform-origin:' + s.transformOrigin : '')); });
   c.querySelectorAll('.mt-knob').forEach((e) => e.remove());
   const K = [...svg.querySelectorAll('.mt-knob')]; K.forEach((e) => { e.style.display = 'none'; }); const bb = svg.getBBox(), v = svg.viewBox.baseVal, x0 = Math.max(bb.x, v.x), y0 = Math.max(bb.y, v.y), b = { x: x0, y: y0, width: Math.min(bb.x + bb.width, v.x + v.width) - x0, height: Math.min(bb.y + bb.height, v.y + v.height) - y0 }; K.forEach((e) => { e.style.display = ''; });
-  const m = 14, w = b.width + 2 * m, hh = b.height + 2 * m, q = Math.min(2.4, 2000 / Math.max(w, hh)), bg = getComputedStyle(box).backgroundColor, cv = h('canvas', { width: Math.round(w * q), height: Math.round(hh * q) }), x = cv.getContext('2d');
+  const m = 14, w = b.width + 2 * m, hh = b.height + 2 * m, q = Math.min(q0, 2000 / Math.max(w, hh)), cv = h('canvas', { width: Math.round(w * q), height: Math.round(hh * q) }), x = cv.getContext('2d');
   c.setAttribute('viewBox', `${b.x - m} ${b.y - m} ${w} ${hh}`); c.setAttribute('width', cv.width); c.setAttribute('height', cv.height); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  try {
-    const im = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c)));
-    x.fillStyle = /rgba\(.*, 0\)|transparent/.test(bg) ? getComputedStyle(document.body).backgroundColor : bg; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height);
-    const f = await canvasBlob(cv, 'image/png'); Shell.show('tafel'); await toolById.tafel.board.insertImages([f]);
-  } catch (e) { console.error(e); toast('Die Figur ließ sich nicht übernehmen.'); }
+  const im = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c)));
+  x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height); return cv;
 }
-/* Werkzeug mit mehreren Ansichten: Umschalter in der Leiste, jede Ansicht baut box und eigene Bedienelemente neu */
-function mtViews(key, views, box, bar) {
+/* Die größte Figur auf die Tafel legen */
+async function mtAufTafel(box) {
+  const g = (e) => { const r = e.getBoundingClientRect(); return r.width * r.height; }, svg = [...box.querySelectorAll('.mt-svg')].sort((a, b) => g(b) - g(a))[0], bg = getComputedStyle(box).backgroundColor; if (!svg) return;
+  try { const f = await canvasBlob(await mtBild(svg, /rgba\(.*, 0\)|transparent/.test(bg) ? getComputedStyle(document.body).backgroundColor : bg), 'image/png'); Shell.show('tafel'); await toolById.tafel.board.insertImages([f]); } catch (e) { console.error(e); toast('Die Figur ließ sich nicht übernehmen.'); }
+}
+/* Werkzeug mit mehreren Ansichten: Umschalter in der Leiste, jede Ansicht baut box und eigene Bedienelemente neu.
+   X trägt off (Aufräumen), key (Tastatur) und fit (Größenänderung) der offenen Ansicht: MATHE oder ein Fachwerkzeug (70) */
+function mtViews(key, views, box, bar, X = MATHE) {
   const own = h('div', { class: 'mt-own' }); let cur = Store.get('mathe.view.' + key, views[0][0]); if (!views.some((v) => v[0] === cur)) cur = views[0][0];
-  const go = (v) => { cur = v; Store.set('mathe.view.' + key, v); if (MATHE.off) { MATHE.off(); MATHE.off = null; } MATHE.key = null; own.replaceChildren(); box.replaceChildren(); box.dataset.v = v; MATHE.fit = views.find((x) => x[0] === v)[2](box, own) || null; };
-  bar.append(own, seg(views.map((v) => [v[0], v[1]]), cur, go)); go(cur); return MATHE.fit;
+  const go = (v) => { cur = v; Store.set('mathe.view.' + key, v); if (X.off) { X.off(); X.off = null; } X.key = null; own.replaceChildren(); box.replaceChildren(); box.dataset.v = v; X.fit = views.find((x) => x[0] === v)[2](box, own, X) || null; };
+  bar.append(own, ...(views.length > 1 ? [seg(views.map((v) => [v[0], v[1]]), cur, go)] : [])); go(cur); return X.fit;
 }
 registerTool({
   id: 'mathe', name: 'Mathe', icon: 'mathe', group: 'tafel',

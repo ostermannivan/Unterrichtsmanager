@@ -59,7 +59,7 @@ const Dialog = {
       const close = (v) => { if (done) return; done = true; back.remove(); document.removeEventListener('keydown', onKey, true); resolve(v); };
       const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(undefined); } };
       const defs = buttons || [{ label: 'Schließen', value: true, primary: true }];
-      const mk = (b) => h('button', { type: 'button', class: 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''), onclick: () => close(typeof b.value === 'function' ? b.value() : b.value) }, b.label);
+      const mk = (b) => h('button', { type: 'button', class: 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''), onclick: () => { if (b.check && !b.check()) return; close(typeof b.value === 'function' ? b.value() : b.value); } }, b.label);
       const bodyEl = h('div', { class: 'modal-body' }, body);
       const form = !!wide || !!sheet || !!bodyEl.querySelector('input:not([type=checkbox]):not([type=radio]),textarea,select,.seg,canvas');
       let box;

@@ -209,9 +209,9 @@ async function domPdf(kids, opt = {}) {
     };
     const paintImg = (el, r) => {
       try {
-        if (el.tagName === 'IMG' && el.complete && el.naturalWidth) {
+        const lein = el.tagName === 'CANVAS'; if (lein ? el.width : el.complete && el.naturalWidth) {
           const [p, y] = onPage(r.top); doc.setPage(p + 1);
-          const cv = h('canvas', { width: el.naturalWidth, height: el.naturalHeight }); cv.getContext('2d').drawImage(el, 0, 0);
+          const cv = lein ? el : h('canvas', { width: el.naturalWidth, height: el.naturalHeight }); if (!lein) cv.getContext('2d').drawImage(el, 0, 0);
           doc.addImage(cv.toDataURL('image/png'), 'PNG', X(r.left), y, r.width * PDF_PT, r.height * PDF_PT);
         }
       } catch (e) { /* Bild auslassen */ }
@@ -233,7 +233,7 @@ async function domPdf(kids, opt = {}) {
 }
 function printSheet(kids, mode) {
   if (KMSET().blank) kids.forEach((k) => { if (k && k.querySelectorAll) k.querySelectorAll('td').forEach((td) => { if (/^[–\-\/]$/.test(td.textContent.trim())) td.textContent = ''; }); });
-  const first = kids.map((k) => (k && k.querySelector ? (k.matches('h1') ? k : k.querySelector('h1')) : null)).find(Boolean);
+  const first = kids.map((k) => (k && k.querySelector ? (k.matches('h1') ? k : k.querySelector('h1,.ka-dk b')) : null)).find(Boolean);
   const title = first ? first.textContent.trim() : 'Druck';
   pdfPreview(domPdf(kids, { land: !!mode }), pdfName(title), title, !!mode);
 }
