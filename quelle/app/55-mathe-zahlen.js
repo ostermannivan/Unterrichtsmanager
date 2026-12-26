@@ -112,7 +112,7 @@ function mtBruch(box, bar) {
   };
   /* Rechnen: beide Brüche einstellen, die Schritte einzeln aufdecken */
   const rechnen = (el, own) => {
-    const st = Object.assign({ a: [1, 2], b: [1, 3], op: '+' }, Store.get('mathe.bruchr', {})), svg = mtStage(1000, 330), line = h('div', { class: 'mt-term br-term' }), pick = h('div', { class: 'mt-fields' }); let k = 0;
+    const st = Object.assign({ a: [1, 2], b: [1, 3], op: '+' }, Store.get('mathe.bruchr', {})), svg = mtStage(1000, 330), line = h('div', { class: 'mt-rz br-term' }), pick = h('div', { class: 'mt-fields' }); let k = 0;
     const F = (z, n) => mtFracEl(z, n), steps = () => { const [a, b] = [st.a, st.b], l = [[F(...a), ' ', { '+': '+', '-': '−', '*': '·', ':': ':' }[st.op], ' ', F(...b)]]; let z, n;
       if (st.op === '+' || st.op === '-') { const m = mtLcm(a[1], b[1]), x = (a[0] * m) / a[1], y = (b[0] * m) / b[1]; if (a[1] !== b[1]) l.push([F(x, m), st.op === '+' ? ' + ' : ' − ', F(y, m)]); z = st.op === '+' ? x + y : x - y; n = m; } else { const c = st.op === ':' ? [b[1], b[0]] : b; if (st.op === ':') l.push([F(...a), ' · ', F(...c)]); l.push([F(a[0] + ' · ' + c[0], a[1] + ' · ' + c[1])]); z = a[0] * c[0]; n = a[1] * c[1]; }
       l.push([F(z, n)]); const g = mtGcd(z, n); if (g > 1) l.push([n / g === 1 ? mtFmt(z / g) : F(z / g, n / g)]); const zz = z / g, nn = n / g; if (Math.abs(zz) > nn && nn > 1) l.push([(zz < 0 ? '−' : '') + Math.floor(Math.abs(zz) / nn) + ' ', F(Math.abs(zz) % nn, nn)]); return l; };
@@ -216,7 +216,7 @@ function mtEinheit(box, bar) {
   };
   /* Memory-artig sortieren: Größen der Reihe nach antippen */
   const ordnen = (el, own) => {
-    let L = [], pick = []; const wrap = h('div', { class: 'eh-sort' }), info = h('div', { class: 'mt-term' });
+    let L = [], pick = []; const wrap = h('div', { class: 'eh-sort' }), info = h('div', { class: 'mt-rz' });
     const neu = () => { const k = mtPick(['l', 'a', 'v', 'g', 'z']), E = MT_EIN[k].e.slice(k === 'l' || k === 'a' ? 1 : 0).slice(k === 'a' ? 2 : 0), b0 = mtRnd(2, 9) * E[Math.min(1, E.length - 1)][1], vals = new Set(); pick = []; L = []; while (L.length < 6) { const v = +(b0 * mtPick([0.05, 0.1, 0.2, 0.4, 0.5, 0.8, 1, 1.5, 2, 4, 10])).toPrecision(3), e = mtPick(E), t = v / e[1]; if (vals.has(v) || t < 0.001 || t > 1e6) { if (Math.random() < 0.02) break; continue; } vals.add(v); L.push({ v, k, i: MT_EIN[k].e.indexOf(e), t: mtFmt(t, 5) + ' ' + own1(e[0]) }); } draw(); };
     const draw = () => { info.textContent = pick.length === L.length ? 'Richtig sortiert' : 'Vom Kleinsten zum Größten antippen'; wrap.replaceChildren(...L.map((x) => { const i = pick.indexOf(x); return h('button', { type: 'button', class: 'eh-c' + (i >= 0 ? ' on' : ''), onclick: (e) => { if (i >= 0) return; const rest = L.filter((q) => !pick.includes(q)), min = Math.min(...rest.map((q) => q.v)); if (x.v === min) { pick.push(x); draw(); } else if (!reduceMotion()) e.currentTarget.animate([{ transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'none' }], 240); } }, i >= 0 ? h('small', String(i + 1)) : null, ehBild(x.k, x.i), h('span', x.t)); })); };
     own.append(mtBtn('Neue Karten', neu)); el.append(info, wrap); neu();

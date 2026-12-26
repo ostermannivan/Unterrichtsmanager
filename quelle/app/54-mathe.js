@@ -76,7 +76,7 @@ function mtField(label, value, on, o = {}) {
   const el = h('div', { class: 'mt-field' }, lab, h('div', { class: 'mt-fi' }, inp, unit)); let last = inp.value;
   const go = () => { if (inp.value === last) return; const v = o.text ? inp.value.trim() : mtVal(inp.value); if (!o.text && !isFinite(v)) { inp.value = last; return; } last = inp.value; on(v); };
   inp.addEventListener('change', go); inp.addEventListener('focus', () => setTimeout(() => inp.select(), 0)); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') inp.blur(); });
-  el.set = (v) => { inp.value = last = typeof v === 'number' ? mtFmt(v, o.d == null ? 2 : o.d) : v; }; el.unit = (u) => { unit.textContent = u; }; el.calc = (c) => { el.classList.toggle('calc', c); inp.readOnly = c; }; el.input = inp; return el;
+  el.set = (v) => { inp.value = last = typeof v === 'number' ? mtFmt(v, o.d == null ? 2 : o.d) : v; }; el.unit = (u) => { unit.textContent = u; }; el.calc = (c) => { el.classList.toggle('calc', c); inp.readOnly = c; }; el.name = (t) => { lab.textContent = t; inp.setAttribute('aria-label', t); }; el.input = inp; return el;
 }
 const mtSlider = (label, v, min, max, step, on, fmt = (x) => mtFmt(x)) => { const out = h('output', fmt(v)), i = h('input', { type: 'range', min, max, step, 'aria-label': label }); i.value = v; i.addEventListener('input', () => { out.textContent = fmt(+i.value); on(+i.value); }); const el = h('label', { class: 'mt-slider' }, h('span', label), i, out); el.set = (x) => { i.value = x; out.textContent = fmt(x); }; return el; };
 const mtBtn = (label, fn, cls = '') => h('button', { type: 'button', class: 'btn small ' + cls, onclick: fn }, label);
@@ -128,7 +128,9 @@ const MATHE = {
   finde(text) {
     const Q = fold(text).split(/[\s,]+/).filter(Boolean), M = new Map(); if (!Q.length) return [];
     const nah = (q, w) => { if (w === q) return 0; if (w.startsWith(q)) return 1; if (q.length > 2 && w.includes(q)) return 2; if (w.length > 3 && q.includes(w)) return 2.5; const max = q.length > 7 ? 2 : q.length > 3 ? 1 : 0; if (!max) return 9; const d = Math.min(mtLev(q, w), w.length > q.length ? mtLev(q, w.slice(0, q.length)) : 9, w.length > q.length ? mtLev(q, w.slice(0, q.length + 1)) : 9); return d <= max ? 3 + d : 9; };
-    this.SUCHE.forEach((s) => { const g = Q.map((q) => Math.min(...s.w.map((w) => nah(q, w)))), n = g.filter((x) => x < 9).length; if (!n || !this.list.some((t) => t.id === s.id)) return; const p = g.reduce((a, b) => a + b, 0) / Q.length; const e = M.get(s.id) || { p: 99, L: [] }; e.p = Math.min(e.p, p + (s.v ? 0.3 : 0)); if (s.v) e.L.push([p, s]); M.set(s.id, e); });
+    /* Tippfehler zählen nur, wenn ein Wort nirgends richtig vorkommt */
+    const W = this.SUCHE.map((s) => Q.map((q) => Math.min(...s.w.map((w) => nah(q, w))))), da = Q.map((_, i) => W.some((g) => g[i] < 3));
+    this.SUCHE.forEach((s, j) => { const g = W[j].map((x, i) => (da[i] && x >= 3 ? 9 : x)), n = g.filter((x) => x < 9).length; if (!n || !this.list.some((t) => t.id === s.id)) return; const p = g.reduce((a, b) => a + b, 0) / Q.length; const e = M.get(s.id) || { p: 99, L: [] }; e.p = Math.min(e.p, p + (s.v ? 0.3 : 0)); if (s.v) e.L.push([p, s]); M.set(s.id, e); });
     return [...M].sort((a, b) => a[1].p - b[1].p).map(([id, e]) => [this.list.find((t) => t.id === id), e.L.sort((a, b) => a[0] - b[0]).map((q) => q[1])]);
   },
   farbe(id) { const g = this.GRUPPEN.find((q) => q[2].includes(id)); return MT_C[g ? g[1] : 'h']; },
