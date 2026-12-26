@@ -2950,6 +2950,27 @@ body.m-mappe.mp-light{--g-bg:var(--mp-bg);--g-card:var(--mp-card)}
 .mt-neu{stroke-dasharray:1;animation:mtneu .9s ease-out} @keyframes mtneu{from{stroke-dashoffset:1}to{stroke-dashoffset:0}} @media (prefers-reduced-motion:reduce){.mt-neu{animation:none}}
 .ks-b{flex:none;width:100%;max-width:228px;border-radius:14px;background:var(--soft)} .vg-w+.vg-w{margin-left:16px} .zu-row .vg-w{font-size:1.1rem;font-weight:700} .geo-side.eng .zu-row{padding:7px 14px;gap:0}
 @media (max-width:900px){.ks-b{width:170px}}
+/* Kopfrechentest */
+.mt-tw{position:relative;display:grid} .mt-stern{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--ink2);opacity:.45} .mt-stern.on{color:#E8A20C;opacity:1} .mt-stern:hover{opacity:1} .mt-kls{display:flex;justify-content:center;margin:12px 0 0} .mt-taf{flex:none}
+.kr-t{display:inline} .kr-b{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.72em;line-height:1.15;margin:0 .15em} .kr-b>span:first-child{border-bottom:.08em solid currentColor;padding:0 .2em .05em} .kr-b>span:last-child{padding:.08em .2em 0} .kr-w{white-space:nowrap} .kr-w>span{border-top:.07em solid currentColor;padding:0 .1em;margin-left:-.02em} .kr-t sup{font-size:.62em;line-height:0;vertical-align:.55em} .kr-l{display:inline-block;width:1.5em;height:.95em;margin:0 .1em;border:.07em dashed currentColor;border-radius:.2em;vertical-align:-.12em;opacity:.7}
+.kr-kopfz{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)} .kr-opt{display:flex;align-items:center;gap:10px} .kr-opt>span{color:var(--ink2);font-weight:600;font-size:.95rem} .kr-opt.hoch{flex-direction:column;align-items:stretch;gap:6px} .kr-opt .stepper output{min-width:58px}
+.kr-list{flex:1;min-height:0;overflow:auto;padding:6px 24px 24px} .kr-sec{width:min(1100px,100%);margin:0 auto} .kr-sh{display:flex;align-items:center;justify-content:space-between;margin:16px 4px 10px} .kr-sh h2{margin:0;font-size:1.2rem;font-weight:700} .kr-tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.kr-th{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:86px;padding:12px 44px 12px 14px;border:2px solid transparent;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink);text-align:left;font:inherit} .kr-th b{font-weight:600;line-height:1.2} .kr-th>span{color:var(--ink2);line-height:1.35;font-variant-numeric:tabular-nums} .kr-ck{position:absolute;right:12px;top:12px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);color:transparent} .kr-th.on{border-color:var(--brand)} .kr-th.on .kr-ck{background:var(--brand);border-color:var(--brand);color:#fff}
+.kr-foot{flex-wrap:wrap} .kr-info{display:flex;flex-direction:column;line-height:1.3} .kr-info span{color:var(--ink2)} .kr-go{display:flex;flex-wrap:wrap;gap:10px}
+.kr-zeit{flex:none;height:10px;background:var(--soft)} .kr-zeit i{display:block;height:100%;background:var(--brand);transform-origin:left;transition:transform .1s linear} .kr-zeit.aus,.kr-pkt.aus{visibility:hidden} .kr-pkt{flex:none;display:flex;justify-content:center;gap:8px;padding:16px} .kr-pkt i{width:12px;height:12px;border-radius:50%;background:var(--line)} .kr-pkt i.war{background:var(--ink2)} .kr-pkt i.jetzt{background:var(--brand);transform:scale(1.35)}
+.kr-buehne{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:16px 32px;text-align:center} .kr-buehne.ende{justify-content:flex-start} .kr-nr{color:var(--ink2);font-size:1.25rem;font-weight:600} .kr-gross{font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums;text-wrap:balance;max-width:1200px} .kr-gross.k1{font-size:clamp(4rem,13vw,9rem)} .kr-gross.k2{font-size:clamp(2.6rem,6.6vw,5rem)} .kr-gross.k3{font-size:clamp(2rem,4.6vw,3.6rem)} .kr-gross.klein.k1{font-size:clamp(3rem,8vw,5.6rem)} .kr-gross.klein.k2{font-size:clamp(2.2rem,5vw,3.8rem)} .kr-gross.klein.k3{font-size:clamp(1.7rem,3.6vw,2.8rem)} .kr-gross.halt{opacity:.12}
+.kr-start{display:flex;flex-direction:column;align-items:center;gap:14px} .kr-start h1{margin:0;font-size:clamp(2rem,5vw,3.4rem)} .kr-start p{margin:0;color:var(--ink2);font-size:1.25rem;font-weight:600} .kr-los{display:grid;place-items:center;width:120px;height:120px;margin-top:18px;padding-left:10px;border:0;border-radius:50%;background:var(--brand);color:#fff;box-shadow:var(--shadow)} .kr-los:active{transform:scale(.96)}
+.kr-foot2{justify-content:space-between} .kr-foot2 .kr-w1{background:var(--brand);color:#fff}
+.kr-loes{width:min(1100px,100%);margin:0;padding:6px 0;list-style:none;display:grid;grid-template-columns:1fr;gap:8px;counter-reset:l} .kr-loes.viel{grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))} .kr-loes li{counter-increment:l;display:grid} .kr-loes button{display:flex;align-items:center;gap:14px;min-height:54px;padding:8px 16px;border:0;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink);font:inherit;font-size:1.25rem;text-align:left;font-variant-numeric:tabular-nums} .kr-loes button::before{content:counter(l) '.';width:1.8em;color:var(--ink2);font-weight:600} .kr-loes .kr-q{flex:1} .kr-loes b{color:var(--ok);font-size:1.4rem;white-space:nowrap} .kr-loes b.zu{border-radius:8px;background:var(--soft);color:transparent;min-width:64px} .kr-loes b.zu *{border-color:transparent}
+.kr-vorn{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:20px;padding:20px} .kr-seite{flex:none;box-shadow:0 2px 14px rgba(0,0,0,.14);background:#fff;overflow:hidden;border-radius:3px} .kr-pap{width:794px;min-height:1123px;padding:64px;transform:scale(var(--k,1));transform-origin:0 0;color-scheme:light} .kr-side{width:290px;gap:16px} .kr-druck{margin-top:auto}
+.kr-blatt h1{display:flex;justify-content:space-between;align-items:baseline;font-size:24px;margin:0 0 5mm} .kr-blatt h1 small{font-size:17px;font-weight:600;color:#444} .kr-blatt h2{font-size:16px;margin:4mm 0 3mm} .kr-kopf{display:flex;gap:7mm;margin-bottom:9mm} .kr-feld{display:flex;align-items:flex-end;gap:2mm;white-space:nowrap} .kr-feld i,.kr-punkte i{flex:1;height:7mm;border-bottom:1px solid #555}
+.kr-gitter{display:grid;gap:6mm 12mm;align-items:start} .kr-gitter.sp2{grid-template-columns:1fr 1fr} .kr-a{position:relative;display:flex;align-items:flex-start;gap:2mm;min-height:9mm;font-size:17px;line-height:1.4} .kr-a>b{flex:none;width:8mm;font-weight:400;color:#666} .kr-a .kr-z{flex:1;display:flex;align-items:flex-start;gap:2mm;min-width:24mm} .kr-a .kr-z.pre{padding-left:4mm} .kr-a.lang .kr-z.pre{padding-left:0} .kr-a .kr-z i{flex:1;height:1.25em;border-bottom:1px solid #888} .kr-a.lang{flex-wrap:wrap} .kr-a.lang .kr-q{flex:1 1 calc(100% - 12mm)} .kr-a.lang .kr-z{flex:1 0 calc(100% - 10mm);margin-left:10mm} .kr-punkte{display:flex;justify-content:flex-end;align-items:flex-end;gap:2mm;margin-top:11mm} .kr-punkte i{flex:none;width:18mm}
+.kr-vorn .kr-a[role]{cursor:pointer;border-radius:6px} .kr-vorn .kr-a[role]:hover{background:#EEF4FB;box-shadow:0 0 0 6px #EEF4FB!important} .kr-a>.ic{position:absolute;right:-9mm;top:1mm;color:#A9B4B6}
+.km-feld .vl-qr{width:min(54vh,60vw,560px);padding:18px;border-radius:24px;background:#fff} .km-feld .vl-qr svg,.kr-qrg svg{display:block;width:100%;height:auto} .kr-qrg{width:min(80vh,90vw)!important;padding:28px;background:#fff!important} .kr-da{display:flex;align-items:baseline;gap:10px;color:var(--ink2);font-size:1.4rem;font-weight:600} .kr-da b{color:var(--ink);font-size:2.6rem;font-variant-numeric:tabular-nums} .kr-antw{padding:8px 26px;border-radius:18px;background:var(--ok);color:#fff;font-size:clamp(1.8rem,4vw,3rem);font-weight:700} .kr-bal{display:flex;flex-direction:column;gap:10px;width:min(760px,100%)}
+.kr-erg{align-self:stretch;width:min(1100px,100%);margin:auto;display:flex;flex-direction:column;gap:8px} .kr-er{display:grid;grid-template-columns:2em 1fr auto minmax(80px,22%) 4em;align-items:center;gap:14px;padding:10px 16px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);text-align:left;font-size:1.1rem;font-variant-numeric:tabular-nums} .kr-pz{text-align:right;font-weight:700}
+@media (max-width:900px){.kr-side{width:auto;max-height:40%;flex-direction:row;flex-wrap:wrap} .kr-side .kr-druck{margin:0 0 0 auto} .kr-er{grid-template-columns:2em 1fr auto 4em} .kr-er .vl-bar{display:none} .kr-list{padding:6px 16px 20px}}
+.kr-ls .kr-gitter{gap:1.5mm 12mm} .kr-ls .kr-a{min-height:0} .pdf-tight .kr-gitter{gap:2.500mm 12mm} .pdf-tight .kr-a{min-height:8mm} .pdf-tight .kr-kopf{margin-bottom:6mm} .pdf-tight .kr-punkte{margin-top:5mm}
+.kr-bal .vl-l{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 </style>
 </head>
 <body>
@@ -13011,9 +13032,10 @@ function kmSheet(onclose) {
 /* ---------- E: Alles als PDF ---------- */
 /* Ein Blatt wird unsichtbar im Format A4 gesetzt und dann Wort für Wort als echte PDF-Schrift übertragen. */
 const PDF_PT = 0.75;
-const PDF_MAP = { '✓': 'x', '✔': 'x', '✗': '-', '→': '->', '←': '<-', '≥': '>=', '≤': '<=', '−': '-', '\u2009': ' ', '\u202f': ' ', '\u200b': '', '⌀': 'Ø', '★': '*', '☆': '*' };
+const PDF_MAP = { '✓': 'x', '✔': 'x', '✗': '-', '→': '->', '←': '<-', '≥': '>=', '≤': '<=', '−': '–', '\u2009': ' ', '\u202f': ' ', '\u200b': '', '⌀': 'Ø', '★': '*', '☆': '*' };
 const PDF_OK = /[\u0000-\u00ff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/;
 const pdfSafe = (t) => [...t].map((ch) => (PDF_MAP[ch] != null ? PDF_MAP[ch] : PDF_OK.test(ch) ? ch : '')).join('');
+const pdfFremd = (ch) => PDF_MAP[ch] == null && !PDF_OK.test(ch) && !/[\u2600-\u27bf\ufe00-\ufe0f\u{1f000}-\u{1faff}●○\ud800-\udfff]/u.test(ch);
 function pdfCol(css) {
   const m = /rgba?\(([^)]+)\)/.exec(css || ''); if (!m) return null;
   const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number), a = p.length > 3 ? p[3] : 1;
@@ -13120,17 +13142,26 @@ async function domPdf(kids, opt = {}) {
         doc.setFontSize(fs * PDF_PT); doc.setTextColor(...col);
         doc.text(s, X(rect.left), y, { baseline: 'alphabetic', charSpace: ls ? ls * k * PDF_PT : 0 });
       };
+      const bild = (t, q, un) => {
+        const z = 5, ho = fs * 1.3, cv = h('canvas', { width: Math.ceil((q.width + 2) * z), height: Math.ceil(ho * z) }), g = cv.getContext('2d'), [p, y] = onPage(un - ho); doc.setPage(p + 1);
+        g.font = `${it ? 'italic ' : ''}${bold ? 700 : 400} ${fs * z}px ${cs.fontFamily}`; g.fillStyle = `rgb(${col})`; g.fillText(t, 0, cv.height - 0.215 * fs * z); doc.addImage(cv.toDataURL('image/png'), 'PNG', X(q.left), y, (cv.width / z) * PDF_PT, ho * PDF_PT);
+      };
       const re = /\S+/g; let m;
       while ((m = re.exec(raw))) {
         rg.setStart(node, m.index); rg.setEnd(node, m.index + m[0].length);
         const rs = [...rg.getClientRects()].filter((x) => x.width > 0.1);
         if (!rs.length) continue;
+        if (rs.length === 1 && [...m[0]].some(pdfFremd)) {
+          /* Zeichen, die die PDF-Schrift nicht kennt (√, π), kommen als kleines Bild auf dieselbe Grundlinie */
+          const teil = (i) => { rg.setStart(node, m.index + i); rg.setEnd(node, m.index + i + 1); return rg.getBoundingClientRect(); }, W = [...m[0]], g = W.findIndex((c) => !pdfFremd(c)), un = (g < 0 ? rs[0] : teil(g)).bottom;
+          W.forEach((c, i) => { const q = teil(i); if (!pdfFremd(c)) { put(c, q); return; } bild(c, q, un); }); continue;
+        }
         if (rs.length === 1) { put(m[0], rs[0]); continue; }
         /* Wort über zwei Zeilen (Silbentrennung): Zeichen nach Zeilen aufteilen */
         let seg = '', segR = null, lastTop = null;
         for (let i = 0; i < m[0].length; i++) {
           rg.setStart(node, m.index + i); rg.setEnd(node, m.index + i + 1);
-          const cr = rg.getClientRects()[0]; if (!cr) continue;
+          const cr = [...rg.getClientRects()].reverse().find((x) => x.width > 0.1); if (!cr) continue;
           if (lastTop != null && Math.abs(cr.top - lastTop) > fs * 0.5) { put(seg + '-', segR); seg = ''; segR = null; }
           if (!segR) segR = cr; seg += m[0][i]; lastTop = cr.top;
         }
@@ -17324,6 +17355,7 @@ function pptxClose(P) { pptxStage.clear(); pptxStage.el = null; pptxStage.T = nu
    mtField (Zahlenfeld), mtQuiz (Üben mit Prüfen, Lösung und Zähler) */
 Object.assign(ICONS, {
   mathe: '<path d="M4 7.5h7M7.5 4v7M14 7.5h6M4.8 14.8l5 5M9.8 14.8l-5 5M14 17.3h6"/><path d="M17 14.3h.01M17 20.3h.01" stroke-width="2.4"/>',
+  aufTafel: '<rect x="3" y="4" width="18" height="12.500" rx="2"/><path d="M12 13.500V7.500M9.300 10l2.700-2.700 2.700 2.700M8 20.500l2-4M16 20.500l-2-4"/>',
   eyeoff: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20 20 4"/>',
   mProzent: '<circle cx="7.5" cy="7.5" r="3"/><circle cx="16.5" cy="16.5" r="3"/><path d="M18.5 5.5l-13 13"/>',
   mWaage: '<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6.5h5zM19 7l-2.5 6.5h5z"/>',
@@ -17439,7 +17471,10 @@ function mtLev(a, b) { const D = Array.from({ length: a.length + 1 }, (_, i) => 
 const MATHE = {
   list: [], cur: null, fit: null, root: null, off: null, frage: '', ziel: null,
   /* Bereiche der Startseite; die Reihenfolge in der Liste ist die Reihenfolge der Kacheln */
-  GRUPPEN: [['Zahlen und Größen', 'a', ['bruch', 'prozent', 'dreisatz', 'rational', 'wurzel', 'einheit']], ['Terme und Gleichungen', 'e', ['term', 'waage', 'lgs']], ['Funktionen', 'g', ['funktion', 'wachstum', 'trigo']], ['Figuren und Körper', 'c', ['winkel', 'geobrett', 'dreieck', 'pythagoras', 'strahlen', 'kreis', 'koerper']], ['Daten und Zufall', 'b', ['diagramm', 'zufall']]],
+  GRUPPEN: [['Üben und Testen', 'd', ['kopf', 'blatt', 'mitr']], ['Zahlen und Größen', 'a', ['bruch', 'prozent', 'dreisatz', 'rational', 'wurzel', 'einheit']], ['Terme und Gleichungen', 'e', ['term', 'waage', 'lgs']], ['Funktionen', 'g', ['funktion', 'wachstum', 'trigo']], ['Figuren und Körper', 'c', ['winkel', 'geobrett', 'dreieck', 'pythagoras', 'strahlen', 'kreis', 'koerper']], ['Daten und Zufall', 'b', ['diagramm', 'zufall']]],
+  /* Klassenstufen, in denen ein Werkzeug vorkommt */
+  KLASSEN: { bruch: [5, 8], prozent: [7, 9], dreisatz: [7, 9], rational: [6, 8], wurzel: [9, 10], einheit: [5, 7], term: [7, 10], waage: [7, 9], lgs: [8, 10], funktion: [8, 10], wachstum: [9, 10], trigo: [10, 10], winkel: [5, 7], geobrett: [5, 8], dreieck: [7, 8], pythagoras: [9, 10], strahlen: [9, 10], kreis: [8, 10], koerper: [5, 10], diagramm: [5, 10], zufall: [6, 10] },
+  passt(t, k) { const g = this.KLASSEN[t.id]; return !k || !g || (k >= g[0] && k <= g[1]); },
   /* Suchwörter: Werkzeug, Ansicht, Bezeichnung, weitere Wörter */
   SUCHE: [],
   such(id, ...L) { L.forEach(([v, name, w]) => this.SUCHE.push({ id, v, name, w: (name + ' ' + (w || '')).split(/[\s,]+/).map(fold).filter(Boolean) })); },
@@ -17454,25 +17489,47 @@ const MATHE = {
     return [...M].sort((a, b) => a[1].p - b[1].p).map(([id, e]) => [this.list.find((t) => t.id === id), e.L.sort((a, b) => a[0] - b[0]).map((q) => q[1])]);
   },
   farbe(id) { const g = this.GRUPPEN.find((q) => q[2].includes(id)); return MT_C[g ? g[1] : 'h']; },
-  kachel(t) { return h('button', { type: 'button', class: 'mt-tile', style: `--c:${this.farbe(t.id)}`, onclick: () => this.open(t.id) }, h('span', { class: 'mt-ti' }, icon(t.icon, 30)), h('b', t.name)); },
+  kachel(t, neu) {
+    const lieb = () => Store.get('mathe.lieb', []), on = lieb().includes(t.id), b = h('button', { type: 'button', class: 'mt-tile', style: `--c:${this.farbe(t.id)}`, onclick: () => this.open(t.id) }, h('span', { class: 'mt-ti' }, icon(t.icon, 30)), h('b', t.name));
+    return neu ? h('div', { class: 'mt-tw' }, b, h('button', { type: 'button', class: 'mt-stern' + (on ? ' on' : ''), 'aria-pressed': String(on), 'aria-label': on ? t.name + ' aus den Lieblingen nehmen' : t.name + ' zu den Lieblingen', onclick: () => { const L = lieb(); Store.set('mathe.lieb', on ? L.filter((x) => x !== t.id) : L.concat(t.id)); neu(); } }, icon(on ? 'stern' : 'star2', 19))) : b;
+  },
   start() {
     const inp = h('input', { class: 'inp', type: 'search', placeholder: 'Suchen', 'aria-label': 'Mathe durchsuchen', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' }), out = h('div', { class: 'mt-out' });
     const draw = () => {
       const T = inp.value.trim(), R = this.finde(T); this.frage = T;
-      if (!T) { out.replaceChildren(...this.GRUPPEN.map(([n, , L]) => [n, this.list.filter((t) => L.includes(t.id))]).filter((g) => g[1].length).map(([n, L]) => h('section', { class: 'mt-gr' }, h('h2', n), h('div', { class: 'mt-tiles' }, L.map((t) => this.kachel(t)))))); return; }
+      kls.style.display = T ? 'none' : '';
+      if (!T) { const kl = Store.get('mathe.kl', 0), lb = Store.get('mathe.lieb', []).map((id) => this.list.find((t) => t.id === id)).filter(Boolean); out.replaceChildren(...[['Lieblinge', lb]].concat(this.GRUPPEN.map(([n, , L]) => [n, this.list.filter((t) => L.includes(t.id) && this.passt(t, kl))])).filter((g) => g[1].length).map(([n, L]) => h('section', { class: 'mt-gr' }, h('h2', n), h('div', { class: 'mt-tiles' }, L.map((t) => this.kachel(t, draw)))))); return; }
       out.replaceChildren(...(R.length ? R.map(([t, L]) => h('section', { class: 'mt-tr' }, this.kachel(t), L.length ? h('div', { class: 'mt-tv' }, L.slice(0, 6).map((s) => h('button', { type: 'button', class: 'btn small', onclick: () => { Store.set('mathe.view.' + s.id, s.v.split(':')[0]); this.ziel = s.v.split(':')[1] || null; this.open(s.id); } }, s.name))) : null)) : [h('p', { class: 'mt-leer' }, 'Nichts gefunden')]));
     };
+    const kls = h('div', { class: 'mt-kls' }, seg([['0', 'Alle']].concat([5, 6, 7, 8, 9, 10].map((k) => [String(k), String(k)])), String(Store.get('mathe.kl', 0)), (v) => { Store.set('mathe.kl', +v); draw(); }));
     inp.value = this.frage || ''; inp.addEventListener('input', draw); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = out.querySelector('.mt-tv .btn, .mt-tile'); if (b && inp.value.trim()) b.click(); } if (e.key === 'Escape' && inp.value) { e.stopPropagation(); inp.value = ''; draw(); } });
-    draw(); return h('div', { class: 'mt-home' }, h('div', { class: 'mt-hin' }, h('label', { class: 'mt-such' }, icon('search', 20), inp), out));
+    draw(); return h('div', { class: 'mt-home' }, h('div', { class: 'mt-hin' }, h('label', { class: 'mt-such' }, icon('search', 20), inp), kls, out));
   },
-  open(id) {
+  /* ansicht: gewünschte Ansicht beim Kopfrechentest */
+  open(id, ansicht) {
+    this.ansicht = ansicht || null;
     const t = this.list.find((x) => x.id === id), R = this.root; if (this.off) { this.off(); this.off = null; } this.cur = t ? id : null; this.fit = null; this.key = null;
     if (!t) { R.replaceChildren(this.start()); return; }
-    const bar = h('div', { class: 'mt-ctl' }), box = h('div', { class: 'mt-box mt-' + id });
-    R.replaceChildren(h('div', { class: 'mt-bar' }, h('button', { type: 'button', class: 'btn small mt-back', onclick: () => this.open(null) }, icon('left', 18), 'Mathe'), h('b', { class: 'mt-title' }, t.name), bar), box);
-    this.fit = t.make(box, bar) || null;
+    const bar = h('div', { class: 'mt-ctl' }), box = h('div', { class: 'mt-box mt-' + id }), taf = ibtn('aufTafel', 'Auf die Tafel legen', () => mtAufTafel(box), 'mt-taf');
+    R.replaceChildren(h('div', { class: 'mt-bar' }, h('button', { type: 'button', class: 'btn small mt-back', onclick: () => this.open(null) }, icon('left', 18), 'Mathe'), h('b', { class: 'mt-title' }, t.name), t.ohneTafel ? null : taf, bar), box);
+    this.fit = t.make(box, bar) || null; const zeig = () => { taf.style.visibility = box.querySelector('.mt-svg') ? '' : 'hidden'; }; new MutationObserver(zeig).observe(box, { childList: true, subtree: true }); zeig();
   },
 };
+/* Die größte Figur als Bild auf die Tafel legen, ohne Griffe zum Ziehen */
+async function mtAufTafel(box) {
+  const g = (e) => { const r = e.getBoundingClientRect(); return r.width * r.height; }, svg = [...box.querySelectorAll('.mt-svg')].sort((a, b) => g(b) - g(a))[0]; if (!svg) return;
+  const c = svg.cloneNode(true), A = [svg, ...svg.querySelectorAll('*')], B = [c, ...c.querySelectorAll('*')], P = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-size', 'font-weight', 'font-family', 'text-anchor', 'paint-order', 'color', 'display', 'visibility'];
+  A.forEach((e, i) => { const s = getComputedStyle(e); B[i].setAttribute('style', P.map((p) => p + ':' + s.getPropertyValue(p)).join(';').replace(/"/g, "'") + (s.transform !== 'none' && e.style.transform ? ';transform:' + s.transform + ';transform-origin:' + s.transformOrigin : '')); });
+  c.querySelectorAll('.mt-knob').forEach((e) => e.remove());
+  const K = [...svg.querySelectorAll('.mt-knob')]; K.forEach((e) => { e.style.display = 'none'; }); const bb = svg.getBBox(), v = svg.viewBox.baseVal, x0 = Math.max(bb.x, v.x), y0 = Math.max(bb.y, v.y), b = { x: x0, y: y0, width: Math.min(bb.x + bb.width, v.x + v.width) - x0, height: Math.min(bb.y + bb.height, v.y + v.height) - y0 }; K.forEach((e) => { e.style.display = ''; });
+  const m = 14, w = b.width + 2 * m, hh = b.height + 2 * m, q = Math.min(2.4, 2000 / Math.max(w, hh)), bg = getComputedStyle(box).backgroundColor, cv = h('canvas', { width: Math.round(w * q), height: Math.round(hh * q) }), x = cv.getContext('2d');
+  c.setAttribute('viewBox', `${b.x - m} ${b.y - m} ${w} ${hh}`); c.setAttribute('width', cv.width); c.setAttribute('height', cv.height); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  try {
+    const im = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c)));
+    x.fillStyle = /rgba\(.*, 0\)|transparent/.test(bg) ? getComputedStyle(document.body).backgroundColor : bg; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height);
+    const f = await canvasBlob(cv, 'image/png'); Shell.show('tafel'); await toolById.tafel.board.insertImages([f]);
+  } catch (e) { console.error(e); toast('Die Figur ließ sich nicht übernehmen.'); }
+}
 /* Werkzeug mit mehreren Ansichten: Umschalter in der Leiste, jede Ansicht baut box und eigene Bedienelemente neu */
 function mtViews(key, views, box, bar) {
   const own = h('div', { class: 'mt-own' }); let cur = Store.get('mathe.view.' + key, views[0][0]); if (!views.some((v) => v[0] === cur)) cur = views[0][0];
@@ -19189,6 +19246,261 @@ function mtVergleich(el, own) {
   const bauMx = () => seg([['20', 'bis 20'], ['50', '50'], ['100', '100'], ['200', '200']], String(st.max), (v) => { st.max = +v; st.L = st.L.map((L) => L.map((x) => Math.min(x, st.max))); draw(); }); let mx = bauMx();
   own.append(mx, ibtn('shuffle', 'Zufällige Werte', () => { st.L = [0, 1].map(() => { const m = mtRnd(st.max * 0.3, st.max * 0.7), b = mtPick([0.15, 0.3, 0.5]); return Array.from({ length: mtRnd(8, 12) }, () => clamp(Math.round(m + (Math.random() + Math.random() - 1) * st.max * b), 0, st.max)); }); draw(); })); el.append(mtSeite(svg, side)); draw();
 }
+/* ---------- Kopfrechnen: Aufgaben für Klasse 5 bis 10 ---------- */
+/* Schreibweise der Aufgaben: {3|4} Bruch, r{20} Wurzel, ^{2} hochgestellt, __ Lücke. krText macht daraus Elemente.
+   Ein Thema: [Klasse, Name, Beispiele(stufe)]. Jede Aufgabe ist { q, v, e } mit Zahl v und Einheit e, oder { q, a, f } mit Lösung a und falschen Antworten f.
+   a darf zusätzlich zu v stehen, dann ist es die Schreibweise der Lösung (z. B. als Bruch) */
+function krText(s) {
+  s = s.replace(/(\d) (€|%|cm|m|km|kg|g|h|t|s|min|mm|ct|Uhr)(?=[²³\s,.:?)]|$)/g, '$1\u00a0$2');
+  const out = [], re = /\{([^{}|]+)\|([^{}|]+)\}|r\{([^{}]+)\}|\^\{([^{}]+)\}|__/g; let i = 0, m;
+  while ((m = re.exec(s))) {
+    if (m.index > i) out.push(s.slice(i, m.index)); i = re.lastIndex;
+    out.push(m[1] ? h('span', { class: 'kr-b' }, h('span', m[1]), h('span', m[2])) : m[3] ? h('span', { class: 'kr-w' }, '√', h('span', m[3])) : m[4] ? h('sup', m[4]) : h('span', { class: 'kr-l' }));
+  }
+  if (i < s.length) out.push(s.slice(i)); return h('span', { class: 'kr-t' }, out);
+}
+/* Dasselbe als reiner Text, für die Geräte der Klasse */
+const krPlain = (s) => s.replace(/__/g, '?').replace(/\{([^{}|]+)\|([^{}|]+)\}/g, (_, a, b) => (/[^\d?]/.test(a + b) ? `(${a})/(${b})` : `${a}/${b}`)).replace(/r\{([^{}]+)\}/g, (_, a) => (/^[\d,]+$/.test(a) ? '√' + a : `√(${a})`)).replace(/\^\{([^{}]+)\}/g, (_, a) => [...a].map((c) => ({ 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '−': '⁻', n: 'ⁿ', x: 'ˣ' }[c] || c)).join(''));
+
+/* Geldbeträge: glatt oder mit zwei Nachkommastellen */
+const krGeld = (v) => (Number.isInteger(r1(v * 100) / 100) ? mtFmt(v, 0) : v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+/* Schreibweise der Lösung mit Einheit */
+const krLoes = (t) => (t.pre || '') + (t.a || (t.e === '€' ? krGeld(t.v) : mtFmt(t.v, 4))) + (t.e ? (t.e === '°' ? '' : ' ') + t.e : '');
+
+const KR = (() => {
+  const R = mtRnd, P = mtPick, n = (v) => mtFmt(v, 4), kl = (v) => (v < 0 ? `(${n(v)})` : n(v)), fr = (z, k) => { const g = mtGcd(z, k); z /= g; k /= g; if (k === 1) return n(z); const m = Math.abs(z), w = z < 0 ? '−' : ''; return m > k ? `${w}${Math.floor(m / k)} {${m % k}|${k}}` : `${w}{${m}|${k}}`; };
+  const L = (lv, ...o) => o[Math.min(lv, o.length) - 1](), nz = (a, b) => { let x; do x = R(a, b); while (!x); return x; }, vz = (a, v = '') => (a < 0 ? ' − ' : ' + ') + (Math.abs(a) === 1 && v ? '' : n(Math.abs(a))) + v, x1 = (a, v = 'x') => (a === 1 ? v : a === -1 ? '−' + v : n(a) + v);
+  const lin = (a, b) => (a ? x1(a) + (b ? vz(b) : '') : n(b)), F = (a, ...f) => { const s = [...new Set(f)].filter((q) => q !== a); return { a, f: s.slice(0, 3) }; };
+  const T = {
+    /* Klasse 5 */
+    pm: [5, 'Plus und Minus', (lv) => L(lv, () => { const a = R(12, 79), b = R(3, 100 - a); return R(0, 1) ? { q: `${a} + ${b}`, v: a + b } : { q: `${a + b} − ${b}`, v: a }; }, () => { const a = R(12, 78) * 10 + R(0, 9), b = R(2, 19) * 10; return R(0, 1) ? { q: `${a} + ${b}`, v: a + b } : { q: `${a + b} − ${a}`, v: b }; }, () => { const a = R(120, 780), b = R(105, 990 - a > 105 ? 990 - a : 200); return P([{ q: `${a} + ${b}`, v: a + b }, { q: `${a + b} − ${b}`, v: a }, { q: `${a} + __ = ${a + b}`, v: b }]); })],
+    ein: [5, 'Einmaleins', (lv) => L(lv, () => { const a = R(2, 10), b = R(2, 10); return { q: `${a} · ${b}`, v: a * b }; }, () => { const a = R(6, 9), b = R(6, 12); return P([{ q: `${a} · ${b}`, v: a * b }, { q: `__ · ${a} = ${a * b}`, v: b }]); }, () => { const a = R(3, 9), b = R(12, 25); return { q: `${a} · ${b}`, v: a * b }; })],
+    div: [5, 'Teilen', (lv) => L(lv, () => { const a = R(2, 10), b = R(2, 10); return { q: `${a * b} : ${a}`, v: b }; }, () => { const a = R(3, 9), b = R(11, 25); return { q: `${a * b} : ${a}`, v: b }; }, () => { const a = P([4, 5, 6, 8, 9, 12, 15, 20, 25]), b = R(12, 40); return P([{ q: `${n(a * b)} : ${a}`, v: b }, { q: `__ : ${a} = ${b}`, v: a * b }]); })],
+    zehn: [5, 'Mal und durch 10, 100, 1000', (lv) => { const k = L(lv, () => 10, () => P([10, 100]), () => P([100, 1000])), a = L(lv, () => R(3, 99), () => R(11, 480), () => R(12, 99) * P([1, 10])); return R(0, 1) ? { q: `${n(a)} · ${n(k)}`, v: a * k } : { q: `${n(a * k)} : ${n(k)}`, v: a }; }],
+    rund: [5, 'Runden', (lv) => { const [k, w] = L(lv, () => [10, 'Zehner'], () => P([[10, 'Zehner'], [100, 'Hunderter']]), () => P([[100, 'Hunderter'], [1000, 'Tausender'], [10000, 'Zehntausender']])); let a; do a = R(k + 1, k * 98); while (a % k === 0); return { q: `Runde ${n(a)} auf ${w}`, v: Math.round(a / k) * k }; }],
+    vor: [5, 'Punkt vor Strich', (lv) => L(lv, () => { const a = R(2, 9), b = R(2, 9), c = R(1, 20); return P([{ q: `${c} + ${a} · ${b}`, v: c + a * b }, { q: `${a} · ${b} + ${c}`, v: a * b + c }]); }, () => { const a = R(3, 9), b = R(3, 9), c = R(2, 9); return P([{ q: `${a * b + c} − ${a} · ${b}`, v: c }, { q: `(${a} + ${b}) · ${c}`, v: (a + b) * c }]); }, () => { const a = R(3, 9), b = R(3, 9), c = R(2, 6), d = R(2, 9); return P([{ q: `${a} · ${b} + ${c} · ${d}`, v: a * b + c * d }, { q: `${c * d + 40} − (${a} + ${b}) · 2`, v: c * d + 40 - 2 * (a + b) }, { q: `${a * c} : ${c} + ${b} · ${d}`, v: a + b * d }]); })],
+    dop: [5, 'Verdoppeln und Halbieren', (lv) => { const a = L(lv, () => R(11, 50), () => R(26, 99), () => R(125, 495)); return R(0, 1) ? { q: `Das Doppelte von ${a}`, v: 2 * a } : { q: `Die Hälfte von ${2 * a}`, v: a }; }],
+    gr: [5, 'Größen umrechnen', (lv) => { const G = [['cm', 'mm', 10], ['m', 'cm', 100], ['km', 'm', 1000], ['kg', 'g', 1000], ['h', 'min', 60], ['min', 's', 60], ['€', 'ct', 100], ['t', 'kg', 1000]], [g, k, f] = P(G), z = f === 60, a = L(lv, () => R(2, 9), () => R(2, 9), () => (z ? R(2, 9) + 0.5 : R(11, 98) / 10)); return lv === 1 || (lv === 3 && R(0, 1)) ? { q: `${n(a)} ${g} = __ ${k}`, v: a * f, e: k } : { q: `${n(a * f)} ${k} = __ ${g}`, v: a, e: g }; }],
+    uf: [5, 'Rechteck: Umfang und Fläche', (lv) => { const a = L(lv, () => R(3, 10), () => R(4, 12), () => R(6, 15)), b = R(2, 9); return lv === 3 ? P([{ q: `Rechteck: A = ${a * b} cm², a = ${a} cm. Seite b?`, v: b, e: 'cm' }, { q: `Quadrat: u = ${4 * b} cm. Flächeninhalt?`, v: b * b, e: 'cm²' }, { q: `Rechteck: u = ${2 * (a + b)} cm, a = ${a} cm. Seite b?`, v: b, e: 'cm' }]) : P([{ q: `Rechteck ${a} cm und ${b} cm: Umfang?`, v: 2 * (a + b), e: 'cm' }, { q: `Rechteck ${a} cm und ${b} cm: Flächeninhalt?`, v: a * b, e: 'cm²' }]); }],
+    rei: [5, 'Zahlenreihen', (lv) => L(lv, () => { const d = R(3, 9), a = R(2, 20); return { q: `${[0, 1, 2, 3].map((i) => a + i * d).join(', ')}, __`, v: a + 4 * d }; }, () => { const d = R(4, 12), a = R(60, 120); return { q: `${[0, 1, 2, 3].map((i) => a - i * d).join(', ')}, __`, v: a - 4 * d }; }, () => P([() => { const a = R(2, 6), k = P([2, 3]); return { q: `${[0, 1, 2, 3].map((i) => a * k ** i).join(', ')}, __`, v: a * k ** 4 }; }, () => { const a = R(1, 12), d = R(1, 4); return { q: `${[0, 1, 3, 6].map((i) => a + i * d).join(', ')}, __`, v: a + 10 * d }; }, () => { const a = R(2, 5); return { q: `${[0, 1, 2, 3].map((i) => (a + i) ** 2).join(', ')}, __`, v: (a + 4) ** 2 }; }])())],
+    uhr: [5, 'Zeitspannen', (lv) => { const a = L(lv, () => R(7, 18) * 60 + P([0, 15, 30]), () => R(7, 18) * 60 + 5 * R(1, 11), () => R(7, 18) * 60 + R(3, 57)), d = L(lv, () => P([15, 30, 45, 60]), () => 5 * R(5, 20), () => R(25, 110)), t = (x) => `${Math.floor(x / 60)}:${pad2(x % 60)} Uhr`; return { q: `Von ${t(a)} bis ${t(a + d)}: wie viele Minuten?`, v: d, e: 'min' }; }],
+    /* Klasse 6 */
+    kue: [6, 'Kürzen und Erweitern', (lv) => { const [a, b] = P([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5], [5, 6], [3, 8], [5, 8], [7, 10]]), k = L(lv, () => R(2, 4), () => R(3, 7), () => R(5, 12)); return P([{ q: `{${a}|${b}} = {__|${b * k}}`, v: a * k }, { q: `{${a * k}|${b * k}} = {__|${b}}`, v: a }, ...(lv > 1 ? [{ q: `Kürze vollständig: {${a * k}|${b * k}}`, v: a / b, a: `{${a}|${b}}` }] : [])]); }],
+    bvo: [6, 'Bruchteile von Größen', (lv) => { const [a, b] = L(lv, () => P([[1, 2], [1, 3], [1, 4], [1, 5]]), () => P([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [3, 10]]), () => P([[5, 6], [3, 8], [5, 8], [4, 7], [7, 9], [7, 12]])), g = b * R(3, 12), e = P(['€', 'kg', 'm', 'Kindern']); return { q: `{${a}|${b}} von ${g} ${e}`, v: (g / b) * a, e: e === 'Kindern' ? 'Kinder' : e }; }],
+    bpm: [6, 'Brüche: Plus und Minus', (lv) => { const [a, b, c, d] = L(lv, () => { const k = R(4, 12), x = R(1, k - 2); return [x, k, R(1, k - x), k]; }, () => { const k = R(2, 6), m = R(2, 4); return [R(1, k - 1), k, R(1, k * m - 1), k * m]; }, () => { const [k, m] = P([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [4, 6], [6, 8]]); return [R(1, k - 1), k, R(1, m - 1), m]; }), plus = a / b < c / d || R(0, 1), D = b * d, z = plus ? a * d + c * b : a * d - c * b; return { q: `{${a}|${b}} ${plus ? '+' : '−'} {${c}|${d}}`, v: z / D, a: fr(z, D) }; }],
+    dpm: [6, 'Dezimalzahlen: Plus und Minus', (lv) => { const k = L(lv, () => 10, () => 10, () => 100), a = R(k === 100 ? 105 : 11, k * 9) / k, b = R(5, k * L(lv, () => 2, () => 8, () => 4)) / k; return R(0, 1) ? { q: `${n(a)} + ${n(b)}`, v: a + b } : { q: `${n(a + b)} − ${n(b)}`, v: a }; }],
+    dmd: [6, 'Dezimalzahlen: Mal und Durch', (lv) => L(lv, () => { const a = R(11, 99) / 10, k = P([10, 100]); return R(0, 1) ? { q: `${n(a)} · ${k}`, v: a * k } : { q: `${n(a * 10)} : ${k}`, v: (a * 10) / k }; }, () => { const a = R(2, 9) / 10, b = R(2, 12); return R(0, 1) ? { q: `${n(a)} · ${b}`, v: a * b } : { q: `${n(a * b)} : ${b}`, v: a }; }, () => { const a = R(2, 12) / 10, b = R(2, 9) / 10; return R(0, 1) ? { q: `${n(a)} · ${n(b)}`, v: a * b } : { q: `${n(a * b * 10)} : ${n(b)}`, v: a * 10 }; })],
+    bde: [6, 'Bruch und Dezimalzahl', (lv) => { const [a, b] = L(lv, () => P([[1, 2], [1, 4], [3, 4], [1, 5], [1, 10], [3, 10], [7, 10]]), () => P([[2, 5], [3, 5], [4, 5], [1, 20], [1, 100], [27, 100], [9, 10]]), () => P([[1, 8], [3, 8], [5, 8], [7, 8], [3, 20], [7, 20], [9, 25], [3, 25], [5, 4], [7, 5]])); return R(0, 1) ? { q: `{${a}|${b}} als Dezimalzahl`, v: a / b } : { q: `${n(a / b)} als gekürzter Bruch`, v: a / b, a: `{${a}|${b}}` }; }],
+    tv: [6, 'Teiler und Vielfache', (lv) => { const [a, b] = L(lv, () => P([[2, 3], [3, 4], [4, 6], [2, 5], [6, 9], [4, 10], [5, 10]]), () => P([[6, 8], [8, 12], [9, 12], [10, 15], [6, 15], [12, 18]]), () => P([[12, 15], [16, 24], [18, 24], [14, 21], [20, 30], [24, 36], [15, 25]])); return R(0, 1) ? { q: `Größter gemeinsamer Teiler von ${a} und ${b}`, v: mtGcd(a, b) } : { q: `Kleinstes gemeinsames Vielfaches von ${a} und ${b}`, v: mtLcm(a, b) }; }],
+    mw: [6, 'Durchschnitt', (lv) => { const k = L(lv, () => 2, () => 3, () => 4), m = R(6, 25); let l; do { l = Array.from({ length: k - 1 }, () => m + R(-5, 5)); l.push(m * k - l.reduce((a, b) => a + b, 0)); } while (l[k - 1] < 1); return { q: `Mittelwert von ${l.slice(0, -1).join(', ')} und ${l[k - 1]}`, v: m }; }],
+    wi: [6, 'Winkel berechnen', (lv) => { const a = 5 * R(5, 20), b = 5 * R(5, 12); return L(lv, () => P([{ q: `Nebenwinkel zu ${a}°`, v: 180 - a, e: '°' }, { q: `Zusammen 90°, einer hat ${b}°. Der andere?`, v: 90 - b, e: '°' }]), () => ({ q: `Dreieck mit ${a}° und ${b}°: dritter Winkel?`, v: 180 - a - b, e: '°' }), () => P([{ q: `Gleichschenkliges Dreieck, Basiswinkel ${b}°: Winkel an der Spitze?`, v: 180 - 2 * b, e: '°' }, { q: `Viereck mit ${a}°, ${b}° und 90°: vierter Winkel?`, v: 270 - a - b, e: '°' }])); }],
+    vq: [6, 'Quader: Volumen', (lv) => { const a = R(2, 5), b = R(2, 5), c = L(lv, () => R(2, 5), () => R(5, 10), () => R(4, 12)); return lv === 3 ? P([{ q: `Quader: V = ${a * b * c} cm³, Grundfläche ${a * b} cm². Höhe?`, v: c, e: 'cm' }, { q: `Würfel mit Kante ${a} cm: Oberfläche?`, v: 6 * a * a, e: 'cm²' }]) : { q: `Quader ${a} cm, ${b} cm, ${c} cm: Volumen?`, v: a * b * c, e: 'cm³' }; }],
+    /* Klasse 7 */
+    npm: [7, 'Negative Zahlen: Plus und Minus', (lv) => L(lv, () => { const a = R(-12, 9), b = R(3, 15); return R(0, 1) ? { q: `${n(a)} + ${b}`, v: a + b } : { q: `${n(a)} − ${b}`, v: a - b }; }, () => { const a = nz(-15, 15), b = -R(2, 15); return R(0, 1) ? { q: `${n(a)} + (${n(b)})`, v: a + b } : { q: `${n(a)} − (${n(b)})`, v: a - b }; }, () => { const a = nz(-40, 40), b = nz(-25, 25), c = -R(2, 20); return { q: `${n(a)}${vz(b)} − (${n(c)})`, v: a + b - c }; })],
+    nmd: [7, 'Negative Zahlen: Mal und Durch', (lv) => { const a = R(2, 9) * P([1, -1]), b = R(2, L(lv, () => 9, () => 12, () => 15)) * (a > 0 ? -1 : P([1, -1])); return lv === 3 ? P([{ q: `${n(a)} · ${kl(b)} · (−2)`, v: a * b * -2 }, { q: `(−${Math.abs(a)})^{2}`, v: a * a }, { q: `${n(a * b)} : ${kl(b)} − 10`, v: a - 10 }]) : R(0, 1) ? { q: `${n(a)} · ${kl(b)}`, v: a * b } : { q: `${n(a * b)} : ${kl(b)}`, v: a }; }],
+    pzb: [7, 'Bruch und Prozent', (lv) => { const [a, b] = L(lv, () => P([[1, 2], [1, 4], [3, 4], [1, 5], [1, 10], [1, 100]]), () => P([[2, 5], [3, 5], [4, 5], [3, 10], [9, 10], [1, 20], [1, 25]]), () => P([[1, 8], [3, 8], [5, 8], [7, 20], [9, 25], [11, 50], [5, 4]])); return R(0, 1) ? { q: `{${a}|${b}} in Prozent`, v: (100 * a) / b, e: '%' } : { q: `${n((100 * a) / b)} % als gekürzter Bruch`, v: a / b, a: `{${a}|${b}}` }; }],
+    pzw: [7, 'Prozentwert', (lv) => { const p = L(lv, () => P([10, 50, 25, 1]), () => P([5, 20, 30, 75, 15]), () => P([12, 35, 45, 60, 120, 2.5])), G = L(lv, () => 20 * R(1, 20), () => 20 * R(2, 30), () => 40 * R(1, 12)); return { q: `${n(p)} % von ${n(G)} €`, v: (p * G) / 100, e: '€' }; }],
+    dre: [7, 'Dreisatz', (lv) => { const p = L(lv, () => R(2, 5), () => R(2, 9) / 2, () => R(3, 19) / 4), a = R(2, 6), b = R(3, 12), [w, wi] = P([['Hefte', 'Hefte'], ['Karten', 'Karten'], ['kg Äpfel', 'kg']]); return { q: `${a} ${w} kosten ${krGeld(p * a)} €. Wie viel kosten ${a === b ? b + 1 : b} ${wi}?`, v: p * (a === b ? b + 1 : b), e: '€' }; }],
+    ant: [7, 'Umgekehrter Dreisatz', (lv) => { const [a, b, c] = L(lv, () => P([[2, 6, 4], [3, 8, 4], [2, 9, 3], [4, 6, 8]]), () => P([[4, 9, 6], [6, 10, 5], [5, 12, 10], [3, 12, 9]]), () => P([[8, 15, 10], [6, 14, 4], [9, 8, 6], [12, 5, 8]])), T0 = P([['Maschinen', 'Stunden'], ['Pumpen', 'Stunden'], ['Personen', 'Tage']]); return { q: `${a} ${T0[0]} brauchen ${b} ${T0[1]}. Und ${c} ${T0[0]}?`, v: (a * b) / c, e: T0[1] }; }],
+    ews: [7, 'Zahl in einen Term einsetzen', (lv) => { const a = R(2, 9), b = R(1, 12), c = lv === 1 ? b : P([b, -b]), x = L(lv, () => R(2, 9), () => R(-6, 6)); return lv === 3 ? P([{ q: `x² ${b % 2 ? '+' : '−'} ${b} für x = ${n(x)}`, v: x * x + (b % 2 ? b : -b) }, { q: `${a} · (x + ${b}) für x = ${n(x)}`, v: a * (x + b) }]) : { q: `${lin(a, c)} für x = ${n(x)}`, v: a * x + c }; }],
+    gl1: [7, 'Einfache Gleichungen', (lv) => { const x = L(lv, () => R(2, 12), () => R(2, 12), () => nz(-9, 9)), a = R(2, 9), b = R(2, 20), c = P([b, -b]); return lv === 1 ? P([{ q: `x + ${b} = ${x + b}`, v: x, pre: 'x = ' }, { q: `${a}x = ${a * x}`, v: x, pre: 'x = ' }, { q: `x − ${b} = ${n(x - b)}`, v: x, pre: 'x = ' }]) : { q: `${lin(a, c)} = ${n(a * x + c)}`, v: x, pre: 'x = ' }; }],
+    bmd: [7, 'Brüche: Mal und Durch', (lv) => { const B = () => P([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [5, 6]]), [a, b] = B(), [c, d] = B(), k = R(2, 9); return L(lv, () => ({ q: `{${a}|${b}} · ${k}`, v: (a * k) / b, a: fr(a * k, b) }), () => ({ q: `{${a}|${b}} · {${c}|${d}}`, v: (a * c) / (b * d), a: fr(a * c, b * d) }), () => P([{ q: `{${a}|${b}} : {${c}|${d}}`, v: (a * d) / (b * c), a: fr(a * d, b * c) }, { q: `{${a}|${b}} : ${k}`, v: a / (b * k), a: fr(a, b * k) }])); }],
+    /* Klasse 8 */
+    zus: [8, 'Terme zusammenfassen', (lv) => { const a = R(2, 9), b = nz(-6, 6), c = R(1, 9), d = nz(-9, 9), t = (p, q) => lin(p, q); return L(lv, () => { const s = a + c; return { q: `${a}x + ${x1(c)}`, ...F(x1(s), x1(s) + '²', x1(a * c), x1(s + 1), n(s)) }; }, () => { const s = a + b || 1, bb = a + b ? b : 1 - a; return { q: `${a}x + ${c}${vz(bb, 'x')}`, ...F(t(s, c), t(a - bb || 2, c), t(s, -c), x1(s + c), t(s + 2, c)) }; }, () => { const bb = a + b ? b : b + 1, s = a + bb; return { q: `${a}x${vz(d)}${vz(bb, 'x')} + ${c}`, ...F(t(s, c + d), t(s, d - c), t(a - bb || 3, c + d), t(s, c + d + 2), x1(s + c + d || 5)) }; }); }],
+    kla: [8, 'Klammern auflösen', (lv) => { const a = R(2, 7), b = R(2, 5), c = R(1, 9), s = P([1, -1]); return L(lv, () => ({ q: `${a} · (x ${s > 0 ? '+' : '−'} ${c})`, ...F(lin(a, s * a * c), lin(a, s * c), lin(a, -s * a * c), lin(a + 1, s * a * c)) }), () => ({ q: `${a} · (${b}x ${s > 0 ? '+' : '−'} ${c})`, ...F(lin(a * b, s * a * c), lin(a * b, s * c), lin(a + b, s * a * c), lin(a * b, -s * a * c), lin(a * b, s * (a + c)), lin(b, s * a * c)) }), () => ({ q: `−${a} · (${b}x ${s > 0 ? '+' : '−'} ${c})`, ...F(lin(-a * b, -s * a * c), lin(-a * b, s * a * c), lin(a * b, -s * a * c), lin(-a * b, -s * c)) })); }],
+    gl2: [8, 'Gleichungen', (lv) => { const x = nz(-8, 9), a = R(3, 9), c = R(1, a - 1), b = R(1, 15), d = P([b, -b]); return L(lv, () => ({ q: `${lin(a, b)} = ${n(a * x + b)}`, v: x, pre: 'x = ' }), () => ({ q: `${lin(a, b)} = ${lin(c, (a - c) * x + b)}`, v: x, pre: 'x = ' }), () => ({ q: `${c + 1} · (x${vz(d)}) = ${n((c + 1) * (x + d))}`, v: x, pre: 'x = ' })); }],
+    pgw: [8, 'Prozentsatz und Grundwert', (lv) => { const p = L(lv, () => P([10, 20, 25, 50]), () => P([5, 15, 30, 40, 75]), () => P([2, 12, 35, 60, 120])), G = L(lv, () => 20 * R(2, 20), () => 20 * R(2, 25), () => 50 * R(1, 12)), W = (p * G) / 100; return R(0, 1) ? { q: `Wie viel Prozent sind ${n(W)} € von ${n(G)} €?`, v: p, e: '%' } : { q: `${p} % sind ${n(W)} €. Wie viel sind 100 %?`, v: G, e: '€' }; }],
+    rab: [8, 'Rabatt und Aufschlag', (lv) => { const p = L(lv, () => P([10, 50, 20]), () => P([5, 25, 30, 40]), () => P([15, 35, 12, 60])), G = 20 * R(2, lv > 1 ? 20 : 10), m = R(0, 1); return { q: m ? `${G} €, ${p} % Rabatt. Neuer Preis?` : `${G} €, ${p} % teurer. Neuer Preis?`, v: (G * (100 + (m ? -p : p))) / 100, e: '€' }; }],
+    zin: [8, 'Zinsen', (lv) => { const K = L(lv, () => 100 * R(1, 9), () => 100 * R(2, 40), () => 400 * R(1, 10)), p = R(1, 6); return L(lv, () => ({ q: `${n(K)} € zu ${p} %: Zinsen im Jahr?`, v: (K * p) / 100, e: '€' }), () => { const m = P([6, 3, 12]); return { q: `${n(K)} € zu ${p} %: Zinsen für ${m} Monate?`, v: (K * p * m) / 1200, e: '€' }; }, () => { const m = P([3, 6, 9]); return P([{ q: `${n(K)} € zu ${p} %: Zinsen für ${m} Monate?`, v: (K * p * m) / 1200, e: '€' }, { q: `${n(K)} € bringen ${n((K * p) / 100)} € Jahreszinsen. Zinssatz?`, v: p, e: '%' }]); }); }],
+    lf: [8, 'Lineare Funktionen', (lv) => { const m = nz(-5, 5), b = R(-9, 9), x = L(lv, () => R(1, 6), () => nz(-6, 6), () => nz(-6, 6)); return L(lv, () => ({ q: `y = ${lin(m, b)}. Wie groß ist y für x = ${x}?`, v: m * x + b, pre: 'y = ' }), () => P([{ q: `y = ${lin(m, b)}. Wie groß ist y für x = ${n(x)}?`, v: m * x + b, pre: 'y = ' }, { q: `Steigung der Geraden durch (0 | ${n(b)}) und (${Math.abs(x)} | ${n(m * Math.abs(x) + b)})`, v: m, pre: 'm = ' }]), () => P([{ q: `Nullstelle von y = ${lin(m, -m * x)}`, v: x, pre: 'x = ' }, { q: `Steigung der Geraden durch (${n(x)} | ${n(m * x + b)}) und (${n(x + 2)} | ${n(m * x + 2 * m + b)})`, v: m, pre: 'm = ' }])); }],
+    fla: [8, 'Flächen: Dreieck, Trapez und mehr', (lv) => { const g = 2 * R(2, 8), hh = R(3, 10), c = 2 * R(1, 5); return L(lv, () => P([{ q: `Dreieck: g = ${g} cm, h = ${hh} cm. Flächeninhalt?`, v: (g * hh) / 2, e: 'cm²' }, { q: `Parallelogramm: g = ${g} cm, h = ${hh} cm. Flächeninhalt?`, v: g * hh, e: 'cm²' }]), () => ({ q: `Trapez: a = ${g + c} cm, c = ${g} cm, h = ${hh} cm. Flächeninhalt?`, v: ((2 * g + c) * hh) / 2, e: 'cm²' }), () => P([{ q: `Dreieck: A = ${(g * hh) / 2} cm², g = ${g} cm. Höhe?`, v: hh, e: 'cm' }, { q: `Raute: Diagonalen ${g} cm und ${hh} cm. Flächeninhalt?`, v: (g * hh) / 2, e: 'cm²' }])); }],
+    wk: [8, 'Wahrscheinlichkeit', (lv) => { const r = R(1, 6), b = R(1, 6); return L(lv, () => { const k = R(1, 5); return P([{ q: `Würfel: Wahrscheinlichkeit für eine Zahl bis ${k}?`, v: k / 6, a: fr(k, 6) }, { q: `${r} rote und ${b} blaue Kugeln: Wahrscheinlichkeit für Rot?`, v: r / (r + b), a: fr(r, r + b) }]); }, () => P([{ q: `${r} rote, ${b} blaue und 2 gelbe Kugeln: Wahrscheinlichkeit für nicht Rot?`, v: (b + 2) / (r + b + 2), a: fr(b + 2, r + b + 2) }, { q: 'Zweimal Münze werfen: Wahrscheinlichkeit für zweimal Kopf?', v: 0.25, a: '{1|4}' }, { q: 'Würfel: Wahrscheinlichkeit für eine Primzahl?', v: 0.5, a: '{1|2}' }]), () => P([{ q: 'Zwei Würfel: Wahrscheinlichkeit für einen Pasch?', v: 1 / 6, a: '{1|6}' }, { q: `Dreimal Münze: Wahrscheinlichkeit für dreimal Zahl?`, v: 0.125, a: '{1|8}' }, { q: `${r} rote und ${b} blaue Kugeln, zweimal ziehen mit Zurücklegen: Wahrscheinlichkeit für zweimal Rot?`, v: (r / (r + b)) ** 2, a: fr(r * r, (r + b) ** 2) }, { q: 'Zwei Würfel: Wahrscheinlichkeit für die Summe 7?', v: 1 / 6, a: '{1|6}' }])); }],
+    /* Klasse 9 */
+    qw: [9, 'Quadratzahlen und Wurzeln', (lv) => L(lv, () => { const a = R(3, 12); return P([{ q: `${a}^{2}`, v: a * a }, { q: `r{${a * a}}`, v: a }]); }, () => { const a = R(11, 20), k = R(2, 9); return P([{ q: `${a}^{2}`, v: a * a }, { q: `r{${a * a}}`, v: a }, { q: `r{${k * k}} + ${k}^{2}`, v: k + k * k }, { q: `r{${n((a * a) / 100)}}`, v: a / 10 }]); }, () => { const a = R(2, 9), [c, d] = P([[2, 8], [3, 12], [2, 18], [5, 20], [2, 32], [3, 27]]); return P([{ q: `r{${c}} · r{${d}}`, v: Math.sqrt(c * d) }, { q: `(${a}r{${c}})^{2}`, v: a * a * c }, { q: `r{${a * a * 100}}`, v: 10 * a }, { q: `r{${d * a * a}} : r{${d}}`, v: a }, { q: `r{${n((a * a) / 100)}} · 10`, v: a }]); })],
+    pot: [9, 'Potenzen', (lv) => L(lv, () => { const [a, b] = P([[2, 3], [2, 4], [2, 5], [3, 3], [3, 4], [5, 3], [10, 4], [10, 6], [4, 3]]); return { q: `${a}^{${b}}`, v: a ** b }; }, () => { const [a, b] = P([[2, -1], [2, -2], [10, -1], [10, -2], [10, -3], [5, -1], [4, -1], [2, -3], [7, 0]]); return { q: `${a}^{${n(b)}}`, v: a ** b }; }, () => { const a = P([2, 3, 5, 10]), b = R(2, 9), c = b - R(a === 3 ? 0 : -2, 3), k = R(11, 99) / 10, m = R(2, 4); return P([{ q: `${a}^{${b}} : ${a}^{${c}}`, v: a ** (b - c) }, { q: `${n(k)} · 10^{3}`, v: k * 1000 }, { q: `(2^{2})^{${m}}`, v: 4 ** m }]); })],
+    bin: [9, 'Binomische Formeln', (lv) => { const a = R(2, 9), k = R(2, 4), m = R(0, 2), q = (c, b, d) => (c === 1 ? 'x²' : c + 'x²') + (b ? vz(b, 'x') : '') + (d ? vz(d) : ''); return L(lv, () => (m === 2 ? { q: `(x + ${a})(x − ${a})`, ...F(q(1, 0, -a * a), q(1, 0, a * a), q(1, 2 * a, -a * a), q(1, 0, -2 * a), q(1, 0, -a)) } : { q: `(x ${m ? '−' : '+'} ${a})^{2}`, ...F(q(1, m ? -2 * a : 2 * a, a * a), q(1, 0, a * a), q(1, m ? -a : a, a * a), q(1, m ? -2 * a : 2 * a, -a * a)) }), () => ({ q: `(${k}x ${m ? '−' : '+'} ${a})^{2}`, ...F(q(k * k, (m ? -2 : 2) * k * a, a * a), q(k, (m ? -2 : 2) * k * a, a * a), q(k * k, (m ? -1 : 1) * k * a, a * a), q(k * k, 0, a * a)) }), () => (m ? { q: `Faktorisiere: ${q(1, m > 1 ? -2 * a : 2 * a, a * a)}`, ...F(`(x ${m > 1 ? '−' : '+'} ${a})²`, `(x ${m > 1 ? '+' : '−'} ${a})²`, `(x + ${a})(x − ${a})`, `(x ${m > 1 ? '−' : '+'} ${2 * a})²`) } : { q: `Faktorisiere: ${q(k * k, 0, -a * a)}`, ...F(`(${k}x + ${a})(${k}x − ${a})`, `(${k}x − ${a})²`, `(${k}x + ${a})²`, `(${k * k}x + ${a})(x − ${a})`) })); }],
+    pyt: [9, 'Satz des Pythagoras', (lv) => { const [a, b, c] = L(lv, () => [3, 4, 5], () => P([[3, 4, 5], [5, 12, 13], [8, 15, 17]]), () => P([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]])), k = c > 12 ? 1 : lv === 1 ? R(1, 3) : R(2, 6); return lv === 1 || (lv === 2 && R(0, 1)) ? { q: `Rechtwinkliges Dreieck, Katheten ${a * k} cm und ${b * k} cm: Hypotenuse?`, v: c * k, e: 'cm' } : { q: `Rechtwinkliges Dreieck, Hypotenuse ${c * k} cm, Kathete ${b * k} cm: andere Kathete?`, v: a * k, e: 'cm' }; }],
+    qgl: [9, 'Quadratische Gleichungen', (lv) => { const a = R(2, 12), p = R(1, 6), s = R(1, 6); return L(lv, () => P([{ q: `x² = ${a * a}. Positive Lösung?`, v: a, pre: 'x = ' }, { q: `x² + ${s} = ${a * a + s}. Positive Lösung?`, v: a, pre: 'x = ' }]), () => P([{ q: `(x − ${p})² = ${s * s}. Größere Lösung?`, v: p + s, pre: 'x = ' }, { q: `x · (x − ${a}) = 0. Größere Lösung?`, v: a, pre: 'x = ' }, { q: `${s + 1}x² = ${(s + 1) * a * a}. Positive Lösung?`, v: a, pre: 'x = ' }]), () => { const b = p + s; return P([{ q: `x² − ${p + b}x + ${p * b} = 0. Größere Lösung?`, v: b, pre: 'x = ' }, { q: `x²${vz(p - b, 'x')} − ${p * b} = 0. Positive Lösung?`, v: b, pre: 'x = ' }]); }); }],
+    lgs: [9, 'Gleichungssysteme', (lv) => { const x = R(2, 9), y = R(1, 8); return L(lv, () => ({ q: `x + y = ${x + y} und x − y = ${n(x - y)}. Wie groß ist x?`, v: x, pre: 'x = ' }), () => P([{ q: `y = ${x + 1} − x und y = x − ${x - 1}. Wie groß ist x?`, v: x, pre: 'x = ' }, { q: `2x + y = ${2 * x + y} und x + y = ${x + y}. Wie groß ist x?`, v: x, pre: 'x = ' }]), () => P([{ q: `3x + 2y = ${3 * x + 2 * y} und x + 2y = ${x + 2 * y}. Wie groß ist x?`, v: x, pre: 'x = ' }, { q: `y = 2x und x + y = ${3 * x}. Wie groß ist y?`, v: 2 * x, pre: 'y = ' }, { q: `2x + 3y = ${2 * x + 3 * y} und 2x − 3y = ${n(2 * x - 3 * y)}. Wie groß ist x?`, v: x, pre: 'x = ' }])); }],
+    mas: [9, 'Maßstab und Streckung', (lv) => { const c = R(2, 9), k = R(2, 5); return L(lv, () => { const M = P([[100, 'm', 1], [1000, 'm', 10], [100000, 'km', 1]]); return { q: `Maßstab 1 : ${n(M[0])}. ${c} cm auf der Karte sind __ ${M[1]}`, v: c * M[2], e: M[1] }; }, () => P([{ q: `Maßstab 1 : 25 000. ${2 * c} cm auf der Karte sind __ m`, v: 500 * c, e: 'm' }, { q: `Maßstab 1 : 50 000. ${c} cm auf der Karte sind __ km`, v: c / 2, e: 'km' }, { q: `Strecke ${c} cm, Streckfaktor ${k}. Neue Länge?`, v: c * k, e: 'cm' }]), () => P([{ q: `Figur mit ${c} cm² wird mit Faktor ${k} gestreckt. Neuer Flächeninhalt?`, v: c * k * k, e: 'cm²' }, { q: `Würfel mit ${c} cm³ wird mit Faktor 2 gestreckt. Neues Volumen?`, v: 8 * c, e: 'cm³' }, { q: `${c} km sind auf der Karte ${2 * c} cm. Maßstab 1 : __`, v: 50000 }])); }],
+    kre: [9, 'Kreis', (lv) => { const r = R(2, 12), u = (w, e) => `${n(w)}π ${e}`; return L(lv, () => P([{ q: `Kreis mit r = ${r} cm: Umfang mit π?`, ...F(u(2 * r, 'cm'), u(r, 'cm'), u(r * r, 'cm'), u(4 * r, 'cm'), u(3 * r, 'cm')) }, { q: `Durchmesser ${2 * r} cm: Radius?`, v: r, e: 'cm' }]), () => P([{ q: `Kreis mit r = ${r} cm: Flächeninhalt mit π?`, ...F(u(r * r, 'cm²'), u(2 * r, 'cm²'), u(4 * r * r, 'cm²'), u(r * r + r, 'cm²'), u(3 * r * r, 'cm²')) }, { q: `Kreis mit d = ${2 * r} cm: Flächeninhalt mit π?`, ...F(u(r * r, 'cm²'), u(4 * r * r, 'cm²'), u(2 * r, 'cm²'), u(2 * r * r, 'cm²'), u(3 * r, 'cm²')) }]), () => P([{ q: `Umfang ${2 * r}π cm: Radius?`, v: r, e: 'cm' }, { q: `Flächeninhalt ${r * r}π cm²: Radius?`, v: r, e: 'cm' }, { q: `Halbkreis mit r = ${2 * r} cm: Flächeninhalt mit π?`, ...F(u(2 * r * r, 'cm²'), u(4 * r * r, 'cm²'), u(r * r, 'cm²'), u(2 * r, 'cm²'), u(3 * r * r, 'cm²')) }])); }],
+    /* Klasse 10 */
+    wac: [10, 'Wachstum und Zerfall', (lv) => { const p = P([5, 10, 20, 25, 50, 3]), a = 100 * R(1, 9), k = R(2, 4); return L(lv, () => P([{ q: `Zunahme um ${p} %: Wachstumsfaktor?`, v: 1 + p / 100 }, { q: `Abnahme um ${p} %: Wachstumsfaktor?`, v: 1 - p / 100 }, { q: `${a} verdoppelt sich jeden Tag. Anzahl nach 3 Tagen?`, v: 8 * a }]), () => P([{ q: `${a} Bakterien verdoppeln sich alle 4 Stunden. Anzahl nach ${4 * k} Stunden?`, v: a * 2 ** k }, { q: `Halbwertszeit 5 Tage, Start ${16 * k} g. Rest nach 15 Tagen?`, v: 2 * k, e: 'g' }, { q: `Wachstumsfaktor ${n(1 + p / 100)}: Zunahme in Prozent?`, v: p, e: '%' }]), () => P([{ q: `${a} € wachsen zweimal um 10 %. Endwert?`, v: a * 1.21, e: '€' }, { q: `Von ${64 * k} g sind nach 12 Tagen noch ${8 * k} g da. Halbwertszeit?`, v: 4, e: 'Tage' }, { q: `f(x) = ${k} · 3^{x}. Wie groß ist f(2)?`, v: 9 * k }, { q: 'Erst 20 % mehr, dann 20 % weniger: insgesamt wie viel Prozent weniger?', v: 4, e: '%' }])); }],
+    ptg: [10, 'Potenzgesetze', (lv) => { const a = R(2, 7), b = R(2, 6), e = (k) => (k === 1 ? 'x' : k === 0 ? '1' : `x^{${n(k)}}`); return L(lv, () => R(0, 1) ? { q: `x^{${a}} · x^{${b}}`, ...F(e(a + b), e(a * b === a + b ? a * b + 1 : a * b), e(a + b + 1), `2${e(a + b)}`, e(a + b + 2)) } : { q: `x^{${a + b}} : x^{${b}}`, ...F(e(a), e(a + 2 * b), e(a + 1), e(b === a ? a + 2 : b), e(a + 3), e(a + 4)) }, () => R(0, 1) ? { q: `(x^{${a}})^{${b}}`, ...F(e(a * b), e(a + b === a * b ? a + b + 1 : a + b), e(a * b + 1), `${b}${e(a)}`, e(a * b + 2)) } : { q: `x^{${a}} : x^{${a + b}}`, ...F(e(-b), e(b), e(2 * a + b), e(-a - b)) }, () => P([{ q: `(2x^{${a}})^{3}`, ...F(`8${e(3 * a)}`, `2${e(3 * a)}`, `6${e(3 * a)}`, `8${e(a + 3)}`) }, { q: `x^{${a}} · x^{−${a + b}}`, ...F(e(-b), e(b), e(2 * a + b), '1') }, { q: `x^{${a}} · x^{${b}} : x`, ...F(e(a + b - 1), e(a + b), e(a * b), e(a + b + 1), e(a + b + 2)) }])); }],
+    sch: [10, 'Scheitelpunkt', (lv) => { const d = nz(-6, 6), e = nz(-7, 7), a = P([2, 3, -1, -2, 0.5]), S = (x, y) => `S(${n(x)} | ${n(y)})`; return L(lv, () => ({ q: `Scheitelpunkt von y = (x${vz(-d)})²${vz(e)}`, ...F(S(d, e), S(-d, e), S(d, -e), S(-d, -e), S(d, -e), S(d + 1, e)) }), () => ({ q: `Scheitelpunkt von y = ${a === -1 ? '−' : n(a)}(x${vz(-d)})²${vz(e)}`, ...F(S(d, e), S(-d, e), S(e, d) === S(d, e) ? S(d, -e) : S(e, d), S(-d, -e), S(d, -e), S(d + 1, e)) }), () => ({ q: `Scheitelpunkt von y = x²${vz(-2 * d, 'x')}${d * d + e ? vz(d * d + e) : ''}`, ...F(S(d, e), S(-d, e), S(-2 * d, d * d + e), S(d, d * d + e), S(-d, -e), S(d, -e)) })); }],
+    nst: [10, 'Nullstellen', (lv) => { const a = R(1, 7), b = R(1, 7); return L(lv, () => ({ q: `Positive Nullstelle von y = (x − ${a})(x + ${b})`, v: a, pre: 'x = ' }), () => P([{ q: `Positive Nullstelle von y = x² − ${a * a}`, v: a, pre: 'x = ' }, { q: `Größere Nullstelle von y = x² − ${a + 1}x`, v: a + 1, pre: 'x = ' }]), () => P([{ q: `Größere Nullstelle von y = (x − ${b})² − ${a * a}`, v: a + b, pre: 'x = ' }, { q: `Größere Nullstelle von y = x² − ${2 * a + b}x + ${a * (a + b)}`, v: a + b, pre: 'x = ' }, { q: `Wie viele Nullstellen hat y = x² + ${b}?`, v: 0 }])); }],
+    sin: [10, 'Sinus, Kosinus, Tangens', (lv) => { const [a, b, c] = P([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]]); return L(lv, () => P([{ q: `Gegenkathete ${a} cm, Hypotenuse ${c} cm: Sinus des Winkels?`, v: a / c, a: fr(a, c) }, { q: `Ankathete ${b} cm, Hypotenuse ${c} cm: Kosinus des Winkels?`, v: b / c, a: fr(b, c) }, { q: `Gegenkathete ${a} cm, Ankathete ${b} cm: Tangens des Winkels?`, v: a / b, a: fr(a, b) }]), () => P([['sin 30°', 0.5], ['cos 60°', 0.5], ['tan 45°', 1], ['sin 90°', 1], ['cos 90°', 0], ['cos 0°', 1], ['sin 0°', 0]].map(([q, v]) => ({ q, v }))), () => P([{ q: `Hypotenuse ${2 * a} cm, Winkel 30°: Gegenkathete?`, v: a, e: 'cm' }, { q: `Gegenkathete ${b} cm, Winkel 30°: Hypotenuse?`, v: 2 * b, e: 'cm' }, { q: 'sin α = 0,5. Welcher spitze Winkel?', v: 30, e: '°' }, { q: `Ankathete ${b} cm, Winkel 45°: Gegenkathete?`, v: b, e: 'cm' }, { q: 'sin 150°', v: 0.5 }, { q: 'cos 180°', v: -1 }])); }],
+    vkp: [10, 'Pyramide, Kegel, Kugel', (lv) => { const G = 3 * R(2, 12), H = R(2, 10), a = R(2, 6), s = 3 * R(1, 3); return L(lv, () => ({ q: `${P(['Pyramide', 'Kegel'])}: G = ${G} cm², h = ${H} cm. Volumen?`, v: (G * H) / 3, e: 'cm³' }), () => ({ q: `Quadratische Pyramide: a = ${s} cm, h = ${H} cm. Volumen?`, v: (s * s * H) / 3, e: 'cm³' }), () => P([{ q: 'Kugel mit r = 3 cm: Volumen mit π?', ...F('36π cm³', '27π cm³', '12π cm³', '108π cm³') }, { q: 'Kugel mit r = 6 cm: Volumen mit π?', ...F('288π cm³', '144π cm³', '216π cm³', '48π cm³') }, { q: `${P(['Pyramide', 'Kegel'])}: V = ${G * H} cm³, G = ${3 * G} cm². Höhe?`, v: H, e: 'cm' }, { q: `Kegel mit r = ${a} cm, h = ${3 * H} cm: Volumen mit π?`, ...F(`${a * a * H}π cm³`, `${3 * a * a * H}π cm³`, `${a * H}π cm³`, `${2 * a * a * H}π cm³`) }])); }],
+  };
+  /* n Aufgaben aus den Themen: reihum, gemischt, keine doppelt */
+  const eine = (id, lv, alt = []) => { let t; for (let i = 0; i < 40; i++) { t = T[id][2](lv); if (!alt.some((x) => x.q === t.q)) break; } return Object.assign({ id, lv }, t); };
+  const mische = (l) => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const satz = (ids, lv, k) => { let f = []; while (f.length < k) f = f.concat(mische(ids)); const out = []; f.slice(0, k).forEach((id) => out.push(eine(id, lv, out))); return out; };
+  return { T, eine, satz, mische, themen: (k) => Object.keys(T).filter((id) => T[id][0] === k) };
+})();
+/* ---------- Kopfrechentest: zusammenstellen, am Beamer zeigen, drucken, an den eigenen Geräten mitrechnen ---------- */
+Object.assign(ICONS, {
+  mKopf: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.500v4l2.600 1.600M9.500 2.800h5M18 6.300l1.500-1.500"/>',
+  mBlatt: '<path d="M6 3h9l4 4v14H6z"/><path d="M14.500 3v5H19M9 12h3M9 16.500h3M14.500 12l1 1 1.800-2M14.500 16.500l1 1 1.800-2"/>',
+  mMit: '<rect x="3" y="4" width="11" height="8" rx="1.500"/><rect x="16" y="9" width="5.500" height="11" rx="1.500"/><path d="M6 20h7M8.500 12v8M18.200 17.300h1.100"/>',
+  star2: '<path d="M12 3.600l2.600 5.300 5.800.800-4.200 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800L3.600 9.700l5.800-.800z"/>',
+  stern: '<path d="M12 3.600l2.600 5.300 5.800.800-4.200 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800L3.600 9.700l5.800-.800z" fill="currentColor"/>',
+});
+BACKUP_KEYS.push('mathe.tests', 'mathe.lieb');
+/* Klassenstufe aus dem Namen der Klasse: 8b wird 8 */
+const klStufe = (c) => { const m = c && /(^|\D)(10|[5-9])(?!\d)/.exec(c.name); return m ? +m[2] : null; };
+
+/* Gemeinsamer Stand aller Ansichten */
+const KT = {
+  st: null,
+  lade() {
+    const s = this.st || (this.st = Object.assign({ kl: 7, lv: 1, n: 10, zeit: 0, th: {}, set: [], titel: 'Kopfrechentest', gr: '1', sp: 2, name: true, loes: true, cid: null }, Store.get('mathe.kopf', {})));
+    const c = curClass(), k = klStufe(c); if (c && s.cid !== c.id) { s.cid = c.id; if (k && k !== s.kl) { s.kl = k; this.neu(); } }
+    s.set = s.set.filter((t) => KR.T[t.id]); if (!s.set.length) this.neu(); return s;
+  },
+  sv() { Store.set('mathe.kopf', this.st); },
+  ids() { const s = this.st, a = (s.th[s.kl] || []).filter((id) => KR.T[id]); return a.length ? a : KR.themen(s.kl).slice(0, 4); },
+  neu() { const s = this.st; s.set = KR.satz(this.ids(), s.lv, s.n); s.mehr = null; this.sv(); },
+  /* Weitere Blätter: Gruppe B mit gleichen Themen und anderen Zahlen, oder je Niveau ein Blatt */
+  saetze() {
+    const s = this.st, um = (lv, alt) => { const out = []; s.set.forEach((t) => out.push(KR.eine(t.id, lv, out.concat(alt)))); return out; };
+    if (s.gr === '1') return [['', s.set]];
+    if (!s.mehr || s.mehr.gr !== s.gr) { s.mehr = { gr: s.gr, L: s.gr === 'ab' ? [um(s.lv, s.set)] : [1, 2, 3].filter((l) => l !== s.lv).map((l) => um(l, [])) }; this.sv(); }
+    if (s.gr === 'ab') return [['Gruppe A', s.set], ['Gruppe B', s.mehr.L[0]]];
+    const M = s.mehr.L.slice(); return [1, 2, 3].map((l) => ['●'.repeat(l), l === s.lv ? s.set : M.shift()]);
+  },
+};
+const krLang = (q) => { const k = krPlain(q).length; return k < 13 ? ' k1' : k < 34 ? ' k2' : ' k3'; };
+/* Reiner Rechenterm: Die Lösung kommt hinter ein Gleichheitszeichen */
+const krTerm = (q) => !/[?=]|__|von|als|in Prozent|[A-Za-zäöü]{4,}/.test(q);
+
+/* ----- Zusammenstellen ----- */
+function krWahl(box, own) {
+  const s = KT.lade(), list = h('div', { class: 'kr-list' }), info = h('div', { class: 'kr-info' }), goto = (v) => { Store.set('mathe.view.kopf', v); MATHE.open('kopf', v); };
+  const draw = () => {
+    const an = KT.ids(), karte = (id) => { const t = KR.T[id], on = an.includes(id); return h('button', { type: 'button', class: 'kr-th' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => { const L = KT.ids(), i = L.indexOf(id); if (i >= 0) { if (L.length === 1) return; L.splice(i, 1); } else L.push(id); s.th[s.kl] = L; KT.neu(); draw(); } }, h('b', t[1]), h('span', krText(bsp(id))), h('i', { class: 'kr-ck' }, icon('check', 16))); };
+    const gr = []; for (let k = s.kl; k >= 5; k--) { const L = KR.themen(k); gr.push(h('section', { class: 'kr-sec' }, h('div', { class: 'kr-sh' }, h('h2', k === s.kl ? 'Klasse ' + k : 'Wiederholung Klasse ' + k), h('button', { type: 'button', class: 'btn small', onclick: () => { const A = KT.ids(), alle = L.every((x) => A.includes(x)), N = alle ? A.filter((x) => !L.includes(x)) : [...new Set(A.concat(L))]; s.th[s.kl] = N.length ? N : L.slice(0, 1); KT.neu(); draw(); } }, L.every((x) => an.includes(x)) ? 'Keine' : 'Alle')), h('div', { class: 'kr-tg' }, L.map(karte)))); }
+    list.replaceChildren(...gr); info.replaceChildren(h('b', an.length + (an.length === 1 ? ' Thema' : ' Themen')), h('span', s.set.length + ' Aufgaben'));
+  };
+  /* Das Beispiel bleibt stehen, bis sich die Stufe ändert */
+  const B = {}, bsp = (id) => B[id + s.lv] || (B[id + s.lv] = KR.eine(id, s.lv).q);
+  const kopf = h('div', { class: 'kr-kopfz' },
+    h('div', { class: 'kr-opt' }, h('span', 'Klasse'), seg([5, 6, 7, 8, 9, 10].map((k) => [String(k), String(k)]), String(s.kl), (v) => { s.kl = +v; KT.neu(); draw(); list.scrollTop = 0; })),
+    h('div', { class: 'kr-opt' }, h('span', 'Niveau'), seg([['1', 'Leicht'], ['2', 'Mittel'], ['3', 'Schwer']], String(s.lv), (v) => { s.lv = +v; KT.neu(); draw(); })),
+    h('div', { class: 'kr-opt' }, h('span', 'Aufgaben'), stepper(s.n, 5, 30, (v) => { s.n = v; KT.neu(); draw(); })),
+    h('div', { class: 'kr-opt' }, h('span', 'Zeit je Aufgabe'), krZeit(s)));
+  const tests = ibtn('folder', 'Gesicherte Tests', () => {
+    const L = Store.get('mathe.tests', []), lad = (t) => { Object.assign(s, JSON.parse(JSON.stringify(t.st)), { cid: s.cid }); KT.sv(); MATHE.open('kopf'); };
+    kmMenu(tests, [{ label: 'Diesen Test sichern', icon: 'plus', fn: async () => { const n = await Dialog.prompt('Name des Tests', `Klasse ${s.kl}, ${KR.T[s.set[0].id][1]}`); if (!n || !n.trim()) return; const { cid, ...st } = s; Store.set('mathe.tests', [{ id: uid(), name: n.trim(), st: JSON.parse(JSON.stringify(st)) }].concat(L).slice(0, 60)); toast('Gesichert.'); } }].concat(L.length ? [{ sep: true }] : [], L.map((t) => ({ label: t.name, icon: 'file', sub: [{ label: 'Öffnen', icon: 'check', fn: () => lad(t) }, { label: 'Löschen', icon: 'trash', fn: () => { Store.set('mathe.tests', L.filter((x) => x.id !== t.id)); toastUndo('Test gelöscht.', () => Store.set('mathe.tests', L)); } }] }))));
+  });
+  own.append(tests);
+  box.append(kopf, list, h('div', { class: 'mt-foot kr-foot' }, info, h('div', { class: 'kr-go' }, h('button', { type: 'button', class: 'btn', onclick: () => goto('blatt') }, icon('print', 18), 'Blatt'), h('button', { type: 'button', class: 'btn', onclick: () => goto('mit') }, icon('qr', 18), 'Mitrechnen'), h('button', { type: 'button', class: 'btn primary', onclick: () => goto('lauf') }, icon('play', 18), 'Am Beamer'))));
+  draw();
+}
+const krZeit = (s) => { const T = [0, 5, 10, 15, 20, 30, 45, 60, 90], w = (v) => (v ? v + ' s' : 'Ohne'); return stepper(T.indexOf(s.zeit) < 0 ? 0 : T.indexOf(s.zeit), 0, T.length - 1, (i) => { s.zeit = T[i]; KT.sv(); }, (i) => w(T[i])); };
+
+/* ----- Am Beamer: eine Aufgabe nach der anderen, am Ende die Lösungen ----- */
+function krLauf(box, own) {
+  const s = KT.lade(), feld = h('div', { class: 'kr-buehne' }), balken = h('div', { class: 'kr-zeit' }, h('i')), punkte = h('div', { class: 'kr-pkt' }), foot = h('div', { class: 'mt-foot kr-foot2' }); let i = -1, t0 = 0, rest = 0, tk = 0, halt = false; const auf = new Set();
+  const stop = () => { clearInterval(tk); tk = 0; }, bar = balken.firstChild;
+  const uhr = () => { stop(); balken.classList.toggle('aus', !s.zeit || i < 0 || i >= s.set.length); if (!s.zeit || i < 0 || i >= s.set.length) return; rest = rest || s.zeit * 1000; t0 = Date.now(); const r0 = rest; tk = setInterval(() => { rest = r0 - (Date.now() - t0); bar.style.transform = `scaleX(${clamp(rest / (s.zeit * 1000), 0, 1)})`; if (rest <= 0) geh(i + 1); }, 100); bar.style.transform = `scaleX(${clamp(rest / (s.zeit * 1000), 0, 1)})`; };
+  const geh = (k) => { i = clamp(k, -1, s.set.length); rest = 0; halt = false; draw(); uhr(); };
+  const pause = () => { if (!s.zeit || i < 0 || i >= s.set.length) return; halt = !halt; if (halt) { stop(); } else uhr(); draw(); };
+  const draw = () => {
+    const n = s.set.length, t = s.set[i]; punkte.replaceChildren(...s.set.map((_, k) => h('i', { class: k < i ? 'war' : k === i ? 'jetzt' : '' }))); punkte.classList.toggle('aus', i < 0);
+    if (i < 0) feld.replaceChildren(h('div', { class: 'kr-start' }, h('h1', s.titel), h('p', [`Klasse ${s.kl}`, `${n} Aufgaben`, s.zeit ? `${s.zeit} Sekunden je Aufgabe` : ''].filter(Boolean).join(' · ')), h('button', { type: 'button', class: 'kr-los', 'aria-label': 'Starten', onclick: () => geh(0) }, icon('play', 54))));
+    else if (t) feld.replaceChildren(h('div', { class: 'kr-nr' }, `Aufgabe ${i + 1} von ${n}`), h('div', { class: 'kr-gross' + krLang(t.q) + (halt ? ' halt' : '') }, krText(t.q)));
+    else feld.replaceChildren(h('ol', { class: 'kr-loes' + (n > 10 ? ' viel' : '') }, s.set.map((x, k) => h('li', h('button', { type: 'button', 'aria-pressed': String(auf.has(k)), onclick: () => { if (auf.has(k)) auf.delete(k); else auf.add(k); draw(); } }, h('span', { class: 'kr-q' }, krText(x.q)), h('b', { class: auf.has(k) ? '' : 'zu' }, krText(krLoes(x))))))));
+    feld.classList.toggle('ende', i >= n);
+    foot.replaceChildren(...(i >= n ? [mtBtn('Neue Zahlen', () => { KT.neu(); auf.clear(); geh(-1); }), h('button', { type: 'button', class: 'btn primary', onclick: () => { const alle = auf.size === n; auf.clear(); if (!alle) s.set.forEach((_, k) => auf.add(k)); draw(); } }, auf.size === n ? 'Alle verdecken' : 'Alle zeigen'), mtBtn('Noch einmal', () => { auf.clear(); geh(-1); })]
+      : [ibtn('left', 'Zurück', () => geh(i - 1)), h('div', { class: 'kr-mitte' }, (() => { const b = ibtn(halt ? 'play' : 'pause', halt ? 'Weiter' : 'Pause', pause); b.style.visibility = s.zeit && i >= 0 ? '' : 'hidden'; return b; })()), ibtn('right', 'Weiter', () => geh(i + 1), 'kr-w1')]));
+    foot.querySelectorAll('.ibtn')[0] && (foot.querySelectorAll('.ibtn')[0].disabled = i < 0);
+  };
+  own.append(h('div', { class: 'kr-opt' }, icon('timer', 20), krZeit(s)), ibtn('shuffle', 'Neue Zahlen', () => { KT.neu(); auf.clear(); geh(-1); }));
+  box.append(balken, punkte, feld, foot);
+  feld.addEventListener('click', (e) => { if (i >= 0 && i < s.set.length && !e.target.closest('button')) geh(i + 1); });
+  MATHE.key = (e) => { if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') { if (e.target.closest && e.target.closest('button') && e.key !== 'ArrowRight' && e.key !== 'PageDown') return; e.preventDefault(); if (i < s.set.length) geh(i + 1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); geh(i - 1); } if (e.key === 'p') pause(); };
+  MATHE.off = stop; geh(-1);
+}
+
+/* ----- Blatt ----- */
+/* Ein Bogen A4. tausch(satz, nummer) macht die Aufgaben in der Vorschau antippbar */
+function krBogen(s, name, set, tausch) {
+  const linie = (w, t) => h('span', { class: 'kr-feld', style: `flex:${w}` }, h('span', t), h('i')), c = curClass();
+  return h('div', { class: 'el-print kr-blatt' },
+    h('h1', s.titel, name ? h('small', name) : null), s.name ? h('div', { class: 'kr-kopf' }, linie(5, 'Name:'), linie(2, 'Klasse:' + (c && klStufe(c) === s.kl ? ' ' + c.name : '')), linie(3, 'Datum:')) : null,
+    h('div', { class: 'kr-gitter sp' + s.sp }, set.map((t, i) => { const term = krTerm(t.q), lang = krPlain(t.q).length > (s.sp === 2 ? 24 : 58), a = h('div', { class: 'pdf-keep kr-a' + (lang ? ' lang' : '') }, h('b', i + 1 + '.'), h('span', { class: 'kr-q' }, krText(t.q), term ? ' =' : ''), /__/.test(t.q) ? null : h('span', { class: 'kr-z' + (t.pre ? ' pre' : '') }, t.pre || '', h('i'))); if (tausch) { a.append(icon('swap', 16)); a.setAttribute('role', 'button'); a.tabIndex = 0; a.title = 'Andere Aufgabe'; const go = () => tausch(set, i); a.addEventListener('click', go); a.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); }); } return a; })),
+    h('div', { class: 'kr-punkte' }, h('span', 'Richtig:'), h('i'), h('span', 'von ' + set.length)));
+}
+const krLoesBogen = (s, S) => h('div', { class: 'el-print kr-blatt' }, h('h1', s.titel, h('small', 'Lösungen')), S.map(([n, set]) => h('div', { class: 'kr-ls' }, n ? h('h2', n) : null, h('div', { class: 'kr-gitter sp' + (S.length > 1 || set.length > 12 ? 2 : s.sp) }, set.map((t, i) => h('div', { class: 'pdf-keep kr-a' }, h('b', i + 1 + '.'), h('span', { class: 'kr-q' }, krText(krLoes(t)))))))));
+const krBogen2 = (s, tausch) => { const S = KT.saetze(); return S.map(([n, set]) => krBogen(s, n, set, tausch)).concat(s.loes ? [krLoesBogen(s, S)] : []); };
+function krBlatt(box, own) {
+  const s = KT.lade(), platz = h('div', { class: 'kr-vorn' }), side = h('aside', { class: 'geo-side kr-side' });
+  const fit = () => { const w = platz.clientWidth - 40, k = Math.min(1, w / 794); platz.style.setProperty('--k', k); platz.querySelectorAll('.kr-seite').forEach((x) => { x.style.height = x.firstChild.offsetHeight * k + 'px'; x.style.width = 794 * k + 'px'; }); };
+  const draw = () => { const y = platz.scrollTop; platz.replaceChildren(...krBogen2(s, (set, i) => { const t = set[i]; set[i] = KR.eine(t.id, t.lv, set); KT.sv(); draw(); }).map((b) => h('div', { class: 'kr-seite' }, h('div', { class: 'pdfcap kr-pap' }, b)))); fit(); platz.scrollTop = y; };
+  const an = (label, k) => toggle(label, s[k], (v) => { s[k] = v; KT.sv(); draw(); });
+  const titel = h('input', { class: 'inp', value: s.titel, 'aria-label': 'Überschrift', maxlength: 60, oninput: () => { s.titel = titel.value.trim() || 'Kopfrechentest'; KT.sv(); draw(); } });
+  side.append(h('label', { class: 'kr-opt hoch' }, h('span', 'Überschrift'), titel), h('div', { class: 'kr-opt hoch' }, h('span', 'Blätter'), seg([['1', 'Eins'], ['ab', 'A und B'], ['niv', '3 Niveaus']], s.gr, (v) => { s.gr = v; KT.sv(); draw(); })),
+    h('div', { class: 'kr-opt hoch' }, h('span', 'Spalten'), seg([['1', '1'], ['2', '2']], String(s.sp), (v) => { s.sp = +v; KT.sv(); draw(); })), an('Name und Datum', 'name'), an('Lösungsblatt', 'loes'),
+    h('button', { type: 'button', class: 'btn primary kr-druck', onclick: () => printSheet(krBogen2(s)) }, icon('print', 18), 'Drucken'));
+  own.append(ibtn('shuffle', 'Neue Zahlen', () => { KT.neu(); draw(); })); box.append(h('div', { class: 'wa-main' }, platz, side)); draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (platz.isConnected) fit(); }); return fit;
+}
+
+/* ----- Werkzeuge auf der Mathe-Seite ----- */
+const krMake = (start) => (box, bar) => { if (start) Store.set('mathe.view.kopf', start); return mtViews('kopf', [['wahl', 'Auswahl', krWahl], ['lauf', 'Beamer', krLauf], ['blatt', 'Blatt', krBlatt], ['mit', 'Mitrechnen', krMit]], box, bar); };
+MATHE.add({ id: 'kopf', name: 'Kopfrechentest', icon: 'mKopf', ohneTafel: true, make: (box, bar) => krMake(MATHE.ansicht || 'wahl')(box, bar) });
+MATHE.add({ id: 'blatt', name: 'Testblatt drucken', icon: 'mBlatt', ohneTafel: true, make: krMake('blatt') });
+MATHE.add({ id: 'mitr', name: 'Mitrechnen per QR-Code', icon: 'mMit', ohneTafel: true, make: krMake('mit') });
+/* ---------- Mitrechnen am eigenen Gerät: Raum wie bei der Live-Abstimmung (47), Antworten als 'nummer|text', ohne Namen ---------- */
+/* meta: { typ: 'rechnen', p: 'start' | 'frage' | 'loesung' | 'ende', nr, n, q, e, pre, opts, sol, gut: [richtige Antworten] } */
+const RL = Object.assign(Object.create(VoteLive), {
+  es: null, room: null, votes: {}, nr: -1, p: 'start', opts: null, da: 0, erg: [], set: [], titel: '', malen: null,
+  payload() { const t = this.set[this.nr] || {}; return { typ: 'rechnen', p: this.p, nr: this.nr, n: this.set.length, q: t.q ? krPlain(t.q) : this.titel, e: t.e || '', pre: t.pre || '', opts: this.opts, sol: this.p === 'loesung' ? krPlain(krLoes(t)) : null, gut: this.p === 'loesung' ? this.zaehl().filter((g) => g.ok).flatMap((g) => g.roh) : null, at: Date.now() }; },
+  async los() {
+    const s = KT.lade(); this.set = s.set.slice(); this.titel = s.titel; this.nr = -1; this.p = 'start'; this.opts = null; this.da = 0; this.erg = []; this.weg();
+    const a = new Uint8Array(20); crypto.getRandomValues(a); this.room = [...a].map((b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+    try { const r = await fetch(this.url(), { method: 'PUT', body: JSON.stringify({ meta: this.payload() }) }); if (!r.ok) throw new Error(r.status); } catch (e) { this.room = null; toast('Das Mitrechnen ließ sich nicht starten. Gibt es Internet?'); return; }
+    Store.set('kr.live', this.room); this.listen(); this.zeig();
+  },
+  /* Raum von einem früheren Start entfernen */
+  weg() { const r = Store.get('kr.live', null); if (r && r !== this.room) { Store.set('kr.live', null); fetch(this.db() + '/polls/' + r + '.json', { method: 'DELETE' }).catch(() => {}); } },
+  count() { this.da = Math.max(this.da, Object.keys(this.votes).length); this.zeig(); },
+  zeig() { if (this.malen) this.malen(); },
+  /* Antworten zur laufenden Aufgabe; nur Ziffern und Rechenzeichen, damit nichts Unpassendes am Beamer steht */
+  antw() { return Object.values(this.votes).map((v) => String(v).split('|')).filter((v) => +v[0] === this.nr && v[1] !== 'da').map((v) => v[1]); },
+  zaehl() {
+    const t = this.set[this.nr]; if (!t) return []; const M = new Map();
+    this.antw().forEach((roh) => { let k, text, ok; if (this.opts) { const i = +String(roh).slice(1); text = this.opts[i]; if (text == null) return; k = 'o' + i; ok = text === krPlain(t.a); } else { const z = String(roh).replace(/[^\d,.\-−/ ]/g, '').slice(0, 14), v = mtVal(z); if (!isFinite(v)) return; k = r1(v * 1e5); text = /\//.test(z) ? z.replace('-', '−') : mtFmt(v, 4); ok = Math.abs(v - t.v) <= (t.a ? 0.0051 : 1e-6); } const g = M.get(k) || { text, ok, n: 0, roh: [] }; g.n++; if (!g.roh.includes(roh)) g.roh.push(roh); M.set(k, g); });
+    return [...M.values()].sort((a, b) => b.n - a.n);
+  },
+  async schritt(p, nr = this.nr) {
+    const neu = nr !== this.nr; this.p = p; this.nr = nr;
+    if (neu) { this.votes = {}; const t = this.set[nr]; this.opts = t && t.f ? KR.mische([t.a].concat(t.f)).map(krPlain) : null; }
+    if (p === 'loesung') { const Z = this.zaehl(), n = Z.reduce((a, g) => a + g.n, 0); this.erg[nr] = { n, ok: Z.filter((g) => g.ok).reduce((a, g) => a + g.n, 0) }; }
+    this.zeig(); await this.sync(); if (neu && this.room) { try { await fetch(this.url('/votes'), { method: 'DELETE' }); } catch (e) { /* offline */ } }
+  },
+  async stop() { if (this.es) this.es.close(); this.es = null; const r = this.room; this.room = null; Store.set('kr.live', null); this.zeig(); if (r) { try { await fetch(this.db() + '/polls/' + r + '.json', { method: 'DELETE' }); } catch (e) { /* offline */ } } },
+});
+function krMit(box, own) {
+  const s = KT.lade(), feld = h('div', { class: 'kr-buehne km-feld' }), foot = h('div', { class: 'mt-foot kr-foot2' });
+  const code = () => h('div', { class: 'vl-qr kr-qr' }, qrSvg(RL.link())), qrb = ibtn('qr', 'QR-Code zeigen', () => { const d = h('div', { class: 'vl-back', onclick: () => d.remove() }, h('div', { class: 'vl-panel kr-qrg' }, code())); document.body.append(d); });
+  const balken = (Z, sol) => { const m = Math.max(1, ...Z.map((g) => g.n)); return h('div', { class: 'kr-bal' }, Z.slice(0, 7).map((g) => h('div', { class: 'vl-row', style: `--c:${sol && g.ok ? 'var(--ok)' : MT_C.a}` }, h('span', { class: 'vl-l' }, krText(g.text), sol && g.ok ? icon('check', 20) : null), h('div', { class: 'vl-bar' }, h('i', { style: `width:${(g.n / m) * 100}%` })), h('b', String(g.n))))); };
+  const draw = () => {
+    const n = RL.set.length, t = RL.set[RL.nr], k = RL.antw().length; qrb.style.visibility = RL.room && RL.p !== 'start' ? '' : 'hidden';
+    if (!RL.room) { feld.replaceChildren(h('div', { class: 'kr-start' }, h('h1', s.titel), h('p', `Klasse ${s.kl} · ${s.set.length} Aufgaben`), h('button', { type: 'button', class: 'kr-los', 'aria-label': 'Starten', onclick: () => RL.los() }, icon('play', 54)))); foot.replaceChildren(); foot.style.visibility = 'hidden'; return; }
+    foot.style.visibility = ''; const ende = h('button', { type: 'button', class: 'btn', onclick: () => RL.stop() }, 'Beenden');
+    if (RL.p === 'start') { feld.replaceChildren(code(), h('div', { class: 'kr-da' }, h('b', String(Object.keys(RL.votes).length)), 'dabei')); foot.replaceChildren(ende, h('button', { type: 'button', class: 'btn primary', onclick: () => RL.schritt('frage', 0) }, 'Erste Aufgabe')); return; }
+    if (RL.p === 'ende') {
+      const S = RL.set.map((x, i) => [x, RL.erg[i]]).filter((x) => x[1]), schw = [...new Set(S.filter(([, e]) => e.n && e.ok / e.n < 0.6).map(([x]) => x.id))];
+      feld.replaceChildren(h('div', { class: 'kr-erg' }, S.map(([x, e], i) => { const p = e.n ? Math.round((100 * e.ok) / e.n) : 0; return h('div', { class: 'kr-er' }, h('span', i + 1 + '.'), h('span', { class: 'kr-q' }, krText(x.q)), h('b', krText(krLoes(x))), h('div', { class: 'vl-bar', style: `--c:${p >= 60 ? 'var(--ok)' : p >= 30 ? '#E8890C' : 'var(--bad)'}` }, h('i', { style: `width:${p}%` })), h('span', { class: 'kr-pz' }, p + ' %')); })));
+      foot.replaceChildren(ende, schw.length ? h('button', { type: 'button', class: 'btn primary', onclick: async () => { s.th[s.kl] = schw; KT.neu(); await RL.stop(); Store.set('mathe.view.kopf', 'lauf'); MATHE.open('kopf', 'lauf'); } }, 'Schwieriges noch einmal üben') : h('span')); return;
+    }
+    const sol = RL.p === 'loesung', Z = RL.zaehl();
+    feld.replaceChildren(h('div', { class: 'kr-nr' }, `Aufgabe ${RL.nr + 1} von ${n}`), h('div', { class: 'kr-gross klein' + krLang(t.q) }, krText(t.q)), sol ? h('div', { class: 'kr-antw' }, krText(krLoes(t))) : '', sol ? balken(Z, true) : h('div', { class: 'kr-da' }, h('b', String(k)), RL.da > 1 ? 'von ' + RL.da + ' Antworten' : k === 1 ? 'Antwort' : 'Antworten'));
+    foot.replaceChildren(ende, sol ? h('button', { type: 'button', class: 'btn primary', onclick: () => (RL.nr + 1 < n ? RL.schritt('frage', RL.nr + 1) : RL.schritt('ende')) }, RL.nr + 1 < n ? 'Nächste Aufgabe' : 'Auswertung') : h('button', { type: 'button', class: 'btn primary', onclick: () => RL.schritt('loesung') }, 'Auflösen'));
+  };
+  own.append(qrb); box.append(feld, foot); RL.weg(); RL.malen = () => { if (box.isConnected) draw(); }; MATHE.off = () => { RL.malen = null; }; draw();
+}
 /* ---------- Mathe: Suchwörter ---------- */
 /* Je Werkzeug: [Ansicht oder null, Bezeichnung, weitere Wörter]. null beschreibt das Werkzeug selbst */
 MATHE.such('bruch', [null, 'Brüche', 'bruch zähler nenner anteil teile kreis streifen rechteck pizza gemischte zahl'], ['frei', 'Brüche vergleichen', 'erweitern kürzen größer kleiner dezimalzahl'], ['rech', 'Mit Brüchen rechnen', 'addieren subtrahieren multiplizieren dividieren plus minus mal geteilt hauptnenner bruchrechnung'], ['ueb', 'Brüche üben', 'aufgaben']);
@@ -19212,6 +19524,9 @@ MATHE.such('dreieck', [null, 'Dreiecke', 'geometrie dreieckskonstruktion'], ['ko
 MATHE.such('pythagoras', [null, 'Satz des Pythagoras', 'rechtwinklig dreieck kathete hypotenuse a²+b²=c²'], ['qu', 'Quadrate am Dreieck', 'kathetenquadrat hypotenusenquadrat'], ['bew', 'Beweis', 'umlegen zerlegen'], ['re', 'Seiten berechnen', 'leiter diagonale raumdiagonale quader'], ['ueb', 'Pythagoras üben', 'aufgaben']);
 MATHE.such('strahlen', [null, 'Strahlensätze', 'ähnlichkeit verhältnis'], ['fig', 'Strahlensatz', 'v-figur x-figur parallelen'], ['str', 'Zentrische Streckung', 'vergrößern verkleinern streckfaktor ähnlich'], ['baum', 'Baumhöhe', 'schatten höhe bestimmen turm'], ['mass', 'Maßstab', 'karte landkarte entfernung kilometer erdkunde'], ['ueb', 'Strahlensätze üben', 'aufgaben']);
 MATHE.such('kreis', [null, 'Kreis und Pi', 'π radius durchmesser kreisrechner'], ['frei', 'Kreis berechnen', 'umfang fläche radius durchmesser'], ['roll', 'Umfang abrollen', 'pi kreiszahl rad'], ['fl', 'Kreisfläche', 'flächeninhalt sektoren umlegen'], ['aus', 'Kreisausschnitt', 'kreisbogen bogenlänge sektor tortenstück'], ['ueb', 'Kreis üben', 'aufgaben kreisring']);
+MATHE.such('kopf', [null, 'Kopfrechentest', 'kopfrechnen test üben blitzrechnen kopfrechentest quiz wiederholen wiederholung tägliche übung schnell'], ['wahl', 'Test zusammenstellen', 'themen aufgaben auswählen klasse niveau']);
+MATHE.such('blatt', [null, 'Testblatt drucken', 'arbeitsblatt übungsblatt drucken pdf lösungen lösungsblatt gruppe a b test kopieren papier']);
+MATHE.such('mitr', [null, 'Mitrechnen per QR-Code', 'eigenes gerät handy ipad qr code live abstimmung quiz kahoot schülergeräte antworten']);
 /* ---------- Start ---------- */
 (function init() {
   const chip = $('#timerChip'); chip.prepend(icon('timer', 18)); chip.onclick = () => Shell.show('timer');

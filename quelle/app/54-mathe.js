@@ -4,6 +4,7 @@
    mtField (Zahlenfeld), mtQuiz (Üben mit Prüfen, Lösung und Zähler) */
 Object.assign(ICONS, {
   mathe: '<path d="M4 7.5h7M7.5 4v7M14 7.5h6M4.8 14.8l5 5M9.8 14.8l-5 5M14 17.3h6"/><path d="M17 14.3h.01M17 20.3h.01" stroke-width="2.4"/>',
+  aufTafel: '<rect x="3" y="4" width="18" height="12.500" rx="2"/><path d="M12 13.500V7.500M9.300 10l2.700-2.700 2.700 2.700M8 20.500l2-4M16 20.500l-2-4"/>',
   eyeoff: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20 20 4"/>',
   mProzent: '<circle cx="7.5" cy="7.5" r="3"/><circle cx="16.5" cy="16.5" r="3"/><path d="M18.5 5.5l-13 13"/>',
   mWaage: '<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6.5h5zM19 7l-2.5 6.5h5z"/>',
@@ -119,7 +120,10 @@ function mtLev(a, b) { const D = Array.from({ length: a.length + 1 }, (_, i) => 
 const MATHE = {
   list: [], cur: null, fit: null, root: null, off: null, frage: '', ziel: null,
   /* Bereiche der Startseite; die Reihenfolge in der Liste ist die Reihenfolge der Kacheln */
-  GRUPPEN: [['Zahlen und Größen', 'a', ['bruch', 'prozent', 'dreisatz', 'rational', 'wurzel', 'einheit']], ['Terme und Gleichungen', 'e', ['term', 'waage', 'lgs']], ['Funktionen', 'g', ['funktion', 'wachstum', 'trigo']], ['Figuren und Körper', 'c', ['winkel', 'geobrett', 'dreieck', 'pythagoras', 'strahlen', 'kreis', 'koerper']], ['Daten und Zufall', 'b', ['diagramm', 'zufall']]],
+  GRUPPEN: [['Üben und Testen', 'd', ['kopf', 'blatt', 'mitr']], ['Zahlen und Größen', 'a', ['bruch', 'prozent', 'dreisatz', 'rational', 'wurzel', 'einheit']], ['Terme und Gleichungen', 'e', ['term', 'waage', 'lgs']], ['Funktionen', 'g', ['funktion', 'wachstum', 'trigo']], ['Figuren und Körper', 'c', ['winkel', 'geobrett', 'dreieck', 'pythagoras', 'strahlen', 'kreis', 'koerper']], ['Daten und Zufall', 'b', ['diagramm', 'zufall']]],
+  /* Klassenstufen, in denen ein Werkzeug vorkommt */
+  KLASSEN: { bruch: [5, 8], prozent: [7, 9], dreisatz: [7, 9], rational: [6, 8], wurzel: [9, 10], einheit: [5, 7], term: [7, 10], waage: [7, 9], lgs: [8, 10], funktion: [8, 10], wachstum: [9, 10], trigo: [10, 10], winkel: [5, 7], geobrett: [5, 8], dreieck: [7, 8], pythagoras: [9, 10], strahlen: [9, 10], kreis: [8, 10], koerper: [5, 10], diagramm: [5, 10], zufall: [6, 10] },
+  passt(t, k) { const g = this.KLASSEN[t.id]; return !k || !g || (k >= g[0] && k <= g[1]); },
   /* Suchwörter: Werkzeug, Ansicht, Bezeichnung, weitere Wörter */
   SUCHE: [],
   such(id, ...L) { L.forEach(([v, name, w]) => this.SUCHE.push({ id, v, name, w: (name + ' ' + (w || '')).split(/[\s,]+/).map(fold).filter(Boolean) })); },
@@ -134,25 +138,47 @@ const MATHE = {
     return [...M].sort((a, b) => a[1].p - b[1].p).map(([id, e]) => [this.list.find((t) => t.id === id), e.L.sort((a, b) => a[0] - b[0]).map((q) => q[1])]);
   },
   farbe(id) { const g = this.GRUPPEN.find((q) => q[2].includes(id)); return MT_C[g ? g[1] : 'h']; },
-  kachel(t) { return h('button', { type: 'button', class: 'mt-tile', style: `--c:${this.farbe(t.id)}`, onclick: () => this.open(t.id) }, h('span', { class: 'mt-ti' }, icon(t.icon, 30)), h('b', t.name)); },
+  kachel(t, neu) {
+    const lieb = () => Store.get('mathe.lieb', []), on = lieb().includes(t.id), b = h('button', { type: 'button', class: 'mt-tile', style: `--c:${this.farbe(t.id)}`, onclick: () => this.open(t.id) }, h('span', { class: 'mt-ti' }, icon(t.icon, 30)), h('b', t.name));
+    return neu ? h('div', { class: 'mt-tw' }, b, h('button', { type: 'button', class: 'mt-stern' + (on ? ' on' : ''), 'aria-pressed': String(on), 'aria-label': on ? t.name + ' aus den Lieblingen nehmen' : t.name + ' zu den Lieblingen', onclick: () => { const L = lieb(); Store.set('mathe.lieb', on ? L.filter((x) => x !== t.id) : L.concat(t.id)); neu(); } }, icon(on ? 'stern' : 'star2', 19))) : b;
+  },
   start() {
     const inp = h('input', { class: 'inp', type: 'search', placeholder: 'Suchen', 'aria-label': 'Mathe durchsuchen', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' }), out = h('div', { class: 'mt-out' });
     const draw = () => {
       const T = inp.value.trim(), R = this.finde(T); this.frage = T;
-      if (!T) { out.replaceChildren(...this.GRUPPEN.map(([n, , L]) => [n, this.list.filter((t) => L.includes(t.id))]).filter((g) => g[1].length).map(([n, L]) => h('section', { class: 'mt-gr' }, h('h2', n), h('div', { class: 'mt-tiles' }, L.map((t) => this.kachel(t)))))); return; }
+      kls.style.display = T ? 'none' : '';
+      if (!T) { const kl = Store.get('mathe.kl', 0), lb = Store.get('mathe.lieb', []).map((id) => this.list.find((t) => t.id === id)).filter(Boolean); out.replaceChildren(...[['Lieblinge', lb]].concat(this.GRUPPEN.map(([n, , L]) => [n, this.list.filter((t) => L.includes(t.id) && this.passt(t, kl))])).filter((g) => g[1].length).map(([n, L]) => h('section', { class: 'mt-gr' }, h('h2', n), h('div', { class: 'mt-tiles' }, L.map((t) => this.kachel(t, draw)))))); return; }
       out.replaceChildren(...(R.length ? R.map(([t, L]) => h('section', { class: 'mt-tr' }, this.kachel(t), L.length ? h('div', { class: 'mt-tv' }, L.slice(0, 6).map((s) => h('button', { type: 'button', class: 'btn small', onclick: () => { Store.set('mathe.view.' + s.id, s.v.split(':')[0]); this.ziel = s.v.split(':')[1] || null; this.open(s.id); } }, s.name))) : null)) : [h('p', { class: 'mt-leer' }, 'Nichts gefunden')]));
     };
+    const kls = h('div', { class: 'mt-kls' }, seg([['0', 'Alle']].concat([5, 6, 7, 8, 9, 10].map((k) => [String(k), String(k)])), String(Store.get('mathe.kl', 0)), (v) => { Store.set('mathe.kl', +v); draw(); }));
     inp.value = this.frage || ''; inp.addEventListener('input', draw); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = out.querySelector('.mt-tv .btn, .mt-tile'); if (b && inp.value.trim()) b.click(); } if (e.key === 'Escape' && inp.value) { e.stopPropagation(); inp.value = ''; draw(); } });
-    draw(); return h('div', { class: 'mt-home' }, h('div', { class: 'mt-hin' }, h('label', { class: 'mt-such' }, icon('search', 20), inp), out));
+    draw(); return h('div', { class: 'mt-home' }, h('div', { class: 'mt-hin' }, h('label', { class: 'mt-such' }, icon('search', 20), inp), kls, out));
   },
-  open(id) {
+  /* ansicht: gewünschte Ansicht beim Kopfrechentest */
+  open(id, ansicht) {
+    this.ansicht = ansicht || null;
     const t = this.list.find((x) => x.id === id), R = this.root; if (this.off) { this.off(); this.off = null; } this.cur = t ? id : null; this.fit = null; this.key = null;
     if (!t) { R.replaceChildren(this.start()); return; }
-    const bar = h('div', { class: 'mt-ctl' }), box = h('div', { class: 'mt-box mt-' + id });
-    R.replaceChildren(h('div', { class: 'mt-bar' }, h('button', { type: 'button', class: 'btn small mt-back', onclick: () => this.open(null) }, icon('left', 18), 'Mathe'), h('b', { class: 'mt-title' }, t.name), bar), box);
-    this.fit = t.make(box, bar) || null;
+    const bar = h('div', { class: 'mt-ctl' }), box = h('div', { class: 'mt-box mt-' + id }), taf = ibtn('aufTafel', 'Auf die Tafel legen', () => mtAufTafel(box), 'mt-taf');
+    R.replaceChildren(h('div', { class: 'mt-bar' }, h('button', { type: 'button', class: 'btn small mt-back', onclick: () => this.open(null) }, icon('left', 18), 'Mathe'), h('b', { class: 'mt-title' }, t.name), t.ohneTafel ? null : taf, bar), box);
+    this.fit = t.make(box, bar) || null; const zeig = () => { taf.style.visibility = box.querySelector('.mt-svg') ? '' : 'hidden'; }; new MutationObserver(zeig).observe(box, { childList: true, subtree: true }); zeig();
   },
 };
+/* Die größte Figur als Bild auf die Tafel legen, ohne Griffe zum Ziehen */
+async function mtAufTafel(box) {
+  const g = (e) => { const r = e.getBoundingClientRect(); return r.width * r.height; }, svg = [...box.querySelectorAll('.mt-svg')].sort((a, b) => g(b) - g(a))[0]; if (!svg) return;
+  const c = svg.cloneNode(true), A = [svg, ...svg.querySelectorAll('*')], B = [c, ...c.querySelectorAll('*')], P = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-size', 'font-weight', 'font-family', 'text-anchor', 'paint-order', 'color', 'display', 'visibility'];
+  A.forEach((e, i) => { const s = getComputedStyle(e); B[i].setAttribute('style', P.map((p) => p + ':' + s.getPropertyValue(p)).join(';').replace(/"/g, "'") + (s.transform !== 'none' && e.style.transform ? ';transform:' + s.transform + ';transform-origin:' + s.transformOrigin : '')); });
+  c.querySelectorAll('.mt-knob').forEach((e) => e.remove());
+  const K = [...svg.querySelectorAll('.mt-knob')]; K.forEach((e) => { e.style.display = 'none'; }); const bb = svg.getBBox(), v = svg.viewBox.baseVal, x0 = Math.max(bb.x, v.x), y0 = Math.max(bb.y, v.y), b = { x: x0, y: y0, width: Math.min(bb.x + bb.width, v.x + v.width) - x0, height: Math.min(bb.y + bb.height, v.y + v.height) - y0 }; K.forEach((e) => { e.style.display = ''; });
+  const m = 14, w = b.width + 2 * m, hh = b.height + 2 * m, q = Math.min(2.4, 2000 / Math.max(w, hh)), bg = getComputedStyle(box).backgroundColor, cv = h('canvas', { width: Math.round(w * q), height: Math.round(hh * q) }), x = cv.getContext('2d');
+  c.setAttribute('viewBox', `${b.x - m} ${b.y - m} ${w} ${hh}`); c.setAttribute('width', cv.width); c.setAttribute('height', cv.height); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  try {
+    const im = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c)));
+    x.fillStyle = /rgba\(.*, 0\)|transparent/.test(bg) ? getComputedStyle(document.body).backgroundColor : bg; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height);
+    const f = await canvasBlob(cv, 'image/png'); Shell.show('tafel'); await toolById.tafel.board.insertImages([f]);
+  } catch (e) { console.error(e); toast('Die Figur ließ sich nicht übernehmen.'); }
+}
 /* Werkzeug mit mehreren Ansichten: Umschalter in der Leiste, jede Ansicht baut box und eigene Bedienelemente neu */
 function mtViews(key, views, box, bar) {
   const own = h('div', { class: 'mt-own' }); let cur = Store.get('mathe.view.' + key, views[0][0]); if (!views.some((v) => v[0] === cur)) cur = views[0][0];

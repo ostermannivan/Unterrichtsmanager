@@ -71,9 +71,10 @@ function kmSheet(onclose) {
 /* ---------- E: Alles als PDF ---------- */
 /* Ein Blatt wird unsichtbar im Format A4 gesetzt und dann Wort für Wort als echte PDF-Schrift übertragen. */
 const PDF_PT = 0.75;
-const PDF_MAP = { '✓': 'x', '✔': 'x', '✗': '-', '→': '->', '←': '<-', '≥': '>=', '≤': '<=', '−': '-', '\u2009': ' ', '\u202f': ' ', '\u200b': '', '⌀': 'Ø', '★': '*', '☆': '*' };
+const PDF_MAP = { '✓': 'x', '✔': 'x', '✗': '-', '→': '->', '←': '<-', '≥': '>=', '≤': '<=', '−': '–', '\u2009': ' ', '\u202f': ' ', '\u200b': '', '⌀': 'Ø', '★': '*', '☆': '*' };
 const PDF_OK = /[\u0000-\u00ff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/;
 const pdfSafe = (t) => [...t].map((ch) => (PDF_MAP[ch] != null ? PDF_MAP[ch] : PDF_OK.test(ch) ? ch : '')).join('');
+const pdfFremd = (ch) => PDF_MAP[ch] == null && !PDF_OK.test(ch) && !/[\u2600-\u27bf\ufe00-\ufe0f\u{1f000}-\u{1faff}●○\ud800-\udfff]/u.test(ch);
 function pdfCol(css) {
   const m = /rgba?\(([^)]+)\)/.exec(css || ''); if (!m) return null;
   const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number), a = p.length > 3 ? p[3] : 1;
@@ -180,17 +181,26 @@ async function domPdf(kids, opt = {}) {
         doc.setFontSize(fs * PDF_PT); doc.setTextColor(...col);
         doc.text(s, X(rect.left), y, { baseline: 'alphabetic', charSpace: ls ? ls * k * PDF_PT : 0 });
       };
+      const bild = (t, q, un) => {
+        const z = 5, ho = fs * 1.3, cv = h('canvas', { width: Math.ceil((q.width + 2) * z), height: Math.ceil(ho * z) }), g = cv.getContext('2d'), [p, y] = onPage(un - ho); doc.setPage(p + 1);
+        g.font = `${it ? 'italic ' : ''}${bold ? 700 : 400} ${fs * z}px ${cs.fontFamily}`; g.fillStyle = `rgb(${col})`; g.fillText(t, 0, cv.height - 0.215 * fs * z); doc.addImage(cv.toDataURL('image/png'), 'PNG', X(q.left), y, (cv.width / z) * PDF_PT, ho * PDF_PT);
+      };
       const re = /\S+/g; let m;
       while ((m = re.exec(raw))) {
         rg.setStart(node, m.index); rg.setEnd(node, m.index + m[0].length);
         const rs = [...rg.getClientRects()].filter((x) => x.width > 0.1);
         if (!rs.length) continue;
+        if (rs.length === 1 && [...m[0]].some(pdfFremd)) {
+          /* Zeichen, die die PDF-Schrift nicht kennt (√, π), kommen als kleines Bild auf dieselbe Grundlinie */
+          const teil = (i) => { rg.setStart(node, m.index + i); rg.setEnd(node, m.index + i + 1); return rg.getBoundingClientRect(); }, W = [...m[0]], g = W.findIndex((c) => !pdfFremd(c)), un = (g < 0 ? rs[0] : teil(g)).bottom;
+          W.forEach((c, i) => { const q = teil(i); if (!pdfFremd(c)) { put(c, q); return; } bild(c, q, un); }); continue;
+        }
         if (rs.length === 1) { put(m[0], rs[0]); continue; }
         /* Wort über zwei Zeilen (Silbentrennung): Zeichen nach Zeilen aufteilen */
         let seg = '', segR = null, lastTop = null;
         for (let i = 0; i < m[0].length; i++) {
           rg.setStart(node, m.index + i); rg.setEnd(node, m.index + i + 1);
-          const cr = rg.getClientRects()[0]; if (!cr) continue;
+          const cr = [...rg.getClientRects()].reverse().find((x) => x.width > 0.1); if (!cr) continue;
           if (lastTop != null && Math.abs(cr.top - lastTop) > fs * 0.5) { put(seg + '-', segR); seg = ''; segR = null; }
           if (!segR) segR = cr; seg += m[0][i]; lastTop = cr.top;
         }
