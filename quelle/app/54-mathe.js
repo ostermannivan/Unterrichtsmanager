@@ -37,7 +37,7 @@ const mtFracEl = (z, n) => h('span', { class: 'mt-fr' }, h('span', String(z).rep
 /* ---------- Zeichenfläche ---------- */
 function mtStage(w, hh, cls = '') { return sv('svg', { viewBox: `0 0 ${w} ${hh}`, class: 'mt-svg ' + cls, preserveAspectRatio: 'xMidYMid meet' }); }
 const mtT = (x, y, s, o = {}) => sv('text', { x: r1(x), y: r1(y), 'text-anchor': o.a || 'middle', 'font-size': o.s || 22, 'font-weight': o.w || 600, fill: o.f || 'currentColor', class: o.c || '' }, String(s));
-const mtP = (d, o = {}) => sv('path', { d, fill: o.f || 'none', stroke: o.s === null ? 'none' : o.s || 'currentColor', 'stroke-width': o.w || 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': o.d || 'none', opacity: o.o == null ? 1 : o.o });
+const mtP = (d, o = {}) => sv('path', { d, class: o.c || '', fill: o.f || 'none', stroke: o.s === null ? 'none' : o.s || 'currentColor', 'stroke-width': o.w || 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': o.d || 'none', opacity: o.o == null ? 1 : o.o });
 const mtPoly = (pts) => 'M' + pts.map((p) => r1(p[0]) + ' ' + r1(p[1])).join('L') + 'Z';
 const mtKnob = (x, y, c, r = 15) => sv('g', { class: 'mt-knob' }, sv('circle', { cx: r1(x), cy: r1(y), r: r + 4, fill: 'rgba(0,0,0,.12)' }), sv('circle', { cx: r1(x), cy: r1(y), r, fill: '#fff', stroke: c, 'stroke-width': 5 }));
 function mtArc(cx, cy, r, a0, a1) { const p = (t) => r1(cx + r * Math.cos(t)) + ' ' + r1(cy + r * Math.sin(t)); return `M${p(a0)}A${r} ${r} 0 ${Math.abs(a1 - a0) > Math.PI ? 1 : 0} ${a1 > a0 ? 1 : 0} ${p(a1)}`; }
@@ -50,6 +50,21 @@ function mtDrag(svg, o) {
   svg.addEventListener('pointermove', (e) => { const a = act.get(e.pointerId); if (!a) return; if (!a.moved && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 4) return; a.moved = true; if (o.move) o.move(mtPt(svg, e), a.g, a); });
   const up = (e) => { const a = act.get(e.pointerId); if (!a) return; act.delete(e.pointerId); if (o.up) o.up(mtPt(svg, e), a.g, a.moved, e.type === 'pointercancel'); };
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+}
+/* Vergrößern der Fläche: Knöpfe unten rechts, zwei Finger, Trackpad; ziehen auf freier Fläche verschiebt. ziel() nennt den Punkt, auf den die Knöpfe zielen.
+   Nach mtDrag aufrufen: Was dort angefasst wurde, verschiebt nicht die Fläche */
+function mtZoom(svg, ziel) {
+  const [, , W, H] = svg.getAttribute('viewBox').split(' ').map(Number), F = new Map(), lab = h('button', { type: 'button', class: 'mt-zl', 'aria-label': 'Ganze Fläche zeigen', onclick: () => set(1) }, '100 %'); let k = 1, x = 0, y = 0, two = null;
+  const zeig = () => { svg.setAttribute('viewBox', `${r1(x)} ${r1(y)} ${r1(W / k)} ${r1(H / k)}`); lab.textContent = Math.round(k * 100) + ' %'; svg.style.setProperty('--z', k); };
+  const an = () => { x = clamp(x, -W * 0.1, W * 1.1 - W / k); y = clamp(y, -H * 0.1, H * 1.1 - H / k); if (k <= 1.001) { k = 1; x = y = 0; } zeig(); };
+  /* Punkt p bleibt beim Vergrößern an seiner Stelle */
+  const um = (p, q) => { q = clamp(q, 1, 6); x = p[0] - ((p[0] - x) * k) / q; y = p[1] - ((p[1] - y) * k) / q; k = q; an(); };
+  const set = (q, p) => { q = clamp(q, 1, 6); const m = p || (ziel && ziel()) || [x + W / k / 2, y + H / k / 2]; k = q; x = m[0] - W / k / 2; y = m[1] - H / k / 2; an(); };
+  svg.addEventListener('pointerdown', (e) => { if (e.defaultPrevented || e.button) return; F.set(e.pointerId, [e.clientX, e.clientY]); try { svg.setPointerCapture(e.pointerId); } catch (err) { /* egal */ } if (F.size === 2) { const [a, b] = [...F.values()]; two = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  svg.addEventListener('pointermove', (e) => { const a = F.get(e.pointerId); if (!a) return; const m = svg.getScreenCTM(); if (!m) return; if (F.size === 2) { F.set(e.pointerId, [e.clientX, e.clientY]); const [u, v] = [...F.values()], d = Math.hypot(u[0] - v[0], u[1] - v[1]); um(mtPt(svg, { clientX: (u[0] + v[0]) / 2, clientY: (u[1] + v[1]) / 2 }), (k * d) / (two || d)); two = d; return; } if (k > 1) { x -= (e.clientX - a[0]) / m.a; y -= (e.clientY - a[1]) / m.d; an(); } F.set(e.pointerId, [e.clientX, e.clientY]); });
+  const weg = (e) => { F.delete(e.pointerId); two = null; }; svg.addEventListener('pointerup', weg); svg.addEventListener('pointercancel', weg);
+  svg.addEventListener('wheel', (e) => { e.preventDefault(); if (e.ctrlKey || e.metaKey) um(mtPt(svg, e), k * Math.exp(-e.deltaY * 0.01)); else if (k > 1) { const m = svg.getScreenCTM(); x += e.deltaX / m.a; y += e.deltaY / m.d; an(); } }, { passive: false });
+  const pill = h('div', { class: 'mt-zoom' }, ibtn('zoomout', 'Kleiner', () => set(k / 1.5)), lab, ibtn('zoomin', 'Größer', () => set(k * 1.5))); pill.zurueck = () => { k = 1; an(); }; pill.stufe = () => k; pill.set = set; return pill;
 }
 const mtNear = (p, q, r) => Math.hypot(p[0] - q[0], p[1] - q[1]) <= r;
 
@@ -98,14 +113,39 @@ function mtQuiz(key, make, o = {}) {
   el.next = next; el.task = () => T; el.isDone = () => done; next(); return el;
 }
 
+/* Abstand zweier Wörter in Tippfehlern (vertauschte Nachbarn zählen einmal) */
+function mtLev(a, b) { const D = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 0; j <= b.length; j++) D[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) D[i][j] = Math.min(D[i][j], D[i - 2][j - 2] + 1); } return D[a.length][b.length]; }
+
 const MATHE = {
-  list: [], cur: null, fit: null, root: null, off: null,
-  /* Reihenfolge der Kacheln */
-  ORDER: ['prozent', 'waage', 'diagramm', 'zufall', 'geobrett', 'bruch', 'einheit', 'koerper', 'winkel'],
-  add(t) { this.list.push(t); this.list.sort((a, b) => this.ORDER.indexOf(a.id) - this.ORDER.indexOf(b.id)); },
+  list: [], cur: null, fit: null, root: null, off: null, frage: '', ziel: null,
+  /* Bereiche der Startseite; die Reihenfolge in der Liste ist die Reihenfolge der Kacheln */
+  GRUPPEN: [['Zahlen und Größen', 'a', ['bruch', 'prozent', 'dreisatz', 'rational', 'wurzel', 'einheit']], ['Terme und Gleichungen', 'e', ['term', 'waage', 'lgs']], ['Funktionen', 'g', ['funktion', 'wachstum', 'trigo']], ['Figuren und Körper', 'c', ['winkel', 'geobrett', 'dreieck', 'pythagoras', 'strahlen', 'kreis', 'koerper']], ['Daten und Zufall', 'b', ['diagramm', 'zufall']]],
+  /* Suchwörter: Werkzeug, Ansicht, Bezeichnung, weitere Wörter */
+  SUCHE: [],
+  such(id, ...L) { L.forEach(([v, name, w]) => this.SUCHE.push({ id, v, name, w: (name + ' ' + (w || '')).split(/[\s,]+/).map(fold).filter(Boolean) })); },
+  add(t) { const O = this.GRUPPEN.flatMap((g) => g[2]); this.list.push(t); this.list.sort((a, b) => O.indexOf(a.id) - O.indexOf(b.id)); },
+  /* Findet auch Wortteile, Tippfehler und verwandte Wörter. Ergebnis: [Werkzeug, passende Ansichten] nach Treffergüte */
+  finde(text) {
+    const Q = fold(text).split(/[\s,]+/).filter(Boolean), M = new Map(); if (!Q.length) return [];
+    const nah = (q, w) => { if (w === q) return 0; if (w.startsWith(q)) return 1; if (q.length > 2 && w.includes(q)) return 2; if (w.length > 3 && q.includes(w)) return 2.5; const max = q.length > 7 ? 2 : q.length > 3 ? 1 : 0; if (!max) return 9; const d = Math.min(mtLev(q, w), w.length > q.length ? mtLev(q, w.slice(0, q.length)) : 9, w.length > q.length ? mtLev(q, w.slice(0, q.length + 1)) : 9); return d <= max ? 3 + d : 9; };
+    this.SUCHE.forEach((s) => { const g = Q.map((q) => Math.min(...s.w.map((w) => nah(q, w)))), n = g.filter((x) => x < 9).length; if (!n || !this.list.some((t) => t.id === s.id)) return; const p = g.reduce((a, b) => a + b, 0) / Q.length; const e = M.get(s.id) || { p: 99, L: [] }; e.p = Math.min(e.p, p + (s.v ? 0.3 : 0)); if (s.v) e.L.push([p, s]); M.set(s.id, e); });
+    return [...M].sort((a, b) => a[1].p - b[1].p).map(([id, e]) => [this.list.find((t) => t.id === id), e.L.sort((a, b) => a[0] - b[0]).map((q) => q[1])]);
+  },
+  farbe(id) { const g = this.GRUPPEN.find((q) => q[2].includes(id)); return MT_C[g ? g[1] : 'h']; },
+  kachel(t) { return h('button', { type: 'button', class: 'mt-tile', style: `--c:${this.farbe(t.id)}`, onclick: () => this.open(t.id) }, h('span', { class: 'mt-ti' }, icon(t.icon, 30)), h('b', t.name)); },
+  start() {
+    const inp = h('input', { class: 'inp', type: 'search', placeholder: 'Suchen', 'aria-label': 'Mathe durchsuchen', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' }), out = h('div', { class: 'mt-out' });
+    const draw = () => {
+      const T = inp.value.trim(), R = this.finde(T); this.frage = T;
+      if (!T) { out.replaceChildren(...this.GRUPPEN.map(([n, , L]) => [n, this.list.filter((t) => L.includes(t.id))]).filter((g) => g[1].length).map(([n, L]) => h('section', { class: 'mt-gr' }, h('h2', n), h('div', { class: 'mt-tiles' }, L.map((t) => this.kachel(t)))))); return; }
+      out.replaceChildren(...(R.length ? R.map(([t, L]) => h('section', { class: 'mt-tr' }, this.kachel(t), L.length ? h('div', { class: 'mt-tv' }, L.slice(0, 6).map((s) => h('button', { type: 'button', class: 'btn small', onclick: () => { Store.set('mathe.view.' + s.id, s.v.split(':')[0]); this.ziel = s.v.split(':')[1] || null; this.open(s.id); } }, s.name))) : null)) : [h('p', { class: 'mt-leer' }, 'Nichts gefunden')]));
+    };
+    inp.value = this.frage || ''; inp.addEventListener('input', draw); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = out.querySelector('.mt-tv .btn, .mt-tile'); if (b && inp.value.trim()) b.click(); } if (e.key === 'Escape' && inp.value) { e.stopPropagation(); inp.value = ''; draw(); } });
+    draw(); return h('div', { class: 'mt-home' }, h('div', { class: 'mt-hin' }, h('label', { class: 'mt-such' }, icon('search', 20), inp), out));
+  },
   open(id) {
     const t = this.list.find((x) => x.id === id), R = this.root; if (this.off) { this.off(); this.off = null; } this.cur = t ? id : null; this.fit = null; this.key = null;
-    if (!t) { R.replaceChildren(h('div', { class: 'mt-home' }, h('div', { class: 'mt-tiles' }, this.list.map((x) => h('button', { type: 'button', class: 'mt-tile', onclick: () => this.open(x.id) }, icon(x.icon, 40), h('b', x.name)))))); return; }
+    if (!t) { R.replaceChildren(this.start()); return; }
     const bar = h('div', { class: 'mt-ctl' }), box = h('div', { class: 'mt-box mt-' + id });
     R.replaceChildren(h('div', { class: 'mt-bar' }, h('button', { type: 'button', class: 'btn small mt-back', onclick: () => this.open(null) }, icon('left', 18), 'Mathe'), h('b', { class: 'mt-title' }, t.name), bar), box);
     this.fit = t.make(box, bar) || null;
