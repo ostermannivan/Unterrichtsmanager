@@ -139,7 +139,7 @@ function mtWachstum(box, bar) {
   };
   return mtViews('wachstum', [['ver', 'Linear und exponentiell', vergl], ['zeit', 'Verdoppeln und halbieren', zeit], ['ueb', 'Üben', ueben]], box, bar);
 }
-MATHE.add({ id: 'wachstum', name: 'Wachstum und Zerfall', icon: 'mWachs', make: mtWachstum });
+MATHE.add({ id: 'wachstum', name: 'Wachstum und Zerfall', kurz: 'Wachstum', icon: 'mWachs', make: mtWachstum });
 
 /* ---------- Gleichungssysteme ---------- */
 function mtLgs(box, bar) {
@@ -174,4 +174,4 @@ function mtLgs(box, bar) {
   };
   return mtViews('lgs', [['graf', 'Zeichnen', graf], ['rech', 'Rechnen', rechnen], ['ueb', 'Üben', ueben]], box, bar);
 }
-MATHE.add({ id: 'lgs', name: 'Gleichungs\u00adsysteme', icon: 'mLgs', make: mtLgs });
+MATHE.add({ id: 'lgs', name: 'Gleichungssysteme', icon: 'mLgs', make: mtLgs });

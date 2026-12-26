@@ -86,13 +86,32 @@ function mtPlatten(svg, o) {
 /* ---------- Rationale Zahlen ---------- */
 function mtRational(box, bar) {
   const kl = (v) => (v < 0 ? `(${mtFmt(v, 2)})` : mtFmt(v, 2));
+  /* Plättchen: Jeder Schritt sagt, was als Nächstes geschieht. Fehlt beim Wegnehmen etwas, kommen Nullpaare dazu (Marke n: Nummer des Paars) */
   const plaett = (el, own) => {
-    const st = Object.assign({ a: -5, b: 3, op: '+', L: null }, Store.get('mathe.ra.pl', {})), svg = mtStage(1000, 480), info = h('div', { class: 'mt-gl' }); let schritt = 0; const lege = (n, y0) => Array.from({ length: Math.abs(n) }, (_, i) => ({ k: 'e', s: Math.sign(n), x: 70 + (i % 12) * 74, y: y0 + Math.floor(i / 12) * 72 }));
-    const P = mtPlatten(svg, { arten: { e: { w: 60, h: 60, rund: true, t: '', fs: 40, c: MT_C.a } }, liste: () => st.L, setze: (L) => { st.L = L; }, neu: () => zeig() });
-    const zeig = () => { Store.set('mathe.ra.pl', Object.assign({}, st, { L: st.L.filter((q) => !q.weg) })); const p = st.L.filter((q) => q.s > 0 && !q.weg).length, n = st.L.filter((q) => q.s < 0 && !q.weg).length; info.replaceChildren(h('b', { style: `color:${MT_C.a}` }, '+' + p), h('b', { style: `color:${MT_C.d}` }, '−' + n), h('b', '= ' + mtFmt(p - n))); go.textContent = ['Legen', st.op === '+' ? 'Dazulegen' : 'Wegnehmen', 'Paare aufheben'][schritt] || 'Paare aufheben'; auf.replaceChildren(`${mtFmt(st.a)} ${st.op === '+' ? '+' : '−'} ${kl(st.b)} = `, schritt > 2 || (schritt === 2 && !(p && n)) ? mtFmt(st.op === '+' ? st.a + st.b : st.a - st.b) : '?'); };
-    const auf = h('b', { class: 'mt-aufg' }), go = mtBtn('Legen', () => { if (schritt === 0) { st.L = lege(st.a, 60); schritt = 1; } else if (schritt === 1) { if (st.op === '+') st.L.push(...lege(st.b, 270)); else { const s = Math.sign(st.b), da = st.L.filter((q) => q.s === s).length, f = Math.max(0, Math.abs(st.b) - da); if (f) { st.L.push(...lege(f, 230), ...lege(-f, 330)); toast(f === 1 ? 'Ein Nullpaar dazugelegt.' : f + ' Nullpaare dazugelegt.'); } let n = Math.abs(st.b); [...st.L].reverse().forEach((q) => { if (n && q.s === s) { q.weg = true; n--; } }); setTimeout(() => { if (!svg.isConnected) return; st.L = st.L.filter((q) => !q.weg); P.zeichne(); zeig(); }, f && !reduceMotion() ? 1100 : 300); } schritt = 2; } else { schritt = 3; P.alle(); } P.zeichne(); zeig(); }, 'primary'), wieder = () => { schritt = 0; st.L = []; P.zeichne(); zeig(); };
-    if (!st.L) { st.L = lege(st.a, 60).concat(lege(st.b, 270)); schritt = 2; } else if (st.L.length) schritt = 2; const sa = h('span'), sb = h('span'), so = h('span'), bau = () => { sa.replaceChildren(stepper(st.a, -12, 12, (v) => { st.a = v; wieder(); }, (v) => mtFmt(v))); sb.replaceChildren(stepper(st.b, -12, 12, (v) => { st.b = v; wieder(); }, (v) => mtFmt(v))); so.replaceChildren(seg([['+', '+'], ['-', '−']], st.op, (v) => { st.op = v; wieder(); })); }; bau();
-    own.append(ibtn('trash', 'Fläche leeren', () => { const L = st.L; wieder(); toastUndo('Plättchen weggenommen.', () => { st.L = L; schritt = 2; P.zeichne(); zeig(); }); }), ibtn('shuffle', 'Neue Aufgabe', () => { st.a = mtRnd(-9, 9) || 4; st.b = mtRnd(-8, 8) || -3; st.op = mtPick(['+', '-']); bau(); wieder(); })); el.append(h('div', { class: 'mt-fields mt-auf' }, sa, so, sb, go, auf), h('div', { class: 'mt-stage' }, svg), h('div', { class: 'mt-foot mt-mitte' }, mtPlBtn('+', MT_C.a, 'Plus-Plättchen', () => P.dazu('e', 1)), mtPlBtn('−', MT_C.d, 'Minus-Plättchen', () => P.dazu('e', -1)), mtBtn('Nullpaar', () => { P.dazu('e', 1); P.dazu('e', -1); }), info)); P.zeichne(); zeig();
+    const st = Object.assign({ a: 4, b: -3, op: '-', ph: 0, L: null }, Store.get('mathe.ra.pl2', {})), svg = mtStage(1000, 480), info = h('div', { class: 'mt-gl' }), satz = h('p', { class: 'ra-satz', role: 'status' }), auf = h('b', { class: 'mt-aufg' });
+    const x0 = () => 500 - (Math.max(1, Math.abs(st.a), Math.abs(st.b)) - 1) * 39, lege = (n, y, o = {}) => Array.from({ length: Math.abs(n) }, (_, i) => Object.assign({ k: 'e', s: Math.sign(n), x: x0() + i * 78, y }, o, o.n ? { n: i + 1 } : {})), zahl = (s) => st.L.filter((q) => q.s === s && !q.weg).length, wort = (n, s) => `${n} ${s > 0 ? 'Plus' : 'Minus'}`, vz = () => Math.sign(st.b), fehlt = () => Math.max(0, Math.abs(st.b) - zahl(vz())), gemischt = () => zahl(1) > 0 && zahl(-1) > 0;
+    /* Diese Plättchen kommen als Nächstes weg: zuerst die aus der Aufgabe, dann die aus den Nullpaaren */
+    const dran = () => (st.op === '-' && !st.ph && st.b && !fehlt() ? st.L.filter((q) => q.s === vz() && !q.weg).sort((p, q) => !!p.n - !!q.n).slice(0, Math.abs(st.b)) : []);
+    const P = mtPlatten(svg, { arten: { e: { w: 60, h: 60, rund: true, t: '', fs: 40, c: MT_C.a } }, liste: () => st.L, setze: (L) => { st.L = L; }, neu: () => zeig(),
+      unten: () => { const M = {}; st.L.forEach((q) => { if (q.n && !q.weg) (M[q.n] = M[q.n] || []).push(q); }); return Object.values(M).filter((m) => m.length === 2 && Math.abs(m[0].x - m[1].x) < 4 && Math.abs(m[0].y - m[1].y) < 80).map((m) => sv('rect', { x: m[0].x - 37, y: Math.min(m[0].y, m[1].y) - 37, width: 74, height: 146, rx: 37, class: 'ra-paar' })); },
+      oben: () => dran().map((q) => sv('circle', { cx: r1(q.x), cy: r1(q.y), r: 34, class: 'ra-ziel' })) });
+    const schritt = () => {
+      const n = Math.abs(st.b), s = vz(), p = zahl(1), m = zahl(-1), da = zahl(s);
+      if (!st.ph && n && st.op === '+') return [`${kl(st.b)} dazu heißt: ${wort(n, s)} dazulegen.`, `${wort(n, s)} dazulegen`, () => { st.L.push(...lege(st.b, 210)); st.ph = 1; }];
+      if (!st.ph && n && fehlt()) return [da ? `${wort(n, s)} sollen weg, es liegen aber nur ${da} da.` : `${n === 1 ? wort(1, s) + ' soll' : wort(n, s) + ' sollen'} weg, es liegt aber keins da.`, fehlt() === 1 ? '1 Nullpaar dazulegen' : `${fehlt()} Nullpaare dazulegen`, () => { const f = fehlt(); st.L.push(...lege(f, 250, { n: 1 }), ...lege(-f, 322, { n: 1 })); st.np = f; }];
+      if (!st.ph && n) return [st.np ? `Ein Nullpaar ist 0 wert. Es bleibt also bei ${mtFmt(p - m)}.` : `${n === 1 ? wort(1, s) + ' kommt' : wort(n, s) + ' kommen'} weg.`, `${wort(n, s)} wegnehmen`, () => { dran().forEach((q) => { q.weg = true; }); st.ph = 1; setTimeout(() => { if (!svg.isConnected) return; st.L = st.L.filter((q) => !q.weg); P.zeichne(); zeig(); }, reduceMotion() ? 0 : 320); }];
+      if (gemischt()) return ['Ein Plus und ein Minus sind zusammen 0.', 'Paare aufheben', () => P.alle()];
+      return [st.op === '-' && st.np && n ? `${wort(n, s)} weg ist dasselbe wie ${wort(n, -s)} dazu.` : p + m ? `Übrig: ${wort(p + m, p ? 1 : -1)}` : 'Alles hebt sich auf.', 'Von vorn', () => vorn()];
+    };
+    const zeig = () => {
+      Store.set('mathe.ra.pl2', Object.assign({}, st, { L: st.L.filter((q) => !q.weg) })); const p = zahl(1), n = zahl(-1), [t, k] = schritt(), r = st.op === '+' ? st.a + st.b : st.a - st.b, fertig = (st.ph || !st.b) && !gemischt() && p - n === r, um = st.b < 0 ? ` = ${mtFmt(st.a)} ${st.op === '+' ? '−' : '+'} ${mtFmt(-st.b)}` : '';
+      satz.textContent = t; go.textContent = k; go.classList.toggle('primary', !fertig); info.replaceChildren(h('b', { class: p ? '' : 'aus', style: `color:${MT_C.a}` }, wort(p, 1)), h('b', { class: n ? '' : 'aus', style: `color:${MT_C.d}` }, wort(n, -1)), h('b', 'Wert ' + mtFmt(p - n)));
+      auf.textContent = `${mtFmt(st.a)} ${st.op === '+' ? '+' : '−'} ${kl(st.b)}${fertig ? um : ''} = ${fertig ? mtFmt(r) : '?'}`;
+    };
+    const go = mtBtn('', () => { schritt()[2](); P.zeichne(); zeig(); }, 'primary ra-go'), vorn = () => { st.L = lege(st.a, 100); st.ph = st.np = 0; P.zeichne(); zeig(); };
+    const sa = h('span'), sb = h('span'), so = h('span'), bau = () => { sa.replaceChildren(stepper(st.a, -12, 12, (v) => { st.a = v; vorn(); }, (v) => mtFmt(v))); sb.replaceChildren(stepper(st.b, -12, 12, (v) => { st.b = v; vorn(); }, (v) => mtFmt(v))); so.replaceChildren(seg([['+', '+'], ['-', '−']], st.op, (v) => { st.op = v; vorn(); })); }; bau(); if (!st.L) st.L = lege(st.a, 100);
+    own.append(ibtn('shuffle', 'Neue Aufgabe', () => { st.a = mtRnd(1, 9) * mtPick([1, -1]); st.b = mtRnd(1, 8) * mtPick([1, -1]); st.op = mtPick(['+', '-']); bau(); vorn(); }));
+    el.append(h('div', { class: 'mt-fields mt-auf' }, sa, so, sb, auf), satz, h('div', { class: 'mt-stage' }, svg), h('div', { class: 'mt-foot mt-mitte' }, mtPlBtn('+', MT_C.a, 'Plus-Plättchen', () => P.dazu('e', 1)), mtPlBtn('−', MT_C.d, 'Minus-Plättchen', () => P.dazu('e', -1)), mtBtn('Nullpaar', () => { P.dazu('e', 1); P.dazu('e', -1); }), info, go)); P.zeichne(); zeig();
   };
   /* Senkrechte Skala mit drei Bildern: Thermometer, Konto, Meer */
   const skala = (el, own) => {
@@ -109,11 +128,6 @@ function mtRational(box, bar) {
     };
     mtDrag(svg, { grab: (p) => { const da = Math.abs(p[1] - Y(st.a)), db = Math.abs(p[1] - Y(st.b)); return da < db && da < 40 && p[0] > 520 ? 'a' : 'b'; }, move: (p, g) => { st[g] = iy(p[1]); draw(); } }); own.append(seg([['temp', 'Temperatur'], ['konto', 'Konto'], ['meer', 'Meer']], st.bild, (v) => { st.bild = v; draw(); }), ibtn('shuffle', 'Neues Beispiel', () => { st.a = mtRnd(-15, 15); st.b = mtRnd(-15, 15); st.z = {}; draw(); })); el.append(mtSeite(svg, side)); draw();
   };
-  const mal = (el, own) => {
-    const st = Object.assign({ a: -4, b: 3, z: { p: 1, r: 0 } }, Store.get('mathe.ra.mal', {})), svg = mtStage(1000, 625), side = h('aside', { class: 'geo-side' }), N = mtNetz({ x0: -10.4, x1: 10.4, y0: -6.5, y1: 6.5, xn: 'a', yn: 'b', sx: 1, sy: 1 });
-    const draw = () => { Store.set('mathe.ra.mal', st); const p = st.a * st.b, c = p < 0 ? MT_C.d : MT_C.a, out = N.netz(); for (const [i, j] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) out.push(mtT(N.X(i * 9.2), N.Y(j * 5.7) + 14, i * j > 0 ? '+' : '−', { s: 54, w: 700, f: i * j > 0 ? MT_C.a : MT_C.d })); const s = [Math.sign(st.a), Math.sign(st.b)]; for (let i = 0; i < Math.abs(st.a); i++) for (let j = 0; j < Math.abs(st.b); j++) out.push(sv('rect', { x: r1(N.X(s[0] > 0 ? i : -i - 1) + 2), y: r1(N.Y(s[1] > 0 ? j + 1 : -j) + 2), width: r1(N.ex - 4), height: r1(N.ey - 4), rx: 5, fill: c, opacity: 0.42 })); if (p) out.push(mtT(N.X(st.a / 2), N.Y(st.b / 2) + 18, st.z.p ? mtFmt(p) : '?', { s: 50, w: 700, f: c })); out.push(mtKnob(N.X(st.a), N.Y(st.b), c, 16)); svg.replaceChildren(...out); side.replaceChildren(mtZu(`${mtFmt(st.a)} · ${kl(st.b)}`, mtFmt(p), st.z, 'p', draw), mtZu('Vorzeichen', p ? `${st.a < 0 ? '−' : '+'} · ${st.b < 0 ? '−' : '+'} = ${p < 0 ? '−' : '+'}` : 'Mal 0 ergibt 0', st.z, 'r', draw), ...(p ? [mtZu(`${mtFmt(p)} : ${kl(st.b)}`, mtFmt(st.a), st.z, 'd', draw)] : [])); };
-    mtDrag(svg, { grab: () => 1, move: (p) => { st.a = clamp(Math.round(N.ix(p[0])), -10, 10); st.b = clamp(Math.round(N.iy(p[1])), -6, 6); draw(); } }); own.append(ibtn('shuffle', 'Neue Zahlen', () => { st.a = mtRnd(1, 9) * mtPick([1, -1]); st.b = mtRnd(1, 6) * mtPick([1, -1]); st.z = {}; draw(); })); el.append(mtSeite(svg, side)); draw();
-  };
   const ueben = (el) => {
     const bd = h('div', { class: 'eh-board' }), auf = (t) => bd.replaceChildren(h('b', t));
     const make = (lv) => {
@@ -126,7 +140,7 @@ function mtRational(box, bar) {
     };
     el.append(bd, mtQuiz('rational', make));
   };
-  return mtViews('rational', [['pl', 'Plättchen', plaett], ['sk', 'Skala', skala], ['mal', 'Malnehmen', mal], ['ueb', 'Üben', ueben]], box, bar);
+  return mtViews('rational', [['pl', 'Plättchen', plaett], ['sk', 'Skala', skala], ['ueb', 'Üben', ueben]], box, bar);
 }
 const mtPlBtn = (t, c, title, fn, w = 34, hh = 34) => h('button', { type: 'button', class: 'mt-plb', title, 'aria-label': title, onclick: fn }, h('span', { style: `width:${Math.max(w, 32)}px;height:${hh}px;background:${c}` }, t));
 MATHE.add({ id: 'rational', name: 'Rationale Zahlen', icon: 'mRat', make: mtRational });

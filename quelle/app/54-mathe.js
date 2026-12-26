@@ -51,21 +51,31 @@ function mtDrag(svg, o) {
   svg.addEventListener('pointermove', (e) => { const a = act.get(e.pointerId); if (!a) return; if (!a.moved && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 4) return; a.moved = true; if (o.move) o.move(mtPt(svg, e), a.g, a); });
   const up = (e) => { const a = act.get(e.pointerId); if (!a) return; act.delete(e.pointerId); if (o.up) o.up(mtPt(svg, e), a.g, a.moved, e.type === 'pointercancel'); };
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  /* Zwei Finger übernehmen (mtZoom): Angefasstes ablegen. Wer up ohne Angaben nutzt, räumt dort nur auf */
+  svg._los = () => { const L = [...act.values()]; act.clear(); L.forEach((a) => { if (o.up && (a.moved || !o.up.length)) o.up(a.p0, a.g, a.moved, true); }); };
 }
 /* Vergrößern der Fläche: Knöpfe unten rechts, zwei Finger, Trackpad; ziehen auf freier Fläche verschiebt. ziel() nennt den Punkt, auf den die Knöpfe zielen.
-   Nach mtDrag aufrufen: Was dort angefasst wurde, verschiebt nicht die Fläche */
-function mtZoom(svg, ziel) {
-  const [, , W, H] = svg.getAttribute('viewBox').split(' ').map(Number), F = new Map(), lab = h('button', { type: 'button', class: 'mt-zl', 'aria-label': 'Ganze Fläche zeigen', onclick: () => set(1) }, '100 %'); let k = 1, x = 0, y = 0, two = null;
-  const zeig = () => { svg.setAttribute('viewBox', `${r1(x)} ${r1(y)} ${r1(W / k)} ${r1(H / k)}`); lab.textContent = Math.round(k * 100) + ' %'; svg.style.setProperty('--z', k); };
-  const an = () => { x = clamp(x, -W * 0.1, W * 1.1 - W / k); y = clamp(y, -H * 0.1, H * 1.1 - H / k); if (k <= 1.001) { k = 1; x = y = 0; } zeig(); };
+   Nach mtDrag aufrufen: Was dort angefasst wurde, verschiebt nicht die Fläche. o.min: kleinste Stufe, o.greif: zwei Finger vergrößern immer, auch über Angefasstem, o.still: Knöpfe erst zeigen, wenn vergrößert ist */
+function mtZoom(svg, ziel, o = {}) {
+  const [, , W, H] = svg.getAttribute('viewBox').split(' ').map(Number), F = new Map(), lab = h('button', { type: 'button', class: 'mt-zl', 'aria-label': 'Ganze Fläche zeigen', onclick: () => pill.zurueck() }, '100 %'); let k = 1, x = 0, y = 0, two = null, raf = 0, pill = null; const MIN = o.min || 1, G = new Map();
+  const zeig = () => { if (o.still && pill) pill.classList.toggle('leer', k === 1); svg.setAttribute('viewBox', `${r1(x)} ${r1(y)} ${r1(W / k)} ${r1(H / k)}`); lab.textContent = Math.round(k * 100) + ' %'; svg.style.setProperty('--z', k); };
+  const an = () => { if (k > 1.001) { const u = MIN < 1 ? 0.5 : 0.1; x = clamp(x, -W * u, W * (1 + u) - W / k); y = clamp(y, -H * u, H * (1 + u) - H / k); } else if (k > 0.985 && MIN === 1) { k = 1; x = y = 0; } else { const w = W / MIN - W, hh = H / MIN - H; x = clamp(x, -w, W + w - W / k); y = clamp(y, -hh, H + hh - H / k); } zeig(); };
   /* Punkt p bleibt beim Vergrößern an seiner Stelle */
-  const um = (p, q) => { q = clamp(q, 1, 6); x = p[0] - ((p[0] - x) * k) / q; y = p[1] - ((p[1] - y) * k) / q; k = q; an(); };
-  const set = (q, p) => { q = clamp(q, 1, 6); const m = p || (ziel && ziel()) || [x + W / k / 2, y + H / k / 2]; k = q; x = m[0] - W / k / 2; y = m[1] - H / k / 2; an(); };
-  svg.addEventListener('pointerdown', (e) => { if (e.defaultPrevented || e.button) return; F.set(e.pointerId, [e.clientX, e.clientY]); try { svg.setPointerCapture(e.pointerId); } catch (err) { /* egal */ } if (F.size === 2) { const [a, b] = [...F.values()]; two = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
-  svg.addEventListener('pointermove', (e) => { const a = F.get(e.pointerId); if (!a) return; const m = svg.getScreenCTM(); if (!m) return; if (F.size === 2) { F.set(e.pointerId, [e.clientX, e.clientY]); const [u, v] = [...F.values()], d = Math.hypot(u[0] - v[0], u[1] - v[1]); um(mtPt(svg, { clientX: (u[0] + v[0]) / 2, clientY: (u[1] + v[1]) / 2 }), (k * d) / (two || d)); two = d; return; } if (k > 1) { x -= (e.clientX - a[0]) / m.a; y -= (e.clientY - a[1]) / m.d; an(); } F.set(e.pointerId, [e.clientX, e.clientY]); });
+  const um = (p, q) => { cancelAnimationFrame(raf); q = clamp(q, MIN, 6); x = p[0] - ((p[0] - x) * k) / q; y = p[1] - ((p[1] - y) * k) / q; k = q; an(); };
+  const set = (q, p) => { cancelAnimationFrame(raf); q = clamp(q, MIN, 6); const m = p || (ziel && ziel()) || [x + W / k / 2, y + H / k / 2]; k = q; x = m[0] - W / k / 2; y = m[1] - H / k / 2; an(); };
+  /* Sanft zu Stufe q mit Mitte m */
+  const hin = (q, m) => { cancelAnimationFrame(raf); q = clamp(q, MIN, 6); const k0 = k, m0 = [x + W / k / 2, y + H / k / 2], t0 = performance.now(), f = (t) => { const s = reduceMotion() ? 1 : clamp((t - t0) / 260, 0, 1), e = 1 - (1 - s) ** 3; k = k0 * (q / k0) ** e; x = m0[0] + (m[0] - m0[0]) * e - W / k / 2; y = m0[1] + (m[1] - m0[1]) * e - H / k / 2; an(); if (s < 1) raf = requestAnimationFrame(f); }; f(t0); };
+  if (o.greif) {
+    svg.addEventListener('pointerdown', (e) => { if (e.button) return; G.set(e.pointerId, [e.clientX, e.clientY]); if (G.size !== 2) return; e.stopImmediatePropagation(); e.preventDefault(); if (svg._los) svg._los(); F.clear(); G.forEach((v, i) => { F.set(i, v); try { svg.setPointerCapture(i); } catch (err) { /* egal */ } }); const [a, b] = [...F.values()]; two = Math.hypot(a[0] - b[0], a[1] - b[1]); }, true);
+    svg.addEventListener('pointermove', (e) => { if (G.has(e.pointerId)) G.set(e.pointerId, [e.clientX, e.clientY]); }, true); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => svg.addEventListener(n, (e) => G.delete(e.pointerId), true));
+  }
+  svg.addEventListener('pointerdown', (e) => { if (e.defaultPrevented || e.button) return; cancelAnimationFrame(raf); F.set(e.pointerId, [e.clientX, e.clientY]); try { svg.setPointerCapture(e.pointerId); } catch (err) { /* egal */ } if (F.size === 2) { const [a, b] = [...F.values()]; two = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  svg.addEventListener('pointermove', (e) => { const a = F.get(e.pointerId); if (!a) return; const m = svg.getScreenCTM(); if (!m) return; if (F.size === 2) { F.set(e.pointerId, [e.clientX, e.clientY]); const [u, v] = [...F.values()], d = Math.hypot(u[0] - v[0], u[1] - v[1]); um(mtPt(svg, { clientX: (u[0] + v[0]) / 2, clientY: (u[1] + v[1]) / 2 }), (k * d) / (two || d)); two = d; return; } if (k !== 1) { x -= (e.clientX - a[0]) / m.a; y -= (e.clientY - a[1]) / m.d; an(); } F.set(e.pointerId, [e.clientX, e.clientY]); });
   const weg = (e) => { F.delete(e.pointerId); two = null; }; svg.addEventListener('pointerup', weg); svg.addEventListener('pointercancel', weg);
-  svg.addEventListener('wheel', (e) => { e.preventDefault(); if (e.ctrlKey || e.metaKey) um(mtPt(svg, e), k * Math.exp(-e.deltaY * 0.01)); else if (k > 1) { const m = svg.getScreenCTM(); x += e.deltaX / m.a; y += e.deltaY / m.d; an(); } }, { passive: false });
-  const pill = h('div', { class: 'mt-zoom' }, ibtn('zoomout', 'Kleiner', () => set(k / 1.5)), lab, ibtn('zoomin', 'Größer', () => set(k * 1.5))); pill.zurueck = () => { k = 1; an(); }; pill.stufe = () => k; pill.set = set; return pill;
+  svg.addEventListener('wheel', (e) => { if (k === 1 && !e.ctrlKey && !e.metaKey) return; e.preventDefault(); if (e.ctrlKey || e.metaKey) um(mtPt(svg, e), k * Math.exp(-e.deltaY * 0.01)); else { const m = svg.getScreenCTM(); x += e.deltaX / m.a; y += e.deltaY / m.d; an(); } }, { passive: false });
+  /* Alles zeigen: verkleinert und verschiebt nur, wenn ein Punkt aus P sonst außerhalb läge */
+  const passe = (P, r = 60) => { const X = P.map((p) => p[0]), Y = P.map((p) => p[1]), a = [Math.min(...X) - r, Math.min(...Y) - r, Math.max(...X) + r, Math.max(...Y) + r]; if (a[0] >= x && a[1] >= y && a[2] <= x + W / k && a[3] <= y + H / k) return; const q = Math.min(1, W / (a[2] - a[0]), H / (a[3] - a[1])); hin(q, a[0] >= 0 && a[1] >= 0 && a[2] <= W && a[3] <= H ? [W / 2, H / 2] : [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2]); };
+  pill = h('div', { class: 'mt-zoom' + (o.still ? ' leer' : '') }, ibtn('zoomout', 'Kleiner', () => set(k / 1.5)), lab, ibtn('zoomin', 'Größer', () => set(k * 1.5))); pill.zurueck = () => { cancelAnimationFrame(raf); k = 1; x = y = 0; zeig(); }; pill.stufe = () => k; pill.set = set; pill.hin = hin; pill.passe = passe; return pill;
 }
 const mtNear = (p, q, r) => Math.hypot(p[0] - q[0], p[1] - q[1]) <= r;
 
@@ -91,6 +101,7 @@ function mtQuiz(key, make, o = {}) {
   const el = h('div', { class: 'mq' }, o.levels === 1 ? null : seg([['1', 'Leicht'], ['2', 'Mittel'], ['3', 'Schwer']], String(lv), (v) => { lv = +v; Store.set('mathe.stufe.' + key, lv); next(); }), h('div', { class: 'mq-m' }, q, ans, res), cnt, sol, nx);
   let inp = null;
   function next() {
+    const zo = el.parentElement && el.parentElement.querySelectorAll('.mt-svg'); if (zo) zo.forEach((s) => { if (s._zoom) s._zoom.zurueck(); });
     T = make(lv); done = false; first = true; el.dataset.s = ''; q.replaceChildren(...[].concat(T.q)); res.replaceChildren(); inp = null; sol.disabled = false;
     if (T.choices) ans.replaceChildren(h('div', { class: 'mq-c' }, T.choices.map((c) => h('button', { type: 'button', class: 'btn small', onclick: () => { if (!done) judge(T.ok ? T.ok(c) : c === T.a); } }, c)))); else if (T.get) ans.replaceChildren();
     else { inp = h('input', { class: 'inp', inputmode: T.text ? 'text' : 'decimal', autocomplete: 'off', 'aria-label': 'Antwort', onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); if (done) next(); else check(); } } }); ans.replaceChildren(inp, h('span', { class: 'mt-u' }, T.unit || '')); }
@@ -139,7 +150,7 @@ const MATHE = {
   },
   farbe(id) { const g = this.GRUPPEN.find((q) => q[2].includes(id)); return MT_C[g ? g[1] : 'h']; },
   kachel(t, neu) {
-    const lieb = () => Store.get('mathe.lieb', []), on = lieb().includes(t.id), b = h('button', { type: 'button', class: 'mt-tile', style: `--c:${this.farbe(t.id)}`, onclick: () => this.open(t.id) }, h('span', { class: 'mt-ti' }, icon(t.icon, 30)), h('b', t.name));
+    const lieb = () => Store.get('mathe.lieb', []), on = lieb().includes(t.id), b = h('button', { type: 'button', class: 'mt-tile', style: `--c:${this.farbe(t.id)}`, onclick: () => this.open(t.id) }, h('span', { class: 'mt-ti' }, icon(t.icon, 26)), h('b', t.kurz || t.name));
     return neu ? h('div', { class: 'mt-tw' }, b, h('button', { type: 'button', class: 'mt-stern' + (on ? ' on' : ''), 'aria-pressed': String(on), 'aria-label': on ? t.name + ' aus den Lieblingen nehmen' : t.name + ' zu den Lieblingen', onclick: () => { const L = lieb(); Store.set('mathe.lieb', on ? L.filter((x) => x !== t.id) : L.concat(t.id)); neu(); } }, icon(on ? 'stern' : 'star2', 19))) : b;
   },
   start() {
@@ -180,11 +191,17 @@ async function mtAufTafel(box) {
   const g = (e) => { const r = e.getBoundingClientRect(); return r.width * r.height; }, svg = [...box.querySelectorAll('.mt-svg')].sort((a, b) => g(b) - g(a))[0], bg = getComputedStyle(box).backgroundColor; if (!svg) return;
   try { const f = await canvasBlob(await mtBild(svg, /rgba\(.*, 0\)|transparent/.test(bg) ? getComputedStyle(document.body).backgroundColor : bg), 'image/png'); Shell.show('tafel'); await toolById.tafel.board.insertImages([f]); } catch (e) { console.error(e); toast('Die Figur ließ sich nicht übernehmen.'); }
 }
+/* Jede Zeichenfläche lässt sich mit zwei Fingern vergrößern. Bei Zeichnungen und Koordinatensystemen stehen die Knöpfe immer da, sonst nur solange vergrößert ist.
+   svg._fest: ohne Vergrößern, svg._min: kleinste Stufe, svg._bereit(zoom): sobald die Fläche steht */
+const ZOOM_IMMER = ['strahlen', 'pythagoras', 'dreieck', 'kreis', 'trigo', 'funktion', 'wachstum', 'lgs', 'geobrett', 'koerper', 'winkel'];
+function mtZoomAn(box, immer) {
+  box.querySelectorAll('.mt-stage').forEach((s) => { const svg = [...s.children].find((e) => e.classList.contains('mt-svg')); if (!svg || svg._fest || s.querySelector('.mt-zoom')) return; svg._zoom = mtZoom(svg, null, { min: svg._min || 1, greif: true, still: !immer }); s.append(svg._zoom); if (svg._bereit) svg._bereit(svg._zoom); });
+}
 /* Werkzeug mit mehreren Ansichten: Umschalter in der Leiste, jede Ansicht baut box und eigene Bedienelemente neu.
    X trägt off (Aufräumen), key (Tastatur) und fit (Größenänderung) der offenen Ansicht: MATHE oder ein Fachwerkzeug (70) */
 function mtViews(key, views, box, bar, X = MATHE) {
   const own = h('div', { class: 'mt-own' }); let cur = Store.get('mathe.view.' + key, views[0][0]); if (!views.some((v) => v[0] === cur)) cur = views[0][0];
-  const go = (v) => { cur = v; Store.set('mathe.view.' + key, v); if (X.off) { X.off(); X.off = null; } X.key = null; own.replaceChildren(); box.replaceChildren(); box.dataset.v = v; X.fit = views.find((x) => x[0] === v)[2](box, own, X) || null; };
+  const go = (v) => { cur = v; Store.set('mathe.view.' + key, v); if (X.off) { X.off(); X.off = null; } X.key = null; own.replaceChildren(); box.replaceChildren(); box.dataset.v = v; X.fit = views.find((x) => x[0] === v)[2](box, own, X) || null; mtZoomAn(box, ZOOM_IMMER.includes(key)); };
   bar.append(own, ...(views.length > 1 ? [seg(views.map((v) => [v[0], v[1]]), cur, go)] : [])); go(cur); return X.fit;
 }
 registerTool({

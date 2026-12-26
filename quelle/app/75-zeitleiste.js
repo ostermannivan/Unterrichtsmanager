@@ -79,6 +79,7 @@ function zlLeiste(box, own, X) {
   const hin = (n) => { const z = zlZeit(n.d), w = Math.max(30, (E - A) / 3); sel = zlAlle().find((x) => x.id === n.id) || null; themen.neu(); fahr(z.a - w / 2, z.a + w / 2); };
   /* Schieben, zwei Finger, Mausrad */
   const F2 = new Map(); let zwei = null, weg = 0; svg.style.touchAction = 'none';
+  svg._fest = true;
   svg.addEventListener('pointerdown', (e) => { if (e.button) return; cancelAnimationFrame(an); F2.set(e.pointerId, e.clientX); try { svg.setPointerCapture(e.pointerId); } catch (err) { /* egal */ } if (F2.size === 1) weg = 0; else { const [a, b] = [...F2.values()]; zwei = Math.max(20, Math.abs(a - b)); weg = 99; } });
   const links = () => svg.getBoundingClientRect().left, um = (x, k) => { const j = xj(x), s = clamp((E - A) / k, 0.6, MAX - MIN), a = j - (x / W) * s; setz(a, a + s); };
   svg.addEventListener('pointermove', (e) => { const v = F2.get(e.pointerId); if (v == null) return; F2.set(e.pointerId, e.clientX); if (F2.size === 2) { const [a, b] = [...F2.values()], d = Math.max(20, Math.abs(a - b)); um((a + b) / 2 - links(), d / zwei); zwei = d; return; } weg += Math.abs(e.clientX - v); if (weg < 5) return; const dj = ((e.clientX - v) / W) * (E - A); setz(A - dj, E - dj); });

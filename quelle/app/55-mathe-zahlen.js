@@ -78,7 +78,7 @@ function mtProzent(box, bar) {
   };
   return mtViews('prozent', [['frei', 'Grundaufgabe', frei], ['ver', 'Rabatt', veraend], ['zins', 'Zinsen', zins], ['ueb', 'Üben', ueben]], box, bar);
 }
-MATHE.add({ id: 'prozent', name: 'Prozent und Zinsen', icon: 'mProzent', make: mtProzent });
+MATHE.add({ id: 'prozent', name: 'Prozent und Zinsen', kurz: 'Prozentrechnung', icon: 'mProzent', make: mtProzent });
 
 /* ---------- Brüche: Kreis, Streifen, Rechteck ---------- */
 /* Figur mit n Teilen, on = Menge gefärbter Teile; liefert Elemente, Teile tragen data-t */

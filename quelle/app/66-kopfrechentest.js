@@ -109,5 +109,5 @@ function krBlatt(box, own) {
 /* ----- Werkzeuge auf der Mathe-Seite ----- */
 const krMake = (start) => (box, bar) => { if (start) Store.set('mathe.view.kopf', start); return mtViews('kopf', [['wahl', 'Auswahl', krWahl], ['lauf', 'Beamer', krLauf], ['blatt', 'Blatt', krBlatt], ['mit', 'Mitrechnen', krMit]], box, bar); };
 MATHE.add({ id: 'kopf', name: 'Kopfrechentest', icon: 'mKopf', ohneTafel: true, make: (box, bar) => krMake(MATHE.ansicht || 'wahl')(box, bar) });
-MATHE.add({ id: 'blatt', name: 'Testblatt drucken', icon: 'mBlatt', ohneTafel: true, make: krMake('blatt') });
-MATHE.add({ id: 'mitr', name: 'Mitrechnen per QR-Code', icon: 'mMit', ohneTafel: true, make: krMake('mit') });
+MATHE.add({ id: 'blatt', name: 'Testblatt drucken', kurz: 'Testblatt', icon: 'mBlatt', ohneTafel: true, make: krMake('blatt') });
+MATHE.add({ id: 'mitr', name: 'Mitrechnen per QR-Code', kurz: 'Mitrechnen', icon: 'mMit', ohneTafel: true, make: krMake('mit') });
