@@ -113,7 +113,7 @@ const Shell = {
     this.refresh();
   },
   /* Leiste nach Einsatzhäufigkeit: das Wichtigste oben, Selteneres aufklappbar unter »Mehr«. Die Reihenfolge lässt sich anpassen. */
-  RAIL_DEFAULT: { main: ['tafel', 'mathe', 'karten', 'klima', 'strom', 'zeitleiste', 'informatik', 'vererbung', 'timer', 'ampel', 'praes', 'auftrag', 'mindmap', 'zufall', 'rituale'], more: ['beschriften', 'teams', 'turnier', 'sport', 'qr', 'vote'] },
+  RAIL_DEFAULT: { main: ['tafel', 'mathe', 'timer', 'ampel', 'praes', 'auftrag', 'mindmap', 'zufall', 'rituale'], more: ['teams', 'turnier', 'sport', 'qr', 'vote'] },
   railCfg() {
     const st = Store.get('rail', null), d = this.RAIL_DEFAULT, ok = (a) => (Array.isArray(a) ? a.filter((id, i) => toolById[id] && id !== 'einst' && id !== 'szene' && !Mode.MAPPE.includes(id) && a.indexOf(id) === i) : []);
     const cfg = st ? { main: ok(st.main), more: ok(st.more).filter((id) => !st.main.includes(id)) } : { main: ok(d.main), more: ok(d.more) };
@@ -157,18 +157,21 @@ const Shell = {
       if (used > avail) { b.hidden = true; over.push(this.cfgMain[i]); }
     });
     this.overIds = over;
-    this.moreIds = over.concat(this.cfgMore);
+    const F = fachGruppen(); this.fachIds = F.flatMap((g) => g[1].map((t) => t.id)); this.moreIds = over.concat(this.cfgMore, this.fachIds);
     const items = [];
     over.forEach((id) => items.push(this.btnFn(id, 'rail-pop-btn')));
     if (over.length && this.cfgMore.length) items.push(h('div', { class: 'rail-pop-sep' }));
     this.cfgMore.forEach((id) => items.push(this.btnFn(id, 'rail-pop-btn')));
     if (items.length) items.push(h('div', { class: 'rail-pop-sep' }));
+    if (F.length) items.push(h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-fach', 'aria-haspopup': 'true', onclick: () => seite(true) }, icon('faecher', 19), h('span', 'Fächer'), icon('right', 16)));
     items.push(h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-edit', onclick: () => { this.closeMore(); railDialog(); } }, icon('grip', 19), h('span', 'Leiste anpassen')));
-    this.moreBox.replaceChildren(...items);
+    /* »Fächer« tauscht den Inhalt des Menüs gegen die Werkzeuge, nach Fach geordnet */
+    const seite = (fach) => { this.moreBox.replaceChildren(...(fach ? [h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-zur', 'aria-label': 'Zurück zu allen Werkzeugen', onclick: () => seite(false) }, icon('left', 18), h('span', 'Fächer')), ...F.flatMap(([n, L]) => [h('div', { class: 'rail-kopf' }, n), ...L.map((t) => this.btnFn(t.id, 'rail-pop-btn'))])] : items)); this.refresh(); };
+    this.moreSeite = seite; this.moreBox.replaceChildren(...items);
     if (this.panes.length && this.panes[0].tool) this.refresh();
   },
   closeMore() { if (this.moreBox && !this.moreBox.hidden) this.setMore(false); },
-  setRail(order) { const i = order.indexOf('|'); Store.set('rail', fachMerk({ main: order.slice(0, i < 0 ? order.length : i), more: i < 0 ? [] : order.slice(i + 1) })); this.buildRail(); },
+  setRail(order) { const i = order.indexOf('|'); Store.set('rail', { main: order.slice(0, i < 0 ? order.length : i), more: i < 0 ? [] : order.slice(i + 1) }); this.buildRail(); },
   applyTheme() {
     const mp = typeof Mode !== 'undefined' && Mode.cur === 'mappe';
     const t = mp ? S.settings.mappeTheme || 'dunkel' : S.settings.theme || 'hell'; let dark = t === 'dunkel';
@@ -181,6 +184,7 @@ const Shell = {
   setMore(open) {
     this.moreBox.hidden = !open;
     if (open) {
+      if (this.moreSeite) this.moreSeite(false);
       const r = this.moreBtn.getBoundingClientRect();
       this.moreBox.style.top = Math.round(r.bottom + 6) + 'px';
       const left = Math.min(Math.round(r.left), window.innerWidth - 250);
@@ -222,6 +226,7 @@ const Shell = {
     if (a && a.id === 'szene') $$('.rail-btn[data-tool="ampel"]').forEach((btn) => btn.classList.add('on'));
     /* Steht das aktive Werkzeug im Menü »Mehr«, ist der Knopf markiert */
     this.moreBtn.classList.toggle('on', !!a && this.moreIds.includes(a.id));
+    $$('.rail-fach', this.moreBox).forEach((x) => x.classList.toggle('on', !!a && !!a.fach));
     this.moreBtn.classList.toggle('open', !this.moreBox.hidden);
     this.moreBtn.setAttribute('aria-expanded', String(!this.moreBox.hidden));
     if (!this.moreBtn.querySelector('.rail-caret')) this.moreBtn.append(h('span', { class: 'rail-caret', 'aria-hidden': 'true' }, '▾'));

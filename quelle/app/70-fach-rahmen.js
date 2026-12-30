@@ -1,4 +1,5 @@
-/* ---------- Fachwerkzeuge: stehen nur in der Leiste, wenn die gewählte Klasse das Fach hat ---------- */
+/* ---------- Fachwerkzeuge: stehen im Menü »Mehr« unter »Fächer«, wenn die gewählte Klasse das Fach hat ---------- */
+Object.assign(ICONS, { faecher: '<path d="M5 4.500h3.500v15H5zM8.500 7H12v12.500H8.500z"/><path d="M13.200 7.600l3.400-.9 3.200 12-3.400.9z"/>' });
 /* Fächer der Klasse: aus dem Stundenplan und aus der Mappe. Die Fachnamen aus der Mappe werden gemerkt, damit sie auch bei gesperrter Mappe gelten */
 function fachListe(c) {
   const M = Store.get('fach.klassen', {});
@@ -12,28 +13,16 @@ function fachLage(t) {
   const R = FACH_FARBEN.find((f) => f[0] === t.fach)[2]; return L.some((n) => R.test(fachKey(n))) ? 'an' : 'aus';
 }
 const fachStand = () => Tools.filter((t) => t.fach).map((t) => fachLage(t)).join();
-function fachRail(cfg) {
-  Tools.filter((t) => t.fach).forEach((t) => {
-    const L = fachLage(t); if (L === 'an') return;
-    ['main', 'more'].forEach((k) => { cfg[k] = cfg[k].filter((id) => id !== t.id); }); if (L === 'mehr') cfg.more.push(t.id);
-  });
-  Shell.fachSig = fachStand(); return cfg;
-}
-/* Beim Umsortieren behalten gerade nicht sichtbare Fachwerkzeuge ihren Platz */
-function fachMerk(neu) {
-  const alt = Store.get('rail', null) || Shell.RAIL_DEFAULT;
-  Tools.filter((t) => t.fach && fachLage(t) !== 'an').forEach((t) => {
-    ['main', 'more'].forEach((k) => { neu[k] = neu[k].filter((id) => id !== t.id); });
-    const k = (alt.more || []).includes(t.id) ? 'more' : 'main', A = alt[k] || []; let i = A.indexOf(t.id); if (i < 0) return; while (--i >= 0 && !neu[k].includes(A[i])); neu[k].splice(neu[k].indexOf(A[i]) + 1, 0, t.id);
-  });
-  return neu;
-}
+/* Fachwerkzeuge der gewählten Klasse, nach Fach geordnet: [[Fach, Werkzeuge], …] */
+function fachGruppen() { const M = new Map(); Tools.filter((t) => t.fach && fachLage(t) !== 'aus').forEach((t) => M.set(t.fach, (M.get(t.fach) || []).concat(t))); return [...M].sort((a, b) => a[0].localeCompare(b[0], 'de')); }
+/* In der Leiste stehen nur allgemeine Werkzeuge; die Fachwerkzeuge liegen im Menü »Mehr« unter »Fächer« */
+function fachRail(cfg) { ['main', 'more'].forEach((k) => { cfg[k] = cfg[k].filter((id) => !toolById[id].fach && !toolById[id].versteckt); }); Shell.fachSig = fachStand(); return cfg; }
 ['class', 'classes', 'vault', 'lesson', 'data'].forEach((e) => bus.on(e, () => { if (Shell.mainBtns && fachStand() !== Shell.fachSig) Shell.buildRail(); }));
 
 /* Werkzeug mit eigener Seite: views wie bei mtViews, jede Ansicht bekommt (box, Bedienelemente, X) */
 function fachTool(o) {
   registerTool({
-    id: o.id, name: o.name, short: o.short, icon: o.icon, group: 'tafel', fach: o.fach || null,
+    id: o.id, name: o.name, short: o.short, icon: o.icon, group: 'tafel', fach: o.fach || null, versteckt: !!o.versteckt,
     create(root) {
       const X = o.X || {}, bar = h('div', { class: 'mt-ctl' }), box = h('div', { class: 'mt-box mt-' + o.id }), taf = ibtn('aufTafel', 'Auf die Tafel legen', () => mtAufTafel(box), 'mt-taf');
       root.classList.add('mt-tool'); root.append(h('div', { class: 'mt-bar' }, h('b', { class: 'mt-title fa-titel' }, o.name), taf, bar), box);

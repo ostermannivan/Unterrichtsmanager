@@ -3036,6 +3036,7 @@ body.m-mappe.mp-light{--g-bg:var(--mp-bg);--g-card:var(--mp-card)}
 .vb-v{grid-column:1/-1}
 .mt-zoom.leer{visibility:hidden} .fk-wert.sl-paar{display:grid;grid-template-columns:auto auto;gap:4px 14px}
 .ra-satz{flex:none;min-height:34px;padding:4px 20px 0;font-size:1.2rem;font-weight:600;text-align:center} .ra-paar{fill:none;stroke:var(--ink2);stroke-width:2.5;stroke-dasharray:7 6;opacity:.7} .ra-ziel{fill:none;stroke:#E8890C;stroke-width:5;stroke-dasharray:9 6} .mt-gl .aus{visibility:hidden} .ra-go{min-width:200px}
+.rail-fach .ic:last-child{margin-left:auto;color:var(--ink2)} .rail-more .rail-zur{font-weight:700;color:var(--ink)} .rail-kopf{padding:10px 14px 3px;font-size:.86rem;font-weight:650;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -6477,7 +6478,7 @@ const Shell = {
     this.refresh();
   },
   /* Leiste nach Einsatzhäufigkeit: das Wichtigste oben, Selteneres aufklappbar unter »Mehr«. Die Reihenfolge lässt sich anpassen. */
-  RAIL_DEFAULT: { main: ['tafel', 'mathe', 'karten', 'klima', 'strom', 'zeitleiste', 'informatik', 'vererbung', 'timer', 'ampel', 'praes', 'auftrag', 'mindmap', 'zufall', 'rituale'], more: ['beschriften', 'teams', 'turnier', 'sport', 'qr', 'vote'] },
+  RAIL_DEFAULT: { main: ['tafel', 'mathe', 'timer', 'ampel', 'praes', 'auftrag', 'mindmap', 'zufall', 'rituale'], more: ['teams', 'turnier', 'sport', 'qr', 'vote'] },
   railCfg() {
     const st = Store.get('rail', null), d = this.RAIL_DEFAULT, ok = (a) => (Array.isArray(a) ? a.filter((id, i) => toolById[id] && id !== 'einst' && id !== 'szene' && !Mode.MAPPE.includes(id) && a.indexOf(id) === i) : []);
     const cfg = st ? { main: ok(st.main), more: ok(st.more).filter((id) => !st.main.includes(id)) } : { main: ok(d.main), more: ok(d.more) };
@@ -6521,18 +6522,21 @@ const Shell = {
       if (used > avail) { b.hidden = true; over.push(this.cfgMain[i]); }
     });
     this.overIds = over;
-    this.moreIds = over.concat(this.cfgMore);
+    const F = fachGruppen(); this.fachIds = F.flatMap((g) => g[1].map((t) => t.id)); this.moreIds = over.concat(this.cfgMore, this.fachIds);
     const items = [];
     over.forEach((id) => items.push(this.btnFn(id, 'rail-pop-btn')));
     if (over.length && this.cfgMore.length) items.push(h('div', { class: 'rail-pop-sep' }));
     this.cfgMore.forEach((id) => items.push(this.btnFn(id, 'rail-pop-btn')));
     if (items.length) items.push(h('div', { class: 'rail-pop-sep' }));
+    if (F.length) items.push(h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-fach', 'aria-haspopup': 'true', onclick: () => seite(true) }, icon('faecher', 19), h('span', 'Fächer'), icon('right', 16)));
     items.push(h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-edit', onclick: () => { this.closeMore(); railDialog(); } }, icon('grip', 19), h('span', 'Leiste anpassen')));
-    this.moreBox.replaceChildren(...items);
+    /* »Fächer« tauscht den Inhalt des Menüs gegen die Werkzeuge, nach Fach geordnet */
+    const seite = (fach) => { this.moreBox.replaceChildren(...(fach ? [h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-zur', 'aria-label': 'Zurück zu allen Werkzeugen', onclick: () => seite(false) }, icon('left', 18), h('span', 'Fächer')), ...F.flatMap(([n, L]) => [h('div', { class: 'rail-kopf' }, n), ...L.map((t) => this.btnFn(t.id, 'rail-pop-btn'))])] : items)); this.refresh(); };
+    this.moreSeite = seite; this.moreBox.replaceChildren(...items);
     if (this.panes.length && this.panes[0].tool) this.refresh();
   },
   closeMore() { if (this.moreBox && !this.moreBox.hidden) this.setMore(false); },
-  setRail(order) { const i = order.indexOf('|'); Store.set('rail', fachMerk({ main: order.slice(0, i < 0 ? order.length : i), more: i < 0 ? [] : order.slice(i + 1) })); this.buildRail(); },
+  setRail(order) { const i = order.indexOf('|'); Store.set('rail', { main: order.slice(0, i < 0 ? order.length : i), more: i < 0 ? [] : order.slice(i + 1) }); this.buildRail(); },
   applyTheme() {
     const mp = typeof Mode !== 'undefined' && Mode.cur === 'mappe';
     const t = mp ? S.settings.mappeTheme || 'dunkel' : S.settings.theme || 'hell'; let dark = t === 'dunkel';
@@ -6545,6 +6549,7 @@ const Shell = {
   setMore(open) {
     this.moreBox.hidden = !open;
     if (open) {
+      if (this.moreSeite) this.moreSeite(false);
       const r = this.moreBtn.getBoundingClientRect();
       this.moreBox.style.top = Math.round(r.bottom + 6) + 'px';
       const left = Math.min(Math.round(r.left), window.innerWidth - 250);
@@ -6586,6 +6591,7 @@ const Shell = {
     if (a && a.id === 'szene') $$('.rail-btn[data-tool="ampel"]').forEach((btn) => btn.classList.add('on'));
     /* Steht das aktive Werkzeug im Menü »Mehr«, ist der Knopf markiert */
     this.moreBtn.classList.toggle('on', !!a && this.moreIds.includes(a.id));
+    $$('.rail-fach', this.moreBox).forEach((x) => x.classList.toggle('on', !!a && !!a.fach));
     this.moreBtn.classList.toggle('open', !this.moreBox.hidden);
     this.moreBtn.setAttribute('aria-expanded', String(!this.moreBox.hidden));
     if (!this.moreBtn.querySelector('.rail-caret')) this.moreBtn.append(h('span', { class: 'rail-caret', 'aria-hidden': 'true' }, '▾'));
@@ -9673,7 +9679,7 @@ const Mode = {
         Shell.show('mappe', 0);
       } else {
         this.applyBody();
-        let id = toolId || Store.get('lastU', 'tafel'); if (!toolById[id] || this.MAPPE.includes(id)) id = 'tafel';
+        let id = toolId || Store.get('lastU', 'tafel'); if (!toolById[id] || toolById[id].versteckt || this.MAPPE.includes(id)) id = 'tafel';
         Shell.show(id, 0);
         if (!toolId && Store.get('splitU', false)) Shell.toggleSplit(true, Store.get('lastU2', null));
       }
@@ -19602,7 +19608,8 @@ function krMit(box, own) {
   };
   own.append(qrb); box.append(feld, foot); RL.weg(); RL.malen = () => { if (box.isConnected) draw(); }; MATHE.off = () => { RL.malen = null; }; draw();
 }
-/* ---------- Fachwerkzeuge: stehen nur in der Leiste, wenn die gewählte Klasse das Fach hat ---------- */
+/* ---------- Fachwerkzeuge: stehen im Menü »Mehr« unter »Fächer«, wenn die gewählte Klasse das Fach hat ---------- */
+Object.assign(ICONS, { faecher: '<path d="M5 4.500h3.500v15H5zM8.500 7H12v12.500H8.500z"/><path d="M13.200 7.600l3.400-.9 3.200 12-3.400.9z"/>' });
 /* Fächer der Klasse: aus dem Stundenplan und aus der Mappe. Die Fachnamen aus der Mappe werden gemerkt, damit sie auch bei gesperrter Mappe gelten */
 function fachListe(c) {
   const M = Store.get('fach.klassen', {});
@@ -19616,28 +19623,16 @@ function fachLage(t) {
   const R = FACH_FARBEN.find((f) => f[0] === t.fach)[2]; return L.some((n) => R.test(fachKey(n))) ? 'an' : 'aus';
 }
 const fachStand = () => Tools.filter((t) => t.fach).map((t) => fachLage(t)).join();
-function fachRail(cfg) {
-  Tools.filter((t) => t.fach).forEach((t) => {
-    const L = fachLage(t); if (L === 'an') return;
-    ['main', 'more'].forEach((k) => { cfg[k] = cfg[k].filter((id) => id !== t.id); }); if (L === 'mehr') cfg.more.push(t.id);
-  });
-  Shell.fachSig = fachStand(); return cfg;
-}
-/* Beim Umsortieren behalten gerade nicht sichtbare Fachwerkzeuge ihren Platz */
-function fachMerk(neu) {
-  const alt = Store.get('rail', null) || Shell.RAIL_DEFAULT;
-  Tools.filter((t) => t.fach && fachLage(t) !== 'an').forEach((t) => {
-    ['main', 'more'].forEach((k) => { neu[k] = neu[k].filter((id) => id !== t.id); });
-    const k = (alt.more || []).includes(t.id) ? 'more' : 'main', A = alt[k] || []; let i = A.indexOf(t.id); if (i < 0) return; while (--i >= 0 && !neu[k].includes(A[i])); neu[k].splice(neu[k].indexOf(A[i]) + 1, 0, t.id);
-  });
-  return neu;
-}
+/* Fachwerkzeuge der gewählten Klasse, nach Fach geordnet: [[Fach, Werkzeuge], …] */
+function fachGruppen() { const M = new Map(); Tools.filter((t) => t.fach && fachLage(t) !== 'aus').forEach((t) => M.set(t.fach, (M.get(t.fach) || []).concat(t))); return [...M].sort((a, b) => a[0].localeCompare(b[0], 'de')); }
+/* In der Leiste stehen nur allgemeine Werkzeuge; die Fachwerkzeuge liegen im Menü »Mehr« unter »Fächer« */
+function fachRail(cfg) { ['main', 'more'].forEach((k) => { cfg[k] = cfg[k].filter((id) => !toolById[id].fach && !toolById[id].versteckt); }); Shell.fachSig = fachStand(); return cfg; }
 ['class', 'classes', 'vault', 'lesson', 'data'].forEach((e) => bus.on(e, () => { if (Shell.mainBtns && fachStand() !== Shell.fachSig) Shell.buildRail(); }));
 
 /* Werkzeug mit eigener Seite: views wie bei mtViews, jede Ansicht bekommt (box, Bedienelemente, X) */
 function fachTool(o) {
   registerTool({
-    id: o.id, name: o.name, short: o.short, icon: o.icon, group: 'tafel', fach: o.fach || null,
+    id: o.id, name: o.name, short: o.short, icon: o.icon, group: 'tafel', fach: o.fach || null, versteckt: !!o.versteckt,
     create(root) {
       const X = o.X || {}, bar = h('div', { class: 'mt-ctl' }), box = h('div', { class: 'mt-box mt-' + o.id }), taf = ibtn('aufTafel', 'Auf die Tafel legen', () => mtAufTafel(box), 'mt-taf');
       root.classList.add('mt-tool'); root.append(h('div', { class: 'mt-bar' }, h('b', { class: 'mt-title fa-titel' }, o.name), taf, bar), box);
@@ -20924,7 +20919,7 @@ async function bsDruck(B, art) {
   printSheet([h('div', { class: 'ka-druck' }, h('div', { class: 'ka-dk' }, h('b', B.n), h('span', 'Name:'), h('span', 'Datum:')), c, art === 'woerter' ? h('p', { class: 'bs-woerter' }, faMisch(F.I.map((q) => q.n)).join(' · ')) : null)], true);
 }
 bus.on('docs', () => { bsLaden(); });
-fachTool({ id: 'beschriften', name: 'Beschriften', icon: 'schild', views: [['zeigen', 'Zeigen', bsZeigen], ['ziehen', 'Zuordnen', bsZiehen], ['ueben', 'Üben', bsUeben]] });
+fachTool({ id: 'beschriften', name: 'Beschriften', icon: 'schild', versteckt: true, views: [['zeigen', 'Zeigen', bsZeigen], ['ziehen', 'Zuordnen', bsZiehen], ['ueben', 'Üben', bsUeben]] });
 bsBereit = bsLaden();
 /* ---------- Mathe: Suchwörter ---------- */
 /* Je Werkzeug: [Ansicht oder null, Bezeichnung, weitere Wörter]. null beschreibt das Werkzeug selbst */

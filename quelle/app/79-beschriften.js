@@ -77,5 +77,5 @@ async function bsDruck(B, art) {
   printSheet([h('div', { class: 'ka-druck' }, h('div', { class: 'ka-dk' }, h('b', B.n), h('span', 'Name:'), h('span', 'Datum:')), c, art === 'woerter' ? h('p', { class: 'bs-woerter' }, faMisch(F.I.map((q) => q.n)).join(' · ')) : null)], true);
 }
 bus.on('docs', () => { bsLaden(); });
-fachTool({ id: 'beschriften', name: 'Beschriften', icon: 'schild', views: [['zeigen', 'Zeigen', bsZeigen], ['ziehen', 'Zuordnen', bsZiehen], ['ueben', 'Üben', bsUeben]] });
+fachTool({ id: 'beschriften', name: 'Beschriften', icon: 'schild', versteckt: true, views: [['zeigen', 'Zeigen', bsZeigen], ['ziehen', 'Zuordnen', bsZiehen], ['ueben', 'Üben', bsUeben]] });
 bsBereit = bsLaden();
