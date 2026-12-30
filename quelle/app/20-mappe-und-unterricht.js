@@ -62,7 +62,7 @@ const Mode = {
         Shell.show('mappe', 0);
       } else {
         this.applyBody();
-        let id = toolId || Store.get('lastU', 'tafel'); if (!toolById[id] || toolById[id].versteckt || this.MAPPE.includes(id)) id = 'tafel';
+        let id = toolId || Store.get('lastU', 'tafel'); if (!toolById[id] || this.MAPPE.includes(id)) id = 'tafel';
         Shell.show(id, 0);
         if (!toolId && Store.get('splitU', false)) Shell.toggleSplit(true, Store.get('lastU2', null));
       }

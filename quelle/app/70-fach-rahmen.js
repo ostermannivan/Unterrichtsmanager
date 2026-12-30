@@ -16,13 +16,13 @@ const fachStand = () => Tools.filter((t) => t.fach).map((t) => fachLage(t)).join
 /* Fachwerkzeuge der gewählten Klasse, nach Fach geordnet: [[Fach, Werkzeuge], …] */
 function fachGruppen() { const M = new Map(); Tools.filter((t) => t.fach && fachLage(t) !== 'aus').forEach((t) => M.set(t.fach, (M.get(t.fach) || []).concat(t))); return [...M].sort((a, b) => a[0].localeCompare(b[0], 'de')); }
 /* In der Leiste stehen nur allgemeine Werkzeuge; die Fachwerkzeuge liegen im Menü »Mehr« unter »Fächer« */
-function fachRail(cfg) { ['main', 'more'].forEach((k) => { cfg[k] = cfg[k].filter((id) => !toolById[id].fach && !toolById[id].versteckt); }); Shell.fachSig = fachStand(); return cfg; }
+function fachRail(cfg) { ['main', 'more'].forEach((k) => { cfg[k] = cfg[k].filter((id) => !toolById[id].fach); }); Shell.fachSig = fachStand(); return cfg; }
 ['class', 'classes', 'vault', 'lesson', 'data'].forEach((e) => bus.on(e, () => { if (Shell.mainBtns && fachStand() !== Shell.fachSig) Shell.buildRail(); }));
 
 /* Werkzeug mit eigener Seite: views wie bei mtViews, jede Ansicht bekommt (box, Bedienelemente, X) */
 function fachTool(o) {
   registerTool({
-    id: o.id, name: o.name, short: o.short, icon: o.icon, group: 'tafel', fach: o.fach || null, versteckt: !!o.versteckt,
+    id: o.id, name: o.name, short: o.short, icon: o.icon, group: 'tafel', fach: o.fach || null,
     create(root) {
       const X = o.X || {}, bar = h('div', { class: 'mt-ctl' }), box = h('div', { class: 'mt-box mt-' + o.id }), taf = ibtn('aufTafel', 'Auf die Tafel legen', () => mtAufTafel(box), 'mt-taf');
       root.classList.add('mt-tool'); root.append(h('div', { class: 'mt-bar' }, h('b', { class: 'mt-title fa-titel' }, o.name), taf, bar), box);
