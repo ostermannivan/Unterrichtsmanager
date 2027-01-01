@@ -22,7 +22,7 @@ const Mappe = {
   hideEmbedded() { const t = this.embedded; this.embedded = null; if (t && t.onHide) t.onHide(); },
   /* Eingebettete Seiten: eigene Ansichten oder ein Werkzeug */
   embed(box, id) {
-    const views = { heute: wkView, papierkorb: trView, klarchiv: kmArchView, sdb: sdbView };
+    const views = { heute: wkView, papierkorb: trView, klarchiv: kmArchView, sdb: sdbView, abschluss: abView };
     if (views[id]) { this.hideEmbedded(); views[id](box); return; }
     if (id === 'klassen') { const c = curClass(); if (c && c.kind !== 'gruppe') { this.hideEmbedded(); kmNamen(box, c); return; } }
     if (id === 'stdplan') {
@@ -59,6 +59,9 @@ const Mappe = {
       { icon: 'upload', label: 'Daten importieren (CSV)', fn: () => kmImport({ done: () => { Mappe.drawSide(); Mappe.drawMain(); } }) },
       { icon: 'box', label: 'Alle Klassen archivieren', fn: kmArchiveAll },
       { icon: 'trash', label: 'Papierkorb', fn: () => this.open('papierkorb') },
+      { sep: true }, { head: 'Schuljahr' },
+      { icon: 'grade', label: 'Halbjahr abschließen', fn: () => this.open('abschluss') },
+      { icon: 'calweek', label: 'Neues Schuljahr beginnen', fn: neuesSchuljahr },
       { sep: true },
       { icon: 'trash', label: 'Alle Klassen löschen', danger: true, fn: kmDeleteAll }]);
   },
@@ -66,7 +69,7 @@ const Mappe = {
     const now = new Date(), d = now.getDay() - 1, mins = now.getHours() * 60 + now.getMinutes();
     const nm = fold(c.name);
     for (let k = 0; k < 7; k++) {
-      const day = (d + k) % 7, iso = wkAdd(wkIso(now), k); if (day < 0 || day > 4) continue;
+      const day = (d + k) % 7, iso = wkAdd(wkIso(now), k); if (day < 0 || day > 4 || wkFrei(iso)) continue;
       for (let i = 0; i < S.plan.periods.length; i++) {
         const cell = lpCell(iso, i); if (!cell || fold(cell.klasse || '') !== nm) continue;
         const p = S.plan.periods[i], a = hm(p.start), b = hm(p.end);

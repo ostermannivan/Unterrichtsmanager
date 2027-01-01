@@ -47,6 +47,7 @@ function kmGradeSheet(c, C, F, b, s0, after) {
     const vals = L.map((x) => parseGrade(b.n[x.id])).filter(Boolean).map((x) => x.v), avg = vals.length ? vals.reduce((a, v) => a + v, 0) / vals.length : null;
     const segEl = seg([['ueb', 'Übersicht'], ['erg', 'Ergebnisse']], tab, (v) => { tab = v; draw(); });
     const menu = (e) => mpPop(e.currentTarget, [
+      b.n[s.id] ? null : nachOffen(c, F, b, s) ? ['x', 'Schreibt nicht nach', () => { nachSet(b, s.id, { x: 1 }); draw(); }] : ['calweek', 'Schreibt nach', () => { nachSet(b, s.id, { x: 0, v: 1 }); draw(); }],
       ['trash', 'Note löschen', () => setG(''), true],
       ['print', 'Bewertung drucken', () => printSheet([h('div', { class: 'el-print' }, h('h1', F.name + ': ' + (b.t || k.name) + ' vom ' + kmDate(b.d)), h('p', mpClassLabel(c) + ' · Ø ' + gsFmt2(avg)), h('table', h('tbody', L.map((x) => h('tr', h('td', x.name), h('td', b.n[x.id] || '')))))) ], false)]]);
     let body;
@@ -63,7 +64,7 @@ function kmGradeSheet(c, C, F, b, s0, after) {
         h('p', { class: 'gs-kavg' }, 'Klasse Ø ' + gsFmt2(avg)),
         h('div', { class: 'gs-six', role: 'group', 'aria-label': 'Note' }, [1, 2, 3, 4, 5, 6].map((n) => h('button', { type: 'button', class: 'gs-b' + (curN === n ? ' on' : ''), 'aria-pressed': String(curN === n), onclick: () => pick(n) }, String(n)))),
         h('div', { class: 'gs-tend', role: 'group', 'aria-label': 'Tendenz' }, [['', '='], ['+', '+'], ['-', '−']].map(([v, l]) => h('button', { type: 'button', class: 'gs-b' + (tend === v ? ' on' : ''), 'aria-label': v === '' ? 'ohne Tendenz' : v === '+' ? 'Tendenz plus' : 'Tendenz minus', onclick: () => setTend(v) }, l))),
-        h('div', { class: 'gs-cur' }, h('span', 'Note'), h('b', { class: gradeTone(g && g.v) }, raw || '–'), raw ? h('button', { type: 'button', class: 'km-link', onclick: () => setG('') }, 'Löschen') : null),
+        h('div', { class: 'gs-cur' }, h('span', 'Note'), h('b', { class: gradeTone(g && g.v) }, raw || '–'), nachText(c, F, b, s), raw ? h('button', { type: 'button', class: 'km-link', onclick: () => setG('') }, 'Löschen') : null),
         inp,
         h('div', { class: 'gs-sum' }, h('span', { class: 'gs-c gs-tot' }, h('small', 'Gesamt'), h('b', 'Ø ' + (fmtG(z.z) || '–'))),
           K.map((q) => h('span', { class: 'gs-c', style: `--kc:${q.farbe}` }, h('small', q.name), h('b', 'Ø ' + (fmtG(z[q.id]) || '–'))))),

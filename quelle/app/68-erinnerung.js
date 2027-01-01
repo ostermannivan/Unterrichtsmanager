@@ -68,18 +68,21 @@ const Erinnern = {
     if (this.lauf && this.lauf.isConnected) return;
     if (Mode.cur !== 'mappe') Mode.set('mappe');
     const heute = isoToday(), vo = Vault.open(), sh = kmSheet(() => {});
-    const L = tgSlots(heute).filter((s) => s.k && !(s.e && s.e.x)), seen = new Set();
-    const rows = L.filter((s) => { const k = fold(s.k) + '|' + fold(s.f); return !seen.has(k) && seen.add(k); }).map((s) => {
+    const L = tgSlots(heute).filter((s) => s.k && !(s.e && s.e.x));
+    const zeig = () => { const nach = S.classes.flatMap((c) => nachListe(c)), seen = new Set(), rows = L.filter((s) => { const k = fold(s.k) + '|' + fold(s.f); return !seen.has(k) && seen.add(k); }).map((s) => {
       const c = S.classes.find((x) => fold(x.name) === fold(s.k)); if (!c) return null;
       const C = vo ? Vault.data.classes[c.id] : null, n = vo ? Vault.data.entries.filter((e) => e.cid === c.id && e.d === heute && (!e.fach || fold(e.fach) === fold(s.f))).length : 0;
       const F = C ? C.faecher.find((x) => fold(x.name) === fold(s.f)) : null, g = C ? C.bew.filter((b) => b.d === heute && (!F || b.fid === F.id)).reduce((a, b) => a + Object.keys(b.n || {}).length, 0) : 0;
-      const sub = [n ? n + (n === 1 ? ' Eintrag' : ' Einträge') : '', g ? g + (g === 1 ? ' Note' : ' Noten') : ''].filter(Boolean).join(' · ');
+      const anw = vo && C ? Anw.text(c, heute) : '';
+      const sub = [anw, n ? n + (n === 1 ? ' Eintrag' : ' Einträge') : '', g ? g + (g === 1 ? ' Note' : ' Noten') : ''].filter(Boolean).join(' · ');
       const go = (tab) => () => { sh.close(); setClass(c.id); Mappe.kbDate = heute; Mappe.open(tab); };
       return h('div', { class: 'er-row' + (sub ? ' da' : ''), style: `--fc:${fachColor(s.f) || '#C7C7CC'}` }, h('span', { class: 'er-bar' }),
         h('button', { type: 'button', class: 'km-rt er-t', onclick: go('kursbuch') }, h('b', (s.f || 'Unterricht') + ' | ' + s.k), h('small', sub || (vo ? 'Noch nichts eingetragen' : s.a + ' bis ' + s.b))),
+        vo && !Anw.fehlt(c, heute) ? ibtn('check', 'Alle da: ' + s.k, () => { Anw.set(c, heute, !Anw.da(c, heute)); zeig(); }, 'er-k er-da' + (Anw.da(c, heute) ? ' on' : '')) : null,
         ibtn('book', 'Kursbuch ' + s.k, go('kursbuch'), 'er-k'), ibtn('grade', 'Noten ' + s.k, go('noten'), 'er-k'));
     }).filter(Boolean);
-    sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), 'Heute eintragen', null), h('div', { class: 'km-shb' }, kmGroup(wkLong(heute), rows, { empty: 'Heute steht kein Unterricht im Stundenplan.' })));
+    sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), 'Heute eintragen', null), h('div', { class: 'km-shb' }, kmGroup(wkLong(heute), rows, { empty: 'Heute steht kein Unterricht im Stundenplan.' }), nach.length ? kmGroup('Nachschreiben', nach.map((x) => nachRow(x, zeig, true))) : null)); };
+    zeig();
     this.lauf = sh.box;
   },
 };

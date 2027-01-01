@@ -42,7 +42,15 @@ bus.on('vault', () => { if (Mappe.ui && !Mappe.extra && ['noten', 'kursbuch', 'e
 /* ---------- Übersicht ---------- */
 function kmUebersicht(body, c) {
   const P = nbPeriod('hj'), vOpen = Vault.open();
-  Mappe.hr.append(kmToolsBtn(c));
+  Mappe.hr.append(kmIco('plus', 'Neu', (e) => kmMenu(e.currentTarget, [
+    { icon: 'todo', label: 'Checkliste', fn: async () => { const x = await mpChkNew(c); if (x) { Mappe.open('erinnern'); Mappe.sub = { kind: 'chk', id: x.id }; Mappe.drawMain(); } } },
+    { icon: 'bell', label: 'Erinnerung', fn: () => (Vault.open() ? remDialog(c.id, null).then(() => Mappe.drawMain()) : Mappe.open('noten')) },
+    { icon: 'edit', label: 'Eintragungsliste', fn: () => Listen.edit(c, null).then((l) => { if (l && l.id) { Mappe.listSel = l.id; Mappe.open('erinnern'); Mappe.sub = { kind: 'list' }; } Mappe.drawMain(); }) },
+    { icon: 'home', label: 'Hausaufgabe', fn: () => { Store.set('km.kb', Object.assign({}, Store.get('km.kb', {}), { mode: 'ha' })); Mappe.kbDate = isoToday(); Mappe.open('kursbuch'); } },
+    { sep: true },
+    { icon: 'todo', label: 'To-do', fn: () => todoDialog(null, c.id).then((r) => { if (r) Mappe.drawMain(); }) },
+    { icon: 'cal', label: 'Termin', fn: () => terminDialog(null).then((r) => { if (r) Mappe.drawMain(); }) },
+    Vault.open() && c.students.length && !KMSET().hideGeb && !c.students.some((s) => kmGeb(s.id)) ? { icon: 'cake', label: 'Geburtstage', fn: () => gebImport(c) } : null].filter(Boolean))), kmToolsBtn(c));
   const rems = vOpen ? Vault.data.rem.filter((r) => r.cid === c.id && !r.done).sort((a, b) => String(a.d || '9').localeCompare(String(b.d || '9')) || String(a.time || '').localeCompare(String(b.time || ''))) : [];
   const due = vOpen && typeof Briefe !== 'undefined' ? Briefe.due().filter((x) => x.c.id === c.id) : [];
   const D = {
@@ -68,6 +76,7 @@ function kmUebersicht(body, c) {
     },
     listen() { const L = Listen.of(c.id); return kmGroup('Eintragungslisten', L.map((l) => kmListRow(c, l)), { empty: 'Noch keine.', right: kmNewBtn('Neue Eintragungsliste', () => Listen.edit(c, null).then((l) => { if (l && l.id) { Mappe.listSel = l.id; Mappe.open('erinnern'); Mappe.sub = { kind: 'list' }; } Mappe.drawMain(); })) }); },
     hausaufgaben() { return kmHaWidget(c); },
+    nachschreiben() { const L = nachListe(c); return L.length ? kmGroup('Nachschreiben', L.map((x) => nachRow(x, () => Mappe.drawMain()))) : null; },
     striche() {
       if (!vOpen) return null;
       const cnt = {}, fa = {};
@@ -97,7 +106,10 @@ function kmUebersicht(body, c) {
       return h('section', { class: 'km-sec' }, h('div', { class: 'km-sech' }, h('h3', 'Sitzplan')), box);
     },
   };
-  const secs = mpWidgetCfg().filter((w) => w.on && D[w.id]).map((w) => { try { return D[w.id](); } catch (e) { console.warn(w.id, e); return null; } }).filter(Boolean);
+  /* Nur Kästen zeigen, in denen etwas steht; »Mein Tag« bleibt immer */
+  const voll = (x, id) => id === 'tag' || id === 'geburtstage' && !c.students.some((s) => kmGeb(s.id)) ? id === 'tag' : !x.querySelector('.km-none') || !!x.querySelector('.km-row');
+  const secs = mpWidgetCfg().filter((w) => w.on && D[w.id]).map((w) => { try { const x = D[w.id](); return x && voll(x, w.id) ? x : null; } catch (e) { console.warn(w.id, e); return null; } }).filter(Boolean);
+  const ab = abHinweis(c); if (ab) secs.splice(secs[0] && secs[0].classList.contains('tg-box') ? 1 : 0, 0, ab);
   const note = (notesFor(c.id).text || '').trim();
   body.append(h('div', { class: 'mp-scroll km-scroll' },
     h('div', { class: 'km-title' }, h('h1', mpClassLabel(c)), h('span', 'Schuljahr ' + schoolYear().replace('/', '/20') + ' · ' + P.label),
@@ -121,13 +133,13 @@ function kmRemRow0(c, r) {
 /* ---------- Schüler ---------- */
 
 /* Schülerblatt: Stammdaten, Noten, Kursbuch, Notizen, Erinnerungen */
-function kmReport(c, s, per) {
+function kmReport(c, s, per, ohneNotizen) {
   const C = Vault.cls(c.id), P = nbPeriod(per || 'hj'), E = Vault.data.entries.filter((e) => e.cid === c.id && e.sid === s.id && inP(e.d, P));
   const cnt = (t) => E.filter((e) => e.typ === t).length;
   printSheet([h('div', { class: 'el-print' }, h('h1', 'Schülerbericht: ' + natName(s.name)), h('p', mpClassLabel(c) + ' · ' + P.label + ' · Stand ' + fmtLong(isoToday())),
     h('h2', 'Noten'), h('table', h('thead', h('tr', h('th', 'Fach'), h('th', 'Teilnoten'), h('th', 'Zeugnis'))), h('tbody', C.faecher.map((F) => { const z = nbCalc(C, F, s.id, P); return h('tr', h('td', F.name), h('td', nbKats(F, C).map((k) => k.name + ' ' + (fmtG(z[k.id]) || '–')).join(' · ')), h('td', fmtG(z.z) || '–')); }))),
     h('h2', 'Kursbuch'), h('p', 'Hausaufgaben vergessen: ' + cnt('ha') + ' · Material vergessen: ' + cnt('mat') + ' · Fehlt: ' + cnt('fz') + ' · Verspätet: ' + cnt('vsp')),
-    E.some((e) => ['notiz', 'vorfall', 'lob'].includes(e.typ)) ? [h('h2', 'Notizen'), h('ul', E.filter((e) => ['notiz', 'vorfall', 'lob'].includes(e.typ)).map((e) => h('li', fmtD(e.d) + ' ' + NB_TYP[e.typ] + ': ' + e.text)))] : null)], false);
+    !ohneNotizen && E.some((e) => ['notiz', 'vorfall', 'lob'].includes(e.typ)) ? [h('h2', 'Notizen'), h('ul', E.filter((e) => ['notiz', 'vorfall', 'lob'].includes(e.typ)).map((e) => h('li', fmtD(e.d) + ' ' + NB_TYP[e.typ] + ': ' + e.text)))] : null)], false);
 }
 
 /* ---------- Noten: Fächerliste wie in der Klassenmappe ---------- */
@@ -204,7 +216,7 @@ function kmFach(c, fid, per0, bid0) {
       h('div', { class: 'km-shb' },
         h('div', { class: 'km-bhead' }, h('div', h('h1', b.t && b.t !== k.name ? b.t : kmDate(b.d)), h('small', k.name + ' | ' + gwLabel(b.g || 1))), h('div', { class: 'km-bavg' }, h('b', 'Ø ' + (fmtG(avg) || '–')), h('small', 'vom ' + kmDate(b.d)))),
         h('div', { class: 'km-spiegel', 'aria-label': 'Notenspiegel' }, sp.map((n, i) => h('div', { class: 'km-sp', style: `--sc:${KM_SPIEGEL[i]}` }, h('small', String(i + 1)), h('b', String(n))))),
-        groups.map((g) => h('section', { class: 'km-letter' }, h('div', { class: 'km-lh' }, g.L), g.rows.map(([s, i]) => h('div', { class: 'km-srow' }, h('button', { type: 'button', class: 'km-sname', onclick: () => set(s) }, kmAva(s), h('span', { class: 'km-rt' }, h('b', (i + 1) + '. ' + s.name))),
+        groups.map((g) => h('section', { class: 'km-letter' }, h('div', { class: 'km-lh' }, g.L), g.rows.map(([s, i]) => h('div', { class: 'km-srow' }, h('button', { type: 'button', class: 'km-sname', onclick: () => set(s) }, kmAva(s), h('span', { class: 'km-rt' }, h('b', (i + 1) + '. ' + s.name), nachText(c, F, b, s))),
           h('button', { type: 'button', class: 'km-grade ' + gradeTone((parseGrade(b.n[s.id]) || {}).v), 'aria-label': 'Note für ' + s.name, onclick: () => set(s) }, b.n[s.id] || '–'))))),
         h('p', { class: 'km-calm' }, 'Note antippen zum Ändern. Grün bis 2,3, rot ab 4,2.')));
   };

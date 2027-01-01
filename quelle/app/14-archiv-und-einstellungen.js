@@ -101,7 +101,8 @@ registerTool({
         iosRow('Werkzeugleiste anpassen', null, { fn: () => railDialog() })]),
       iosSec('Im Unterricht', [
         st('Klasse nach Stundenplan wählen', 'autoClass'),
-        st('Bildschirm wach halten', 'wake', () => Shell.applyWake()),
+        iosRow(toggle('Mappe in der Stunde verdeckt öffnen', Decke.an, (v) => Store.set('mappe.decke', v), 'set-decke')),
+        st('Bildschirm auch außerhalb der Stunden wach halten', 'wake', () => Shell.applyWake()),
         st('Auch mit dem Finger zeichnen', 'fingerDraw')], 'Ist das Zeichnen mit dem Finger aus, verschiebt der Finger nur die Ansicht, sobald der Apple Pencil benutzt wird.'),
       ...kmSettingsSecs(),
       notenbuchSettings(),
@@ -149,7 +150,7 @@ function notenbuchSettings() {
           };
     const wipe = async () => { if (await Dialog.confirm('Alle Noten, Einträge und Erinnerungen zu Schülern auf ' + (Sync.on ? 'allen abgeglichenen Geräten' : 'diesem Gerät') + ' endgültig löschen? Das lässt sich nur mit einer Sicherungsdatei rückgängig machen.', 'Endgültig löschen', true)) { await Vault.reset(); toast('Notenbuch gelöscht'); } };
     box.replaceChildren(
-      iosSec('Notenbuch und Schülerdaten', [iosRow(pwToggle), ...(enc ? [
+      iosSec('Notenbuch und Schülerdaten', [iosRow(pwToggle), bioRow(draw, pwDialog), ...(enc ? [
         iosRow('Automatisch sperren nach', lockSeg),
         iosRow('Passwort ändern', null, { fn: changePw }),
         ...(Vault.open() ? [iosRow('Jetzt sperren', null, { fn: () => Vault.lock(), act: true })] : [])] : [])],

@@ -217,7 +217,8 @@ function kmTagWidget() {
       h('span', { class: 'tg-time' }, h('b', s.a), h('small', s.b)),
       h('span', { class: 'tg-bar' }),
       h('span', { class: 'tg-txt' }, h('b', h('span', (s.f || 'Unterricht') + (s.k ? ' | ' + s.k : '')), h('small', s.lab + ' Stunde')),
-        aus ? h('span', { class: 'tg-top' }, h('em', 'Entfall'), t ? ' ' + t : '') : t ? h('span', { class: 'tg-top' }, t) : h('span', { class: 'tg-top tg-none' }, 'Noch kein Thema')),
+        aus ? h('span', { class: 'tg-top' }, h('em', 'Entfall'), t ? ' ' + t : '') : t ? h('span', { class: 'tg-top' }, t) : h('span', { class: 'tg-top tg-none' }, 'Noch kein Thema'),
+        !aus && nachHeute(s, iso) ? h('span', { class: 'tg-nach' }, nachHeute(s, iso)) : null),
       isNow ? h('span', { class: 'tg-now' }, 'jetzt') : null);
   });
   const box = kmGroup(title, rows, { empty: 'Kein Unterricht im Stundenplan', right: h('button', { type: 'button', class: 'km-link', onclick: () => Mappe.open('heute') }, 'Woche') });

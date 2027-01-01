@@ -33,6 +33,8 @@ function spLive(body, c, m) {
   let F = null;
   if (needF) { const pf = ui.fach[c.id] || {}; F = (pf.d === date && C.faecher.find((x) => x.id === pf.id)) || lesF[0] || C.faecher.find((x) => x.id === pf.id) || C.faecher[0] || null; }
   const chooseF = (G) => { ui.fach[c.id] = { id: G.id, d: date }; delete ui.bew[c.id]; redo(); };
+  /* Gewählte Bewertung gilt bis zum Ende des Tages, sonst steht »Mündlich« für diesen Tag bereit */
+  const wahl = (b) => { ui.bew[c.id] = { id: b.id, am: isoToday() }; }, gew = ui.bew[c.id] && ui.bew[c.id].am === isoToday() ? ui.bew[c.id].id : null;
 
   /* Kopf: Auswahl in der Mitte, Schloss rechts */
   const cur = SPL_MODES.find((x) => x[0] === mode);
@@ -67,32 +69,35 @@ function spLive(body, c, m) {
   const chkList = ORG.abgaben.filter((x) => x.cid === c.id);
   const X = mode === 'chk' ? chkList.find((x) => x.id === ui.chk[c.id]) || chkList.find((x) => c.students.some((s) => !x.got[s.id])) || chkList[0] || null : null;
   const fBew = F ? C.bew.filter((b) => b.fid === F.id && !b.quick).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)) : [];
-  const B = mode === 'bew' && F ? fBew.find((b) => b.id === ui.bew[c.id]) || null : null;
+  const B = mode === 'bew' && F ? fBew.find((b) => b.id === gew) || nbTag(C, F, nbOralKat(F, C), date) : null, mdl = !!B && !!B.quick;
+  const mdlL = () => nbKat(F, B.kat).name + (B.d === isoToday() ? ', heute' : ', ' + fmtD(B.d));
+  /* Wer am Tag der Bewertung gefehlt hat */
+  const fehlte = (s) => E().some((e) => e.cid === c.id && e.sid === s.id && e.typ === 'fz' && e.d === B.d);
 
   const bewMenu = (anchor) => {
-    const K = nbKats(F, C), newIn = async (kid) => { const n0 = C.bew.length; await kmNb().editCol(F, C, null, kid); if (C.bew.length > n0) { const b = C.bew[C.bew.length - 1]; if (!isToday && b.d === isoToday()) b.d = date; ui.bew[c.id] = b.id; Vault.save(); } redo(); };
-    const del = async () => { if (!(await Dialog.confirm('Bewertung »' + (B.t || nbKat(F, B.kat).name) + '« mit allen Noten löschen?', 'Löschen', true))) return; const b0 = B, i0 = C.bew.indexOf(b0); C.bew = C.bew.filter((x) => x !== b0); ui.bew[c.id] = null; Vault.save(); redo(); toastUndo('Bewertung gelöscht', () => { C.bew.splice(i0, 0, b0); Vault.save(); redo(); }); };
-    const items = [{ icon: 'plus', label: 'Bewertung erstellen', sub: K.map((k) => ({ label: k.name, fn: () => newIn(k.id) })) }];
-    if (B) items.push({ icon: 'edit', label: 'Bewertung bearbeiten', fn: async () => { await kmNb().editCol(F, C, B); redo(); } }, { icon: 'trash', label: 'Bewertung löschen', danger: true, fn: del });
+    const K = nbKats(F, C), newIn = async (kid) => { const n0 = C.bew.length; await kmNb().editCol(F, C, null, kid); if (C.bew.length > n0) { const b = C.bew[C.bew.length - 1]; if (!isToday && b.d === isoToday()) b.d = date; wahl(b); Vault.save(); } redo(); };
+    const del = async () => { if (!(await Dialog.confirm('Bewertung »' + (B.t || nbKat(F, B.kat).name) + '« mit allen Noten löschen?', 'Löschen', true))) return; const b0 = B, i0 = C.bew.indexOf(b0); C.bew = C.bew.filter((x) => x !== b0); delete ui.bew[c.id]; Vault.save(); redo(); toastUndo('Bewertung gelöscht', () => { C.bew.splice(i0, 0, b0); Vault.save(); redo(); }); };
+    const m = nbTag(C, F, nbOralKat(F, C), date);
+    const items = [{ icon: 'star', label: nbKat(F, m.kat).name + (date === isoToday() ? ', heute' : ', ' + fmtD(date)), check: mdl, fn: () => { delete ui.bew[c.id]; redo(); } }, { icon: 'plus', label: 'Bewertung erstellen', sub: K.map((k) => ({ label: k.name, fn: () => newIn(k.id) })) }];
+    if (!mdl) items.push({ icon: 'edit', label: 'Bewertung bearbeiten', fn: async () => { await kmNb().editCol(F, C, B); redo(); } }, { icon: 'trash', label: 'Bewertung löschen', danger: true, fn: del });
     const inPer = fBew.filter((b) => inP(b.d, P));
     const groups = K.map((k) => ({ k, L: inPer.filter((b) => b.kat === k.id) })).filter((g) => g.L.length);
     if (groups.length) items.push({ sep: true });
-    groups.forEach(({ k, L }) => items.push({ label: k.name, sub: L.map((b) => ({ label: (b.t && b.t !== k.name ? b.t + ', ' : '') + kmDate(b.d), check: B === b, fn: () => { ui.bew[c.id] = b.id; redo(); } })) }));
+    groups.forEach(({ k, L }) => items.push({ label: k.name, sub: L.map((b) => ({ label: (b.t && b.t !== k.name ? b.t + ', ' : '') + kmDate(b.d), check: B === b, fn: () => { wahl(b); redo(); } })) }));
     kmMenu(anchor, items);
   };
   const chkMenu = (anchor) => mpPop(anchor, [['plus', 'Neue Checkliste', async () => { const x = await mpChkNew(c); if (x) { ui.chk[c.id] = x.id; } redo(); }]].concat(chkList.map((x) => [X === x ? 'check' : 'todo', x.t, () => { ui.chk[c.id] = x.id; redo(); }])));
 
-  /* Note je Kind: Zahl antippen, vorher auf Wunsch + oder − */
+  /* Note je Kind: alle Noten liegen offen da, ein Tipper genügt */
   const gradePop = (s, anchor) => {
-    const curG = B.n[s.id] || ''; let tend = /[+]$/.test(curG) ? '+' : /[-−]$/.test(curG) ? '-' : '';
+    const curG = (B.n[s.id] || '').replace('−', '-');
     const pop = h('div', { class: 'pop mp-pop spl-gpop', role: 'dialog', 'aria-label': 'Note für ' + s.name });
     const close = () => { pop.remove(); document.removeEventListener('pointerdown', out, true); };
     const out = (e) => { if (!pop.contains(e.target)) close(); };
-    const set = (g) => { close(); if (g) B.n[s.id] = g; else delete B.n[s.id]; done(); };
-    const tb = (t, l) => h('button', { type: 'button', class: 'spl-t' + (tend === t ? ' on' : ''), onclick: (e) => { tend = t; pop.querySelectorAll('.spl-t').forEach((x) => x.classList.toggle('on', x === e.currentTarget)); } }, l);
-    pop.append(...[h('div', { class: 'spl-gh' }, h('b', kmShowName(s)), curG ? h('span', 'jetzt ' + curG) : null),
-      h('div', { class: 'spl-six' }, [1, 2, 3, 4, 5, 6].map((k) => h('button', { type: 'button', class: 'spl-n', onclick: () => set(k === 6 ? '6' : k + tend) }, String(k)))),
-      h('div', { class: 'spl-tend' }, tb('+', '+'), tb('', 'glatt'), tb('-', '−')),
+    const set = (g) => { close(); nbTagSet(C, B, s.id, g); done(); };
+    const nb = (g) => h('button', { type: 'button', class: 'spl-n ' + gradeTone((parseGrade(g) || {}).v) + (g.length > 1 ? ' tend' : '') + (curG === g ? ' on' : ''), 'aria-pressed': String(curG === g), 'aria-label': g.replace('+', ' plus').replace('-', ' minus'), onclick: () => set(g) }, g.replace('-', '−'));
+    pop.append(...[h('div', { class: 'spl-gh' }, h('b', kmShowName(s)), fehlte(s) ? h('span', 'fehlte') : null),
+      h('div', { class: 'spl-six' }, ['+', '', '-'].flatMap((t) => [1, 2, 3, 4, 5, 6].map((k) => (k === 6 && t ? h('i') : nb(k + t))))),
       curG ? h('button', { type: 'button', class: 'spl-del', onclick: () => set('') }, 'Note entfernen') : null].filter(Boolean));
     document.body.append(pop);
     const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, ph = pop.offsetHeight;
@@ -109,14 +114,14 @@ function spLive(body, c, m) {
       return spNoteDialog(s, e, C, lesF[0]).then((r) => { if (!r) return; if (e && !r.t) drop([e]); else if (e) { e.text = r.t; if (r.fach) e.fach = r.fach; else delete e.fach; } else if (r.t) push(Object.assign({ sid: s.id, typ: 'notiz', text: r.t }, r.fach ? { fach: r.fach } : {})); done(); });
     }
     if (mode === 'chk') { if (!X) return chkMenu(el); if (X.got[s.id]) delete X.got[s.id]; else X.got[s.id] = Date.now(); orgSave(); redo(); return; }
-    if (mode === 'bew') { if (!F) return toast('Lege zuerst ein Fach an.'); if (!B) return bewMenu(el); gradePop(s, el); }
+    if (mode === 'bew') { if (!F) return toast('Lege zuerst ein Fach an.'); gradePop(s, el); }
   };
   const badge = (s) => {
     if (mode === 'fz') { const st = fzState(s); if (st === 'da') return null; return { cls: 'fz-' + ({ offen: 'off', vsp: 'vsp', e: 'e', u: 'u' }[st]), ic: st === 'vsp' ? 'clock' : 'x', dim: st !== 'vsp' }; }
     if (mode === 'ha' || mode === 'mat') { const st = hsState(s); return st ? { cls: 'hs-' + st, ic: { f: 'x', u: 'minus', n: 'check' }[st] } : null; }
     if (mode === 'notiz') return note(s) ? { cls: 'note', ic: 'note' } : null;
     if (mode === 'chk') return X && X.got[s.id] ? { cls: 'ok', ic: 'check' } : null;
-    if (mode === 'bew' && B && B.n[s.id]) return { cls: 'g ' + gradeTone((parseGrade(B.n[s.id]) || {}).v), txt: B.n[s.id] };
+    if (mode === 'bew' && B && (B.n[s.id] || fehlte(s))) return { cls: 'g ' + gradeTone((parseGrade(B.n[s.id]) || {}).v), txt: B.n[s.id], dim: fehlte(s) };
     return null;
   };
 
@@ -126,7 +131,7 @@ function spLive(body, c, m) {
     ...c.students.filter((s) => pos[s.id]).map((s) => {
       const el = spCardEl(s, col[s.id]); el.style.left = pos[s.id][0] + 'px'; el.style.top = pos[s.id][1] + 'px';
       const bd = badge(s);
-      if (bd) { el.classList.add('spl-has'); if (bd.dim) el.classList.add('spl-dim'); el.append(h('em', { class: 'spl-badge ' + bd.cls }, bd.txt ? bd.txt : icon(bd.ic, 18))); }
+      if (bd) { el.classList.add('spl-has'); if (bd.dim) el.classList.add('spl-dim'); if (bd.txt || bd.ic) el.append(h('em', { class: 'spl-badge ' + bd.cls }, bd.txt || icon(bd.ic, 18))); }
       el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', s.name);
       el.addEventListener('click', () => tap(s, el));
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(s, el); } });
@@ -139,7 +144,8 @@ function spLive(body, c, m) {
   let bar = null;
   if (needF) bar = C.faecher.length ? h('div', { class: 'kb-ftabs' }, C.faecher.map((G) => h('button', { type: 'button', class: 'kb-ftab' + (F === G ? ' on' : '') + (lesF.includes(G) ? ' les' : ''), onclick: () => chooseF(G) }, G.name))) : h('div', { class: 'km-fline' }, h('button', { type: 'button', class: 'kb-fnew', onclick: async () => { const G = await kmAddFach(c); if (G) chooseF(G); else redo(); } }, icon('plus', 14), 'Fach anlegen'));
   let sel = null;
-  if (mode === 'bew' && F) sel = h('button', { type: 'button', class: 'spl-sel' + (B ? ' on' : ''), onclick: (e) => bewMenu(e.currentTarget) }, B ? [h('b', (B.t || nbKat(F, B.kat).name) + ' vom ' + kmDate(B.d)), h('small', nbKat(F, B.kat).name + ' · ' + Object.keys(B.n).length + ' von ' + c.students.length + ' benotet')] : h('b', 'Bewertung auswählen'), icon('down', 16));
+  if (mode === 'bew' && F) sel = h('button', { type: 'button', class: 'spl-sel on', onclick: (e) => bewMenu(e.currentTarget) }, h('b', mdl ? mdlL() : (B.t || nbKat(F, B.kat).name) + ' vom ' + kmDate(B.d)), h('small', (mdl ? '' : nbKat(F, B.kat).name + ' · ') + Object.keys(B.n).length + ' von ' + c.students.length + ' benotet'), icon('down', 16));
+  if (mode === 'fz') sel = Anw.knopf(c, date, redo);
   if (mode === 'chk') sel = h('button', { type: 'button', class: 'spl-sel' + (X ? ' on' : ''), onclick: (e) => chkMenu(e.currentTarget) }, X ? [h('b', X.t), h('small', mpChkDone(c, X) + ' von ' + c.students.length + ' erledigt')] : h('b', 'Checkliste auswählen oder anlegen'), icon('down', 16));
   const unplaced = c.students.filter((s) => !pos[s.id]).length;
 

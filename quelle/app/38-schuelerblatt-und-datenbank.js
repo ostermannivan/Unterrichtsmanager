@@ -112,7 +112,7 @@ function kmStudent(c, s, per0) {
     const E = Vault.data.entries.filter((e) => e.cid === c.id && e.sid === s.id);
     const cur = KS_VIEWS.find((v) => v[0] === st.view);
     const setView = (v) => { st.view = v; st.tab = '*'; Store.set('km.sview', v); draw(); };
-    const titleBtn = h('button', { type: 'button', class: 'ks-title', 'aria-label': 'Ansicht wählen: ' + cur[1], onclick: (e) => kmMenu(e.currentTarget, KS_VIEWS.flatMap(([v, l, ic]) => [v === 'noten' ? { sep: true } : null, { label: l, icon: ic, check: st.view === v, fn: () => setView(v) }]).filter(Boolean)) }, h('h2', cur[1]), icon('down', 16));
+    const titleBtn = h('button', { type: 'button', class: 'ks-title', 'aria-label': 'Ansicht wählen: ' + cur[1], onclick: (e) => kmMenu(e.currentTarget, KS_VIEWS.flatMap(([v, l, ic]) => [v === 'noten' || v === 'stamm' ? { sep: true } : null, { label: l, icon: ic, check: st.view === v, fn: () => setView(v) }]).filter(Boolean)) }, h('h2', cur[1]), icon('down', 16));
     const editGeb = async () => {
       const d = h('input', { class: 'inp', type: 'date', id: 'kmGeb', value: I.geb || '' });
       const r = await Dialog.open({ title: 'Geburtstag von ' + natName(s.name), body: [d], buttons: [I.geb ? { label: 'Entfernen', value: 'del', danger: true } : null, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
@@ -141,9 +141,10 @@ function kmStudent(c, s, per0) {
     const ava = kmAva(s, 76); ava.classList.add('ks-ava');
     const hero = h('div', { class: 'km-stam ks-hero' }, ava, h('div', { class: 'km-stn' }, h('small', 'Vorname:'), h('b', nm.first || 'nicht angegeben'), h('small', 'Nachname:'), h('b', nm.last)), h('span', { class: 'ks-cls' }, mpClassLabel(c)));
     const body = h('div', { class: 'km-shb ks-body ks-' + st.view });
-    const V = { stamm: ksStamm, fz: ksFz, ha: ksHa, mat: ksHa, notiz: ksNotiz, noten: ksNoten }[st.view];
+    sh.box.classList.toggle('ks-voll', st.view === 'blick');
+    const V = { blick: ksBlick, stamm: ksStamm, fz: ksFz, ha: ksHa, mat: ksHa, notiz: ksNotiz, noten: ksNoten }[st.view];
     V({ c, s, C, I, E, st, draw, body, editGeb, addNote, del });
-    sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), titleBtn, kmIco('more', 'Mehr', menu)), hero, body);
+    sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), titleBtn, [st.view === 'blick' ? kmIco('print', 'Drucken', () => kmReport(c, s, st.per, Store.get('ks.notizzu', false))) : null, kmIco('more', 'Mehr', menu)]), hero, body);
   };
   sh.redraw = draw; draw();
   const keep = () => { if (sh.alive()) draw(); else { const L = bus.m.org || []; const i = L.indexOf(keep); if (i >= 0) L.splice(i, 1); } };

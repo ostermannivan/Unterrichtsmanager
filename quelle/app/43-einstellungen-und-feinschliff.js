@@ -109,7 +109,8 @@ function kmSettingsSecs() {
     iosSec('Schuljahr', [
       iosRow('Beginn Schuljahr', md('ksetSj', o.sj, (v) => kmSet('sj', v))),
       iosRow('Beginn 2. Halbjahr', md('ksetHj', o.hj2, (v) => kmSet('hj2', v))),
-      iosRow('Zeugnisnote im 2. Halbjahr', sel('ksetCalc', [['hj', 'Halbjahresschnitt'], ['gj', 'Ganzjahresschnitt']], o.calc, (v) => { kmSet('calc', v); showW(v); })), ...w]),
+      iosRow('Zeugnisnote im 2. Halbjahr', sel('ksetCalc', [['hj', 'Halbjahresschnitt'], ['gj', 'Ganzjahresschnitt']], o.calc, (v) => { kmSet('calc', v); showW(v); })), ...w,
+      iosRow('Neues Schuljahr beginnen', null, { fn: neuesSchuljahr })]),
     iosSec('Kursbuch und Ausdrucke', [
       sw('Verspätung automatisch berechnen', o.vspAuto, (v) => kmSet('vspAuto', v), 'ksetVsp'),
       sw('Leere Felder statt Strich', o.blank, (v) => kmSet('blank', v), 'ksetBlank')]),

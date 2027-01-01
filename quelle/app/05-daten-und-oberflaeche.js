@@ -20,7 +20,7 @@ function lessonInfo(now = new Date()) {
   const d = now.getDay() - 1, mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   const out = { day: d, cur: null, next: null };
   if (d < 0 || d > 4) return out;
-  const iso = wkIso(now);
+  const iso = wkIso(now); if (wkFrei(iso)) return out;
   S.plan.periods.forEach((p, i) => {
     const a = hm(p.start), b = hm(p.end); if (a == null || b == null) return;
     const cell = lpCell(iso, i);
@@ -80,7 +80,7 @@ const Shell = {
       if (Store.get('split', false)) this.toggleSplit(true, last[1] && !Mode.MAPPE.includes(last[1]) ? last[1] : null);
     }
     this.tick(); setInterval(() => this.tick(), 1000);
-    this.applyWake();
+    this.applyWake(); Decke.zu();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.applyWake(); });
   },
   fillClasses() {
@@ -263,9 +263,10 @@ const Shell = {
   wakeLock: null,
   async applyWake() {
     try {
-      if (S.settings.wake && 'wakeLock' in navigator && !document.hidden) { if (!this.wakeLock) { this.wakeLock = await navigator.wakeLock.request('screen'); this.wakeLock.addEventListener('release', () => { this.wakeLock = null; }); } }
-      else if (this.wakeLock) { await this.wakeLock.release(); this.wakeLock = null; }
-    } catch (e) { /* nicht verfügbar */ }
+      if (this.wakeP || !('wakeLock' in navigator)) return;
+      if (!document.hidden && wachNoetig()) { if (!this.wakeLock) { this.wakeP = true; this.wakeLock = await navigator.wakeLock.request('screen'); this.wakeLock.addEventListener('release', () => { this.wakeLock = null; }); } }
+      else if (this.wakeLock) { this.wakeP = true; await this.wakeLock.release(); this.wakeLock = null; }
+    } catch (e) { /* nicht verfügbar */ } finally { this.wakeP = false; }
   },
 };
 

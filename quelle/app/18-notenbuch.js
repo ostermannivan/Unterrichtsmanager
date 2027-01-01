@@ -35,7 +35,7 @@ const Vault = {
     const rec = await this.seal(data, key, salt, this.ITER);
     await DB.put('vault', rec); this.rec = rec; this.key = key; this.data = data; S.settings.pwMode = 'an'; save('settings'); this.touch(); bus.emit('vault');
   },
-  async disablePw() { if (!this.data) throw new Error('zu'); this.key = null; this.rec = { id: 'main', v: 1, plain: true }; S.settings.pwMode = 'aus'; save('settings'); await this.flush(); bus.emit('vault'); },
+  async disablePw() { if (!this.data) throw new Error('zu'); Bio.aus(); this.key = null; this.rec = { id: 'main', v: 1, plain: true }; S.settings.pwMode = 'aus'; save('settings'); await this.flush(); bus.emit('vault'); },
   async unlock(pw) {
     const r = this.rec; if (!r || r.plain) return;
     const key = await this.derive(pw, new Uint8Array(r.salt), r.iter);
@@ -63,9 +63,9 @@ const Vault = {
     try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(r.iv) }, key0, r.ct); } catch (e) { throw new Error('passwort'); }
     if (!this.data) throw new Error('zu');
     const salt = crypto.getRandomValues(new Uint8Array(16)), key = await this.derive(newPw, salt, this.ITER);
-    const rec = await this.seal(this.data, key, salt, this.ITER); await DB.put('vault', rec); this.rec = rec; this.key = key;
+    const rec = await this.seal(this.data, key, salt, this.ITER); await DB.put('vault', rec); this.rec = rec; this.key = key; await Bio.neuesPw(newPw);
   },
-  async reset() { clearTimeout(this.saveT); await DB.del('vault', 'main'); this.rec = null; this.data = null; this.key = null; S.settings.pwMode = 'aus'; save('settings'); await this.load(true); },
+  async reset() { clearTimeout(this.saveT); Bio.aus(); await DB.del('vault', 'main'); this.rec = null; this.data = null; this.key = null; S.settings.pwMode = 'aus'; save('settings'); await this.load(true); },
   touch() { this.lastAct = Date.now(); },
   exportRec() { const r = this.rec; if (!r) return null; if (r.plain) return this.data ? { v: 1, plain: true, data: this.data } : null; return { v: 1, salt: b64e(r.salt), iter: r.iter, iv: b64e(r.iv), ct: b64e(r.ct), updated: r.updated }; },
   async importRec(x) {
@@ -95,16 +95,16 @@ function vaultGate(title) {
   if (!Vault.ok()) { box.append(emptyState('lock', 'Verschlüsselung nicht verfügbar', 'Dieser Browser bietet hier keine Verschlüsselung an. Bitte die App über ihre https-Adresse öffnen.')); return box; }
   const pw = h('input', { class: 'inp big', type: 'password', id: 'vaultPw', autocomplete: 'current-password', placeholder: 'Passwort', 'aria-label': 'Passwort' });
   const err = h('p', { class: 'gate-err', role: 'alert' });
-  const go = h('button', { type: 'button', class: 'btn primary big' }, 'Entsperren');
+  const go = h('button', { type: 'button', class: 'btn big' + (Bio.rec ? '' : ' primary') }, 'Entsperren');
   const run = async () => { if (!pw.value) return; go.disabled = true; go.textContent = 'Einen Moment …'; err.textContent = ''; try { await Vault.unlock(pw.value); } catch (e) { err.textContent = e.message === 'passwort' ? 'Das Passwort stimmt nicht.' : 'Die Daten konnten nicht geöffnet werden.'; go.disabled = false; go.textContent = 'Entsperren'; pw.select(); } };
   go.onclick = run; pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
   box.append(h('div', { class: 'gate-card' }, icon('lock', 40), h('h2', title + ' ist gesperrt'),
-    h('p', { class: 'hint' }, S.settings.pwMode === 'an' ? 'Noten und Schülerdaten sind mit einem Passwort geschützt.' : 'Die Daten wurden vorher mit einem Passwort gesichert. Gib es einmal ein, danach öffnet sich das Notenbuch ohne Passwort.'), pw, go, err,
+    h('p', { class: 'hint' }, S.settings.pwMode === 'an' ? 'Noten und Schülerdaten sind mit einem Passwort geschützt.' : 'Die Daten wurden vorher mit einem Passwort gesichert. Gib es einmal ein, danach öffnet sich das Notenbuch ohne Passwort.'), Bio.knopf(err), pw, go, err,
     h('button', { type: 'button', class: 'btn small', onclick: async () => {
       if (!(await Dialog.confirm('Das gesperrte Notenbuch auf diesem Gerät löschen und ohne Passwort neu beginnen? Klassenlisten, Stundenplan und alles andere bleiben. Alle Noten und Einträge im Notenbuch gingen dabei verloren.', 'Löschen und neu beginnen', true))) return;
       await Vault.reset(); toast('Neu begonnen. Das Notenbuch öffnet sich jetzt ohne Passwort.');
     } }, 'Passwort vergessen? Neu beginnen')));
-  setTimeout(() => { if (pw.isConnected && !document.querySelector('.modal-back')) pw.focus(); }, 60);
+  if (!Bio.rec) setTimeout(() => { if (pw.isConnected && !document.querySelector('.modal-back')) pw.focus(); }, 60);
   return box;
 }
 
@@ -238,7 +238,7 @@ registerTool({
       const modes = seg([['ha', 'Hausaufgabe'], ['mat', 'Material'], ['fz', 'Fehlt'], ['vsp', 'Verspätet'], ['m', 'Note']], st.mode, (v) => { st.mode = v; saveUi(); draw(); });
       const E = Vault.data.entries, mine = (sid, typ) => E.filter((e) => e.cid === c.id && e.sid === sid && e.typ === typ);
       const qK = F ? nbKats(F, C) : [], qKat = F ? (qK.find((k) => k.id === st.qkat) ? st.qkat : nbOralKat(F, C)) : 'm', qG = st.qg || 1;
-      const mBew = F ? C.bew.find((b) => b.fid === F.id && b.kat === qKat && b.d === st.date && b.quick && (b.g || 1) === qG) : null;
+      const mBew = F ? nbTag(C, F, qKat, st.date, qG) : null;
       const tiles = c.students.map((s) => {
         let on = false, badge = '', sub = '';
         if (st.mode === 'm') { const g = mBew && mBew.n[s.id]; on = !!g; badge = g || ''; const z = F ? nbCalc(C, F, s.id, P) : null; sub = z && z[qKat] != null ? nbKat(F, qKat).kurz + ' Ø ' + fmtG(z[qKat]) : ''; }
@@ -248,11 +248,8 @@ registerTool({
       const tap = async (s, on) => {
         if (st.mode !== 'fz' && st.mode !== 'vsp' && !F) { toast('Bitte zuerst ein Fach anlegen.'); return; }
         if (st.mode === 'm') {
-          let b = mBew; const g = await gradePicker(nbKat(F, qKat).name + ' für ' + s.name + (qG !== 1 ? ' (' + gwLabel(qG) + ')' : ''), b ? b.n[s.id] : '');
-          if (g == null) return;
-          if (!b) { if (!g) return; b = { id: uid(), fid: F.id, kat: qKat, d: st.date, t: nbKat(F, qKat).name, g: qG, n: {}, quick: 1 }; C.bew.push(b); }
-          if (g) b.n[s.id] = g; else delete b.n[s.id];
-          if (!Object.keys(b.n).length) C.bew = C.bew.filter((x) => x !== b);
+          const g = await gradePicker(nbKat(F, qKat).name + ' für ' + s.name + (qG !== 1 ? ' (' + gwLabel(qG) + ')' : ''), mBew.n[s.id] || '');
+          if (g == null) return; nbTagSet(C, mBew, s.id, g);
         } else if (on) {
           Vault.data.entries = E.filter((e) => !(e.cid === c.id && e.sid === s.id && e.typ === st.mode && e.d === st.date && (st.mode === 'fz' || st.mode === 'vsp' || !F || e.fach === F.name)));
         } else {

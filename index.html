@@ -2234,11 +2234,10 @@ html.ios-pwa #app{padding-top:calc(max(env(safe-area-inset-top), 24px) + 10px)}
 .spl-gpop{padding:12px;display:flex;flex-direction:column;gap:10px;min-width:300px}
 .spl-gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 4px}
 .spl-gh span{color:var(--ink2);font-size:.85rem}
-.spl-six{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.spl-n{height:46px;border:0;border-radius:10px;background:var(--mp-blue,#0A84FF);color:#fff;font:inherit;font-size:1.2rem;font-weight:700;cursor:pointer}
-.spl-tend{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.spl-t{height:36px;border:0;border-radius:9px;background:rgba(127,127,127,.18);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
-.spl-t.on{background:color-mix(in srgb,var(--mp-blue) 30%,transparent);color:var(--mp-blue)}
+.spl-six{display:grid;grid-template-columns:repeat(6,48px);gap:6px}
+.spl-n{height:48px;border:0;border-radius:12px;background:rgba(127,127,127,.2);color:var(--ink);font:inherit;font-size:1.25rem;font-weight:700;cursor:pointer;transition:transform .12s}
+.spl-n.tend{height:40px;font-size:1.0625rem;font-weight:600}
+.spl-n:active{transform:scale(.94)} .spl-n.on{background:var(--mp-blue,#0A84FF);color:#fff!important}
 .spl-del{border:0;background:none;color:var(--ios-red,#FF3B30);font:inherit;padding:4px;cursor:pointer}
 .km-ico.sp-lock.primary{box-shadow:0 1px 4px rgba(0,0,0,.18)}
 /* v37 Runde 1 */
@@ -3038,6 +3037,42 @@ body.m-mappe.mp-light{--g-bg:var(--mp-bg);--g-card:var(--mp-card)}
 .er-row{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 14px;min-height:58px} .er-row+.er-row{border-top:1px solid var(--mp-card2)} .er-row small{display:block;font-size:13px;color:var(--ink2)}
 .er-bar{flex:none;width:4px;align-self:stretch;border-radius:2px;background:oklch(from var(--fc) .66 calc(c * 3.2) h)} .er-k{flex:none;width:44px;height:44px}
 .er-t{border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px;padding:0}
+
+/* ---- v84: Mappe verdeckt, Alle da ---- */
+:root{--warnt:#A85400} :root[data-theme="dark"]{--warnt:#FF9F0A}
+.mp-decke{position:fixed;inset:58px 0 0;z-index:150;border:0;background:var(--mp-bg);color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;cursor:pointer;transition:opacity .24s ease}
+.mp-decke.auf{opacity:0;pointer-events:none}
+.mp-decke-i{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:var(--mp-card);color:var(--mp-blue)}
+.mp-decke b{font-size:1.0625rem;font-weight:600;color:var(--mp-blue)}
+.anw{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px 0 12px;border:0;border-radius:999px;background:var(--mp-card);color:var(--mp-blue);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.anw.on{background:#34C759;color:#fff} .anw.fehlt{background:color-mix(in srgb,var(--ios-red,#FF3B30) 18%,transparent);color:var(--ios-red,#FF453A);cursor:default}
+.er-da.on{background:#34C759;color:#fff}
+.spl-slot>.anw{grid-column:2;justify-self:center}
+.tg-nach{display:block;font-size:.8125rem;color:var(--warnt);margin-top:2px} .nach-t{display:block;font-size:.8125rem;color:var(--warnt)}
+.lp-schieb{color:var(--mp-blue)}
+
+/* Kind auf einen Blick: füllt den Schirm, damit daneben keine anderen Namen stehen */
+.km-sheet.ks-voll{width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0;border-radius:0}
+.kb-blick{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start;max-width:1080px;margin:0 auto;width:100%} .kb-sp{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media (max-width:820px){.kb-blick{grid-template-columns:1fr}}
+.kb-karte{background:var(--mp-card);border-radius:16px;padding:14px 16px} .kb-kh{display:flex;align-items:center;justify-content:space-between;min-height:28px;margin-bottom:8px} .kb-kh h3{margin:0;font-size:.9375rem;font-weight:600;color:var(--ink2)}
+.kb-auge{width:40px;height:40px;margin:-8px -8px -8px 0;color:var(--mp-blue)} .kb-leer{margin:0;color:var(--ink2)}
+.kb-fach+.kb-fach{border-top:1px solid var(--mp-card2);margin-top:12px;padding-top:12px} .kb-fz{display:flex;align-items:center;gap:9px} .kb-fz b{flex:1;font-size:1.0625rem} .kb-fs{font-size:1.25rem;font-weight:700} .kb-fs.good{color:#34C759} .kb-fs.bad{color:#FF453A} .kb-fz small{color:var(--ink2)}
+.kb-kat{display:grid;grid-template-columns:118px 1fr auto;gap:10px;align-items:start;padding-top:9px} .kb-kn{display:flex;align-items:center;gap:7px;font-size:.875rem;color:var(--ink2);padding-top:8px} .kb-kn i{width:8px;height:8px;border-radius:50%;background:var(--kc)} .kb-ks{font-size:.875rem;color:var(--ink2);padding-top:8px;font-variant-numeric:tabular-nums}
+.kb-kl{display:flex;flex-wrap:wrap;gap:6px} .kb-g{display:flex;flex-direction:column;align-items:center;min-width:46px;padding:4px 6px;border-radius:10px;background:var(--mp-card2)} .kb-g b{font-size:1rem} .kb-g small{font-size:.6875rem;color:var(--ink2)} .kb-g.good b{color:#34C759} .kb-g.bad b{color:#FF453A}
+.kb-zahlen{display:flex;gap:8px} .kb-zahl{flex:1;min-width:0;text-align:center;padding:9px 4px;border-radius:12px;background:var(--mp-card2)} .kb-zahl b{display:block;font-size:1.5rem;line-height:1.15;font-variant-numeric:tabular-nums} .kb-zahl small{font-size:.75rem;color:var(--ink2)} .kb-zahl.null b{color:var(--ink2);opacity:.6} .kb-zahl.rot b{color:#FF453A} .kb-zahl.gelb b{color:#FF9F0A} .kb-zahl.gruen b{color:#34C759} .kb-zahl.blau b{color:#4DA3FF}
+.kb-fa{margin:8px 2px 0;font-size:.8125rem;color:var(--ink2)} .kb-n{margin:0;padding:8px 0} .kb-n+.kb-n{border-top:1px solid var(--mp-card2)} .kb-n small{display:block;color:var(--ink2);font-size:.75rem} .kb-n.lob small{color:#34C759} .kb-n.vorfall small{color:#FF453A}
+/* Halbjahr abschließen */
+.ab-kopf{display:flex;align-items:center;gap:14px;margin:2px 0 14px} .ab-kopf span{color:var(--ink2);font-size:.9375rem}
+.ab-f{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:58px;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left} .ab-f+.ab-f{border-top:1px solid var(--mp-card2)} .ab-ft{flex:1;min-width:0} .ab-ft>b{display:block} .ab-ft small{color:var(--ink2);font-size:.8125rem} .ab-fz{cursor:pointer;color:var(--warnt)} .ab-fz b{flex:1;font-weight:500}
+.ab-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px} .ab-chip{display:inline-flex;gap:5px;align-items:baseline;border:0;border-radius:999px;padding:6px 12px;background:color-mix(in srgb,#FF9F0A 18%,transparent);color:var(--warnt);font:inherit;font-size:.8125rem;cursor:pointer;white-space:nowrap}
+.ab-z{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;height:38px;padding:0 14px;background:var(--mp-card2);color:var(--mp-blue);font:inherit;font-size:.875rem;cursor:pointer;white-space:nowrap} .ab-z b{font-variant-numeric:tabular-nums} .ab-z.fertig{color:#34C759}
+.ab-ok{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#34C759;color:#fff;margin-left:8px;vertical-align:-4px}
+/* Neues Schuljahr */
+.nj-r{display:grid;grid-template-columns:34px minmax(52px,1fr) auto 110px;gap:12px;align-items:center;padding:9px 14px} .nj-r+.nj-r{border-top:1px solid var(--line)} .nj-r .mp-folder{transform:scale(.8);transform-origin:left center} .nj-in{text-align:center;font-weight:600}
+.bio{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.modal-back:has(>.ks-voll){padding:0;inset:0}
+.gate-card .bio .ic{color:inherit;margin:0}
 </style>
 </head>
 <body>
@@ -6393,7 +6428,7 @@ function lessonInfo(now = new Date()) {
   const d = now.getDay() - 1, mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   const out = { day: d, cur: null, next: null };
   if (d < 0 || d > 4) return out;
-  const iso = wkIso(now);
+  const iso = wkIso(now); if (wkFrei(iso)) return out;
   S.plan.periods.forEach((p, i) => {
     const a = hm(p.start), b = hm(p.end); if (a == null || b == null) return;
     const cell = lpCell(iso, i);
@@ -6453,7 +6488,7 @@ const Shell = {
       if (Store.get('split', false)) this.toggleSplit(true, last[1] && !Mode.MAPPE.includes(last[1]) ? last[1] : null);
     }
     this.tick(); setInterval(() => this.tick(), 1000);
-    this.applyWake();
+    this.applyWake(); Decke.zu();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.applyWake(); });
   },
   fillClasses() {
@@ -6636,9 +6671,10 @@ const Shell = {
   wakeLock: null,
   async applyWake() {
     try {
-      if (S.settings.wake && 'wakeLock' in navigator && !document.hidden) { if (!this.wakeLock) { this.wakeLock = await navigator.wakeLock.request('screen'); this.wakeLock.addEventListener('release', () => { this.wakeLock = null; }); } }
-      else if (this.wakeLock) { await this.wakeLock.release(); this.wakeLock = null; }
-    } catch (e) { /* nicht verfügbar */ }
+      if (this.wakeP || !('wakeLock' in navigator)) return;
+      if (!document.hidden && wachNoetig()) { if (!this.wakeLock) { this.wakeP = true; this.wakeLock = await navigator.wakeLock.request('screen'); this.wakeLock.addEventListener('release', () => { this.wakeLock = null; }); } }
+      else if (this.wakeLock) { this.wakeP = true; await this.wakeLock.release(); this.wakeLock = null; }
+    } catch (e) { /* nicht verfügbar */ } finally { this.wakeP = false; }
   },
 };
 
@@ -8708,7 +8744,8 @@ registerTool({
         iosRow('Werkzeugleiste anpassen', null, { fn: () => railDialog() })]),
       iosSec('Im Unterricht', [
         st('Klasse nach Stundenplan wählen', 'autoClass'),
-        st('Bildschirm wach halten', 'wake', () => Shell.applyWake()),
+        iosRow(toggle('Mappe in der Stunde verdeckt öffnen', Decke.an, (v) => Store.set('mappe.decke', v), 'set-decke')),
+        st('Bildschirm auch außerhalb der Stunden wach halten', 'wake', () => Shell.applyWake()),
         st('Auch mit dem Finger zeichnen', 'fingerDraw')], 'Ist das Zeichnen mit dem Finger aus, verschiebt der Finger nur die Ansicht, sobald der Apple Pencil benutzt wird.'),
       ...kmSettingsSecs(),
       notenbuchSettings(),
@@ -8756,7 +8793,7 @@ function notenbuchSettings() {
           };
     const wipe = async () => { if (await Dialog.confirm('Alle Noten, Einträge und Erinnerungen zu Schülern auf ' + (Sync.on ? 'allen abgeglichenen Geräten' : 'diesem Gerät') + ' endgültig löschen? Das lässt sich nur mit einer Sicherungsdatei rückgängig machen.', 'Endgültig löschen', true)) { await Vault.reset(); toast('Notenbuch gelöscht'); } };
     box.replaceChildren(
-      iosSec('Notenbuch und Schülerdaten', [iosRow(pwToggle), ...(enc ? [
+      iosSec('Notenbuch und Schülerdaten', [iosRow(pwToggle), bioRow(draw, pwDialog), ...(enc ? [
         iosRow('Automatisch sperren nach', lockSeg),
         iosRow('Passwort ändern', null, { fn: changePw }),
         ...(Vault.open() ? [iosRow('Jetzt sperren', null, { fn: () => Vault.lock(), act: true })] : [])] : [])],
@@ -8996,7 +9033,7 @@ const Vault = {
     const rec = await this.seal(data, key, salt, this.ITER);
     await DB.put('vault', rec); this.rec = rec; this.key = key; this.data = data; S.settings.pwMode = 'an'; save('settings'); this.touch(); bus.emit('vault');
   },
-  async disablePw() { if (!this.data) throw new Error('zu'); this.key = null; this.rec = { id: 'main', v: 1, plain: true }; S.settings.pwMode = 'aus'; save('settings'); await this.flush(); bus.emit('vault'); },
+  async disablePw() { if (!this.data) throw new Error('zu'); Bio.aus(); this.key = null; this.rec = { id: 'main', v: 1, plain: true }; S.settings.pwMode = 'aus'; save('settings'); await this.flush(); bus.emit('vault'); },
   async unlock(pw) {
     const r = this.rec; if (!r || r.plain) return;
     const key = await this.derive(pw, new Uint8Array(r.salt), r.iter);
@@ -9024,9 +9061,9 @@ const Vault = {
     try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(r.iv) }, key0, r.ct); } catch (e) { throw new Error('passwort'); }
     if (!this.data) throw new Error('zu');
     const salt = crypto.getRandomValues(new Uint8Array(16)), key = await this.derive(newPw, salt, this.ITER);
-    const rec = await this.seal(this.data, key, salt, this.ITER); await DB.put('vault', rec); this.rec = rec; this.key = key;
+    const rec = await this.seal(this.data, key, salt, this.ITER); await DB.put('vault', rec); this.rec = rec; this.key = key; await Bio.neuesPw(newPw);
   },
-  async reset() { clearTimeout(this.saveT); await DB.del('vault', 'main'); this.rec = null; this.data = null; this.key = null; S.settings.pwMode = 'aus'; save('settings'); await this.load(true); },
+  async reset() { clearTimeout(this.saveT); Bio.aus(); await DB.del('vault', 'main'); this.rec = null; this.data = null; this.key = null; S.settings.pwMode = 'aus'; save('settings'); await this.load(true); },
   touch() { this.lastAct = Date.now(); },
   exportRec() { const r = this.rec; if (!r) return null; if (r.plain) return this.data ? { v: 1, plain: true, data: this.data } : null; return { v: 1, salt: b64e(r.salt), iter: r.iter, iv: b64e(r.iv), ct: b64e(r.ct), updated: r.updated }; },
   async importRec(x) {
@@ -9056,16 +9093,16 @@ function vaultGate(title) {
   if (!Vault.ok()) { box.append(emptyState('lock', 'Verschlüsselung nicht verfügbar', 'Dieser Browser bietet hier keine Verschlüsselung an. Bitte die App über ihre https-Adresse öffnen.')); return box; }
   const pw = h('input', { class: 'inp big', type: 'password', id: 'vaultPw', autocomplete: 'current-password', placeholder: 'Passwort', 'aria-label': 'Passwort' });
   const err = h('p', { class: 'gate-err', role: 'alert' });
-  const go = h('button', { type: 'button', class: 'btn primary big' }, 'Entsperren');
+  const go = h('button', { type: 'button', class: 'btn big' + (Bio.rec ? '' : ' primary') }, 'Entsperren');
   const run = async () => { if (!pw.value) return; go.disabled = true; go.textContent = 'Einen Moment …'; err.textContent = ''; try { await Vault.unlock(pw.value); } catch (e) { err.textContent = e.message === 'passwort' ? 'Das Passwort stimmt nicht.' : 'Die Daten konnten nicht geöffnet werden.'; go.disabled = false; go.textContent = 'Entsperren'; pw.select(); } };
   go.onclick = run; pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
   box.append(h('div', { class: 'gate-card' }, icon('lock', 40), h('h2', title + ' ist gesperrt'),
-    h('p', { class: 'hint' }, S.settings.pwMode === 'an' ? 'Noten und Schülerdaten sind mit einem Passwort geschützt.' : 'Die Daten wurden vorher mit einem Passwort gesichert. Gib es einmal ein, danach öffnet sich das Notenbuch ohne Passwort.'), pw, go, err,
+    h('p', { class: 'hint' }, S.settings.pwMode === 'an' ? 'Noten und Schülerdaten sind mit einem Passwort geschützt.' : 'Die Daten wurden vorher mit einem Passwort gesichert. Gib es einmal ein, danach öffnet sich das Notenbuch ohne Passwort.'), Bio.knopf(err), pw, go, err,
     h('button', { type: 'button', class: 'btn small', onclick: async () => {
       if (!(await Dialog.confirm('Das gesperrte Notenbuch auf diesem Gerät löschen und ohne Passwort neu beginnen? Klassenlisten, Stundenplan und alles andere bleiben. Alle Noten und Einträge im Notenbuch gingen dabei verloren.', 'Löschen und neu beginnen', true))) return;
       await Vault.reset(); toast('Neu begonnen. Das Notenbuch öffnet sich jetzt ohne Passwort.');
     } }, 'Passwort vergessen? Neu beginnen')));
-  setTimeout(() => { if (pw.isConnected && !document.querySelector('.modal-back')) pw.focus(); }, 60);
+  if (!Bio.rec) setTimeout(() => { if (pw.isConnected && !document.querySelector('.modal-back')) pw.focus(); }, 60);
   return box;
 }
 
@@ -9199,7 +9236,7 @@ registerTool({
       const modes = seg([['ha', 'Hausaufgabe'], ['mat', 'Material'], ['fz', 'Fehlt'], ['vsp', 'Verspätet'], ['m', 'Note']], st.mode, (v) => { st.mode = v; saveUi(); draw(); });
       const E = Vault.data.entries, mine = (sid, typ) => E.filter((e) => e.cid === c.id && e.sid === sid && e.typ === typ);
       const qK = F ? nbKats(F, C) : [], qKat = F ? (qK.find((k) => k.id === st.qkat) ? st.qkat : nbOralKat(F, C)) : 'm', qG = st.qg || 1;
-      const mBew = F ? C.bew.find((b) => b.fid === F.id && b.kat === qKat && b.d === st.date && b.quick && (b.g || 1) === qG) : null;
+      const mBew = F ? nbTag(C, F, qKat, st.date, qG) : null;
       const tiles = c.students.map((s) => {
         let on = false, badge = '', sub = '';
         if (st.mode === 'm') { const g = mBew && mBew.n[s.id]; on = !!g; badge = g || ''; const z = F ? nbCalc(C, F, s.id, P) : null; sub = z && z[qKat] != null ? nbKat(F, qKat).kurz + ' Ø ' + fmtG(z[qKat]) : ''; }
@@ -9209,11 +9246,8 @@ registerTool({
       const tap = async (s, on) => {
         if (st.mode !== 'fz' && st.mode !== 'vsp' && !F) { toast('Bitte zuerst ein Fach anlegen.'); return; }
         if (st.mode === 'm') {
-          let b = mBew; const g = await gradePicker(nbKat(F, qKat).name + ' für ' + s.name + (qG !== 1 ? ' (' + gwLabel(qG) + ')' : ''), b ? b.n[s.id] : '');
-          if (g == null) return;
-          if (!b) { if (!g) return; b = { id: uid(), fid: F.id, kat: qKat, d: st.date, t: nbKat(F, qKat).name, g: qG, n: {}, quick: 1 }; C.bew.push(b); }
-          if (g) b.n[s.id] = g; else delete b.n[s.id];
-          if (!Object.keys(b.n).length) C.bew = C.bew.filter((x) => x !== b);
+          const g = await gradePicker(nbKat(F, qKat).name + ' für ' + s.name + (qG !== 1 ? ' (' + gwLabel(qG) + ')' : ''), mBew.n[s.id] || '');
+          if (g == null) return; nbTagSet(C, mBew, s.id, g);
         } else if (on) {
           Vault.data.entries = E.filter((e) => !(e.cid === c.id && e.sid === s.id && e.typ === st.mode && e.d === st.date && (st.mode === 'fz' || st.mode === 'vsp' || !F || e.fach === F.name)));
         } else {
@@ -9713,7 +9747,8 @@ const Mode = {
         if (!toolId && Store.get('splitU', false)) Shell.toggleSplit(true, Store.get('lastU2', null));
       }
     } finally { this.busy = false; }
-    Shell.refresh();
+    Shell.refresh(); Shell.applyWake();
+    if (m === 'mappe') Decke.zu(); else Decke.auf(true);
   },
 };
 
@@ -9822,7 +9857,7 @@ const Mappe = {
   hideEmbedded() { const t = this.embedded; this.embedded = null; if (t && t.onHide) t.onHide(); },
   /* Eingebettete Seiten: eigene Ansichten oder ein Werkzeug */
   embed(box, id) {
-    const views = { heute: wkView, papierkorb: trView, klarchiv: kmArchView, sdb: sdbView };
+    const views = { heute: wkView, papierkorb: trView, klarchiv: kmArchView, sdb: sdbView, abschluss: abView };
     if (views[id]) { this.hideEmbedded(); views[id](box); return; }
     if (id === 'klassen') { const c = curClass(); if (c && c.kind !== 'gruppe') { this.hideEmbedded(); kmNamen(box, c); return; } }
     if (id === 'stdplan') {
@@ -9859,6 +9894,9 @@ const Mappe = {
       { icon: 'upload', label: 'Daten importieren (CSV)', fn: () => kmImport({ done: () => { Mappe.drawSide(); Mappe.drawMain(); } }) },
       { icon: 'box', label: 'Alle Klassen archivieren', fn: kmArchiveAll },
       { icon: 'trash', label: 'Papierkorb', fn: () => this.open('papierkorb') },
+      { sep: true }, { head: 'Schuljahr' },
+      { icon: 'grade', label: 'Halbjahr abschließen', fn: () => this.open('abschluss') },
+      { icon: 'calweek', label: 'Neues Schuljahr beginnen', fn: neuesSchuljahr },
       { sep: true },
       { icon: 'trash', label: 'Alle Klassen löschen', danger: true, fn: kmDeleteAll }]);
   },
@@ -9866,7 +9904,7 @@ const Mappe = {
     const now = new Date(), d = now.getDay() - 1, mins = now.getHours() * 60 + now.getMinutes();
     const nm = fold(c.name);
     for (let k = 0; k < 7; k++) {
-      const day = (d + k) % 7, iso = wkAdd(wkIso(now), k); if (day < 0 || day > 4) continue;
+      const day = (d + k) % 7, iso = wkAdd(wkIso(now), k); if (day < 0 || day > 4 || wkFrei(iso)) continue;
       for (let i = 0; i < S.plan.periods.length; i++) {
         const cell = lpCell(iso, i); if (!cell || fold(cell.klasse || '') !== nm) continue;
         const p = S.plan.periods[i], a = hm(p.start), b = hm(p.end);
@@ -12358,7 +12396,15 @@ bus.on('vault', () => { if (Mappe.ui && !Mappe.extra && ['noten', 'kursbuch', 'e
 /* ---------- Übersicht ---------- */
 function kmUebersicht(body, c) {
   const P = nbPeriod('hj'), vOpen = Vault.open();
-  Mappe.hr.append(kmToolsBtn(c));
+  Mappe.hr.append(kmIco('plus', 'Neu', (e) => kmMenu(e.currentTarget, [
+    { icon: 'todo', label: 'Checkliste', fn: async () => { const x = await mpChkNew(c); if (x) { Mappe.open('erinnern'); Mappe.sub = { kind: 'chk', id: x.id }; Mappe.drawMain(); } } },
+    { icon: 'bell', label: 'Erinnerung', fn: () => (Vault.open() ? remDialog(c.id, null).then(() => Mappe.drawMain()) : Mappe.open('noten')) },
+    { icon: 'edit', label: 'Eintragungsliste', fn: () => Listen.edit(c, null).then((l) => { if (l && l.id) { Mappe.listSel = l.id; Mappe.open('erinnern'); Mappe.sub = { kind: 'list' }; } Mappe.drawMain(); }) },
+    { icon: 'home', label: 'Hausaufgabe', fn: () => { Store.set('km.kb', Object.assign({}, Store.get('km.kb', {}), { mode: 'ha' })); Mappe.kbDate = isoToday(); Mappe.open('kursbuch'); } },
+    { sep: true },
+    { icon: 'todo', label: 'To-do', fn: () => todoDialog(null, c.id).then((r) => { if (r) Mappe.drawMain(); }) },
+    { icon: 'cal', label: 'Termin', fn: () => terminDialog(null).then((r) => { if (r) Mappe.drawMain(); }) },
+    Vault.open() && c.students.length && !KMSET().hideGeb && !c.students.some((s) => kmGeb(s.id)) ? { icon: 'cake', label: 'Geburtstage', fn: () => gebImport(c) } : null].filter(Boolean))), kmToolsBtn(c));
   const rems = vOpen ? Vault.data.rem.filter((r) => r.cid === c.id && !r.done).sort((a, b) => String(a.d || '9').localeCompare(String(b.d || '9')) || String(a.time || '').localeCompare(String(b.time || ''))) : [];
   const due = vOpen && typeof Briefe !== 'undefined' ? Briefe.due().filter((x) => x.c.id === c.id) : [];
   const D = {
@@ -12384,6 +12430,7 @@ function kmUebersicht(body, c) {
     },
     listen() { const L = Listen.of(c.id); return kmGroup('Eintragungslisten', L.map((l) => kmListRow(c, l)), { empty: 'Noch keine.', right: kmNewBtn('Neue Eintragungsliste', () => Listen.edit(c, null).then((l) => { if (l && l.id) { Mappe.listSel = l.id; Mappe.open('erinnern'); Mappe.sub = { kind: 'list' }; } Mappe.drawMain(); })) }); },
     hausaufgaben() { return kmHaWidget(c); },
+    nachschreiben() { const L = nachListe(c); return L.length ? kmGroup('Nachschreiben', L.map((x) => nachRow(x, () => Mappe.drawMain()))) : null; },
     striche() {
       if (!vOpen) return null;
       const cnt = {}, fa = {};
@@ -12413,7 +12460,10 @@ function kmUebersicht(body, c) {
       return h('section', { class: 'km-sec' }, h('div', { class: 'km-sech' }, h('h3', 'Sitzplan')), box);
     },
   };
-  const secs = mpWidgetCfg().filter((w) => w.on && D[w.id]).map((w) => { try { return D[w.id](); } catch (e) { console.warn(w.id, e); return null; } }).filter(Boolean);
+  /* Nur Kästen zeigen, in denen etwas steht; »Mein Tag« bleibt immer */
+  const voll = (x, id) => id === 'tag' || id === 'geburtstage' && !c.students.some((s) => kmGeb(s.id)) ? id === 'tag' : !x.querySelector('.km-none') || !!x.querySelector('.km-row');
+  const secs = mpWidgetCfg().filter((w) => w.on && D[w.id]).map((w) => { try { const x = D[w.id](); return x && voll(x, w.id) ? x : null; } catch (e) { console.warn(w.id, e); return null; } }).filter(Boolean);
+  const ab = abHinweis(c); if (ab) secs.splice(secs[0] && secs[0].classList.contains('tg-box') ? 1 : 0, 0, ab);
   const note = (notesFor(c.id).text || '').trim();
   body.append(h('div', { class: 'mp-scroll km-scroll' },
     h('div', { class: 'km-title' }, h('h1', mpClassLabel(c)), h('span', 'Schuljahr ' + schoolYear().replace('/', '/20') + ' · ' + P.label),
@@ -12437,13 +12487,13 @@ function kmRemRow0(c, r) {
 /* ---------- Schüler ---------- */
 
 /* Schülerblatt: Stammdaten, Noten, Kursbuch, Notizen, Erinnerungen */
-function kmReport(c, s, per) {
+function kmReport(c, s, per, ohneNotizen) {
   const C = Vault.cls(c.id), P = nbPeriod(per || 'hj'), E = Vault.data.entries.filter((e) => e.cid === c.id && e.sid === s.id && inP(e.d, P));
   const cnt = (t) => E.filter((e) => e.typ === t).length;
   printSheet([h('div', { class: 'el-print' }, h('h1', 'Schülerbericht: ' + natName(s.name)), h('p', mpClassLabel(c) + ' · ' + P.label + ' · Stand ' + fmtLong(isoToday())),
     h('h2', 'Noten'), h('table', h('thead', h('tr', h('th', 'Fach'), h('th', 'Teilnoten'), h('th', 'Zeugnis'))), h('tbody', C.faecher.map((F) => { const z = nbCalc(C, F, s.id, P); return h('tr', h('td', F.name), h('td', nbKats(F, C).map((k) => k.name + ' ' + (fmtG(z[k.id]) || '–')).join(' · ')), h('td', fmtG(z.z) || '–')); }))),
     h('h2', 'Kursbuch'), h('p', 'Hausaufgaben vergessen: ' + cnt('ha') + ' · Material vergessen: ' + cnt('mat') + ' · Fehlt: ' + cnt('fz') + ' · Verspätet: ' + cnt('vsp')),
-    E.some((e) => ['notiz', 'vorfall', 'lob'].includes(e.typ)) ? [h('h2', 'Notizen'), h('ul', E.filter((e) => ['notiz', 'vorfall', 'lob'].includes(e.typ)).map((e) => h('li', fmtD(e.d) + ' ' + NB_TYP[e.typ] + ': ' + e.text)))] : null)], false);
+    !ohneNotizen && E.some((e) => ['notiz', 'vorfall', 'lob'].includes(e.typ)) ? [h('h2', 'Notizen'), h('ul', E.filter((e) => ['notiz', 'vorfall', 'lob'].includes(e.typ)).map((e) => h('li', fmtD(e.d) + ' ' + NB_TYP[e.typ] + ': ' + e.text)))] : null)], false);
 }
 
 /* ---------- Noten: Fächerliste wie in der Klassenmappe ---------- */
@@ -12520,7 +12570,7 @@ function kmFach(c, fid, per0, bid0) {
       h('div', { class: 'km-shb' },
         h('div', { class: 'km-bhead' }, h('div', h('h1', b.t && b.t !== k.name ? b.t : kmDate(b.d)), h('small', k.name + ' | ' + gwLabel(b.g || 1))), h('div', { class: 'km-bavg' }, h('b', 'Ø ' + (fmtG(avg) || '–')), h('small', 'vom ' + kmDate(b.d)))),
         h('div', { class: 'km-spiegel', 'aria-label': 'Notenspiegel' }, sp.map((n, i) => h('div', { class: 'km-sp', style: `--sc:${KM_SPIEGEL[i]}` }, h('small', String(i + 1)), h('b', String(n))))),
-        groups.map((g) => h('section', { class: 'km-letter' }, h('div', { class: 'km-lh' }, g.L), g.rows.map(([s, i]) => h('div', { class: 'km-srow' }, h('button', { type: 'button', class: 'km-sname', onclick: () => set(s) }, kmAva(s), h('span', { class: 'km-rt' }, h('b', (i + 1) + '. ' + s.name))),
+        groups.map((g) => h('section', { class: 'km-letter' }, h('div', { class: 'km-lh' }, g.L), g.rows.map(([s, i]) => h('div', { class: 'km-srow' }, h('button', { type: 'button', class: 'km-sname', onclick: () => set(s) }, kmAva(s), h('span', { class: 'km-rt' }, h('b', (i + 1) + '. ' + s.name), nachText(c, F, b, s))),
           h('button', { type: 'button', class: 'km-grade ' + gradeTone((parseGrade(b.n[s.id]) || {}).v), 'aria-label': 'Note für ' + s.name, onclick: () => set(s) }, b.n[s.id] || '–'))))),
         h('p', { class: 'km-calm' }, 'Note antippen zum Ändern. Grün bis 2,3, rot ab 4,2.')));
   };
@@ -13812,10 +13862,18 @@ function lpEdit(s, redraw) {
   };
   const clipMenu = (anchor) => mpPop(anchor, [['camera', 'Foto aufnehmen', () => addAtt('foto')], ['scan', 'Dokument fotografieren', () => addAtt('scan')], ['photo', 'Aus Fotoalbum', () => addAtt('album')],
     ['mic', 'Audioaufnahme', () => addAtt('audio')], ['link', 'URL-Verknüpfung', () => addAtt('link')], ['sheet', 'Notizblatt', () => addAtt('notiz')], ['karo', 'Karoblatt', () => addAtt('karo')], ['file', 'Aus Dateien', () => addAtt('datei')]]);
-  const ausfall = h('button', { type: 'button', class: 'lp-chip' + (e.x ? ' on' : ''), onclick: () => { e.x = !e.x; ausfall.classList.toggle('on', e.x); } }, icon('x', 16), 'Stunde fällt aus');
+  const ausfall = h('button', { type: 'button', class: 'lp-chip' + (e.x ? ' on' : ''), onclick: () => { e.x = !e.x; ausfall.classList.toggle('on', e.x); schub(); } }, icon('x', 16), 'Stunde fällt aus');
+  const schieb = h('button', { type: 'button', class: 'lp-chip lp-schieb', onclick: () => verschieben() }, icon('right', 16), 'Thema verschieben');
+  const schub = () => { schieb.style.visibility = e.x && (ta.value.trim() || e.a.length) && (e.f || e.k) ? '' : 'hidden'; };
+  const verschieben = async () => {
+    e.t = ta.value; persist(); const r = await lpSchieben(s.iso, s.i, e.f, e.k); if (!r) return Dialog.alert('Im Stundenplan steht in den nächsten Wochen keine weitere Stunde in diesem Fach.', 'Keine nächste Stunde');
+    closedBy = 'x'; sh.close(); toastUndo('Thema verschoben auf ' + wkLong(r.ziel.iso) + ', ' + r.ziel.p.label + '. Stunde', r.zurueck, 9000);
+  };
+  ta.addEventListener('input', () => schub());
   const cls = () => S.classes.find((c) => fold(c.name) === fold(e.k));
   const menu = (anchor) => mpPop(anchor, [['edit', 'Fach und Klasse ändern', () => { who.classList.remove('hide'); fIn.focus(); }],
     cls() ? ['users', 'Zum Kursbuch dieses Tages', () => { const c = cls(); closedBy = 'ok'; sh.close(); setClass(c.id); Mappe.kbDate = s.iso; Mappe.open('kursbuch'); }] : null,
+    (ta.value.trim() || e.a.length) && (e.f || e.k) ? ['right', 'Thema in die nächste Stunde', verschieben] : null,
     stored || e.a.length ? ['trash', 'Eintrag löschen', async () => {
       const keep = { t: ta.value, a: e.a, x: e.x, f: e.f, k: e.k, own: e.own };
       closedBy = 'x'; sh.close(); await lpTrash(key, keep, s);
@@ -13827,8 +13885,8 @@ function lpEdit(s, redraw) {
   };
   sh.box.append(kmSheetHead(kmIco('x', 'Verwerfen', discard), h('div', { class: 'km-shtitle' }, title, sub), [kmIco('more', 'Mehr', (ev) => menu(ev.currentTarget)), kmIco('check', 'Fertig', () => { closedBy = 'ok'; sh.close(); }, 'primary')]),
     h('div', { class: 'lp-body' }, who, prevEl, ta, atts),
-    h('div', { class: 'lp-bar' }, h('button', { type: 'button', class: 'lp-clip', title: 'Anhang hinzufügen', 'aria-label': 'Anhang hinzufügen', onclick: (ev) => clipMenu(ev.currentTarget) }, icon('clip', 26)), h('span', { class: 'lp-bart' }), ausfall));
-  setTitle(); drawAtts();
+    h('div', { class: 'lp-bar' }, h('button', { type: 'button', class: 'lp-clip', title: 'Anhang hinzufügen', 'aria-label': 'Anhang hinzufügen', onclick: (ev) => clipMenu(ev.currentTarget) }, icon('clip', 26)), h('span', { class: 'lp-bart' }), schieb, ausfall));
+  setTitle(); drawAtts(); schub();
   if (!who.classList.contains('hide')) setTimeout(() => fIn.focus(), 300); else setTimeout(() => { ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (err) { /* egal */ } }, 320);
   return sh;
 }
@@ -14880,7 +14938,7 @@ function kmStudent(c, s, per0) {
     const E = Vault.data.entries.filter((e) => e.cid === c.id && e.sid === s.id);
     const cur = KS_VIEWS.find((v) => v[0] === st.view);
     const setView = (v) => { st.view = v; st.tab = '*'; Store.set('km.sview', v); draw(); };
-    const titleBtn = h('button', { type: 'button', class: 'ks-title', 'aria-label': 'Ansicht wählen: ' + cur[1], onclick: (e) => kmMenu(e.currentTarget, KS_VIEWS.flatMap(([v, l, ic]) => [v === 'noten' ? { sep: true } : null, { label: l, icon: ic, check: st.view === v, fn: () => setView(v) }]).filter(Boolean)) }, h('h2', cur[1]), icon('down', 16));
+    const titleBtn = h('button', { type: 'button', class: 'ks-title', 'aria-label': 'Ansicht wählen: ' + cur[1], onclick: (e) => kmMenu(e.currentTarget, KS_VIEWS.flatMap(([v, l, ic]) => [v === 'noten' || v === 'stamm' ? { sep: true } : null, { label: l, icon: ic, check: st.view === v, fn: () => setView(v) }]).filter(Boolean)) }, h('h2', cur[1]), icon('down', 16));
     const editGeb = async () => {
       const d = h('input', { class: 'inp', type: 'date', id: 'kmGeb', value: I.geb || '' });
       const r = await Dialog.open({ title: 'Geburtstag von ' + natName(s.name), body: [d], buttons: [I.geb ? { label: 'Entfernen', value: 'del', danger: true } : null, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
@@ -14909,9 +14967,10 @@ function kmStudent(c, s, per0) {
     const ava = kmAva(s, 76); ava.classList.add('ks-ava');
     const hero = h('div', { class: 'km-stam ks-hero' }, ava, h('div', { class: 'km-stn' }, h('small', 'Vorname:'), h('b', nm.first || 'nicht angegeben'), h('small', 'Nachname:'), h('b', nm.last)), h('span', { class: 'ks-cls' }, mpClassLabel(c)));
     const body = h('div', { class: 'km-shb ks-body ks-' + st.view });
-    const V = { stamm: ksStamm, fz: ksFz, ha: ksHa, mat: ksHa, notiz: ksNotiz, noten: ksNoten }[st.view];
+    sh.box.classList.toggle('ks-voll', st.view === 'blick');
+    const V = { blick: ksBlick, stamm: ksStamm, fz: ksFz, ha: ksHa, mat: ksHa, notiz: ksNotiz, noten: ksNoten }[st.view];
     V({ c, s, C, I, E, st, draw, body, editGeb, addNote, del });
-    sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), titleBtn, kmIco('more', 'Mehr', menu)), hero, body);
+    sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), titleBtn, [st.view === 'blick' ? kmIco('print', 'Drucken', () => kmReport(c, s, st.per, Store.get('ks.notizzu', false))) : null, kmIco('more', 'Mehr', menu)]), hero, body);
   };
   sh.redraw = draw; draw();
   const keep = () => { if (sh.alive()) draw(); else { const L = bus.m.org || []; const i = L.indexOf(keep); if (i >= 0) L.splice(i, 1); } };
@@ -15126,6 +15185,7 @@ function kmGradeSheet(c, C, F, b, s0, after) {
     const vals = L.map((x) => parseGrade(b.n[x.id])).filter(Boolean).map((x) => x.v), avg = vals.length ? vals.reduce((a, v) => a + v, 0) / vals.length : null;
     const segEl = seg([['ueb', 'Übersicht'], ['erg', 'Ergebnisse']], tab, (v) => { tab = v; draw(); });
     const menu = (e) => mpPop(e.currentTarget, [
+      b.n[s.id] ? null : nachOffen(c, F, b, s) ? ['x', 'Schreibt nicht nach', () => { nachSet(b, s.id, { x: 1 }); draw(); }] : ['calweek', 'Schreibt nach', () => { nachSet(b, s.id, { x: 0, v: 1 }); draw(); }],
       ['trash', 'Note löschen', () => setG(''), true],
       ['print', 'Bewertung drucken', () => printSheet([h('div', { class: 'el-print' }, h('h1', F.name + ': ' + (b.t || k.name) + ' vom ' + kmDate(b.d)), h('p', mpClassLabel(c) + ' · Ø ' + gsFmt2(avg)), h('table', h('tbody', L.map((x) => h('tr', h('td', x.name), h('td', b.n[x.id] || '')))))) ], false)]]);
     let body;
@@ -15142,7 +15202,7 @@ function kmGradeSheet(c, C, F, b, s0, after) {
         h('p', { class: 'gs-kavg' }, 'Klasse Ø ' + gsFmt2(avg)),
         h('div', { class: 'gs-six', role: 'group', 'aria-label': 'Note' }, [1, 2, 3, 4, 5, 6].map((n) => h('button', { type: 'button', class: 'gs-b' + (curN === n ? ' on' : ''), 'aria-pressed': String(curN === n), onclick: () => pick(n) }, String(n)))),
         h('div', { class: 'gs-tend', role: 'group', 'aria-label': 'Tendenz' }, [['', '='], ['+', '+'], ['-', '−']].map(([v, l]) => h('button', { type: 'button', class: 'gs-b' + (tend === v ? ' on' : ''), 'aria-label': v === '' ? 'ohne Tendenz' : v === '+' ? 'Tendenz plus' : 'Tendenz minus', onclick: () => setTend(v) }, l))),
-        h('div', { class: 'gs-cur' }, h('span', 'Note'), h('b', { class: gradeTone(g && g.v) }, raw || '–'), raw ? h('button', { type: 'button', class: 'km-link', onclick: () => setG('') }, 'Löschen') : null),
+        h('div', { class: 'gs-cur' }, h('span', 'Note'), h('b', { class: gradeTone(g && g.v) }, raw || '–'), nachText(c, F, b, s), raw ? h('button', { type: 'button', class: 'km-link', onclick: () => setG('') }, 'Löschen') : null),
         inp,
         h('div', { class: 'gs-sum' }, h('span', { class: 'gs-c gs-tot' }, h('small', 'Gesamt'), h('b', 'Ø ' + (fmtG(z.z) || '–'))),
           K.map((q) => h('span', { class: 'gs-c', style: `--kc:${q.farbe}` }, h('small', q.name), h('b', 'Ø ' + (fmtG(z[q.id]) || '–'))))),
@@ -15235,7 +15295,7 @@ function kmKursbuch(body, c) {
 
   /* Kopf: links Drucken (und Summe bei Fehlzeiten), rechts das Werkzeug */
   const dayE = E.filter((e) => ['ha', 'mat', 'vsp', 'fz'].includes(e.typ));
-  Mappe.hl.append(kmIco('print', 'Tag drucken', () => printSheet([h('div', { class: 'el-print' }, h('h1', 'Kursbuch ' + c.name + ' · ' + dLong), h('table', h('thead', h('tr', h('th', 'Art'), h('th', 'Name'), h('th', 'Fach'), h('th', 'Notiz'))), h('tbody', dayE.map((e) => h('tr', h('td', NB_TYP[e.typ]), h('td', nameOf(e.sid)), h('td', e.fach || ''), h('td', [e.text, e.bem, e.typ === 'fz' ? { e: 'entschuldigt', u: 'unentschuldigt' }[e.st] || 'offen' : '', e.hs ? { u: 'unvollständig', n: 'nachgeholt' }[e.hs] : ''].filter(Boolean).join(' · ')))))))], false)));
+  Mappe.hl.append(kmIco('print', 'Tag drucken', () => printSheet([h('div', { class: 'el-print' }, h('h1', 'Kursbuch ' + c.name + ' · ' + dLong), Anw.da(c, date) && !Anw.fehlt(c, date) ? h('p', 'Alle da') : null, h('table', h('thead', h('tr', h('th', 'Art'), h('th', 'Name'), h('th', 'Fach'), h('th', 'Notiz'))), h('tbody', dayE.map((e) => h('tr', h('td', NB_TYP[e.typ]), h('td', nameOf(e.sid)), h('td', e.fach || ''), h('td', [e.text, e.bem, e.typ === 'fz' ? { e: 'entschuldigt', u: 'unentschuldigt' }[e.st] || 'offen' : '', e.hs ? { u: 'unvollständig', n: 'nachgeholt' }[e.hs] : ''].filter(Boolean).join(' · ')))))))], false)));
   if (mode === 'fz') Mappe.hl.append(kmIco('sigma', 'Abwesenheiten zusammengezählt', () => kmFzSum(c)));
   if (mode === 'ha' || mode === 'mat') Mappe.hl.append(kmIco('sigma', 'Einträge zusammengezählt', () => kmHaSum(c, mode)));
   if (mode === 'lp') Mappe.hr.append(kmIco('week', 'Wochenansicht', () => { WK.off = wkOffsetOf(date); Mappe.open('heute'); }));
@@ -15249,7 +15309,7 @@ function kmKursbuch(body, c) {
   } else if (needF) {
     fline = h('div', { class: 'km-fline' }, h('button', { type: 'button', class: 'kb-fnew', onclick: addFach }, icon('plus', 14), 'Fach anlegen'));
   } else {
-    fline = h('div', { class: 'km-fline' }, '[' + (les.length && mode === 'lp' ? les.map((x) => (x.cell.fach || 'Unterricht') + ' ' + x.p.label + '. Std').join(' · ') : 'Allgemein') + ']');
+    fline = mode === 'fz' ? h('div', { class: 'km-fline' }, Anw.knopf(c, date, keep)) : h('div', { class: 'km-fline' }, '[' + (les.length && mode === 'lp' ? les.map((x) => (x.cell.fach || 'Unterricht') + ' ' + x.p.label + '. Std').join(' · ') : 'Allgemein') + ']');
   }
 
   /* ---- Übersicht ---- */
@@ -15359,16 +15419,13 @@ function kbEditList(c, C, F, mode, date, isToday, list, o, keep, addFach) {
 
   /* Mitarbeit: mündliche Note für diesen Tag */
   const qKat = mode === 'm' ? nbOralKat(F, C) : null;
-  const mBew = () => C.bew.find((b) => b.fid === F.id && b.kat === qKat && b.d === date && b.quick && (b.g || 1) === 1);
+  const mBew = () => nbTag(C, F, qKat, date);
   const mSet = async (s) => {
-    let b = mBew(); const g = await gradePicker(nbKat(F, qKat).name + ' für ' + s.name, b ? b.n[s.id] : ''); if (g == null) return;
-    if (!b) { if (!g) return; b = { id: uid(), fid: F.id, kat: qKat, d: date, t: nbKat(F, qKat).name, g: 1, n: {}, quick: 1 }; C.bew.push(b); }
-    if (g) b.n[s.id] = g; else delete b.n[s.id];
-    if (!Object.keys(b.n).length) C.bew = C.bew.filter((x) => x !== b);
-    Vault.save(); keep();
+    const g = await gradePicker(nbKat(F, qKat).name + ' für ' + s.name, mBew().n[s.id] || ''); if (g == null) return;
+    nbTagSet(C, mBew(), s.id, g); Vault.save(); keep();
   };
   const mCtl = (s) => {
-    const b = mBew(), g = b && b.n[s.id], z = nbCalc(C, F, s.id, P), k = nbKat(F, qKat);
+    const g = mBew().n[s.id], z = nbCalc(C, F, s.id, P), k = nbKat(F, qKat);
     return { ctl: h('button', { type: 'button', class: 'km-grade kb-mg ' + (g ? gradeTone((parseGrade(g) || {}).v) : 'none'), 'aria-label': k.name + ' für ' + s.name, onclick: () => mSet(s) }, g || '+'),
       sub: z && z[qKat] != null ? k.name + ' Ø ' + fmtG(z[qKat]) + ' im Halbjahr' : 'noch keine ' + k.name + '-Note' };
   };
@@ -15489,6 +15546,8 @@ function spLive(body, c, m) {
   let F = null;
   if (needF) { const pf = ui.fach[c.id] || {}; F = (pf.d === date && C.faecher.find((x) => x.id === pf.id)) || lesF[0] || C.faecher.find((x) => x.id === pf.id) || C.faecher[0] || null; }
   const chooseF = (G) => { ui.fach[c.id] = { id: G.id, d: date }; delete ui.bew[c.id]; redo(); };
+  /* Gewählte Bewertung gilt bis zum Ende des Tages, sonst steht »Mündlich« für diesen Tag bereit */
+  const wahl = (b) => { ui.bew[c.id] = { id: b.id, am: isoToday() }; }, gew = ui.bew[c.id] && ui.bew[c.id].am === isoToday() ? ui.bew[c.id].id : null;
 
   /* Kopf: Auswahl in der Mitte, Schloss rechts */
   const cur = SPL_MODES.find((x) => x[0] === mode);
@@ -15523,32 +15582,35 @@ function spLive(body, c, m) {
   const chkList = ORG.abgaben.filter((x) => x.cid === c.id);
   const X = mode === 'chk' ? chkList.find((x) => x.id === ui.chk[c.id]) || chkList.find((x) => c.students.some((s) => !x.got[s.id])) || chkList[0] || null : null;
   const fBew = F ? C.bew.filter((b) => b.fid === F.id && !b.quick).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)) : [];
-  const B = mode === 'bew' && F ? fBew.find((b) => b.id === ui.bew[c.id]) || null : null;
+  const B = mode === 'bew' && F ? fBew.find((b) => b.id === gew) || nbTag(C, F, nbOralKat(F, C), date) : null, mdl = !!B && !!B.quick;
+  const mdlL = () => nbKat(F, B.kat).name + (B.d === isoToday() ? ', heute' : ', ' + fmtD(B.d));
+  /* Wer am Tag der Bewertung gefehlt hat */
+  const fehlte = (s) => E().some((e) => e.cid === c.id && e.sid === s.id && e.typ === 'fz' && e.d === B.d);
 
   const bewMenu = (anchor) => {
-    const K = nbKats(F, C), newIn = async (kid) => { const n0 = C.bew.length; await kmNb().editCol(F, C, null, kid); if (C.bew.length > n0) { const b = C.bew[C.bew.length - 1]; if (!isToday && b.d === isoToday()) b.d = date; ui.bew[c.id] = b.id; Vault.save(); } redo(); };
-    const del = async () => { if (!(await Dialog.confirm('Bewertung »' + (B.t || nbKat(F, B.kat).name) + '« mit allen Noten löschen?', 'Löschen', true))) return; const b0 = B, i0 = C.bew.indexOf(b0); C.bew = C.bew.filter((x) => x !== b0); ui.bew[c.id] = null; Vault.save(); redo(); toastUndo('Bewertung gelöscht', () => { C.bew.splice(i0, 0, b0); Vault.save(); redo(); }); };
-    const items = [{ icon: 'plus', label: 'Bewertung erstellen', sub: K.map((k) => ({ label: k.name, fn: () => newIn(k.id) })) }];
-    if (B) items.push({ icon: 'edit', label: 'Bewertung bearbeiten', fn: async () => { await kmNb().editCol(F, C, B); redo(); } }, { icon: 'trash', label: 'Bewertung löschen', danger: true, fn: del });
+    const K = nbKats(F, C), newIn = async (kid) => { const n0 = C.bew.length; await kmNb().editCol(F, C, null, kid); if (C.bew.length > n0) { const b = C.bew[C.bew.length - 1]; if (!isToday && b.d === isoToday()) b.d = date; wahl(b); Vault.save(); } redo(); };
+    const del = async () => { if (!(await Dialog.confirm('Bewertung »' + (B.t || nbKat(F, B.kat).name) + '« mit allen Noten löschen?', 'Löschen', true))) return; const b0 = B, i0 = C.bew.indexOf(b0); C.bew = C.bew.filter((x) => x !== b0); delete ui.bew[c.id]; Vault.save(); redo(); toastUndo('Bewertung gelöscht', () => { C.bew.splice(i0, 0, b0); Vault.save(); redo(); }); };
+    const m = nbTag(C, F, nbOralKat(F, C), date);
+    const items = [{ icon: 'star', label: nbKat(F, m.kat).name + (date === isoToday() ? ', heute' : ', ' + fmtD(date)), check: mdl, fn: () => { delete ui.bew[c.id]; redo(); } }, { icon: 'plus', label: 'Bewertung erstellen', sub: K.map((k) => ({ label: k.name, fn: () => newIn(k.id) })) }];
+    if (!mdl) items.push({ icon: 'edit', label: 'Bewertung bearbeiten', fn: async () => { await kmNb().editCol(F, C, B); redo(); } }, { icon: 'trash', label: 'Bewertung löschen', danger: true, fn: del });
     const inPer = fBew.filter((b) => inP(b.d, P));
     const groups = K.map((k) => ({ k, L: inPer.filter((b) => b.kat === k.id) })).filter((g) => g.L.length);
     if (groups.length) items.push({ sep: true });
-    groups.forEach(({ k, L }) => items.push({ label: k.name, sub: L.map((b) => ({ label: (b.t && b.t !== k.name ? b.t + ', ' : '') + kmDate(b.d), check: B === b, fn: () => { ui.bew[c.id] = b.id; redo(); } })) }));
+    groups.forEach(({ k, L }) => items.push({ label: k.name, sub: L.map((b) => ({ label: (b.t && b.t !== k.name ? b.t + ', ' : '') + kmDate(b.d), check: B === b, fn: () => { wahl(b); redo(); } })) }));
     kmMenu(anchor, items);
   };
   const chkMenu = (anchor) => mpPop(anchor, [['plus', 'Neue Checkliste', async () => { const x = await mpChkNew(c); if (x) { ui.chk[c.id] = x.id; } redo(); }]].concat(chkList.map((x) => [X === x ? 'check' : 'todo', x.t, () => { ui.chk[c.id] = x.id; redo(); }])));
 
-  /* Note je Kind: Zahl antippen, vorher auf Wunsch + oder − */
+  /* Note je Kind: alle Noten liegen offen da, ein Tipper genügt */
   const gradePop = (s, anchor) => {
-    const curG = B.n[s.id] || ''; let tend = /[+]$/.test(curG) ? '+' : /[-−]$/.test(curG) ? '-' : '';
+    const curG = (B.n[s.id] || '').replace('−', '-');
     const pop = h('div', { class: 'pop mp-pop spl-gpop', role: 'dialog', 'aria-label': 'Note für ' + s.name });
     const close = () => { pop.remove(); document.removeEventListener('pointerdown', out, true); };
     const out = (e) => { if (!pop.contains(e.target)) close(); };
-    const set = (g) => { close(); if (g) B.n[s.id] = g; else delete B.n[s.id]; done(); };
-    const tb = (t, l) => h('button', { type: 'button', class: 'spl-t' + (tend === t ? ' on' : ''), onclick: (e) => { tend = t; pop.querySelectorAll('.spl-t').forEach((x) => x.classList.toggle('on', x === e.currentTarget)); } }, l);
-    pop.append(...[h('div', { class: 'spl-gh' }, h('b', kmShowName(s)), curG ? h('span', 'jetzt ' + curG) : null),
-      h('div', { class: 'spl-six' }, [1, 2, 3, 4, 5, 6].map((k) => h('button', { type: 'button', class: 'spl-n', onclick: () => set(k === 6 ? '6' : k + tend) }, String(k)))),
-      h('div', { class: 'spl-tend' }, tb('+', '+'), tb('', 'glatt'), tb('-', '−')),
+    const set = (g) => { close(); nbTagSet(C, B, s.id, g); done(); };
+    const nb = (g) => h('button', { type: 'button', class: 'spl-n ' + gradeTone((parseGrade(g) || {}).v) + (g.length > 1 ? ' tend' : '') + (curG === g ? ' on' : ''), 'aria-pressed': String(curG === g), 'aria-label': g.replace('+', ' plus').replace('-', ' minus'), onclick: () => set(g) }, g.replace('-', '−'));
+    pop.append(...[h('div', { class: 'spl-gh' }, h('b', kmShowName(s)), fehlte(s) ? h('span', 'fehlte') : null),
+      h('div', { class: 'spl-six' }, ['+', '', '-'].flatMap((t) => [1, 2, 3, 4, 5, 6].map((k) => (k === 6 && t ? h('i') : nb(k + t))))),
       curG ? h('button', { type: 'button', class: 'spl-del', onclick: () => set('') }, 'Note entfernen') : null].filter(Boolean));
     document.body.append(pop);
     const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, ph = pop.offsetHeight;
@@ -15565,14 +15627,14 @@ function spLive(body, c, m) {
       return spNoteDialog(s, e, C, lesF[0]).then((r) => { if (!r) return; if (e && !r.t) drop([e]); else if (e) { e.text = r.t; if (r.fach) e.fach = r.fach; else delete e.fach; } else if (r.t) push(Object.assign({ sid: s.id, typ: 'notiz', text: r.t }, r.fach ? { fach: r.fach } : {})); done(); });
     }
     if (mode === 'chk') { if (!X) return chkMenu(el); if (X.got[s.id]) delete X.got[s.id]; else X.got[s.id] = Date.now(); orgSave(); redo(); return; }
-    if (mode === 'bew') { if (!F) return toast('Lege zuerst ein Fach an.'); if (!B) return bewMenu(el); gradePop(s, el); }
+    if (mode === 'bew') { if (!F) return toast('Lege zuerst ein Fach an.'); gradePop(s, el); }
   };
   const badge = (s) => {
     if (mode === 'fz') { const st = fzState(s); if (st === 'da') return null; return { cls: 'fz-' + ({ offen: 'off', vsp: 'vsp', e: 'e', u: 'u' }[st]), ic: st === 'vsp' ? 'clock' : 'x', dim: st !== 'vsp' }; }
     if (mode === 'ha' || mode === 'mat') { const st = hsState(s); return st ? { cls: 'hs-' + st, ic: { f: 'x', u: 'minus', n: 'check' }[st] } : null; }
     if (mode === 'notiz') return note(s) ? { cls: 'note', ic: 'note' } : null;
     if (mode === 'chk') return X && X.got[s.id] ? { cls: 'ok', ic: 'check' } : null;
-    if (mode === 'bew' && B && B.n[s.id]) return { cls: 'g ' + gradeTone((parseGrade(B.n[s.id]) || {}).v), txt: B.n[s.id] };
+    if (mode === 'bew' && B && (B.n[s.id] || fehlte(s))) return { cls: 'g ' + gradeTone((parseGrade(B.n[s.id]) || {}).v), txt: B.n[s.id], dim: fehlte(s) };
     return null;
   };
 
@@ -15582,7 +15644,7 @@ function spLive(body, c, m) {
     ...c.students.filter((s) => pos[s.id]).map((s) => {
       const el = spCardEl(s, col[s.id]); el.style.left = pos[s.id][0] + 'px'; el.style.top = pos[s.id][1] + 'px';
       const bd = badge(s);
-      if (bd) { el.classList.add('spl-has'); if (bd.dim) el.classList.add('spl-dim'); el.append(h('em', { class: 'spl-badge ' + bd.cls }, bd.txt ? bd.txt : icon(bd.ic, 18))); }
+      if (bd) { el.classList.add('spl-has'); if (bd.dim) el.classList.add('spl-dim'); if (bd.txt || bd.ic) el.append(h('em', { class: 'spl-badge ' + bd.cls }, bd.txt || icon(bd.ic, 18))); }
       el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', s.name);
       el.addEventListener('click', () => tap(s, el));
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(s, el); } });
@@ -15595,7 +15657,8 @@ function spLive(body, c, m) {
   let bar = null;
   if (needF) bar = C.faecher.length ? h('div', { class: 'kb-ftabs' }, C.faecher.map((G) => h('button', { type: 'button', class: 'kb-ftab' + (F === G ? ' on' : '') + (lesF.includes(G) ? ' les' : ''), onclick: () => chooseF(G) }, G.name))) : h('div', { class: 'km-fline' }, h('button', { type: 'button', class: 'kb-fnew', onclick: async () => { const G = await kmAddFach(c); if (G) chooseF(G); else redo(); } }, icon('plus', 14), 'Fach anlegen'));
   let sel = null;
-  if (mode === 'bew' && F) sel = h('button', { type: 'button', class: 'spl-sel' + (B ? ' on' : ''), onclick: (e) => bewMenu(e.currentTarget) }, B ? [h('b', (B.t || nbKat(F, B.kat).name) + ' vom ' + kmDate(B.d)), h('small', nbKat(F, B.kat).name + ' · ' + Object.keys(B.n).length + ' von ' + c.students.length + ' benotet')] : h('b', 'Bewertung auswählen'), icon('down', 16));
+  if (mode === 'bew' && F) sel = h('button', { type: 'button', class: 'spl-sel on', onclick: (e) => bewMenu(e.currentTarget) }, h('b', mdl ? mdlL() : (B.t || nbKat(F, B.kat).name) + ' vom ' + kmDate(B.d)), h('small', (mdl ? '' : nbKat(F, B.kat).name + ' · ') + Object.keys(B.n).length + ' von ' + c.students.length + ' benotet'), icon('down', 16));
+  if (mode === 'fz') sel = Anw.knopf(c, date, redo);
   if (mode === 'chk') sel = h('button', { type: 'button', class: 'spl-sel' + (X ? ' on' : ''), onclick: (e) => chkMenu(e.currentTarget) }, X ? [h('b', X.t), h('small', mpChkDone(c, X) + ' von ' + c.students.length + ' erledigt')] : h('b', 'Checkliste auswählen oder anlegen'), icon('down', 16));
   const unplaced = c.students.filter((s) => !pos[s.id]).length;
 
@@ -15718,7 +15781,8 @@ function kmSettingsSecs() {
     iosSec('Schuljahr', [
       iosRow('Beginn Schuljahr', md('ksetSj', o.sj, (v) => kmSet('sj', v))),
       iosRow('Beginn 2. Halbjahr', md('ksetHj', o.hj2, (v) => kmSet('hj2', v))),
-      iosRow('Zeugnisnote im 2. Halbjahr', sel('ksetCalc', [['hj', 'Halbjahresschnitt'], ['gj', 'Ganzjahresschnitt']], o.calc, (v) => { kmSet('calc', v); showW(v); })), ...w]),
+      iosRow('Zeugnisnote im 2. Halbjahr', sel('ksetCalc', [['hj', 'Halbjahresschnitt'], ['gj', 'Ganzjahresschnitt']], o.calc, (v) => { kmSet('calc', v); showW(v); })), ...w,
+      iosRow('Neues Schuljahr beginnen', null, { fn: neuesSchuljahr })]),
     iosSec('Kursbuch und Ausdrucke', [
       sw('Verspätung automatisch berechnen', o.vspAuto, (v) => kmSet('vspAuto', v), 'ksetVsp'),
       sw('Leere Felder statt Strich', o.blank, (v) => kmSet('blank', v), 'ksetBlank')]),
@@ -16961,7 +17025,8 @@ function kmTagWidget() {
       h('span', { class: 'tg-time' }, h('b', s.a), h('small', s.b)),
       h('span', { class: 'tg-bar' }),
       h('span', { class: 'tg-txt' }, h('b', h('span', (s.f || 'Unterricht') + (s.k ? ' | ' + s.k : '')), h('small', s.lab + ' Stunde')),
-        aus ? h('span', { class: 'tg-top' }, h('em', 'Entfall'), t ? ' ' + t : '') : t ? h('span', { class: 'tg-top' }, t) : h('span', { class: 'tg-top tg-none' }, 'Noch kein Thema')),
+        aus ? h('span', { class: 'tg-top' }, h('em', 'Entfall'), t ? ' ' + t : '') : t ? h('span', { class: 'tg-top' }, t) : h('span', { class: 'tg-top tg-none' }, 'Noch kein Thema'),
+        !aus && nachHeute(s, iso) ? h('span', { class: 'tg-nach' }, nachHeute(s, iso)) : null),
       isNow ? h('span', { class: 'tg-now' }, 'jetzt') : null);
   });
   const box = kmGroup(title, rows, { empty: 'Kein Unterricht im Stundenplan', right: h('button', { type: 'button', class: 'km-link', onclick: () => Mappe.open('heute') }, 'Woche') });
@@ -19865,18 +19930,21 @@ const Erinnern = {
     if (this.lauf && this.lauf.isConnected) return;
     if (Mode.cur !== 'mappe') Mode.set('mappe');
     const heute = isoToday(), vo = Vault.open(), sh = kmSheet(() => {});
-    const L = tgSlots(heute).filter((s) => s.k && !(s.e && s.e.x)), seen = new Set();
-    const rows = L.filter((s) => { const k = fold(s.k) + '|' + fold(s.f); return !seen.has(k) && seen.add(k); }).map((s) => {
+    const L = tgSlots(heute).filter((s) => s.k && !(s.e && s.e.x));
+    const zeig = () => { const nach = S.classes.flatMap((c) => nachListe(c)), seen = new Set(), rows = L.filter((s) => { const k = fold(s.k) + '|' + fold(s.f); return !seen.has(k) && seen.add(k); }).map((s) => {
       const c = S.classes.find((x) => fold(x.name) === fold(s.k)); if (!c) return null;
       const C = vo ? Vault.data.classes[c.id] : null, n = vo ? Vault.data.entries.filter((e) => e.cid === c.id && e.d === heute && (!e.fach || fold(e.fach) === fold(s.f))).length : 0;
       const F = C ? C.faecher.find((x) => fold(x.name) === fold(s.f)) : null, g = C ? C.bew.filter((b) => b.d === heute && (!F || b.fid === F.id)).reduce((a, b) => a + Object.keys(b.n || {}).length, 0) : 0;
-      const sub = [n ? n + (n === 1 ? ' Eintrag' : ' Einträge') : '', g ? g + (g === 1 ? ' Note' : ' Noten') : ''].filter(Boolean).join(' · ');
+      const anw = vo && C ? Anw.text(c, heute) : '';
+      const sub = [anw, n ? n + (n === 1 ? ' Eintrag' : ' Einträge') : '', g ? g + (g === 1 ? ' Note' : ' Noten') : ''].filter(Boolean).join(' · ');
       const go = (tab) => () => { sh.close(); setClass(c.id); Mappe.kbDate = heute; Mappe.open(tab); };
       return h('div', { class: 'er-row' + (sub ? ' da' : ''), style: `--fc:${fachColor(s.f) || '#C7C7CC'}` }, h('span', { class: 'er-bar' }),
         h('button', { type: 'button', class: 'km-rt er-t', onclick: go('kursbuch') }, h('b', (s.f || 'Unterricht') + ' | ' + s.k), h('small', sub || (vo ? 'Noch nichts eingetragen' : s.a + ' bis ' + s.b))),
+        vo && !Anw.fehlt(c, heute) ? ibtn('check', 'Alle da: ' + s.k, () => { Anw.set(c, heute, !Anw.da(c, heute)); zeig(); }, 'er-k er-da' + (Anw.da(c, heute) ? ' on' : '')) : null,
         ibtn('book', 'Kursbuch ' + s.k, go('kursbuch'), 'er-k'), ibtn('grade', 'Noten ' + s.k, go('noten'), 'er-k'));
     }).filter(Boolean);
-    sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), 'Heute eintragen', null), h('div', { class: 'km-shb' }, kmGroup(wkLong(heute), rows, { empty: 'Heute steht kein Unterricht im Stundenplan.' })));
+    sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), 'Heute eintragen', null), h('div', { class: 'km-shb' }, kmGroup(wkLong(heute), rows, { empty: 'Heute steht kein Unterricht im Stundenplan.' }), nach.length ? kmGroup('Nachschreiben', nach.map((x) => nachRow(x, zeig, true))) : null)); };
+    zeig();
     this.lauf = sh.box;
   },
 };
@@ -19896,6 +19964,63 @@ function erinnernSec() {
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.eintragen) Erinnern.offen(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { Erinnern.offen(); Erinnern.kick(); } });
 bus.on('lp', () => Erinnern.kick()); bus.on('plan', () => Erinnern.kick());
+/* ===================== Während der Stunde: Mappe verdeckt, Bildschirm wach, »Alle da«, mündliche Note ===================== */
+
+/* Steht jetzt Unterricht im Stundenplan? Freie Tage und ausgefallene Stunden zählen nicht. */
+function stdLaeuft() { const li = lessonInfo(); return !!(li.cur && li.cur.cell && (li.cur.cell.fach || li.cur.cell.klasse)); }
+
+/* Die Mappe öffnet sich während einer Stunde verdeckt, damit am Beamer nichts Privates erscheint. Gilt je Gerät. */
+const Decke = {
+  el: null, zuletzt: Date.now(), weg: 0,
+  get an() { return Store.get('mappe.decke', true); },
+  zu() {
+    if (this.el || !this.an || Mode.cur !== 'mappe' || !stdLaeuft()) return;
+    const top = $('#top').getBoundingClientRect().bottom;
+    this.el = h('button', { type: 'button', class: 'mp-decke', style: `top:${top}px`, onclick: () => this.auf() }, h('span', { class: 'mp-decke-i' }, icon('eyeoff', 40)), h('b', 'Mappe zeigen'));
+    document.body.append(this.el); $('#panes').inert = true;
+  },
+  auf(sofort) {
+    const el = this.el; if (!el) return; this.el = null; $('#panes').inert = false; this.zuletzt = Date.now();
+    if (sofort) { el.remove(); return; }
+    el.classList.add('auf'); setTimeout(() => el.remove(), 260);
+  },
+};
+['pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, () => { Decke.zuletzt = Date.now(); }, true));
+/* Beginnt eine Stunde, während die Mappe offen liegt und niemand tippt, geht sie ebenfalls zu */
+bus.on('lesson', () => { if (Date.now() - Decke.zuletzt > 60000) Decke.zu(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) Decke.weg = Date.now(); else if (Date.now() - Decke.weg > 60000) Decke.zu(); });
+
+/* Der Bildschirm bleibt an: in der Stunde, im Vollbild und solange eine Uhr läuft */
+function wachNoetig() {
+  if (S.settings.wake) return true;
+  if (Mode.cur !== 'unterricht') return false;
+  return !!(document.fullscreenElement || document.webkitFullscreenElement) || Timer.running || Timer.sw.running || Timer.st.running || stdLaeuft();
+}
+bus.on('tick', (n) => { if (n.getSeconds() % 10 === 0) Shell.applyWake(); });
+
+/* Anwesenheit eines Tages: geprüft (»Alle da«) oder Zahl der Fehlenden */
+const Anw = {
+  fehlt(c, iso) { const I = new Set(c.students.map((s) => s.id)); return new Set(Vault.data.entries.filter((e) => e.cid === c.id && e.d === iso && e.typ === 'fz' && I.has(e.sid)).map((e) => e.sid)).size; },
+  da(c, iso) { const C = Vault.cls(c.id); return !!(C.da && C.da[iso]); },
+  set(c, iso, v) { const C = Vault.cls(c.id); C.da = C.da || {}; if (v) C.da[iso] = 1; else delete C.da[iso]; Vault.save(); },
+  text(c, iso) { const n = this.fehlt(c, iso); return n ? n + (n === 1 ? ' fehlt' : ' fehlen') : this.da(c, iso) ? 'Alle da' : ''; },
+  knopf(c, iso, neu) {
+    const n = this.fehlt(c, iso), on = !n && this.da(c, iso);
+    if (n) return h('span', { class: 'anw fehlt' }, icon('users', 17), this.text(c, iso));
+    return h('button', { type: 'button', class: 'anw' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => { this.set(c, iso, !on); neu(); } }, icon('check', 17), 'Alle da');
+  },
+};
+
+/* Mündliche Noten eines Tages: eine Spalte je Fach, sie entsteht mit der ersten Note. Die feste Kennung verhindert Doppeltes auf zwei Geräten. */
+function nbTag(C, F, kat, d, g = 1) {
+  const b = C.bew.find((x) => x.fid === F.id && x.kat === kat && x.d === d && x.quick && (x.g || 1) === g); if (b) return b;
+  const id = 'q-' + F.id + '-' + kat + '-' + d + (g === 1 ? '' : '-' + g);
+  return { id: C.bew.some((x) => x.id === id) ? uid() : id, fid: F.id, kat, d, t: nbKat(F, kat).name, g, n: {}, quick: 1 };
+}
+function nbTagSet(C, b, sid, g) {
+  if (g) b.n[sid] = g; else delete b.n[sid];
+  if (!Object.keys(b.n).length) C.bew = C.bew.filter((x) => x !== b); else if (!C.bew.includes(b)) C.bew.push(b);
+}
 /* ---------- Fachwerkzeuge: stehen im Menü »Mehr« unter »Fächer«, wenn die gewählte Klasse das Fach hat ---------- */
 Object.assign(ICONS, { faecher: '<path d="M5 4.500h3.500v15H5zM8.500 7H12v12.500H8.500z"/><path d="M13.200 7.600l3.400-.9 3.200 12-3.400.9z"/>' });
 /* Fächer der Klasse: aus dem Stundenplan und aus der Mappe. Die Fachnamen aus der Mappe werden gemerkt, damit sie auch bei gesperrter Mappe gelten */
@@ -21090,6 +21215,281 @@ function vbUeben(box) {
   box.append(bild, mtQuiz('erbe', make));
 }
 fachTool({ id: 'vererbung', name: 'Vererbung', icon: 'dna', fach: 'Biologie', views: [['eins', 'Kreuzung', (b, o) => vbKreuz(b, o, false)], ['zwei', 'Zwei Merkmale', (b, o) => vbKreuz(b, o, true)], ['stamm', 'Stammbaum', vbStamm], ['ueben', 'Üben', vbUeben]] });
+/* ===================== Nachschreiben und Thema verschieben ===================== */
+
+/* Klassenarbeit, Test oder Klausur: alles Schriftliche, nicht die mündlichen Spalten */
+function nachArbeit(F, b) { const k = nbKat(F, b.kat).name; return !b.quick && (b.kat === 's' || /schriftlich|klassenarbeit|klausur|\btest|lernkontroll/i.test(k) || /klassenarbeit|^arbeit|klausur|\btest|lernkontroll|^KA\b/i.test(b.t || '')); }
+const nachFehlte = (c, F, b, sid) => Vault.data.entries.some((e) => e.cid === c.id && e.sid === sid && e.typ === 'fz' && e.d === b.d && (!e.fach || fold(e.fach) === fold(F.name)));
+/* Schreibt dieses Kind nach? Ja, wenn es gefehlt hat oder von Hand vorgemerkt ist, bis eine Note eingetragen ist */
+function nachOffen(c, F, b, s) {
+  const x = b.nach && b.nach[s.id]; if (b.n[s.id] || (x && x.x) || b.d > isoToday()) return null;
+  return x || (nachArbeit(F, b) && nachFehlte(c, F, b, s.id)) ? { c, F, b, s, d: (x && x.d) || '' } : null;
+}
+function nachListe(c) {
+  if (!Vault.open()) return []; const C = Vault.cls(c.id), a = nbPeriod('sj').a;
+  return C.bew.filter((b) => b.d >= a && b.d <= isoToday()).sort((x, y) => (x.d < y.d ? -1 : 1)).flatMap((b) => { const F = C.faecher.find((f) => f.id === b.fid); return F ? c.students.map((s) => nachOffen(c, F, b, s)).filter(Boolean) : []; });
+}
+/* Hinweis beim Eintragen der Noten */
+function nachText(c, F, b, s) { const x = nachOffen(c, F, b, s); return x ? h('small', { class: 'nach-t' }, x.d ? 'schreibt nach: ' + relDay(x.d) : 'schreibt nach') : null; }
+function nachSet(b, sid, v) { b.nach = b.nach || {}; if (v) b.nach[sid] = Object.assign({}, b.nach[sid], v); else delete b.nach[sid]; Vault.save(); }
+async function nachTermin(x, neu) {
+  const d = h('input', { class: 'inp', type: 'date', id: 'nachD', value: x.d || '', min: isoToday(), 'data-focus': '' });
+  const r = await Dialog.open({ title: 'Nachschreibtermin für ' + natName(x.s.name), body: [d], buttons: [x.d ? { label: 'Entfernen', value: 'del', danger: true } : null, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
+  if (!r) return; nachSet(x.b, x.s.id, { d: r === 'ok' ? d.value : '' }); neu();
+}
+/* Zeile mit Kind und Arbeit; Antippen bietet die drei Möglichkeiten */
+function nachRow(x, neu, mitKlasse) {
+  const nm = x.b.t || nbKat(x.F, x.b.kat).name, faellig = x.d && x.d <= isoToday();
+  return kmRow('grade', kmShowName(x.s), [nm, x.F.name + (mitKlasse ? ' ' + x.c.name : ''), x.d ? 'schreibt nach: ' + relDay(x.d) : 'fehlte am ' + fmtD(x.b.d)].join(' · '), (e) => mpPop(e.currentTarget, [
+    ['grade', 'Note eintragen', () => kmGradeSheet(x.c, Vault.cls(x.c.id), x.F, x.b, x.s, neu)],
+    ['calweek', x.d ? 'Termin ändern' : 'Termin zum Nachschreiben', () => nachTermin(x, neu)],
+    ['x', 'Schreibt nicht nach', () => { nachSet(x.b, x.s.id, { x: 1 }); neu(); toastUndo(natName(x.s.name) + ' schreibt nicht nach', () => { delete x.b.nach[x.s.id].x; Vault.save(); neu(); }); }]]), null, faellig ? 'km-warn' : '');
+}
+/* In »Mein Tag« steht, wer in dieser Stunde nachschreiben kann: am Termin, ohne Termin in jeder Stunde des Fachs */
+function nachHeute(s, iso) {
+  if (!Vault.open() || !s.k) return ''; const c = S.classes.find((x) => fold(x.name) === fold(s.k)); if (!c) return '';
+  const L = nachListe(c).filter((x) => fold(x.F.name) === fold(s.f) && (!x.d || x.d <= iso));
+  return L.length ? 'Nachschreiben: ' + [...new Set(L.map((x) => kmName(x.s).first || x.s.name))].join(', ') : '';
+}
+(() => {
+  MP_WIDGETS.splice(MP_WIDGETS.findIndex((w) => w[0] === 'hausaufgaben') + 1, 0, ['nachschreiben', 'Nachschreiben']); MP_WDEF.push('nachschreiben');
+  const st = Store.get('mp.widgets', null);
+  if (Array.isArray(st) && !st.some((x) => x.id === 'nachschreiben')) { const i = st.findIndex((x) => x.id === 'hausaufgaben'); st.splice(i + 1, 0, { id: 'nachschreiben', on: true }); Store.set('mp.widgets', st); }
+})();
+
+/* ---------- Thema verschieben ---------- */
+/* Nächste Stunde derselben Klasse im selben Fach, ohne freie Tage und ausgefallene Stunden */
+function lpNext(iso, i, f, k) {
+  for (let d = 0; d < 90; d++) {
+    const x = wkAdd(iso, d); if (wkFrei(x)) continue;
+    for (let j = d ? 0 : i + 1; j < S.plan.periods.length; j++) { if (lpIsCont(x, j)) continue; const s = lpSlot(x, j); if (!(s.e && s.e.x) && fold(s.k || '') === fold(k || '') && fold(s.f || '') === fold(f || '')) return s; }
+  }
+  return null;
+}
+/* Thema und Anhänge wandern in die nächste Stunde. Steht dort schon etwas, rückt es ebenfalls eine Stunde weiter. */
+async function lpSchieben(iso, i, f, k) {
+  const alle = Store.get('lp', {}), key0 = lpKey(iso, i), alt = {}, e0 = alle[key0]; if (!e0 || !((e0.t || '').trim() || (e0.a || []).length)) return null;
+  const merk = (key) => { if (!(key in alt)) alt[key] = alle[key] ? JSON.parse(JSON.stringify(alle[key])) : null; };
+  let last = [iso, i], trag = { t: e0.t, a: e0.a || [] }, ziel = null; const docs = [];
+  merk(key0); const rest = Object.assign({}, e0, { t: '', a: [], u: Date.now() }); if (rest.x || rest.own) alle[key0] = rest; else delete alle[key0];
+  while (trag) {
+    const n = lpNext(last[0], last[1], f, k); if (!n) return null;
+    const key = lpKey(n.iso, n.i), e = alle[key], voll = e && ((e.t || '').trim() || (e.a || []).length); merk(key); ziel = ziel || n;
+    alle[key] = Object.assign({ f: n.f, k: n.k }, e, { t: trag.t, a: trag.a, u: Date.now() }); trag.a.forEach((a) => docs.push([a.id, key]));
+    trag = voll ? { t: e.t, a: e.a || [] } : null; last = [n.iso, n.i];
+  }
+  const schreib = async (L) => { for (const [id, key] of L) { const d = await DB.get('docs', id); if (d) { d.key = key; await DB.put('docs', d); } } };
+  Store.set('lp', alle); bus.emit('lp'); await schreib(docs);
+  const zurueck = async () => { const a = Store.get('lp', {}); Object.entries(alt).forEach(([key, e]) => { if (e) a[key] = e; else delete a[key]; }); Store.set('lp', a); bus.emit('lp'); await schreib(Object.entries(alt).flatMap(([key, e]) => ((e && e.a) || []).map((x) => [x.id, key]))); if (Mode.cur === 'mappe') Mappe.drawMain(); };
+  return { ziel, zurueck };
+}
+/* ===================== Ein Kind auf einen Blick: Noten, Fehlzeiten, Hausaufgaben, Notizen auf einer Seite ===================== */
+ICONS.blick = '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M12 4v16M3.5 10.5H12M12 14h8.5"/>';
+KS_VIEWS.unshift(['blick', 'Auf einen Blick', 'blick']);
+
+/* Zahlen nebeneinander, die erste Zeile groß, darunter das Wort */
+function kbZahlen(L) { return h('div', { class: 'kb-zahlen' }, L.map(([n, l, t]) => h('div', { class: 'kb-zahl ' + (n ? t || '' : 'null') }, h('b', String(n)), h('small', l)))); }
+function ksBlick({ c, s, C, E, st, draw, body }) {
+  const P = kmPer(st.per), L = E.filter((e) => inP(e.d, P)), of = (t) => L.filter((e) => e.typ === t);
+  const karte = (titel, inhalt, rechts) => h('section', { class: 'kb-karte' }, h('div', { class: 'kb-kh' }, h('h3', titel), rechts || null), inhalt);
+  const noten = C.faecher.map((F) => {
+    const z = nbCalc(C, F, s.id, P), K = nbKats(F, C), B = C.bew.filter((b) => b.fid === F.id && inP(b.d, P) && b.n[s.id]).sort((a, b) => (a.d < b.d ? -1 : 1));
+    if (z.z == null && !B.length) return null;
+    return h('div', { class: 'kb-fach' }, h('div', { class: 'kb-fz' }, h('i', { class: 'km-fdot', style: `--fc:${fachColor(F.name)}` }), h('b', F.name), h('span', { class: 'kb-fs ' + gradeTone(z.z) }, z.zFix ? z.zFix : 'Ø ' + (fmtG(z.z) || '–')), z.zFix && z.zAuto != null ? h('small', 'Ø ' + fmtG(z.zAuto)) : null),
+      K.map((k) => { const X = B.filter((b) => b.kat === k.id); return X.length ? h('div', { class: 'kb-kat' }, h('span', { class: 'kb-kn' }, h('i', { style: `--kc:${k.farbe}` }), k.name), h('span', { class: 'kb-kl' }, X.map((b) => h('span', { class: 'kb-g ' + gradeTone((parseGrade(b.n[s.id]) || {}).v), title: (b.t || k.name) + ', ' + fmtD(b.d) }, h('b', b.n[s.id].replace('-', '−')), h('small', fmtD(b.d))))), h('span', { class: 'kb-ks' }, 'Ø ' + fmtG(z[k.id]))) : null; }));
+  }).filter(Boolean);
+  const fz = of('fz'), by = (k) => fz.filter((e) => (e.st || 'offen') === k).length, offen = by('offen');
+  const ha = (t) => { const X = of(t), T = KS_HS[t], n = (k) => X.filter((e) => (e.hs || 'f') === k).length, fa = {}; X.forEach((e) => { if (e.fach) fa[e.fach] = (fa[e.fach] || 0) + 1; }); return [kbZahlen([[n('f'), 'fehlt', 'rot'], [n('u'), 'unvollständig', 'gelb'], [n('n'), T.nl, 'gruen']]), Object.keys(fa).length > 1 ? h('p', { class: 'kb-fa' }, Object.entries(fa).sort((a, b) => b[1] - a[1]).map(([f, x]) => f + ' ' + x + '×').join(' · ')) : null]; };
+  const N = L.filter((e) => ['notiz', 'vorfall', 'lob'].includes(e.typ)).sort((a, b) => (a.d < b.d ? 1 : -1)), zu = Store.get('ks.notizzu', false);
+  const nach = nachListe(c).filter((x) => x.s.id === s.id);
+  body.append(h('div', { class: 'ks-seg' }, seg([['h1', '1. Halbjahr'], ['h2', '2. Halbjahr'], ['sj', 'Schuljahr']], st.per, (v) => { st.per = v; draw(); })),
+    h('div', { class: 'kb-blick' },
+      h('div', { class: 'kb-sp' }, karte('Noten', noten.length ? noten : h('p', { class: 'kb-leer' }, 'Noch keine.')), nach.length ? karte('Nachschreiben', nach.map((x) => h('p', { class: 'kb-n' }, h('b', x.b.t || nbKat(x.F, x.b.kat).name), ' ' + x.F.name + ', ' + fmtD(x.b.d)))) : null),
+      h('div', { class: 'kb-sp' }, karte('Fehlzeiten', kbZahlen([[by('e'), 'entschuldigt', 'gelb'], [by('u'), 'unentschuldigt', 'rot'], offen ? [offen, 'offen', ''] : null, [of('vsp').length, 'verspätet', 'blau']].filter(Boolean))),
+        karte('Hausaufgaben', ha('ha')), karte('Material', ha('mat')),
+        N.length ? karte('Notizen', zu ? null : N.map((e) => h('p', { class: 'kb-n ' + e.typ }, h('small', NB_TYP[e.typ] + (e.fach ? ' · ' + e.fach : '') + ' · ' + fmtD(e.d)), h('span', e.text))), ibtn(zu ? 'eyeoff' : 'eye', zu ? 'Notizen zeigen' : 'Notizen verdecken', () => { Store.set('ks.notizzu', !zu); draw(); }, 'kb-auge')) : null)));
+}
+/* ===================== Halbjahr abschließen: alle Lücken je Klasse auf einer Seite ===================== */
+MP_TOOLS.abschluss = 'Halbjahr abschließen';
+/* Lücken eines Fachs: Kinder ohne Note je Kategorie, offene Nachschreiber, Zeugnisnoten */
+function abFach(c, C, F, per) {
+  const P = kmPer(per), K = nbKats(F, C).filter((k) => k.w > 0), B = C.bew.filter((b) => b.fid === F.id && inP(b.d, P)), Z = ((C.zeug || {})[F.id] || {})[per] || {};
+  const keine = c.students.filter((s) => !B.some((b) => b.n[s.id]));
+  const kats = K.map((k) => ({ k, L: c.students.filter((s) => !keine.includes(s) && !B.some((b) => b.kat === k.id && b.n[s.id])) })).filter((x) => x.L.length);
+  const nach = nachListe(c).filter((x) => x.F === F && inP(x.b.d, P));
+  return { F, P, keine, kats, nach, fest: c.students.filter((s) => Z[s.id]).length, n: c.students.length };
+}
+const abLuecken = (x) => x.keine.length + x.kats.reduce((a, k) => a + k.L.length, 0) + x.nach.length;
+/* Welches Halbjahr steht an? Bis drei Wochen nach dem Wechsel noch das alte */
+function abPer() { const h1 = kmPer('h1'), t = isoToday(); return t < wkAdd(h1.b, 21) ? 'h1' : 'h2'; }
+const abEnde = (per) => wkAdd(kmPer(per).b, -1);
+/* Namen mit Lücke: Antippen öffnet das Kind */
+function abNamen(c, titel, L, neu) {
+  const sh = kmSheet(neu);
+  sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), titel, null), h('div', { class: 'km-shb' }, kmGroup(null, L.map((s) => kmRow(kmAva(s, 34), kmShowName(s), null, () => { Store.set('km.sview', 'noten'); kmStudent(c, s); })))));
+}
+function abView(box) {
+  const area = h('div', { class: 'mp-scroll km-scroll ab' }); box.replaceChildren(area);
+  if (!Vault.open()) { area.append(vaultGate('Die Mappe')); return; }
+  let per = abPer();
+  const draw = () => {
+    const P = kmPer(per), teile = S.classes.filter((c) => c.students.length).map((c) => {
+      const C = Vault.cls(c.id), F = C.faecher.filter((f) => C.bew.some((b) => b.fid === f.id && inP(b.d, P)) || kbPlan(c, f)); if (!F.length) return null;
+      const X = F.map((f) => abFach(c, C, f, per)), I = new Set(c.students.map((s) => s.id)), offen = Vault.data.entries.filter((e) => e.cid === c.id && e.typ === 'fz' && I.has(e.sid) && inP(e.d, P) && (!e.st || e.st === 'offen'));
+      const zeile = (x) => {
+        const teil = (n, text, fn) => h('button', { type: 'button', class: 'ab-chip', onclick: fn }, h('b', String(n)), text);
+        const L = [x.keine.length ? teil(x.keine.length, 'ohne Note', () => abNamen(c, x.F.name + ': ohne Note', x.keine, draw)) : null,
+          ...x.kats.map((k) => teil(k.L.length, 'ohne ' + k.k.name, () => abNamen(c, x.F.name + ': ohne ' + k.k.name, k.L, draw))),
+          x.nach.length ? teil(x.nach.length, x.nach.length === 1 ? 'schreibt nach' : 'schreiben nach', () => { const sh = kmSheet(draw), neu = () => { const L2 = abFach(c, C, x.F, per).nach; sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), 'Nachschreiben ' + c.name, null), h('div', { class: 'km-shb' }, kmGroup(null, L2.map((y) => nachRow(y, neu)), { empty: 'Alle haben nachgeschrieben.' }))); }; neu(); }) : null].filter(Boolean);
+        const fertig = x.fest >= x.n;
+        return h('div', { class: 'ab-f' }, h('i', { class: 'km-fdot', style: `--fc:${fachColor(x.F.name)}` }), h('div', { class: 'ab-ft' }, h('b', x.F.name), L.length ? h('div', { class: 'ab-chips' }, L) : h('small', 'Keine Lücken')),
+          h('button', { type: 'button', class: 'ab-z' + (fertig ? ' fertig' : ''), 'aria-label': 'Zeugnisnoten ' + x.F.name + ' ' + c.name + ': ' + x.fest + ' von ' + x.n + ' festgelegt', onclick: () => kmZeugSheet(c, x.F.id, per, draw) }, fertig ? icon('check', 17) : null, h('span', 'Zeugnisnoten'), h('b', x.fest + ' von ' + x.n)));
+      };
+      const ok = !offen.length && X.every((x) => !abLuecken(x) && x.fest >= x.n);
+      return h('section', { class: 'km-sec' }, h('div', { class: 'km-sech' }, h('h3', mpClassLabel(c), ok ? h('span', { class: 'ab-ok' }, icon('check', 14)) : null), kmIco('print', 'Notenliste ' + c.name + ' drucken', () => kmPrintZeugnis(c, P, true), 'sm')),
+        h('div', { class: 'mp-list km-list' }, X.map(zeile), offen.length ? h('button', { type: 'button', class: 'ab-f ab-fz', onclick: () => abFehl(c, P, draw) }, icon('clock', 18), h('b', offen.length + (offen.length === 1 ? ' Fehltag' : ' Fehltage') + ' noch nicht entschuldigt oder unentschuldigt'), h('span', { class: 'km-chev' }, icon('right', 16))) : null));
+    }).filter(Boolean);
+    const y = area.scrollTop;
+    area.replaceChildren(h('div', { class: 'ab-kopf' }, seg([['h1', '1. Halbjahr'], ['h2', '2. Halbjahr']], per, (v) => { per = v; draw(); }), h('span', 'bis ' + fmtLong(abEnde(per)))), ...(teile.length ? teile : [h('p', { class: 'km-calm' }, 'Im ' + P.label + ' gibt es noch keine Noten.')]));
+    area.scrollTop = y;
+  };
+  draw();
+}
+/* Steht das Fach für diese Klasse im Stundenplan? */
+function kbPlan(c, F) { return Object.values(S.plan.cells).some((x) => x && fold(x.klasse || '') === fold(c.name) && fold(x.fach || '') === fold(F.name)); }
+/* Offene Fehltage nacheinander entscheiden */
+function abFehl(c, P, neu) {
+  const sh = kmSheet(neu), I = new Set(c.students.map((s) => s.id));
+  const draw = () => {
+    const L = Vault.data.entries.filter((e) => e.cid === c.id && e.typ === 'fz' && I.has(e.sid) && inP(e.d, P) && (!e.st || e.st === 'offen')).sort((a, b) => (a.d < b.d ? -1 : 1));
+    const set = (e, v) => { e.st = v; Vault.save(); draw(); };
+    sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), 'Offene Fehltage ' + c.name, null), h('div', { class: 'km-shb' }, kmGroup(null, L.map((e) => { const s = c.students.find((x) => x.id === e.sid); return h('div', { class: 'ab-f ab-e' }, kmAva(s, 34), h('div', { class: 'ab-ft' }, h('b', kmShowName(s)), h('small', wkLong(e.d))), h('button', { type: 'button', class: 'btn small', onclick: () => set(e, 'e') }, 'Entschuldigt'), h('button', { type: 'button', class: 'btn small', onclick: () => set(e, 'u') }, 'Unentschuldigt')); }), { empty: 'Alle entschieden.' })));
+  };
+  draw();
+}
+/* Hinweis in der Übersicht: vier Wochen vor dem Ende des Halbjahrs, bis alles fertig ist */
+function abHinweis(c) {
+  if (!Vault.open()) return null; const per = abPer(), e = abEnde(per), t = isoToday(), n = dayDiff(e); if (n > 28 || t > wkAdd(e, 21)) return null;
+  const C = Vault.cls(c.id), X = C.faecher.filter((f) => C.bew.some((b) => b.fid === f.id && inP(b.d, kmPer(per)))).map((f) => abFach(c, C, f, per)); if (!X.length) return null;
+  const l = X.reduce((a, x) => a + abLuecken(x), 0), z = X.reduce((a, x) => a + x.n - x.fest, 0); if (!l && !z) return null;
+  return kmGroup(null, [kmRow('grade', kmPer(per).label + ' abschließen', [n >= 0 ? 'endet ' + (n ? 'in ' + n + (n === 1 ? ' Tag' : ' Tagen') : 'heute') : 'beendet', l ? l + (l === 1 ? ' Lücke' : ' Lücken') : '', z ? z + (z === 1 ? ' Zeugnisnote offen' : ' Zeugnisnoten offen') : ''].filter(Boolean).join(' · '), () => Mappe.open('abschluss'))]);
+}
+/* ===================== Neues Schuljahr: aus 8b wird 9b, das alte Jahr wandert ins Archiv ===================== */
+const njStufe = (n) => { const m = /^(\d+)(.*)$/.exec(n.trim()); return m ? +m[1] + 1 + m[2] : ''; };
+/* Gibt es im laufenden Schuljahr schon Einträge, endet dieses; sonst hat es gerade erst begonnen und das davor wandert ins Archiv */
+function njJahre() {
+  const a = nbPeriod('sj').a, da = Vault.data.entries.some((e) => e.d >= a) || Object.values(Vault.data.classes || {}).some((C) => (C.bew || []).some((b) => b.d >= a)), y = +a.slice(0, 4) - (da ? 0 : 1), f = (x) => x + '/' + String(x + 1).slice(2);
+  return { alt: f(y), neu: f(y + 1) };
+}
+function neuesSchuljahr() {
+  if (!Vault.open()) { Mappe.open('noten'); return; }
+  const kl = S.classes.filter((c) => c.kind !== 'gruppe'); if (!kl.length) { toast('Es gibt noch keine Klassen.'); return; }
+  const J = njJahre(), sh = kmSheet(() => {}), o = { faecher: true, sitz: true, plan: false };
+  const W = kl.map((c) => { const n = parseInt(c.name, 10), neu = njStufe(c.name); return { c, art: !neu ? 'bleibt' : n >= 10 ? 'archiv' : 'weiter', neu: neu || c.name }; });
+  const zeile = (w, i) => {
+    const inp = h('input', { class: 'inp nj-in', id: 'nj' + i, value: w.neu, 'aria-label': 'Neuer Name für ' + w.c.name, oninput: () => { w.neu = inp.value.trim(); } });
+    const sel = h('select', { class: 'inp', 'aria-label': 'Was geschieht mit ' + w.c.name }, [['weiter', 'geht weiter als'], ['archiv', 'nur ins Archiv'], ['bleibt', 'bleibt so']].map(([v, l]) => h('option', { value: v }, l)));
+    const zeig = () => { inp.style.visibility = w.art === 'weiter' ? '' : 'hidden'; }; sel.value = w.art; sel.onchange = () => { w.art = sel.value; zeig(); }; zeig();
+    return h('div', { class: 'nj-r' }, h('span', { class: 'mp-folder', style: `--c:${classColor(w.c)}` }), h('b', w.c.name), sel, inp);
+  };
+  const los = async () => {
+    const X = W.filter((w) => w.art !== 'bleibt'), weiter = X.filter((w) => w.art === 'weiter'); if (!X.length) { sh.close(); return; }
+    const namen = weiter.map((w) => fold(w.neu)).concat(W.filter((w) => w.art === 'bleibt').map((w) => fold(w.c.name)), S.classes.filter((c) => c.kind === 'gruppe').map((c) => fold(c.name)));
+    if (weiter.some((w) => !w.neu)) return Dialog.alert('Trage für jede Klasse, die weitergeht, den neuen Namen ein.', 'Name fehlt');
+    const dop = weiter.find((w) => namen.filter((n) => n === fold(w.neu)).length > 1); if (dop) return Dialog.alert('Zwei Klassen würden ' + dop.neu + ' heißen.', 'Name doppelt');
+    if (!(await Dialog.confirm(X.map((w) => w.c.name).join(', ') + ' mit allen Noten ins Archiv legen' + (weiter.length ? ' und ' + weiter.map((w) => w.neu).join(', ') + ' mit leeren Noten beginnen?' : '?'), 'Schuljahr ' + J.neu + ' beginnen'))) return;
+    const zurueck = njStand(); njStart(X, o, J); sh.close(); Mappe.open('uebersicht');
+    toastUndo('Schuljahr ' + J.neu + ' hat begonnen', zurueck, 20000);
+  };
+  sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), 'Schuljahr ' + J.neu, kmIco('check', 'Neues Schuljahr beginnen', los, 'primary')), h('div', { class: 'km-shb ios-page' },
+    h('section', { class: 'ios-sec' }, h('div', { class: 'ios-gh' }, 'Klassen'), h('div', { class: 'ios-group' }, W.map(zeile))),
+    iosSec('Mitnehmen', [iosRow(toggle('Fächer und Gewichtung', o.faecher, (v) => { o.faecher = v; }, 'njF')), iosRow(toggle('Sitzplan', o.sitz, (v) => { o.sitz = v; }, 'njS')), iosRow(toggle('Stundenplan', o.plan, (v) => { o.plan = v; }, 'njP'))], 'Namen, Geburtstage und Adressen kommen immer mit. Noten, Fehlzeiten und Notizen bleiben im Archiv ' + J.alt + '.')));
+}
+/* Stand vor dem Wechsel, damit sich alles auf einmal zurücknehmen lässt */
+function njStand() {
+  const k = (x) => JSON.parse(JSON.stringify(x)), a = { c: k(S.classes), n: k(S.notes), p: k(S.plan), v: k(Vault.data), ar: k(KA.all()), cur: S.currentClass };
+  return () => {
+    S.classes = a.c; S.notes = a.n; S.plan = a.p; save('classes'); save('notes'); save('plan'); KA.set(a.ar);
+    if (Vault.open()) { Object.keys(Vault.data).forEach((x) => delete Vault.data[x]); Object.assign(Vault.data, a.v); Vault.save(); }
+    setClass(a.cur); bus.emit('classes'); bus.emit('plan'); Mappe.draw();
+  };
+}
+function njStart(X, o, J) {
+  const neu = [], ids = {}, V = Vault.data, k = (x) => JSON.parse(JSON.stringify(x)); V.sinfo = V.sinfo || {}; V.mappe = V.mappe || {};
+  X.forEach((w) => {
+    const c = w.c; if (w.art !== 'weiter') return;
+    const n = Object.assign(k(c), { id: uid(), name: w.neu, farbe: classColor(c) }); delete n.dienste;
+    n.students = c.students.map((s) => { const t = Object.assign(k(s), { id: uid() }); ids[c.id + '|' + s.id] = [n.id, t.id]; if (V.sinfo[s.id]) V.sinfo[t.id] = k(V.sinfo[s.id]); return t; });
+    const um = (x) => { const r = {}; Object.entries(x || {}).forEach(([sid, v]) => { const t = ids[c.id + '|' + sid]; if (t) r[t[1]] = k(v); }); return r; }, m = V.mappe[c.id];
+    if (m) V.mappe[n.id] = { st: um(m.st), sitz: o.sitz && m.sitz ? Object.assign(k(m.sitz), { pos: um(m.sitz.pos) }) : { pos: {} } };
+    if (V.mappe[n.id] && V.mappe[n.id].sitz.rules) V.mappe[n.id].sitz.rules = V.mappe[n.id].sitz.rules.map((r) => Object.assign(r, { a: (ids[c.id + '|' + r.a] || [])[1], b: r.b ? (ids[c.id + '|' + r.b] || [])[1] : r.b })).filter((r) => r.a);
+    const C = Vault.cls(c.id), D = Vault.cls(n.id); if (o.faecher) { nbAlleKats(C); D.faecher = k(C.faecher).map((F) => Object.assign(F, { id: uid() })); }
+    neu.push([c, n]);
+  });
+  /* Gruppen zeigen auf die neuen Klassen */
+  S.classes.forEach((g) => { if (g.kind === 'gruppe') g.students.forEach((s) => { const t = s.from && ids[s.from[0] + '|' + s.from[1]]; if (t) s.from = t; }); });
+  const name = {}; X.forEach((w) => { name[fold(w.c.name)] = w.art === 'weiter' ? w.neu : null; });
+  Object.keys(S.plan.cells).forEach((key) => { const x = S.plan.cells[key], a = x && fold(x.klasse || ''); if (!o.plan) delete S.plan.cells[key]; else if (a in name) { if (name[a]) x.klasse = name[a]; else delete S.plan.cells[key]; } });
+  const A = KA.all(); X.forEach((w) => { A.unshift({ c: w.c, notes: S.notes[w.c.id] || null, at: Date.now(), sj: J.alt }); delete S.notes[w.c.id]; });
+  const weg = new Set(X.map((w) => w.c)); S.classes = S.classes.flatMap((c) => { const t = neu.find((x) => x[0] === c); return t ? [t[1]] : weg.has(c) ? [] : [c]; });
+  clsSort(); save('classes'); save('notes'); save('plan'); KA.set(A); Vault.save(); setClass(S.classes[0] ? S.classes[0].id : null); bus.emit('classes'); bus.emit('plan');
+}
+const nbAlleKats = (C) => C.faecher.forEach((F) => nbKats(F, C));
+/* ===================== Notenbuch mit Face ID oder Touch ID öffnen ===================== */
+/* Das Passwort bleibt die Grundlage. Es liegt zusätzlich verschlüsselt auf diesem Gerät; den Schlüssel dafür gibt der
+   Passkey nur nach Face ID oder Touch ID heraus (WebAuthn mit PRF). Ohne das Gesicht ist der Eintrag wertlos. */
+ICONS.faceid = '<path d="M4 8.500V6.500A2.500 2.500 0 0 1 6.500 4h2M15.500 4h2A2.500 2.500 0 0 1 20 6.500v2M20 15.500v2a2.500 2.500 0 0 1-2.500 2.500h-2M8.500 20h-2A2.500 2.500 0 0 1 4 17.500v-2"/><path d="M9 9v1.300M15 9v1.300M12 9v3.800h-.9M9 15.200c1.800 1.500 4.200 1.500 6 0"/>';
+const BIO_NAME = 'Face ID oder Touch ID';
+const Bio = {
+  versucht: false,
+  get rec() { return Store.get('vault.bio', null); },
+  async geht() { try { return !!(window.PublicKeyCredential && Vault.ok() && (await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())); } catch (e) { return false; } },
+  ext: () => ({ prf: { eval: { first: new TextEncoder().encode('unterrichtsmanager-notenbuch') } } }),
+  zahl: (n) => crypto.getRandomValues(new Uint8Array(n)),
+  async key(roh) { const k = await crypto.subtle.importKey('raw', roh, 'HKDF', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode('um-bio') }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); },
+  prf(c) { const r = c && c.getClientExtensionResults().prf; return r && r.results && r.results.first ? r.results.first : null; },
+  /* Eine noch offene Frage nach dem Gesicht zuerst beenden, sonst lehnt der Browser die neue ab */
+  ende() { if (this.ac) this.ac.abort(); this.ac = null; },
+  async hol(id) { this.ende(); this.ac = new AbortController(); return this.prf(await navigator.credentials.get({ signal: this.ac.signal, publicKey: { challenge: this.zahl(32), allowCredentials: [{ type: 'public-key', id: b64d(id), transports: ['internal'] }], userVerification: 'required', timeout: 60000, extensions: this.ext() } })); },
+  async leg(id, roh, pw) { const iv = this.zahl(12), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await this.key(roh), new TextEncoder().encode(pw)); Store.set('vault.bio', { id, iv: b64e(iv), ct: b64e(ct) }); },
+  async an(pw) {
+    const c = await navigator.credentials.create({ publicKey: { challenge: this.zahl(32), rp: { name: 'Unterrichtsmanager' }, user: { id: this.zahl(16), name: 'Notenbuch', displayName: 'Notenbuch' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' }, timeout: 60000, extensions: this.ext() } });
+    const id = b64e(c.rawId), p = c.getClientExtensionResults().prf; let roh = this.prf(c);
+    if (!roh && !(p && p.enabled)) throw new Error('prf');
+    /* Manche Geräte geben den Schlüssel erst bei der zweiten Bestätigung heraus, dafür braucht es einen neuen Tipp */
+    if (!roh) { if (!(await Dialog.confirm('Bestätige noch einmal mit ' + BIO_NAME + '.', 'Bestätigen'))) throw new Error('ab'); roh = await this.hol(id); }
+    if (!roh) throw new Error('prf'); await this.leg(id, roh, pw);
+  },
+  aus() { Store.set('vault.bio', null); },
+  async auf() { const r = this.rec; if (!r) return; const pw = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(r.iv) }, await this.key(await this.hol(r.id)), b64d(r.ct))); await Vault.unlock(pw); },
+  /* Nach einem neuen Passwort den Eintrag erneuern, sonst ausschalten */
+  async neuesPw(pw) { const r = this.rec; if (!r) return; try { await this.leg(r.id, await this.hol(r.id), pw); } catch (e) { this.aus(); toast(BIO_NAME + ' ist aus. Schalte es in den Einstellungen wieder ein.'); } },
+  /* Knopf auf dem Sperrbild; beim Öffnen der Mappe fragt das Gerät von selbst */
+  knopf(err) {
+    if (!this.rec) return null;
+    const los = async (still) => { try { await this.auf(); } catch (e) { if (still || e.name === 'AbortError') return; err.textContent = e.message === 'passwort' ? 'Das Passwort wurde geändert. Gib es einmal ein.' : 'Das hat nicht geklappt. Versuche es noch einmal oder nimm das Passwort.'; if (e.message === 'passwort') this.aus(); } };
+    const b = h('button', { type: 'button', class: 'btn primary big bio', onclick: () => los(false) }, icon('faceid', 24), BIO_NAME);
+    if (!this.versucht && Mode.cur === 'mappe') { this.versucht = true; setTimeout(() => { if (b.isConnected && !Decke.el && !document.hidden) los(true); else this.versucht = false; }, 350); }
+    return b;
+  },
+};
+bus.on('vault', () => { if (Vault.open()) { Bio.versucht = false; Bio.ende(); } });
+/* Zeile in den Einstellungen; erscheint nur, wo das Gerät es kann */
+function bioRow(neu, pwDialog) {
+  const sw = toggle('Mit ' + BIO_NAME + ' öffnen', !!Bio.rec, async (v) => {
+    if (!v) { Bio.aus(); return neu(); }
+    const enc = Vault.isEnc(), a = h('input', { class: 'inp', type: 'password', id: 'bioPw', autocomplete: enc ? 'current-password' : 'new-password', 'data-focus': '' }), b = h('input', { class: 'inp', type: 'password', id: 'bioPw2', autocomplete: 'new-password' });
+    const ok = await pwDialog(BIO_NAME, enc ? [h('label', { class: 'field' }, h('span', 'Passwort des Notenbuchs'), a)] : [h('p', { class: 'hint' }, 'Lege zuerst ein Passwort fest. Es öffnet das Notenbuch, falls ' + BIO_NAME + ' einmal nicht geht.'), h('label', { class: 'field' }, h('span', 'Passwort (mindestens 8 Zeichen)'), a), h('label', { class: 'field' }, h('span', 'Passwort wiederholen'), b)], 'Weiter');
+    if (!ok) return neu();
+    try {
+      if (enc) { const r = Vault.rec; await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(r.iv) }, await Vault.derive(a.value, new Uint8Array(r.salt), r.iter), r.ct).catch(() => { throw new Error('passwort'); }); }
+      else if (a.value.length < 8) throw new Error('kurz'); else if (a.value !== b.value) throw new Error('ungleich');
+      await Bio.an(a.value); if (!enc) await Vault.enablePw(a.value); toast(BIO_NAME + ' ist eingeschaltet');
+    } catch (e) { const m = { passwort: 'Das Passwort stimmt nicht.', kurz: 'Bitte mindestens 8 Zeichen verwenden.', ungleich: 'Die beiden Eingaben stimmen nicht überein.', prf: 'Dafür braucht das iPad mindestens iPadOS 18 und der Mac macOS 15.' }[e.message]; if (m) Dialog.alert(m, 'Nicht eingeschaltet'); else toast('Nicht eingeschaltet'); }
+    neu();
+  }, 'set-bio');
+  const r = iosRow(sw); r.hidden = !Bio.rec; if (!Bio.rec) Bio.geht().then((g) => { r.hidden = !g; }); return r;
+}
 /* ---------- Mathe: Suchwörter ---------- */
 /* Je Werkzeug: [Ansicht oder null, Bezeichnung, weitere Wörter]. null beschreibt das Werkzeug selbst */
 MATHE.such('bruch', [null, 'Brüche', 'bruch zähler nenner anteil teile kreis streifen rechteck pizza gemischte zahl'], ['frei', 'Brüche vergleichen', 'erweitern kürzen größer kleiner dezimalzahl'], ['rech', 'Mit Brüchen rechnen', 'addieren subtrahieren multiplizieren dividieren plus minus mal geteilt hauptnenner bruchrechnung'], ['ueb', 'Brüche üben', 'aufgaben']);

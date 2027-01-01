@@ -327,10 +327,18 @@ function lpEdit(s, redraw) {
   };
   const clipMenu = (anchor) => mpPop(anchor, [['camera', 'Foto aufnehmen', () => addAtt('foto')], ['scan', 'Dokument fotografieren', () => addAtt('scan')], ['photo', 'Aus Fotoalbum', () => addAtt('album')],
     ['mic', 'Audioaufnahme', () => addAtt('audio')], ['link', 'URL-Verknüpfung', () => addAtt('link')], ['sheet', 'Notizblatt', () => addAtt('notiz')], ['karo', 'Karoblatt', () => addAtt('karo')], ['file', 'Aus Dateien', () => addAtt('datei')]]);
-  const ausfall = h('button', { type: 'button', class: 'lp-chip' + (e.x ? ' on' : ''), onclick: () => { e.x = !e.x; ausfall.classList.toggle('on', e.x); } }, icon('x', 16), 'Stunde fällt aus');
+  const ausfall = h('button', { type: 'button', class: 'lp-chip' + (e.x ? ' on' : ''), onclick: () => { e.x = !e.x; ausfall.classList.toggle('on', e.x); schub(); } }, icon('x', 16), 'Stunde fällt aus');
+  const schieb = h('button', { type: 'button', class: 'lp-chip lp-schieb', onclick: () => verschieben() }, icon('right', 16), 'Thema verschieben');
+  const schub = () => { schieb.style.visibility = e.x && (ta.value.trim() || e.a.length) && (e.f || e.k) ? '' : 'hidden'; };
+  const verschieben = async () => {
+    e.t = ta.value; persist(); const r = await lpSchieben(s.iso, s.i, e.f, e.k); if (!r) return Dialog.alert('Im Stundenplan steht in den nächsten Wochen keine weitere Stunde in diesem Fach.', 'Keine nächste Stunde');
+    closedBy = 'x'; sh.close(); toastUndo('Thema verschoben auf ' + wkLong(r.ziel.iso) + ', ' + r.ziel.p.label + '. Stunde', r.zurueck, 9000);
+  };
+  ta.addEventListener('input', () => schub());
   const cls = () => S.classes.find((c) => fold(c.name) === fold(e.k));
   const menu = (anchor) => mpPop(anchor, [['edit', 'Fach und Klasse ändern', () => { who.classList.remove('hide'); fIn.focus(); }],
     cls() ? ['users', 'Zum Kursbuch dieses Tages', () => { const c = cls(); closedBy = 'ok'; sh.close(); setClass(c.id); Mappe.kbDate = s.iso; Mappe.open('kursbuch'); }] : null,
+    (ta.value.trim() || e.a.length) && (e.f || e.k) ? ['right', 'Thema in die nächste Stunde', verschieben] : null,
     stored || e.a.length ? ['trash', 'Eintrag löschen', async () => {
       const keep = { t: ta.value, a: e.a, x: e.x, f: e.f, k: e.k, own: e.own };
       closedBy = 'x'; sh.close(); await lpTrash(key, keep, s);
@@ -342,8 +350,8 @@ function lpEdit(s, redraw) {
   };
   sh.box.append(kmSheetHead(kmIco('x', 'Verwerfen', discard), h('div', { class: 'km-shtitle' }, title, sub), [kmIco('more', 'Mehr', (ev) => menu(ev.currentTarget)), kmIco('check', 'Fertig', () => { closedBy = 'ok'; sh.close(); }, 'primary')]),
     h('div', { class: 'lp-body' }, who, prevEl, ta, atts),
-    h('div', { class: 'lp-bar' }, h('button', { type: 'button', class: 'lp-clip', title: 'Anhang hinzufügen', 'aria-label': 'Anhang hinzufügen', onclick: (ev) => clipMenu(ev.currentTarget) }, icon('clip', 26)), h('span', { class: 'lp-bart' }), ausfall));
-  setTitle(); drawAtts();
+    h('div', { class: 'lp-bar' }, h('button', { type: 'button', class: 'lp-clip', title: 'Anhang hinzufügen', 'aria-label': 'Anhang hinzufügen', onclick: (ev) => clipMenu(ev.currentTarget) }, icon('clip', 26)), h('span', { class: 'lp-bart' }), schieb, ausfall));
+  setTitle(); drawAtts(); schub();
   if (!who.classList.contains('hide')) setTimeout(() => fIn.focus(), 300); else setTimeout(() => { ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (err) { /* egal */ } }, 320);
   return sh;
 }

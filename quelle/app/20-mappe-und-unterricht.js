@@ -67,7 +67,8 @@ const Mode = {
         if (!toolId && Store.get('splitU', false)) Shell.toggleSplit(true, Store.get('lastU2', null));
       }
     } finally { this.busy = false; }
-    Shell.refresh();
+    Shell.refresh(); Shell.applyWake();
+    if (m === 'mappe') Decke.zu(); else Decke.auf(true);
   },
 };
 

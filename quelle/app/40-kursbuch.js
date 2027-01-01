@@ -56,7 +56,7 @@ function kmKursbuch(body, c) {
 
   /* Kopf: links Drucken (und Summe bei Fehlzeiten), rechts das Werkzeug */
   const dayE = E.filter((e) => ['ha', 'mat', 'vsp', 'fz'].includes(e.typ));
-  Mappe.hl.append(kmIco('print', 'Tag drucken', () => printSheet([h('div', { class: 'el-print' }, h('h1', 'Kursbuch ' + c.name + ' · ' + dLong), h('table', h('thead', h('tr', h('th', 'Art'), h('th', 'Name'), h('th', 'Fach'), h('th', 'Notiz'))), h('tbody', dayE.map((e) => h('tr', h('td', NB_TYP[e.typ]), h('td', nameOf(e.sid)), h('td', e.fach || ''), h('td', [e.text, e.bem, e.typ === 'fz' ? { e: 'entschuldigt', u: 'unentschuldigt' }[e.st] || 'offen' : '', e.hs ? { u: 'unvollständig', n: 'nachgeholt' }[e.hs] : ''].filter(Boolean).join(' · ')))))))], false)));
+  Mappe.hl.append(kmIco('print', 'Tag drucken', () => printSheet([h('div', { class: 'el-print' }, h('h1', 'Kursbuch ' + c.name + ' · ' + dLong), Anw.da(c, date) && !Anw.fehlt(c, date) ? h('p', 'Alle da') : null, h('table', h('thead', h('tr', h('th', 'Art'), h('th', 'Name'), h('th', 'Fach'), h('th', 'Notiz'))), h('tbody', dayE.map((e) => h('tr', h('td', NB_TYP[e.typ]), h('td', nameOf(e.sid)), h('td', e.fach || ''), h('td', [e.text, e.bem, e.typ === 'fz' ? { e: 'entschuldigt', u: 'unentschuldigt' }[e.st] || 'offen' : '', e.hs ? { u: 'unvollständig', n: 'nachgeholt' }[e.hs] : ''].filter(Boolean).join(' · ')))))))], false)));
   if (mode === 'fz') Mappe.hl.append(kmIco('sigma', 'Abwesenheiten zusammengezählt', () => kmFzSum(c)));
   if (mode === 'ha' || mode === 'mat') Mappe.hl.append(kmIco('sigma', 'Einträge zusammengezählt', () => kmHaSum(c, mode)));
   if (mode === 'lp') Mappe.hr.append(kmIco('week', 'Wochenansicht', () => { WK.off = wkOffsetOf(date); Mappe.open('heute'); }));
@@ -70,7 +70,7 @@ function kmKursbuch(body, c) {
   } else if (needF) {
     fline = h('div', { class: 'km-fline' }, h('button', { type: 'button', class: 'kb-fnew', onclick: addFach }, icon('plus', 14), 'Fach anlegen'));
   } else {
-    fline = h('div', { class: 'km-fline' }, '[' + (les.length && mode === 'lp' ? les.map((x) => (x.cell.fach || 'Unterricht') + ' ' + x.p.label + '. Std').join(' · ') : 'Allgemein') + ']');
+    fline = mode === 'fz' ? h('div', { class: 'km-fline' }, Anw.knopf(c, date, keep)) : h('div', { class: 'km-fline' }, '[' + (les.length && mode === 'lp' ? les.map((x) => (x.cell.fach || 'Unterricht') + ' ' + x.p.label + '. Std').join(' · ') : 'Allgemein') + ']');
   }
 
   /* ---- Übersicht ---- */
@@ -180,16 +180,13 @@ function kbEditList(c, C, F, mode, date, isToday, list, o, keep, addFach) {
 
   /* Mitarbeit: mündliche Note für diesen Tag */
   const qKat = mode === 'm' ? nbOralKat(F, C) : null;
-  const mBew = () => C.bew.find((b) => b.fid === F.id && b.kat === qKat && b.d === date && b.quick && (b.g || 1) === 1);
+  const mBew = () => nbTag(C, F, qKat, date);
   const mSet = async (s) => {
-    let b = mBew(); const g = await gradePicker(nbKat(F, qKat).name + ' für ' + s.name, b ? b.n[s.id] : ''); if (g == null) return;
-    if (!b) { if (!g) return; b = { id: uid(), fid: F.id, kat: qKat, d: date, t: nbKat(F, qKat).name, g: 1, n: {}, quick: 1 }; C.bew.push(b); }
-    if (g) b.n[s.id] = g; else delete b.n[s.id];
-    if (!Object.keys(b.n).length) C.bew = C.bew.filter((x) => x !== b);
-    Vault.save(); keep();
+    const g = await gradePicker(nbKat(F, qKat).name + ' für ' + s.name, mBew().n[s.id] || ''); if (g == null) return;
+    nbTagSet(C, mBew(), s.id, g); Vault.save(); keep();
   };
   const mCtl = (s) => {
-    const b = mBew(), g = b && b.n[s.id], z = nbCalc(C, F, s.id, P), k = nbKat(F, qKat);
+    const g = mBew().n[s.id], z = nbCalc(C, F, s.id, P), k = nbKat(F, qKat);
     return { ctl: h('button', { type: 'button', class: 'km-grade kb-mg ' + (g ? gradeTone((parseGrade(g) || {}).v) : 'none'), 'aria-label': k.name + ' für ' + s.name, onclick: () => mSet(s) }, g || '+'),
       sub: z && z[qKat] != null ? k.name + ' Ø ' + fmtG(z[qKat]) + ' im Halbjahr' : 'noch keine ' + k.name + '-Note' };
   };
