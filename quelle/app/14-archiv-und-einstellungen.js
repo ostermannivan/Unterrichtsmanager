@@ -1,16 +1,32 @@
 /* ---------- Archiv, Sicherung, Einstellungen ---------- */
-const BACKUP_KEYS = ['auftrag', 'mathe.netze', 'zufall.klang', 'auftrag.tpl', 'vote', 'qr.hist', 'timer.dur', 'ampel.y', 'ampel.r', 'ampel.sens', 'org', 'rituale', 'gross', 'wolke', 'sport', 'turniere', 'teams.last', 'szene.key', 'szene.goal', 'szene.tempo', 'mp.teams', 'tm.n', 'tu.sport', 'mp.widgets', 'brief.cfg2', 'brief.tpl2', 'brief.kopf2', 'brief.logo2', 'brief.std', 'brief.stufen', 'brief.art', 'striche.ui', 'ampel.formen', 'ampel.form', 'eintr', 'names.lf', 'kb.ui', 'ov.v21', 'km.kb', 'km.nview', 'km.nper', 'km.erv', 'ov.v22'];
+const BACKUP_KEYS = ['auftrag', 'mathe.netze', 'zufall.klang', 'auftrag.tpl', 'vote', 'qr.hist', 'timer.dur', 'ampel.y', 'ampel.r', 'ampel.sens', 'org', 'rituale', 'gross', 'wolke', 'sport', 'turniere', 'teams.last', 'szene.key', 'szene.goal', 'szene.tempo', 'mp.teams', 'tm.n', 'tu.sport', 'mp.widgets', 'brief.cfg2', 'brief.tpl2', 'brief.kopf2', 'brief.logo2', 'brief.std', 'brief.stufen', 'brief.art', 'striche.ui', 'ampel.formen', 'ampel.form', 'eintr', 'names.lf', 'kb.ui', 'ov.v21', 'km.kb', 'km.nview', 'km.nper', 'km.erv', 'ov.v22', 'km.set', 'km.sopt', 'plan.nm', 'cls.manual'];
 async function makeBackup() {
   const extra = {}; BACKUP_KEYS.forEach((k) => { const v = Store.get(k, undefined); if (v !== undefined) extra[k] = v; });
   for (const id of ['mindmap', 'tafel']) { const t = toolById[id]; if (t && t.board) await t.board.saveNow(); }
   await Vault.flush();
   return { app: 'unterrichtsmanager', version: 1, date: new Date().toISOString(), classes: S.classes, plan: S.plan, notes: S.notes, settings: S.settings, extra, docs: await DB.all('docs'), vault: Vault.exportRec() };
 }
+/* Kennungen von Klassen überall ersetzen, wo auf sie verwiesen wird (das Notenbuch kommt aus der Sicherung) */
+async function idTausch(map) {
+  const re = new RegExp(Object.keys(map).join('|'), 'g'), tr = (t) => t.replace(re, (x) => map[x]);
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), v = localStorage.getItem(k); if (k.startsWith('um.') && !k.startsWith('um.sync.') && k !== 'um.classes' && tr(v) !== v) localStorage.setItem(k, tr(v)); }
+  S.notes = Store.get('notes', {}); S.currentClass = Store.get('currentClass', null);
+  for (const st of ['docs', 'pres']) for (const d of await DB.all(st)) { if (d.classId && map[d.classId]) { d.classId = map[d.classId]; await DB.put(st, d); } else if (Array.isArray(d.kl) && d.kl.some((x) => map[x])) { d.kl = d.kl.map((x) => map[x] || x); await DB.put(st, d); } }
+}
 async function applyBackup(b) {
   if (!b || b.app !== 'unterrichtsmanager') throw new Error('format');
   if (Array.isArray(b.classes)) {
-    /* Klassen nach Namen zusammenführen, damit ein Stundenplan-Import keine Namenslisten überschreibt */
-    for (const c of b.classes) { const ex = S.classes.find((x) => x.id === c.id || x.name.toLowerCase() === String(c.name).toLowerCase()); if (!ex) S.classes.push({ id: c.id || uid(), name: c.name, students: c.students || [], dienste: c.dienste, farbe: c.farbe, kind: c.kind }); else { if ((c.students || []).length) ex.students = c.students; if (c.dienste) ex.dienste = c.dienste; if (c.farbe) ex.farbe = c.farbe; if (c.kind) ex.kind = c.kind; } }
+    /* Klassen nach Namen zusammenführen, damit ein Stundenplan-Import keine Namenslisten überschreibt. Bringt die Sicherung ein Notenbuch mit,
+       gilt ihre Kennung der Klasse, sonst fänden die Noten ihre Klasse nicht. Ohne Notenbuch behalten bekannte Kinder ihre Kennung. */
+    const mitNoten = !!(b.vault && (b.vault.ct || b.vault.plain)), tausch = {};
+    for (const c of b.classes) {
+      const ex = S.classes.find((x) => x.id === c.id) || S.classes.find((x) => x.name.toLowerCase() === String(c.name).toLowerCase());
+      if (!ex) { S.classes.push({ id: c.id || uid(), name: c.name, students: c.students || [], dienste: c.dienste, farbe: c.farbe, kind: c.kind }); continue; }
+      if (mitNoten && c.id && ex.id !== c.id) { tausch[ex.id] = c.id; ex.id = c.id; }
+      if ((c.students || []).length) { const da = new Map(mitNoten ? [] : ex.students.map((s) => [gebNorm(s.name), s.id])); ex.students = c.students.map((s) => (da.has(gebNorm(s.name)) ? Object.assign({}, s, { id: da.get(gebNorm(s.name)) }) : s)); }
+      if (c.dienste) ex.dienste = c.dienste; if (c.farbe) ex.farbe = c.farbe; if (c.kind) ex.kind = c.kind;
+    }
+    if (Object.keys(tausch).length) await idTausch(tausch);
     S.classes.sort((a, b2) => a.name.localeCompare(b2.name, 'de', { numeric: true })); save('classes');
   }
   if (b.plan && Array.isArray(b.plan.periods)) { S.plan = { periods: b.plan.periods, cells: b.plan.cells || {} }; save('plan'); for (const k in S.plan.cells) ensureClass(S.plan.cells[k].klasse); }
@@ -131,7 +147,7 @@ function notenbuchSettings() {
             if (!ok) return; if (b.value.length < 8) return toast('Das neue Passwort braucht mindestens 8 Zeichen.'); if (b.value !== c2.value) return toast('Die beiden neuen Passwörter stimmen nicht überein.');
             try { await Vault.changePw(a.value, b.value); toast('Passwort geändert'); } catch (e) { toast(e.message === 'passwort' ? 'Das bisherige Passwort stimmt nicht.' : 'Bitte zuerst das Notenbuch entsperren.'); }
           };
-    const wipe = async () => { if (await Dialog.confirm('Alle Noten, Einträge und Erinnerungen zu Schülern auf diesem Gerät endgültig löschen? Das lässt sich nur mit einer Sicherungsdatei rückgängig machen.', 'Endgültig löschen', true)) { await Vault.reset(); toast('Notenbuch gelöscht'); } };
+    const wipe = async () => { if (await Dialog.confirm('Alle Noten, Einträge und Erinnerungen zu Schülern auf ' + (Sync.on ? 'allen abgeglichenen Geräten' : 'diesem Gerät') + ' endgültig löschen? Das lässt sich nur mit einer Sicherungsdatei rückgängig machen.', 'Endgültig löschen', true)) { await Vault.reset(); toast('Notenbuch gelöscht'); } };
     box.replaceChildren(
       iosSec('Notenbuch und Schülerdaten', [iosRow(pwToggle), ...(enc ? [
         iosRow('Automatisch sperren nach', lockSeg),

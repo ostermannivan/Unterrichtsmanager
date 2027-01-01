@@ -154,17 +154,26 @@ async function kmImport(o) {
   let nNew = 0, nUpd = 0, last = null;
   groups.forEach((list, key) => {
     const c = o.cls && !B.multi ? o.cls : ensureClass(key); if (!c) return; last = c;
-    if (opt.replace && !B.multi && c.students.length) { trPut('klasse', c.name + ' (Namensliste vor dem Einlesen)', c.students.length + ' Namen', { c: JSON.parse(JSON.stringify(Object.assign({}, c, { id: uid(), name: c.name + ' alt' }))), notes: null }); c.students = []; }
-    const have = new Map(c.students.map((s) => [gebNorm(s.name), s]));
+    /* Ersetzen: wer schon in der Klasse ist, behält Noten und Einträge; nur wer nicht mehr in der Liste steht, kommt in den Papierkorb */
+    const weg = opt.replace && !B.multi ? c.students.slice() : null, have = new Map(c.students.map((s) => [gebNorm(s.name), s]));
+    if (weg) c.students = [];
     list.forEach((p) => {
-      const name = joinName(p.last, p.first), k = gebNorm(name); let s = have.get(k);
-      if (!s) { s = { id: uid(), name }; c.students.push(s); have.set(k, s); nNew++; } else nUpd++;
+      const name = joinName(p.last, p.first), k = gebNorm(name); let s = have.get(k) || (weg && kiGleich(weg, p));
+      if (weg && s && weg.includes(s)) { weg.splice(weg.indexOf(s), 1); s.name = name; c.students.push(s); have.set(k, s); nUpd++; }
+      else if (!s) { s = { id: uid(), name }; c.students.push(s); have.set(k, s); nNew++; } else nUpd++;
       if (Vault.open()) { const I = kmInfo(s.id); Object.assign(I, p.I); if (Object.keys(p.X).length) I.x = Object.assign(I.x || {}, p.X); }
     });
+    if (weg) weg.forEach((s, i) => trPut('schueler', s.name, 'aus ' + c.name, { cid: c.id, s, i }));
   });
   save('classes'); if (Vault.open()) Vault.save(); bus.emit('classes'); bus.emit('data');
   toast(nNew + (nNew === 1 ? ' Name neu' : ' Namen neu') + (nUpd ? ', ' + nUpd + ' ergänzt' : '') + (groups.size === 1 && last ? ' in ' + mpClassLabel(last) : ' in ' + groups.size + ' Klassen') + '.');
   if (o.done) o.done(last);
+}
+/* Gleiches Kind mit etwas anderer Schreibweise: gleicher Nachname und gleicher erster Vorname, und das nur einmal */
+function kiGleich(L, p) {
+  const k = (last, first) => gebNorm(last) + '|' + gebNorm(String(first).trim().split(/[\s-]+/)[0] || ''), w = k(p.last, p.first);
+  const T = L.filter((s) => { const n = kmName(s); return n.first && k(n.last, n.first) === w; });
+  return T.length === 1 ? T[0] : null;
 }
 /* Alle bisherigen Wege zum Einlesen führen hierher */
 async function csvImport(target, done, pre) { return kmImport({ name: target && target.name, pre, done }); }
@@ -259,10 +268,16 @@ function kmStudentEdit(c, s, after) {
 /* Im Schülerblatt: alle Angaben mit Telefon und E-Mail zum Antippen */
 
 /* ---------- Klassen: umbenennen, löschen, archivieren ---------- */
-async function kmClassRename(c) {
-  const v = await Dialog.prompt('Name der Klasse', c.name); if (!v || !v.trim()) return;
-  c.name = v.trim(); clsSort(); save('classes'); bus.emit('classes'); Mappe.draw();
+/* Klasse umbenennen; Stundenplan und Wochenansicht nennen sie beim Namen und ziehen mit */
+function clsName(c, name) {
+  const v = String(name || '').trim(), alt = fold(c.name); if (!v || v === c.name) return false;
+  if (S.classes.some((x) => x !== c && fold(x.name) === fold(v))) { Dialog.alert('Es gibt schon eine Klasse mit dem Namen ' + v + '.', 'Name schon vergeben'); return false; }
+  c.name = v;
+  Object.values(S.plan.cells).forEach((x) => { if (x && fold(x.klasse || '') === alt) x.klasse = v; }); save('plan');
+  const a = Store.get('lp', {}); let n = 0; Object.values(a).forEach((e) => { if (e && fold(e.k || '') === alt) { e.k = v; n++; } }); if (n) { Store.set('lp', a); bus.emit('lp'); }
+  clsSort(); save('classes'); bus.emit('classes'); return true;
 }
+async function kmClassRename(c) { if (clsName(c, await Dialog.prompt('Name der Klasse', c.name))) Mappe.draw(); }
 function kmClassGone(c) {
   S.classes = S.classes.filter((x) => x.id !== c.id); delete S.notes[c.id]; save('classes'); save('notes');
   const cur = curClass(); if (!cur || cur.id === c.id) setClass(S.classes[0] ? S.classes[0].id : null);

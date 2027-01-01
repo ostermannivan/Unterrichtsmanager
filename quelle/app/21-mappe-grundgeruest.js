@@ -66,9 +66,9 @@ const Mappe = {
     const now = new Date(), d = now.getDay() - 1, mins = now.getHours() * 60 + now.getMinutes();
     const nm = fold(c.name);
     for (let k = 0; k < 7; k++) {
-      const day = (d + k) % 7; if (day < 0 || day > 4) continue;
+      const day = (d + k) % 7, iso = wkAdd(wkIso(now), k); if (day < 0 || day > 4) continue;
       for (let i = 0; i < S.plan.periods.length; i++) {
-        const cell = S.plan.cells[day + '-' + i]; if (!cell || fold(cell.klasse || '') !== nm) continue;
+        const cell = lpCell(iso, i); if (!cell || fold(cell.klasse || '') !== nm) continue;
         const p = S.plan.periods[i], a = hm(p.start), b = hm(p.end);
         if (k === 0 && b != null && b <= mins) continue;
         const now0 = k === 0 && a != null && a <= mins;

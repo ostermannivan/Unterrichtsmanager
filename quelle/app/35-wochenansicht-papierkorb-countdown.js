@@ -66,9 +66,10 @@ function wkRange(mon) {
 /* ---------- Unterrichtsplanung: was in einer Stunde gemacht wurde ---------- */
 /* Text in Store 'lp' (Schlüssel Datum|Stunde), Anhänge als Dokumente der Art 'lpa' in der Datenbank */
 const LP = {
-  all() { return Store.get('lp', {}); },
+  raw: null, val: {},
+  all() { let r = null; try { r = localStorage.getItem('um.lp'); } catch (e) { /* gesperrt */ } if (r !== this.raw) { this.raw = r; this.val = Store.get('lp', {}) || {}; } return this.val; },
   get(key) { return this.all()[key] || null; },
-  set(key, e) { const a = this.all(); if (e) a[key] = e; else delete a[key]; Store.set('lp', a); bus.emit('lp'); },
+  set(key, e) { const a = Store.get('lp', {}); if (e) a[key] = e; else delete a[key]; Store.set('lp', a); bus.emit('lp'); },
 };
 const lpKey = (iso, i) => iso + '|' + i;
 function lpSlot(iso, i) {
@@ -81,6 +82,11 @@ function lpIsCont(iso, i) {
   const day = (wkDate(iso).getDay() + 6) % 7; if (day > 4 || i < 1) return false;
   const c = S.plan.cells[day + '-' + i], pc = S.plan.cells[day + '-' + (i - 1)];
   return !!(c && c.cont && pc && pc.dbl && !lpHasContent(LP.get(lpKey(iso, i))));
+}
+/* Was in dieser Stunde wirklich stattfindet: Stundenplan mit den einmaligen Änderungen der Wochenansicht, null = frei oder fällt aus */
+function lpCell(iso, i) {
+  const own = lpSlot(iso, i), s = lpIsCont(iso, i) ? lpSlot(iso, i - 1) : own; if (s.e && s.e.x) return null;
+  return s.e && (s.e.f != null || s.e.k != null) ? (s.f || s.k ? Object.assign({}, own.cell, { fach: s.f, klasse: s.k }) : null) : own.cell;
 }
 const lpIsDbl = (s) => !!(s.cell && s.cell.dbl && S.plan.periods[s.i + 1]);
 function lpPrev(s) {

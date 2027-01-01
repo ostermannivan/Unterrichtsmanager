@@ -168,14 +168,14 @@ function kmZeugSheet(c, fid, per, after) {
   const rows = c.students.map((s, i) => {
     const auto = nbCalc(C, F, s.id, P).zAuto, r = nbCalc(C, F, s.id, P), n = kmName(s);
     const a = auto != null ? auto : r.zFix ? null : r.z;
-    const inp = h('input', { class: 'inp zs-in', id: 'zs' + i, value: Z[s.id] || '', placeholder: a != null ? fmtG(a) : '', inputmode: 'text', 'aria-label': 'Zeugnisnote ' + n.last });
+    const inp = h('input', { class: 'inp zs-in', id: 'zs' + i, value: Z[s.id] || '', placeholder: zRound(a), inputmode: 'text', 'aria-label': 'Zeugnisnote ' + n.last });
     inp.addEventListener('change', () => { const v = inp.value.trim(); if (v && !parseGrade(v)) { toast('Bitte eine Note wie 2, 2+ oder 2,5 eintragen.'); inp.value = Z[s.id] || ''; return; } if (v) Z[s.id] = v; else delete Z[s.id]; Vault.save(); });
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.dispatchEvent(new Event('change')); const nx = inputs[i + 1]; if (nx) nx.focus(); else inp.blur(); } });
     inputs.push(inp);
     return h('div', { class: 'ks-r zs-r' }, h('span', { class: 'ks-v' }, (KM_SOPT().num ? i + 1 + '. ' : '') + (n.first ? n.last + ', ' + n.first : n.last)), h('span', { class: 'ks-l2' }, a != null ? 'Ø ' + fmtG(a) : 'kein Schnitt'), inp);
   });
-  const fill = () => { c.students.forEach((s, i) => { if (!Z[s.id] && inputs[i].placeholder) { const v = Math.round(+inputs[i].placeholder.replace(',', '.')); if (v) { Z[s.id] = String(v); inputs[i].value = Z[s.id]; } } }); Vault.save(); };
-  sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), (per === 'sj' ? 'Ganzjahresnoten ' : 'Halbjahresnoten ') + F.name, kmIco('wand', 'Schnitt gerundet übernehmen', fill)),
+  const fill = () => { c.students.forEach((s, i) => { if (!Z[s.id] && inputs[i].placeholder) { Z[s.id] = inputs[i].value = inputs[i].placeholder; } }); Vault.save(); };
+  sh.box.replaceChildren(kmSheetHead(kmIco('x', 'Schließen', sh.close), (per === 'sj' ? 'Ganzjahresnoten ' : 'Halbjahresnoten ') + F.name, kmIco('wand', 'Noten aus dem Schnitt übernehmen', fill)),
     h('div', { class: 'km-shb' }, h('div', { class: 'ks-box' }, rows)));
   setTimeout(() => inputs[0] && inputs[0].focus(), 80);
 }

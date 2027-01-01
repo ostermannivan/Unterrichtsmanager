@@ -12,6 +12,8 @@ const Undo = {
     if (this.ctx === ctx && this.list.length) return;
     this.ctx = ctx; this.list = [this.snap()]; this.i = 0;
   },
+  /* Nach dem Abgleich neu beginnen, damit »Rückgängig« nichts vom anderen Gerät zurücknimmt */
+  neu() { if (!this.ctx || !Vault.open()) return; this.list = [this.snap()]; this.i = 0; this.sync(); },
   shown() { return [...document.querySelectorAll('.km-undo,.tm-undo')].some((b) => b.offsetParent); },
   record() {
     if (this.busy || !this.ctx || !Vault.open()) return;

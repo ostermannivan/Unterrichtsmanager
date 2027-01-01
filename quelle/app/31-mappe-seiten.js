@@ -206,7 +206,7 @@ function kmFach(c, fid, per0, bid0) {
         h('div', { class: 'km-spiegel', 'aria-label': 'Notenspiegel' }, sp.map((n, i) => h('div', { class: 'km-sp', style: `--sc:${KM_SPIEGEL[i]}` }, h('small', String(i + 1)), h('b', String(n))))),
         groups.map((g) => h('section', { class: 'km-letter' }, h('div', { class: 'km-lh' }, g.L), g.rows.map(([s, i]) => h('div', { class: 'km-srow' }, h('button', { type: 'button', class: 'km-sname', onclick: () => set(s) }, kmAva(s), h('span', { class: 'km-rt' }, h('b', (i + 1) + '. ' + s.name))),
           h('button', { type: 'button', class: 'km-grade ' + gradeTone((parseGrade(b.n[s.id]) || {}).v), 'aria-label': 'Note für ' + s.name, onclick: () => set(s) }, b.n[s.id] || '–'))))),
-        h('p', { class: 'km-calm' }, 'Note antippen zum Ändern. Grün bis ' + fmtG(NB_GOOD) + ', rot ab ' + fmtG(NB_BAD) + '.')));
+        h('p', { class: 'km-calm' }, 'Note antippen zum Ändern. Grün bis 2,3, rot ab 4,2.')));
   };
   draw();
   return sh;

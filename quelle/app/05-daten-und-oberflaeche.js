@@ -20,9 +20,10 @@ function lessonInfo(now = new Date()) {
   const d = now.getDay() - 1, mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   const out = { day: d, cur: null, next: null };
   if (d < 0 || d > 4) return out;
+  const iso = wkIso(now);
   S.plan.periods.forEach((p, i) => {
     const a = hm(p.start), b = hm(p.end); if (a == null || b == null) return;
-    const cell = S.plan.cells[d + '-' + i] || null;
+    const cell = lpCell(iso, i);
     if (mins >= a && mins < b) out.cur = { i, p, cell, left: Math.ceil(b - mins) };
     else if (mins < a && !out.next && cell && (cell.fach || cell.klasse)) out.next = { i, p, cell, inMin: Math.ceil(a - mins) };
   });

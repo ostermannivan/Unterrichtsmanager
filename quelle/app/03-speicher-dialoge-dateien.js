@@ -1,9 +1,15 @@
 /* ---------- Speicher ---------- */
 /* syncKick: meldet dem Abgleich (52) eine Änderung */
 let syncKick = null;
+/* Speicher voll oder gesperrt: einmal deutlich sagen, statt still etwas zu verlieren */
+let vollAt = 0;
+function speicherVoll() {
+  if (Date.now() - vollAt < 120000) return; vollAt = Date.now();
+  setTimeout(() => Dialog.alert('Die letzte Änderung konnte nicht gesichert werden. Leere den Papierkorb oder lösche alte Klassen im Archiv.', 'Der Speicher ist voll'), 0);
+}
 const Store = {
   get(k, d) { try { const v = localStorage.getItem('um.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('um.' + k, JSON.stringify(v)); } catch (e) { /* voll oder gesperrt */ } if (syncKick && k.slice(0, 5) !== 'sync.') syncKick(); },
+  set(k, v) { try { localStorage.setItem('um.' + k, JSON.stringify(v)); } catch (e) { speicherVoll(); } if (syncKick && k.slice(0, 5) !== 'sync.') syncKick(); },
 };
 
 const DB = (() => {
@@ -37,6 +43,7 @@ const DB = (() => {
     });
   }
   return {
+    real: async () => !!(await open()),
     all: (st) => run(st, 'readonly', (s) => (s ? s.getAll() : { result: [...mem[st].values()] })).then((r) => r || []),
     get: (st, id) => run(st, 'readonly', (s) => (s ? s.get(id) : { result: mem[st].get(id) })),
     put: (st, v) => run(st, 'readwrite', (s) => (s ? s.put(v) : (mem[st].set(v.id, v), null))).then((r) => { if (st === 'docs' && syncKick) syncKick(); return r; }),

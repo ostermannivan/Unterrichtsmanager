@@ -109,6 +109,6 @@ function kbDayNav(date, inp, setDate) {
 function kbShift(iso, k) { const d = new Date(iso + 'T12:00:00'); do { d.setDate(d.getDate() + k); } while (d.getDay() === 0 || d.getDay() === 6); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function kbLessons(c, iso) {
   const day = new Date(iso + 'T12:00:00').getDay() - 1; if (day < 0 || day > 4) return [];
-  return S.plan.periods.map((p, i) => ({ p, i, cell: S.plan.cells[day + '-' + i] })).filter((x) => x.cell && !(x.cell.cont && (S.plan.cells[day + '-' + (x.i - 1)] || {}).dbl) && fold(x.cell.klasse || '') === fold(c.name)).map((x) => x.cell.dbl && S.plan.periods[x.i + 1] ? Object.assign(x, { p: Object.assign({}, x.p, { label: x.p.label + '. und ' + S.plan.periods[x.i + 1].label, end: S.plan.periods[x.i + 1].end }) }) : x);
+  return S.plan.periods.map((p, i) => ({ p, i, cell: lpIsCont(iso, i) ? null : lpCell(iso, i) })).filter((x) => x.cell && fold(x.cell.klasse || '') === fold(c.name)).map((x) => x.cell.dbl && S.plan.periods[x.i + 1] && lpIsCont(iso, x.i + 1) ? Object.assign(x, { p: Object.assign({}, x.p, { label: x.p.label + '. und ' + S.plan.periods[x.i + 1].label, end: S.plan.periods[x.i + 1].end }) }) : x);
 }
 

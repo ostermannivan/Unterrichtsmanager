@@ -7,3 +7,4 @@ const Rituale = {
   done: {}, cur: Store.get('rituale.cur', 'beginn'),
   save() { Store.set('rituale', this.list); },
 };
+bus.on('data', () => { Rituale.list = Store.get('rituale', null) || Rituale.list; });

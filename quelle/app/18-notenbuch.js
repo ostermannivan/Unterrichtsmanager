@@ -6,12 +6,14 @@
 const b64e = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 const b64d = (str) => { const s = atob(str), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
 const Vault = {
-  rec: null, key: null, data: null, loaded: false, saveT: 0, chain: Promise.resolve(), lastAct: Date.now(), hiddenAt: 0, ITER: 400000,
+  rec: null, key: null, data: null, loaded: false, notfall: false, /* notfall: kein echter Gerätespeicher, Daten nur vorübergehend */ saveT: 0, chain: Promise.resolve(), lastAct: Date.now(), hiddenAt: 0, ITER: 400000,
   blank() { return { v: 1, classes: {}, entries: [], rem: [], mappe: {}, briefe: [] }; },
   ok() { return !!(window.crypto && crypto.subtle && window.TextEncoder); },
   /* Standard: ohne Passwort, gespeichert nur auf diesem Gerät. Ein Passwort lässt sich in den Einstellungen zuschalten. */
-  async load() {
-    try { this.rec = (await DB.get('vault', 'main')) || null; } catch (e) { this.rec = null; }
+  async load(leer) {
+    try { this.rec = (await DB.get('vault', 'main')) || null; this.notfall = !(await DB.real()); } catch (e) { this.rec = null; this.notfall = true; }
+    /* Der Speicher ist weg, obwohl schon abgeglichen wurde: alles neu holen statt online zu löschen */
+    if (!this.rec && !leer && !this.notfall) Sync.vergiss();
     if (!this.rec) { this.data = this.blank(); this.rec = { id: 'main', v: 1, plain: true }; await this.flush(); }
     else if (this.rec.plain) this.data = Object.assign(this.blank(), this.rec.data || {});
     this.loaded = true; bus.emit('vault');
@@ -63,7 +65,7 @@ const Vault = {
     const salt = crypto.getRandomValues(new Uint8Array(16)), key = await this.derive(newPw, salt, this.ITER);
     const rec = await this.seal(this.data, key, salt, this.ITER); await DB.put('vault', rec); this.rec = rec; this.key = key;
   },
-  async reset() { clearTimeout(this.saveT); await DB.del('vault', 'main'); this.rec = null; this.data = null; this.key = null; S.settings.pwMode = 'aus'; save('settings'); await this.load(); },
+  async reset() { clearTimeout(this.saveT); await DB.del('vault', 'main'); this.rec = null; this.data = null; this.key = null; S.settings.pwMode = 'aus'; save('settings'); await this.load(true); },
   touch() { this.lastAct = Date.now(); },
   exportRec() { const r = this.rec; if (!r) return null; if (r.plain) return this.data ? { v: 1, plain: true, data: this.data } : null; return { v: 1, salt: b64e(r.salt), iter: r.iter, iv: b64e(r.iv), ct: b64e(r.ct), updated: r.updated }; },
   async importRec(x) {
@@ -128,7 +130,8 @@ function gradeFromNum(v) {
   if (Math.abs(v - 0.7) < 0.04) return '1+';
   return String(Math.round(v * 100) / 100).replace('.', ',');
 }
-const fmtG = (v) => (v == null || isNaN(v) ? '' : (Math.round(v * 10) / 10).toFixed(1).replace('.', ','));
+/* Schnitt mit zwei Stellen. Die Grenze zur nächsten Note wird nie durch das Runden erreicht: 2,496 steht als 2,49 da, nicht als 2,50 */
+const fmtG = (v) => { if (v == null || isNaN(v)) return ''; const r = Math.round(v * 100), g = Math.floor(v) * 100 + 50; return ((r >= g && v * 100 < g - 1e-6 ? g - 1 : r) / 100).toFixed(2).replace('.', ','); };
 const gradeTone = (v) => (v == null ? '' : v <= NB_GOOD ? 'good' : v >= NB_BAD ? 'bad' : '');
 const isoToday = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
 const fmtD = (iso) => (iso ? iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' : '');
@@ -379,7 +382,7 @@ registerTool({
       const s = c.students.find((x) => x.id === sid), E = Vault.data.entries.filter((e) => e.cid === c.id && e.sid === sid);
       const list = h('nav', { class: 'nb-slist', 'aria-label': 'Schüler' }, c.students.map((x) => {
         const bad = C.faecher.filter((F) => { const z = nbCalc(C, F, x.id, P).z; return z != null && z >= NB_BAD; }).length;
-        return h('button', { type: 'button', class: 'nb-sitem' + (x.id === sid ? ' on' : ''), onclick: () => { st.sel[c.id] = x.id; saveUi(); draw(); } }, h('span', x.name), bad ? h('span', { class: 'nb-flag', title: bad + ' Fach/Fächer ab ' + fmtG(NB_BAD) }, String(bad)) : null);
+        return h('button', { type: 'button', class: 'nb-sitem' + (x.id === sid ? ' on' : ''), onclick: () => { st.sel[c.id] = x.id; saveUi(); draw(); } }, h('span', x.name), bad ? h('span', { class: 'nb-flag', title: bad + ' Fach/Fächer ab 4,2' }, String(bad)) : null);
       }));
       const notenT = C.faecher.length ? h('table', { class: 'nb-mini' }, h('thead', h('tr', h('th', 'Fach'), h('th', 'Teilnoten'), h('th', 'Zeugnis'))),
         h('tbody', C.faecher.map((F) => { const z = nbCalc(C, F, sid, P); return h('tr', h('th', h('span', { class: 'fach-chip', style: `--fc:${fachColor(F.name)}` }, h('i', { class: 'fach-dot' }), F.name)), h('td', { class: 'nb-parts' }, nbKats(F, C).map((k) => h('span', { class: 'kat-chip ' + gradeTone(z[k.id]), style: `--kc:${k.farbe}`, title: k.name }, h('b', k.kurz), fmtG(z[k.id]) || '–'))), h('td', { class: 'nb-z ' + gradeTone(z.z) }, fmtG(z.z) || '–')); }))) : h('p', { class: 'hint' }, 'Noch keine Fächer angelegt.');
