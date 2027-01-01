@@ -1,0 +1,34 @@
+name: Erinnerung
+# Schickt an Schultagen die Mitteilung »Noten und Beobachtungen eintragen«.
+# Jeder Lauf wartet bis zu einer Stunde auf die eingestellte Uhrzeit, damit sie trotz verspäteter Starts pünktlich kommt.
+on:
+  schedule:
+    - cron: '17,47 10-16 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: 'Sofort eine Probe schicken'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: erinnerung
+  cancel-in-progress: false
+jobs:
+  senden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/erinnerung/senden.mjs
+        env:
+          ERINNERUNG: ${{ secrets.ERINNERUNG }}
+          PROBE: ${{ inputs.probe }}
+      # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung ab; das hier hält ihn wach.
+      - if: github.event_name == 'schedule'
+        continue-on-error: true
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/erinnerung.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

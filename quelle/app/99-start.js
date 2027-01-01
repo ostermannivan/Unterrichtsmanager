@@ -9,6 +9,7 @@
   bus.on('theme', () => Ampel.drawLog());
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* nicht verfügbar */ }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  Erinnern.offen(); Erinnern.kick();
   window.addEventListener('beforeunload', () => { for (const id of ['mindmap', 'tafel']) { const t = toolById[id]; if (t && t.board) t.board.saveNow(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) for (const id of ['mindmap', 'tafel']) { const t = toolById[id]; if (t && t.board) t.board.saveNow(); } });
   /* iPad: kein Doppeltipp-Zoom und kein Gummiband-Scrollen der ganzen Seite */

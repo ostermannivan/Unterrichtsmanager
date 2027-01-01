@@ -113,6 +113,7 @@ function kmSettingsSecs() {
     iosSec('Kursbuch und Ausdrucke', [
       sw('Verspätung automatisch berechnen', o.vspAuto, (v) => kmSet('vspAuto', v), 'ksetVsp'),
       sw('Leere Felder statt Strich', o.blank, (v) => kmSet('blank', v), 'ksetBlank')]),
+    erinnernSec(),
     iosSec('Hinweise', [
       sw('Hinweis am Geburtstag', o.gebHint, (v) => kmSet('gebHint', v), 'ksetGh'),
       iosRow('Uhrzeit', h('input', { class: 'inp', type: 'time', id: 'ksetGt', value: o.gebTime, onchange: (e) => kmSet('gebTime', e.target.value || '07:30') }))])];

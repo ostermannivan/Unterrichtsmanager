@@ -11,7 +11,7 @@ const S = {
 };
 /* Zuletzt geändert je Klasse (für die Sortierung der Klassenliste) */
 const clsMod = { get: (id) => (Store.get('cls.mod', {}) || {})[id], touch() { const c = curClass(); if (!c) return; const m = Store.get('cls.mod', {}) || {}; m[c.id] = Date.now(); Store.set('cls.mod', m); } };
-function save(k) { Store.set(k, S[k]); if (k === 'classes' || k === 'plan') clsMod.touch(); }
+function save(k) { Store.set(k, S[k]); if (k === 'classes' || k === 'plan') clsMod.touch(); if (k === 'plan') bus.emit('plan'); }
 function curClass() { return S.classes.find((c) => c.id === S.currentClass) || null; }
 function className(id) { const c = S.classes.find((x) => x.id === id); return c ? c.name : ''; }
 function setClass(id) { S.currentClass = id || null; save('currentClass'); bus.emit('class'); }
