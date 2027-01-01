@@ -282,17 +282,6 @@ function mpWidgetCfg() {
   const out = st.filter((x) => known.includes(x.id)); known.forEach((id) => { if (!out.some((x) => x.id === id)) out.push({ id, on: false }); }); return out;
 }
 
-/* ---------- Beim Öffnen der Mappe zeigen, was heute fällig ist (nie im Unterricht, wo die Klasse mitliest) ---------- */
-const Faellig = {
-  count() { try { return orgUpcoming().items.filter((x) => x.hot || x.d <= isoToday()).length + (Vault.open() && typeof Briefe !== 'undefined' ? Briefe.due().length : 0); } catch (e) { return 0; } },
-  check() {
-    const n = this.count();
-    try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) { /* egal */ }
-    if (!n || Mode.cur !== 'mappe' || Store.get('faellig.seen', '') === isoToday()) return;
-    Store.set('faellig.seen', isoToday());
-  },
-};
-bus.on('vault', () => setTimeout(() => Faellig.check(), 400));
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => Faellig.check(), 400); });
-setTimeout(() => Faellig.check(), 1500);
+/* Keine Zahl am App-Symbol (Ivan, 01.01.2027); eine noch vorhandene aus früheren Fassungen wird gelöscht */
+try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) { /* nicht verfügbar */ }
 
