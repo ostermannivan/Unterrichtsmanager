@@ -85,11 +85,11 @@ function kmSection(s, o) {
 function kmDetail(s, o) {
   const I = sInfo(s.id);
   if (o.det === 'adr') return kmAdr(I);
-  if (o.det === 'tel') return I.tel || I.mob ? 'Telefon: ' + [I.tel, I.mob].filter(Boolean).join(', ') : '';
+  if (o.det === 'tel') return I.tel || I.mob ? [I.tel, I.mob].filter(Boolean).join(', ') : '';
   if (o.det === 'mail') return I.mail || '';
-  if (o.det === 'ort') return I.ort ? 'Wohnort: ' + I.ort : '';
-  if (o.det === 'grp') return I.grp ? 'Gruppe: ' + I.grp : '';
-  return I.geb ? 'Geburtstag: ' + kmDate(I.geb) : '';
+  if (o.det === 'ort') return I.ort ? I.ort : '';
+  if (o.det === 'grp') return I.grp ? I.grp : '';
+  return I.geb ? kmDate(I.geb) : '';
 }
 function kmSoptMenu(anchor, redraw) {
   const o = KM_SOPT(), set = (k, v) => { const x = KM_SOPT(); x[k] = v; Store.set('km.sopt', x); redraw(); };
@@ -123,7 +123,8 @@ function kmSchueler(body, c) {
   const list = kmSorted(c, o), groups = [], seen = {};
   list.forEach((s, i) => { const L = kmSection(s, o); if (!seen[L]) { seen[L] = { L, rows: [] }; groups.push(seen[L]); } seen[L].rows.push([s, i]); });
   const idOf = (L) => 'kmL-' + L.replace(/[^A-Za-zÄÖÜäöü0-9]/g, '_');
-  const scroll = h('div', { class: 'mp-scroll km-scroll km-studs' },
+  const abc = groups.every((g) => g.L.length === 1);
+  const scroll = h('div', { class: 'mp-scroll km-scroll km-studs' + (abc ? ' abc' : '') },
     showSt ? h('p', { class: 'mp-dim mp-note' }, 'Einschätzung für ausgeglichene Teams. ' + ST_HINT) : null,
     c.students.length ? groups.map((g) => h('section', { class: 'km-letter', id: idOf(g.L) }, h('div', { class: 'km-lh' }, g.L), g.rows.map(([s, i]) => {
       const det = kmDetail(s, o), flag = due.some((x) => x.s.id === s.id) || rem.some((r) => r.sid === s.id);
@@ -131,7 +132,7 @@ function kmSchueler(body, c) {
         showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Sport'), dots(stGet(c.id, s.id, 'sp'), (v) => stSet(c.id, s.id, 'sp', v), 'Einschätzung Sport')) : null,
         showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Allgemein'), dots(stGet(c.id, s.id, 'al'), (v) => stSet(c.id, s.id, 'al', v), 'Einschätzung allgemein')) : null));
     }))) : h('div', { class: 'km-calm' }, h('p', 'Hier stehen noch keine Namen.'), grp ? null : h('div', { class: 'row wrap', style: 'justify-content:center' }, h('button', { type: 'button', class: 'btn', onclick: () => kmStudentNew(c) }, icon('person', 18), 'Schüler:in erstellen'), h('button', { type: 'button', class: 'btn', onclick: () => kmCsv(c) }, icon('upload', 18), 'Aus CSV-Datei'))));
-  const az = groups.length > 4 && groups.every((g) => g.L.length === 1) ? h('nav', { class: 'km-az', 'aria-label': 'Buchstaben' }, groups.map((g) => h('button', { type: 'button', onclick: () => { const el = document.getElementById(idOf(g.L)); if (el) el.scrollIntoView({ block: 'start' }); } }, g.L))) : null;
+  const az = groups.length > 4 && abc ? h('nav', { class: 'km-az', 'aria-label': 'Buchstaben' }, groups.map((g) => h('button', { type: 'button', onclick: () => { const el = document.getElementById(idOf(g.L)); if (el) el.scrollIntoView({ block: 'start' }); } }, g.L))) : null;
   body.append(scroll); if (az) body.append(az);
 }
 function kmPrintList(c) {

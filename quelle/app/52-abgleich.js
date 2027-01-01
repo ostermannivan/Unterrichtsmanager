@@ -204,8 +204,9 @@ const Sync = {
       if (!rec) { this.meta[u] = this.idx[k]; continue; }
       this.idx[k] = rec.t; if (rec.t === this.meta[u]) continue;
       let dort; if (!rec.del) { try { dort = await this.open(rec); } catch (e) { this.err = 'Ein Eintrag ließ sich nicht entschlüsseln.'; continue; } }
-      /* Letzter gemeinsamer Stand: der jüngste hier gemerkte, der im neuen enthalten ist. Stände früherer Fassungen zählen nicht mit. */
-      const alt = neu || !this.meta[u] ? [] : await SyncAlt.get(u), mein = alt.find((x) => x.t === this.meta[u]), g = rec.vv ? alt.filter((x) => syncIn(x.vv, rec.vv)).pop() : mein;
+      /* Letzter gemeinsamer Stand: der jüngste hier gemerkte, der im neuen enthalten ist. Stände früherer Fassungen zählen nicht mit,
+         ebenso wenig ein Stand, der beim Schließen der App schon gemerkt, aber noch nicht im Notenbuch gespeichert war. */
+      const alt = neu || !this.meta[u] ? [] : (await SyncAlt.get(u)).filter((x) => x.t <= this.meta[u]), mein = alt.find((x) => x.t === this.meta[u]), g = rec.vv ? alt.filter((x) => syncIn(x.vv, rec.vv)).pop() : mein;
       const getrennt = !!rec.vv && !!this.vv[u] && !syncIn(this.vv[u], rec.vv);
       let basis; if (g && !g.del && g.ct) { try { basis = await this.open(g); } catch (e) { /* dann ohne gemeinsamen Stand */ } }
       const doc = u.startsWith('d.'), dj = doc ? await this.json(u) : null;

@@ -96,12 +96,12 @@ function mpChkView(body, c, x, back) {
 }
 
 /* Tag wählen (Kursbuch, Sitzplan): Datum links, daneben ‹ Heute › wie in der Wochenansicht */
-function kbDayNav(date, inp, setDate) {
+function kbDayNav(date, inp, setDate, kurz) {
   const today = date === isoToday();
   inp.addEventListener('click', () => { try { inp.showPicker(); } catch (e) { /* öffnet sich von selbst */ } });
   const b = (ic, l, k) => h('button', { type: 'button', class: 'kb-navb', 'aria-label': l, title: l, onclick: () => setDate(kbShift(date, k)) }, icon(ic, 18));
   return h('div', { class: 'kb-nav' },
-    h('label', { class: 'km-dline' }, h('b', new Date(date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), icon('down', 15), inp),
+    h('label', { class: 'km-dline' }, h('b', new Date(date + 'T12:00:00').toLocaleDateString('de-DE', kurz ? { weekday: 'short', day: 'numeric', month: 'long' } : { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), icon('down', 15), inp),
     h('div', { class: 'wk-today' }, b('back', 'Schultag davor', -1),
       h('button', { type: 'button', class: 'kb-navb wk-heute' + (today ? ' on' : ''), onclick: () => setDate(isoToday()) }, 'Heute'),
       b('right', 'Nächster Schultag', 1)));

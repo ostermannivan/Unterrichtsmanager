@@ -1165,11 +1165,6 @@ body.m-mappe #top .seg.mode-sw button.on{background:var(--mp-tabon);color:var(--
 .ag-handle:focus-visible circle:last-child,.ag-handle.drag circle:last-child{stroke-width:6}
 .ag-form{font-weight:700;font-size:1.0625rem;margin-top:-4px;text-align:center}
 .ag-scale{width:86%;display:flex;justify-content:space-between;font-size:0.8125rem;color:var(--ink2)}
-.ag-sec{display:flex;flex-direction:column;gap:8px}
-.ag-forms .chip{display:inline-flex;align-items:center;gap:5px}
-.ag-fine{border-top:1px solid var(--line);padding-top:8px}
-.ag-fine summary{cursor:pointer;font-weight:600;color:var(--ink2);padding:4px 0}
-.ag-fine[open]{display:flex;flex-direction:column;gap:12px}
 .ampel2 .ampel-light{height:min(52cqh,480px);min-height:260px}
 .af-list{display:flex;flex-direction:column;gap:8px}
 .af-row{display:flex;align-items:center;gap:10px}
@@ -1329,7 +1324,6 @@ button.km-row:hover{background:var(--mp-hover2)}
 .km-pick svg{color:var(--ink2)}
 .km-sel{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
 /* Schüler */
-.km-studs{gap:4px;padding-right:44px}
 .km-letter{display:flex;flex-direction:column}
 .km-lh{font-size:0.8125rem;font-weight:600;color:var(--ink2);padding:8px 4px 2px;border-bottom:1px solid var(--mp-card2)}
 .km-srow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--mp-card2);flex-wrap:wrap}
@@ -1534,11 +1528,9 @@ body{overflow:hidden}
 .km-swipe+.km-swipe,.km-swipe+.km-row,.km-row+.km-swipe,.km-none+.km-swipe{border-top:1px solid var(--mp-card2)}
 .km-sw-stud{--sw-bg:var(--mp-bg);border-radius:12px}
 .km-sw-stud>.km-sw-f>.km-srow{border-bottom:0}
-.km-letter>.km-sw-stud{border-bottom:1px solid var(--mp-card2);border-radius:0}
 .toast-u{pointer-events:auto;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 18px}
 .toast-ub{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:9px;background:rgba(255,255,255,.16);color:#FFD60A;font:inherit;font-weight:600;padding:8px 12px;cursor:pointer}
 .toast-ub:hover{background:rgba(255,255,255,.26)}
-.km-letter>.km-sw-stud+.km-sw-stud{border-top:0}
 body:has(.km-bottom) #toasts{bottom:88px}
 /* ===== v25 ===== */
 /* A: Schrift. In der Mappe die sachliche SF Pro, im Unterricht bleibt die runde Schrift */
@@ -1799,7 +1791,6 @@ button.km-row:active,.km-sname:active{background:var(--mp-hover)}
 .kc-tab th{font-weight:600;color:var(--ink2);position:sticky;top:0;background:var(--surface,#fff)}
 
 /* Schüler-Liste */
-.km-studs .km-rt small{color:var(--ink2)}
 
 /* Noten */
 .km-fach.km27 .km-fn b{display:inline;margin-right:8px}
@@ -1910,16 +1901,8 @@ button.km-row:active,.km-sname:active{background:var(--mp-hover)}
 .sdb-search{display:flex;align-items:center;gap:8px;background:var(--mp-card2);border-radius:12px;padding:0 12px;color:var(--ink2)}
 .sdb-search .inp{border:0;background:none;box-shadow:none;padding:10px 0;min-height:40px;flex:1;color:var(--ink);font-size:16px}
 .sdb-search .inp:focus{outline:none}
-.sdb-list .km-rt small{white-space:normal}
 
 /* Schüler-Liste: ruhiger, alles auf einer Linie */
-.km-studs .km-srow{min-height:60px;border-bottom:0;position:relative}
-.km-studs .km-srow::after{content:"";position:absolute;left:62px;right:0;bottom:0;height:1px;background:var(--mp-card2)}
-.km-studs .km-sname{padding:8px 4px;gap:14px}
-.km-studs .km-sname .mp-ava{--s:44px}
-.km-studs .km-rt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.km-studs .km-rt b{font-weight:600;font-size:1.02rem;line-height:1.25}
-.km-studs .km-rt small{font-size:.82rem;color:var(--ink2)}
 .km-lh{border-bottom:0;padding:14px 4px 4px;font-size:.78rem;letter-spacing:.04em}
 
 /* Schülerblatt */
@@ -2195,12 +2178,6 @@ html.ios-pwa #app{padding-top:calc(max(env(safe-area-inset-top), 24px) + 10px)}
 .spl-title{display:inline-flex;align-items:center;gap:7px;border:0;background:var(--mp-card);color:var(--ink);font:inherit;font-weight:600;font-size:1rem;padding:8px 14px;border-radius:999px;cursor:pointer}
 .spl-title svg:first-child{color:var(--mp-blue)}
 .spl{gap:10px}
-.spl .km-dline{margin-top:-2px}
-.spl-sel{display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:12px;background:var(--mp-card);color:var(--ink2);font:inherit;padding:8px 14px;cursor:pointer;text-align:center}
-.spl-sel.on{background:color-mix(in srgb,var(--mp-blue) 18%,var(--mp-card));color:var(--ink)}
-.spl-sel b{font-weight:600}
-.spl-sel small{color:var(--ink2);font-size:.8rem}
-.spl-sel>b+small::before{content:"· "}
 .spl-wrap{min-height:300px}
 .sp-room.live .sp-card{cursor:pointer;touch-action:manipulation}
 .sp-room.live .sp-card:active{transform:scale(.97)}
@@ -2266,9 +2243,6 @@ body.mp-sideoff .mp-side{display:none}
 .sp-card .sp-nm i{font-style:normal;font-weight:600;font-size:11.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-card .sp-nm em{font-style:normal;font-size:11px;opacity:.85;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-room .sp-card b{line-height:34px}
-.spl-slot{display:flex;align-items:center;gap:10px;min-height:46px;margin-bottom:6px}
-.spl-slot>.kb-ftabs,.spl-slot>.km-fline{flex:1;min-width:0;margin:0}
-.spl-slot>.spl-sel{flex:none;max-width:48%;margin:0}
 .hv-tip{position:fixed;z-index:9999;pointer-events:none;max-width:260px;padding:6px 10px;border-radius:8px;background:rgba(28,28,30,.94);color:#fff;font-size:13px;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .tm-setup{display:flex;flex-direction:column;gap:14px}
 .tm-sbox{overflow:auto;min-height:0;flex:1}
@@ -2281,17 +2255,6 @@ body.mp-sideoff .mp-side{display:none}
 .km-ico.km-undo:disabled,.btn.tm-undo:disabled{opacity:.35;cursor:default;background:var(--mp-card)}
 .btn.tm-undo{width:40px;padding:0;justify-content:center}
 .km-msep{height:6px;margin:5px -6px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
-.spl-slot{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:10px;min-height:52px}
-.spl-slot>.kb-ftabs,.spl-slot>.km-fline{grid-column:2;flex:none;margin:0}
-.spl-slot>.spl-sel{grid-column:3;justify-self:end;max-width:100%;flex-direction:column;gap:0}
-.spl-slot>.spl-sel:only-child{grid-column:2;justify-self:center;flex-direction:row;gap:10px}
-.spl-slot>.spl-sel>svg{position:absolute;right:10px;top:50%;translate:0 -50%}
-.spl-slot>.spl-sel{position:relative;padding-right:32px}
-.spl-slot>.spl-sel:only-child>svg{position:static;translate:none}
-.spl-slot>.spl-sel:only-child{padding-right:14px}
-.spl-slot>.spl-sel>b+small::before{content:none}
-.spl-slot>.spl-sel:only-child>b+small::before{content:"· "}
-.spl-slot>.spl-sel>b,.spl-slot>.spl-sel>small{white-space:nowrap}
 
 /* v43: Turnier – eigene Sportarten, Teamnamen, Löschen */
 .tu-sportbox{display:flex;flex-direction:column;gap:8px}
@@ -3033,7 +2996,6 @@ body.m-mappe.mp-light{--g-bg:var(--mp-bg);--g-card:var(--mp-card)}
 .anw{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px 0 12px;border:0;border-radius:999px;background:var(--mp-card);color:var(--mp-blue);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;white-space:nowrap}
 .anw.on{background:#34C759;color:#fff} .anw.fehlt{background:color-mix(in srgb,var(--ios-red,#FF3B30) 18%,transparent);color:var(--ios-red,#FF453A);cursor:default}
 .er-da.on{background:#34C759;color:#fff}
-.spl-slot>.anw{grid-column:2;justify-self:center}
 .tg-nach{display:block;font-size:.8125rem;color:var(--warnt);margin-top:2px} .nach-t{display:block;font-size:.8125rem;color:var(--warnt)}
 .lp-schieb{color:var(--mp-blue)}
 
@@ -3059,3 +3021,65 @@ body.m-mappe.mp-light{--g-bg:var(--mp-bg);--g-card:var(--mp-card)}
 .bio{display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .modal-back:has(>.ks-voll){padding:0;inset:0}
 .gate-card .bio .ic{color:inherit;margin:0}
+/* ---------- v85: Sitzplan größer, Schülerliste kompakt, Ampel ruhiger ---------- */
+.spl-h1{font-size:1.0625rem;font-weight:600;margin:0 2px 0 8px;white-space:nowrap}
+.km-head.km-full:has(.spl-h1){grid-template-columns:1fr auto}
+.km-full .km-hl .kb-nav{gap:12px;padding:0;margin:0 0 0 10px}
+.km-full .km-hl .kb-nav .km-dline b{font-size:1.0625rem;font-weight:500;white-space:nowrap}
+/* Der Sitzplan nutzt die ganze Breite; X führt zurück zur Klasse mit der Seitenleiste */
+@media (min-width:761px){body:has(.km-head.sp-voll) .mp-side{display:none}}
+@media (max-width:760px){.km-head.km-full:has(.spl-h1) .km-hl{flex-wrap:wrap}.km-head.km-full:has(.spl-h1) .km-hr{align-self:start}.km-full .km-hl .kb-nav{flex-basis:100%;justify-content:flex-start;margin:2px 0 0 4px}}
+.spl-bar{display:flex;align-items:center;gap:8px;min-height:44px;flex-wrap:wrap}
+.spl-bar>button{min-height:40px;white-space:nowrap}
+.spl-title.spl-sel b{font-weight:600}.spl-title.spl-sel small{color:var(--ink2);font-size:.875rem;font-weight:500}
+.spl-title.spl-sel svg:first-child,.spl-title.spl-fach svg:first-child{color:inherit}
+.spl-wrap .sp-room.live{left:0;background:none;border-radius:0}
+/* --f streckt den Raum nach unten, wenn im Hochformat noch Platz ist */
+.sp-room.live .sp-card,.sp-room.live .sp-seat{top:calc(var(--y)*var(--f,1)*1px);height:calc(72px*var(--f,1))}
+.sp-room.live .sp-card{justify-content:flex-start}
+.sp-room.live .sp-card b{font-size:0;line-height:0;height:7px;flex:none}
+.sp-room.live .sp-card .sp-nm{padding:6px 4px 0}
+.sp-room.live .sp-card .sp-nm i{font-size:15.5px;line-height:1.2}
+.sp-room.live .sp-card .sp-nm em{font-size:11px;opacity:.75}
+.sp-room.live .spl-badge{top:auto;bottom:4px;right:4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px}
+.sp-room.live .spl-badge .ic{width:14px;height:14px}
+.sp-room.live .spl-badge.g{min-width:28px;height:21px;font-size:14px}
+.sp-room.live .sp-board{left:20%;width:60%;bottom:0;height:24px;font-size:11px}
+
+/* Schüler als eine ruhige Liste: Name links, Angabe rechts */
+.km-studs{display:block;padding-right:40px}
+.km-studs .km-lh{padding:14px 12px 6px}
+.km-studs.abc .km-lh{display:none}
+.km-studs .km-letter,.km-studs .km-sw-stud,.km-studs .km-sw-f{background:var(--mp-card)}
+.km-studs .km-sw-stud{--sw-bg:var(--mp-card);border:0;border-radius:0}
+.km-studs .km-srow{min-height:46px;gap:0;border:0;position:relative;background:var(--mp-card)}
+.km-studs .mp-st{margin-left:auto;padding-right:14px}
+.km-studs .km-srow:has(.mp-st){padding:3px 0}
+.km-studs .km-srow::after{content:"";position:absolute;left:58px;right:0;bottom:0;height:1px;background:var(--mp-card2)}
+.km-studs .km-sname{padding:6px 14px 6px 12px;gap:12px;min-height:46px}
+.km-studs .km-sname .mp-ava{--s:34px;font-size:.8rem}
+.km-studs .km-sname .km-age{right:-7px;bottom:-5px}
+.km-studs .km-srow:has(.mp-st) .km-rt small{display:none}
+.km-studs .km-rt{display:flex;flex-flow:row wrap;align-items:baseline;justify-content:space-between;gap:0 16px;min-width:0}
+.km-studs .km-rt b{font-weight:500;font-size:1rem;line-height:1.3}
+.km-studs .km-rt small{font-size:.875rem;font-weight:400;color:var(--ink2);white-space:normal}
+.km-studs.abc .km-letter:first-of-type{border-radius:12px 12px 0 0;overflow:hidden}
+.km-studs.abc .km-letter:last-of-type{border-radius:0 0 12px 12px;overflow:hidden}
+.km-studs.abc .km-letter:only-of-type{border-radius:12px}
+.km-studs .km-letter:last-of-type>:last-child .km-srow::after,.km-studs .km-letter:last-of-type>.km-srow:last-child::after{display:none}
+.km-studs:not(.abc) .km-letter{background:none}
+.km-studs:not(.abc) .km-lh+*{border-radius:12px 12px 0 0;overflow:hidden}
+.km-studs:not(.abc) .km-letter>:last-child{border-radius:0 0 12px 12px;overflow:hidden}
+.km-studs:not(.abc) .km-lh+:last-child{border-radius:12px}
+.km-studs:not(.abc) .km-letter>:last-child .km-srow::after{display:none}
+
+/* Ampel: nur was man in der Stunde braucht */
+.ampel-wrap{position:relative}
+.ag-mehr{position:absolute;right:14px;top:12px;z-index:2;background:var(--surface)}
+.ampel2 .ampel-side{gap:20px}
+.ag-forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px}
+.ag-forms .chip{display:flex;align-items:center;justify-content:center;min-height:46px;margin:0;border-radius:12px}
+.ag-fine{display:flex;flex-direction:column;gap:14px;min-width:min(380px,70vw)}
+.ag-rot{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.ag-rot i{width:11px;height:11px;border-radius:50%;background:#E5484D}
+.km-studs.sdb-list{padding:0 4px}

@@ -155,7 +155,7 @@ function notenbuchSettings() {
         iosRow('Passwort ändern', null, { fn: changePw }),
         ...(Vault.open() ? [iosRow('Jetzt sperren', null, { fn: () => Vault.lock(), act: true })] : [])] : [])],
       enc ? 'Verschlüsselt mit AES-256, auch in der Sicherungsdatei.' : 'Ohne Passwortschutz ist die Sicherungsdatei lesbar.'),
-      iosSec(null, [iosRow('Notenbuch löschen', null, { fn: wipe, danger: true })]));
+      iosSec(null, [iosRow('Alle Klassen löschen', null, { fn: kmDeleteAll, danger: true }), iosRow('Notenbuch löschen', null, { fn: wipe, danger: true })]));
   };
   bus.on('vault', () => { if (box.isConnected) draw(); });
   draw(); return box;

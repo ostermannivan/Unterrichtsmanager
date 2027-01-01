@@ -65,7 +65,7 @@ function sdbView(box) {
   const cnt = h('p', { class: 'sdb-n' }, 'enthält ' + P.length + (P.length === 1 ? ' Schüler:in' : ' Schüler:innen'));
   const inp = h('input', { class: 'inp sdb-q', id: 'sdbQ', type: 'search', value: q, placeholder: 'Suche nach Name oder Klasse', 'aria-label': 'Suche nach Name oder Klasse', autocomplete: 'off',
     oninput: (e) => { q = e.target.value; Store.set('sdb.q', q); draw(); } });
-  const area = h('div', { class: 'km-studs sdb-list' });
+  const area = h('div', { class: 'km-studs abc sdb-list' });
   const scroll = h('div', { class: 'mp-scroll km-scroll sdb' }, h('div', { class: 'sdb-head' }, cnt, h('label', { class: 'sdb-search' }, icon('search', 18), inp)), area);
   const open = (p) => {
     const r = p.refs.find((x) => !x.arch) || p.refs[0];

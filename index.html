@@ -1179,11 +1179,6 @@ body.m-mappe #top .seg.mode-sw button.on{background:var(--mp-tabon);color:var(--
 .ag-handle:focus-visible circle:last-child,.ag-handle.drag circle:last-child{stroke-width:6}
 .ag-form{font-weight:700;font-size:1.0625rem;margin-top:-4px;text-align:center}
 .ag-scale{width:86%;display:flex;justify-content:space-between;font-size:0.8125rem;color:var(--ink2)}
-.ag-sec{display:flex;flex-direction:column;gap:8px}
-.ag-forms .chip{display:inline-flex;align-items:center;gap:5px}
-.ag-fine{border-top:1px solid var(--line);padding-top:8px}
-.ag-fine summary{cursor:pointer;font-weight:600;color:var(--ink2);padding:4px 0}
-.ag-fine[open]{display:flex;flex-direction:column;gap:12px}
 .ampel2 .ampel-light{height:min(52cqh,480px);min-height:260px}
 .af-list{display:flex;flex-direction:column;gap:8px}
 .af-row{display:flex;align-items:center;gap:10px}
@@ -1343,7 +1338,6 @@ button.km-row:hover{background:var(--mp-hover2)}
 .km-pick svg{color:var(--ink2)}
 .km-sel{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
 /* Schüler */
-.km-studs{gap:4px;padding-right:44px}
 .km-letter{display:flex;flex-direction:column}
 .km-lh{font-size:0.8125rem;font-weight:600;color:var(--ink2);padding:8px 4px 2px;border-bottom:1px solid var(--mp-card2)}
 .km-srow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--mp-card2);flex-wrap:wrap}
@@ -1548,11 +1542,9 @@ body{overflow:hidden}
 .km-swipe+.km-swipe,.km-swipe+.km-row,.km-row+.km-swipe,.km-none+.km-swipe{border-top:1px solid var(--mp-card2)}
 .km-sw-stud{--sw-bg:var(--mp-bg);border-radius:12px}
 .km-sw-stud>.km-sw-f>.km-srow{border-bottom:0}
-.km-letter>.km-sw-stud{border-bottom:1px solid var(--mp-card2);border-radius:0}
 .toast-u{pointer-events:auto;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 18px}
 .toast-ub{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:9px;background:rgba(255,255,255,.16);color:#FFD60A;font:inherit;font-weight:600;padding:8px 12px;cursor:pointer}
 .toast-ub:hover{background:rgba(255,255,255,.26)}
-.km-letter>.km-sw-stud+.km-sw-stud{border-top:0}
 body:has(.km-bottom) #toasts{bottom:88px}
 /* ===== v25 ===== */
 /* A: Schrift. In der Mappe die sachliche SF Pro, im Unterricht bleibt die runde Schrift */
@@ -1813,7 +1805,6 @@ button.km-row:active,.km-sname:active{background:var(--mp-hover)}
 .kc-tab th{font-weight:600;color:var(--ink2);position:sticky;top:0;background:var(--surface,#fff)}
 
 /* Schüler-Liste */
-.km-studs .km-rt small{color:var(--ink2)}
 
 /* Noten */
 .km-fach.km27 .km-fn b{display:inline;margin-right:8px}
@@ -1924,16 +1915,8 @@ button.km-row:active,.km-sname:active{background:var(--mp-hover)}
 .sdb-search{display:flex;align-items:center;gap:8px;background:var(--mp-card2);border-radius:12px;padding:0 12px;color:var(--ink2)}
 .sdb-search .inp{border:0;background:none;box-shadow:none;padding:10px 0;min-height:40px;flex:1;color:var(--ink);font-size:16px}
 .sdb-search .inp:focus{outline:none}
-.sdb-list .km-rt small{white-space:normal}
 
 /* Schüler-Liste: ruhiger, alles auf einer Linie */
-.km-studs .km-srow{min-height:60px;border-bottom:0;position:relative}
-.km-studs .km-srow::after{content:"";position:absolute;left:62px;right:0;bottom:0;height:1px;background:var(--mp-card2)}
-.km-studs .km-sname{padding:8px 4px;gap:14px}
-.km-studs .km-sname .mp-ava{--s:44px}
-.km-studs .km-rt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.km-studs .km-rt b{font-weight:600;font-size:1.02rem;line-height:1.25}
-.km-studs .km-rt small{font-size:.82rem;color:var(--ink2)}
 .km-lh{border-bottom:0;padding:14px 4px 4px;font-size:.78rem;letter-spacing:.04em}
 
 /* Schülerblatt */
@@ -2209,12 +2192,6 @@ html.ios-pwa #app{padding-top:calc(max(env(safe-area-inset-top), 24px) + 10px)}
 .spl-title{display:inline-flex;align-items:center;gap:7px;border:0;background:var(--mp-card);color:var(--ink);font:inherit;font-weight:600;font-size:1rem;padding:8px 14px;border-radius:999px;cursor:pointer}
 .spl-title svg:first-child{color:var(--mp-blue)}
 .spl{gap:10px}
-.spl .km-dline{margin-top:-2px}
-.spl-sel{display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:12px;background:var(--mp-card);color:var(--ink2);font:inherit;padding:8px 14px;cursor:pointer;text-align:center}
-.spl-sel.on{background:color-mix(in srgb,var(--mp-blue) 18%,var(--mp-card));color:var(--ink)}
-.spl-sel b{font-weight:600}
-.spl-sel small{color:var(--ink2);font-size:.8rem}
-.spl-sel>b+small::before{content:"· "}
 .spl-wrap{min-height:300px}
 .sp-room.live .sp-card{cursor:pointer;touch-action:manipulation}
 .sp-room.live .sp-card:active{transform:scale(.97)}
@@ -2280,9 +2257,6 @@ body.mp-sideoff .mp-side{display:none}
 .sp-card .sp-nm i{font-style:normal;font-weight:600;font-size:11.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-card .sp-nm em{font-style:normal;font-size:11px;opacity:.85;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-room .sp-card b{line-height:34px}
-.spl-slot{display:flex;align-items:center;gap:10px;min-height:46px;margin-bottom:6px}
-.spl-slot>.kb-ftabs,.spl-slot>.km-fline{flex:1;min-width:0;margin:0}
-.spl-slot>.spl-sel{flex:none;max-width:48%;margin:0}
 .hv-tip{position:fixed;z-index:9999;pointer-events:none;max-width:260px;padding:6px 10px;border-radius:8px;background:rgba(28,28,30,.94);color:#fff;font-size:13px;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .tm-setup{display:flex;flex-direction:column;gap:14px}
 .tm-sbox{overflow:auto;min-height:0;flex:1}
@@ -2295,17 +2269,6 @@ body.mp-sideoff .mp-side{display:none}
 .km-ico.km-undo:disabled,.btn.tm-undo:disabled{opacity:.35;cursor:default;background:var(--mp-card)}
 .btn.tm-undo{width:40px;padding:0;justify-content:center}
 .km-msep{height:6px;margin:5px -6px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
-.spl-slot{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:10px;min-height:52px}
-.spl-slot>.kb-ftabs,.spl-slot>.km-fline{grid-column:2;flex:none;margin:0}
-.spl-slot>.spl-sel{grid-column:3;justify-self:end;max-width:100%;flex-direction:column;gap:0}
-.spl-slot>.spl-sel:only-child{grid-column:2;justify-self:center;flex-direction:row;gap:10px}
-.spl-slot>.spl-sel>svg{position:absolute;right:10px;top:50%;translate:0 -50%}
-.spl-slot>.spl-sel{position:relative;padding-right:32px}
-.spl-slot>.spl-sel:only-child>svg{position:static;translate:none}
-.spl-slot>.spl-sel:only-child{padding-right:14px}
-.spl-slot>.spl-sel>b+small::before{content:none}
-.spl-slot>.spl-sel:only-child>b+small::before{content:"· "}
-.spl-slot>.spl-sel>b,.spl-slot>.spl-sel>small{white-space:nowrap}
 
 /* v43: Turnier – eigene Sportarten, Teamnamen, Löschen */
 .tu-sportbox{display:flex;flex-direction:column;gap:8px}
@@ -3047,7 +3010,6 @@ body.m-mappe.mp-light{--g-bg:var(--mp-bg);--g-card:var(--mp-card)}
 .anw{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px 0 12px;border:0;border-radius:999px;background:var(--mp-card);color:var(--mp-blue);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;white-space:nowrap}
 .anw.on{background:#34C759;color:#fff} .anw.fehlt{background:color-mix(in srgb,var(--ios-red,#FF3B30) 18%,transparent);color:var(--ios-red,#FF453A);cursor:default}
 .er-da.on{background:#34C759;color:#fff}
-.spl-slot>.anw{grid-column:2;justify-self:center}
 .tg-nach{display:block;font-size:.8125rem;color:var(--warnt);margin-top:2px} .nach-t{display:block;font-size:.8125rem;color:var(--warnt)}
 .lp-schieb{color:var(--mp-blue)}
 
@@ -3073,6 +3035,68 @@ body.m-mappe.mp-light{--g-bg:var(--mp-bg);--g-card:var(--mp-card)}
 .bio{display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .modal-back:has(>.ks-voll){padding:0;inset:0}
 .gate-card .bio .ic{color:inherit;margin:0}
+/* ---------- v85: Sitzplan größer, Schülerliste kompakt, Ampel ruhiger ---------- */
+.spl-h1{font-size:1.0625rem;font-weight:600;margin:0 2px 0 8px;white-space:nowrap}
+.km-head.km-full:has(.spl-h1){grid-template-columns:1fr auto}
+.km-full .km-hl .kb-nav{gap:12px;padding:0;margin:0 0 0 10px}
+.km-full .km-hl .kb-nav .km-dline b{font-size:1.0625rem;font-weight:500;white-space:nowrap}
+/* Der Sitzplan nutzt die ganze Breite; X führt zurück zur Klasse mit der Seitenleiste */
+@media (min-width:761px){body:has(.km-head.sp-voll) .mp-side{display:none}}
+@media (max-width:760px){.km-head.km-full:has(.spl-h1) .km-hl{flex-wrap:wrap}.km-head.km-full:has(.spl-h1) .km-hr{align-self:start}.km-full .km-hl .kb-nav{flex-basis:100%;justify-content:flex-start;margin:2px 0 0 4px}}
+.spl-bar{display:flex;align-items:center;gap:8px;min-height:44px;flex-wrap:wrap}
+.spl-bar>button{min-height:40px;white-space:nowrap}
+.spl-title.spl-sel b{font-weight:600}.spl-title.spl-sel small{color:var(--ink2);font-size:.875rem;font-weight:500}
+.spl-title.spl-sel svg:first-child,.spl-title.spl-fach svg:first-child{color:inherit}
+.spl-wrap .sp-room.live{left:0;background:none;border-radius:0}
+/* --f streckt den Raum nach unten, wenn im Hochformat noch Platz ist */
+.sp-room.live .sp-card,.sp-room.live .sp-seat{top:calc(var(--y)*var(--f,1)*1px);height:calc(72px*var(--f,1))}
+.sp-room.live .sp-card{justify-content:flex-start}
+.sp-room.live .sp-card b{font-size:0;line-height:0;height:7px;flex:none}
+.sp-room.live .sp-card .sp-nm{padding:6px 4px 0}
+.sp-room.live .sp-card .sp-nm i{font-size:15.5px;line-height:1.2}
+.sp-room.live .sp-card .sp-nm em{font-size:11px;opacity:.75}
+.sp-room.live .spl-badge{top:auto;bottom:4px;right:4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px}
+.sp-room.live .spl-badge .ic{width:14px;height:14px}
+.sp-room.live .spl-badge.g{min-width:28px;height:21px;font-size:14px}
+.sp-room.live .sp-board{left:20%;width:60%;bottom:0;height:24px;font-size:11px}
+
+/* Schüler als eine ruhige Liste: Name links, Angabe rechts */
+.km-studs{display:block;padding-right:40px}
+.km-studs .km-lh{padding:14px 12px 6px}
+.km-studs.abc .km-lh{display:none}
+.km-studs .km-letter,.km-studs .km-sw-stud,.km-studs .km-sw-f{background:var(--mp-card)}
+.km-studs .km-sw-stud{--sw-bg:var(--mp-card);border:0;border-radius:0}
+.km-studs .km-srow{min-height:46px;gap:0;border:0;position:relative;background:var(--mp-card)}
+.km-studs .mp-st{margin-left:auto;padding-right:14px}
+.km-studs .km-srow:has(.mp-st){padding:3px 0}
+.km-studs .km-srow::after{content:"";position:absolute;left:58px;right:0;bottom:0;height:1px;background:var(--mp-card2)}
+.km-studs .km-sname{padding:6px 14px 6px 12px;gap:12px;min-height:46px}
+.km-studs .km-sname .mp-ava{--s:34px;font-size:.8rem}
+.km-studs .km-sname .km-age{right:-7px;bottom:-5px}
+.km-studs .km-srow:has(.mp-st) .km-rt small{display:none}
+.km-studs .km-rt{display:flex;flex-flow:row wrap;align-items:baseline;justify-content:space-between;gap:0 16px;min-width:0}
+.km-studs .km-rt b{font-weight:500;font-size:1rem;line-height:1.3}
+.km-studs .km-rt small{font-size:.875rem;font-weight:400;color:var(--ink2);white-space:normal}
+.km-studs.abc .km-letter:first-of-type{border-radius:12px 12px 0 0;overflow:hidden}
+.km-studs.abc .km-letter:last-of-type{border-radius:0 0 12px 12px;overflow:hidden}
+.km-studs.abc .km-letter:only-of-type{border-radius:12px}
+.km-studs .km-letter:last-of-type>:last-child .km-srow::after,.km-studs .km-letter:last-of-type>.km-srow:last-child::after{display:none}
+.km-studs:not(.abc) .km-letter{background:none}
+.km-studs:not(.abc) .km-lh+*{border-radius:12px 12px 0 0;overflow:hidden}
+.km-studs:not(.abc) .km-letter>:last-child{border-radius:0 0 12px 12px;overflow:hidden}
+.km-studs:not(.abc) .km-lh+:last-child{border-radius:12px}
+.km-studs:not(.abc) .km-letter>:last-child .km-srow::after{display:none}
+
+/* Ampel: nur was man in der Stunde braucht */
+.ampel-wrap{position:relative}
+.ag-mehr{position:absolute;right:14px;top:12px;z-index:2;background:var(--surface)}
+.ampel2 .ampel-side{gap:20px}
+.ag-forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px}
+.ag-forms .chip{display:flex;align-items:center;justify-content:center;min-height:46px;margin:0;border-radius:12px}
+.ag-fine{display:flex;flex-direction:column;gap:14px;min-width:min(380px,70vw)}
+.ag-rot{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.ag-rot i{width:11px;height:11px;border-radius:50%;background:#E5484D}
+.km-studs.sdb-list{padding:0 4px}
 </style>
 </head>
 <body>
@@ -8798,7 +8822,7 @@ function notenbuchSettings() {
         iosRow('Passwort ändern', null, { fn: changePw }),
         ...(Vault.open() ? [iosRow('Jetzt sperren', null, { fn: () => Vault.lock(), act: true })] : [])] : [])],
       enc ? 'Verschlüsselt mit AES-256, auch in der Sicherungsdatei.' : 'Ohne Passwortschutz ist die Sicherungsdatei lesbar.'),
-      iosSec(null, [iosRow('Notenbuch löschen', null, { fn: wipe, danger: true })]));
+      iosSec(null, [iosRow('Alle Klassen löschen', null, { fn: kmDeleteAll, danger: true }), iosRow('Notenbuch löschen', null, { fn: wipe, danger: true })]));
   };
   bus.on('vault', () => { if (box.isConnected) draw(); });
   draw(); return box;
@@ -9896,9 +9920,7 @@ const Mappe = {
       { icon: 'trash', label: 'Papierkorb', fn: () => this.open('papierkorb') },
       { sep: true }, { head: 'Schuljahr' },
       { icon: 'grade', label: 'Halbjahr abschließen', fn: () => this.open('abschluss') },
-      { icon: 'calweek', label: 'Neues Schuljahr beginnen', fn: neuesSchuljahr },
-      { sep: true },
-      { icon: 'trash', label: 'Alle Klassen löschen', danger: true, fn: kmDeleteAll }]);
+      { icon: 'calweek', label: 'Neues Schuljahr beginnen', fn: neuesSchuljahr }]);
   },
   nextLesson(c) {
     const now = new Date(), d = now.getDay() - 1, mins = now.getHours() * 60 + now.getMinutes();
@@ -10017,7 +10039,7 @@ const Mappe = {
   drawHead() {
     const main = this.ui && this.ui.main, head = main && main.querySelector(':scope > .km-head'); if (!head) return;
     const c = curClass(), full = !!this.extra || MP_MORE.includes(this.tab);
-    head.classList.toggle('km-full', full);
+    head.classList.toggle('km-full', full); head.classList.toggle('sp-voll', !this.extra && this.tab === 'sitzplan' && !!c);
     const hl = head.querySelector('.km-hl'), hr = head.querySelector('.km-hr');
     if (full) {
       const back = hl.querySelector('.km-ico[aria-label="Zurück"], .km-ico[aria-label="Zur Übersicht"]');
@@ -11648,7 +11670,7 @@ Shell.railLock = function (free) {
 const Ampel = {
   on: false, level: 0, state: 'g', yTh: Store.get('ampel.y', 45), rTh: Store.get('ampel.r', 65), sens: Store.get('ampel.sens', 50),
   sound: Store.get('ampel.sound', false), redCount: 0, upT: 0, downT: 0, last: 0, ui: null, stream: null, ctx: null, src: null, an: null, buf: null, raf: 0, starting: false, tries: 0, silent: 0,
-  log: [], logStart: 0, acc: 0,
+  log: [], acc: 0,
   async start() {
     if (this.on || this.starting) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { Dialog.alert('Dieser Browser gibt das Mikrofon nicht frei. Die Ampel lässt sich von Hand schalten: Lampe antippen.', 'Mikrofon nicht verfügbar'); return; }
@@ -11721,7 +11743,7 @@ const Ampel = {
     else if (rank[target] < rank[this.state]) { this.downT += dt; this.upT = 0; if (this.downT > 1800) { this.downT = 0; this.setState(target); } }
     else { this.upT = 0; this.downT = 0; }
     this.acc += dt;
-    if (this.acc >= 1000) { this.acc -= 1000; if (!this.log.length) this.logStart = Date.now(); this.log.push([Math.round(this.level), this.state]); if (this.log.length > 14400) this.log.shift(); if (this.log.length % 2 === 0 || this.log.length < 4) this.drawLog(); }
+    if (this.acc >= 1000) { this.acc -= 1000; this.log.push([Math.round(this.level), this.state]); if (this.log.length > 14400) this.log.shift(); if (this.log.length % 2 === 0 || this.log.length < 4) this.drawLog(); }
     this.drawLevel();
   },
   logStats() { const n = this.log.length, c = { g: 0, y: 0, r: 0 }; this.log.forEach((s) => c[s[1]]++); return { n, c, pct: (k) => (n ? Math.round((c[k] / n) * 100) : 0) }; },
@@ -11747,8 +11769,7 @@ const Ampel = {
     x.setLineDash([6, 5]); x.lineWidth = 1.5;
     [[this.yTh, COL.y], [this.rTh, COL.r]].forEach(([t, c]) => { x.strokeStyle = c; x.beginPath(); x.moveTo(0, ph - (t / 100) * ph); x.lineTo(W, ph - (t / 100) * ph); x.stroke(); });
     x.setLineDash([]);
-    const mmss = (s) => Math.floor(s / 60) + ':' + pad2(s % 60), d = new Date(this.logStart);
-    u.logInfo.textContent = n ? 'seit ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' Uhr, ' + mmss(n) + ' min aufgezeichnet' : 'Sobald das Mikrofon läuft, entsteht hier der Verlauf der Stunde.';
+    const mmss = (s) => Math.floor(s / 60) + ':' + pad2(s % 60);
     u.logChips.replaceChildren(...(n ? [['g', 'Grün'], ['y', 'Gelb'], ['r', 'Rot']].map(([k, l]) => h('span', { class: 'chip static log-chip', style: `--c:${COL[k]}` }, h('i'), l + ' ' + st.pct(k) + ' % (' + mmss(st.c[k]) + ')')) : []));
   },
   drawLevel() { AmpGauge.drawNeedle(); },
@@ -11792,20 +11813,25 @@ registerTool({
     const count = h('b', { class: 'ampel-count' }, '0×');
     const word = h('div', { class: 'ampel-word' });
     const forms = h('div', { class: 'chips ag-forms' });
-    const fine = h('details', { class: 'ag-fine' }, h('summary', 'Feineinstellung'), rSens, rY, rR,
-      toggle('Ton bei Rot', Ampel.sound, (v) => { Ampel.sound = v; Store.set('ampel.sound', v); if (v) Snd.ding(); }, 'ampSound'));
-    const side = h('div', { class: 'ampel-side' }, word, mic,
-      h('div', { class: 'ag-sec' }, h('b', 'Arbeitsform'), forms),
-      h('p', { class: 'hint' }, 'Gelb und Rot lassen sich direkt am Regler verschieben. Die Grenzen merkt sich die gewählte Arbeitsform.'),
-      fine,
-      h('div', { class: 'row between' }, h('span', 'Rot in dieser Stunde: ', count), h('button', { type: 'button', class: 'btn small', onclick: () => { Ampel.redCount = 0; Ampel.draw(); } }, 'Auf null')),
-      h('button', { type: 'button', class: 'btn', onclick: () => Shell.show('szene') }, icon('scene', 20), 'Als Tier-Szene zeigen'));
-    const chart = h('canvas', { class: 'log-chart', role: 'img', 'aria-label': 'Verlauf der Lautstärke' }), logInfo = h('span', { class: 'hint' }), logChips = h('div', { class: 'chips' });
-    const logPanel = h('section', { class: 'card ampel-log' }, h('div', { class: 'row between wrap' }, h('div', { class: 'row wrap' }, h('h2', 'Lärmverlauf'), logInfo), h('div', { class: 'row' },
-      h('button', { type: 'button', class: 'btn small', onclick: () => { Ampel.log = []; Ampel.redCount = 0; Ampel.draw(); } }, icon('reset', 18), 'Neu beginnen'),
-      h('button', { type: 'button', class: 'btn small', onclick: () => { const c = curClass(); if (!Ampel.log.length) return toast('Es ist noch nichts aufgezeichnet.'); if (!c) return toast('Bitte oben zuerst eine Klasse wählen.'); const n = notesFor(c.id); const f = AmpForm.get(); n.text = (n.text ? n.text.replace(/\s+$/, '') + '\n' : '') + fmtDate(Date.now()) + ' ' + (f ? f.name + ', ' : '') + Ampel.logText(); save('notes'); bus.emit('notes'); toast('Der Verlauf steht in den Notizen der ' + c.name + '.'); } }, icon('check', 18), 'In Notizen festhalten'))), chart, logChips);
-    root.append(h('div', { class: 'ampel-wrap' }, h('div', { class: 'ampel ampel2' }, light, gaugeBox, side), logPanel));
-    Ampel.ui = { light, mic, count, word, chart, logInfo, logChips, forms, formName, inY, outY, inR, outR };
+    const fine = [rSens, rY, rR,
+      toggle('Ton bei Rot', Ampel.sound, (v) => { Ampel.sound = v; Store.set('ampel.sound', v); if (v) Snd.ding(); }, 'ampSound')];
+    const side = h('div', { class: 'ampel-side' }, word, mic, forms);
+    /* Alles Seltene liegt hinter den drei Punkten */
+    const neu = () => { const L = Ampel.log, k = Ampel.redCount; Ampel.log = []; Ampel.redCount = 0; Ampel.draw(); if (L.length || k) toastUndo('Verlauf neu begonnen', () => { Ampel.log = L; Ampel.redCount = k; Ampel.draw(); }); };
+    const notiz = () => {
+      const c = curClass(); if (!Ampel.log.length) return toast('Es ist noch nichts aufgezeichnet.'); if (!c) return toast('Bitte oben zuerst eine Klasse wählen.');
+      const n = notesFor(c.id), f = AmpForm.get(); n.text = (n.text ? n.text.replace(/\s+$/, '') + '\n' : '') + fmtDate(Date.now()) + ' ' + (f ? f.name + ', ' : '') + Ampel.logText();
+      save('notes'); bus.emit('notes'); toast('Der Verlauf steht in den Notizen der ' + c.name + '.');
+    };
+    const mehr = ibtn('more', 'Weitere Einstellungen', () => kmMenu(mehr, [
+      { icon: 'scene', label: 'Als Tier-Szene zeigen', fn: () => Shell.show('szene') },
+      { icon: 'edit', label: 'Arbeitsformen bearbeiten', fn: () => AmpForm.manage() },
+      { icon: 'sliders', label: 'Feineinstellung', fn: () => Dialog.open({ title: 'Feineinstellung', body: [h('div', { class: 'ag-fine' }, fine)], buttons: [{ label: 'Fertig', value: true, primary: true }] }) }, { sep: true },
+      { icon: 'note', label: 'Verlauf in Notizen festhalten', fn: notiz }, { icon: 'reset', label: 'Verlauf neu beginnen', fn: neu }]), 'ag-mehr');
+    const chart = h('canvas', { class: 'log-chart', role: 'img', 'aria-label': 'Verlauf der Lautstärke' }), logChips = h('div', { class: 'chips' });
+    const logPanel = h('section', { class: 'card ampel-log' }, h('div', { class: 'row between' }, h('h2', 'Lärmverlauf'), h('span', { class: 'ag-rot', title: 'So oft stand die Ampel auf Rot' }, h('i'), count)), chart, logChips);
+    root.append(h('div', { class: 'ampel-wrap' }, mehr, h('div', { class: 'ampel ampel2' }, light, gaugeBox, side), logPanel));
+    Ampel.ui = { light, mic, count, word, chart, logChips, forms, formName, inY, outY, inR, outR };
     new ResizeObserver(() => Ampel.drawLog()).observe(chart);
     AmpGauge.drawForms();
     Ampel.draw();
@@ -11905,8 +11931,7 @@ const AmpGauge = {
   drawForms() {
     const u = Ampel.ui; if (!u || !u.forms) return;
     const f = AmpForm.get();
-    u.forms.replaceChildren(...AmpForm.list.map((x) => h('button', { type: 'button', class: 'chip' + (x.id === AmpForm.cur ? ' on' : ''), onclick: () => AmpForm.pick(x.id) }, x.name)),
-      h('button', { type: 'button', class: 'chip dashed', title: 'Arbeitsformen bearbeiten', onclick: () => AmpForm.manage() }, icon('edit', 16), 'Bearbeiten'));
+    u.forms.replaceChildren(...AmpForm.list.map((x) => h('button', { type: 'button', class: 'chip' + (x.id === AmpForm.cur ? ' on' : ''), onclick: () => AmpForm.pick(x.id) }, x.name)));
     if (u.formName) u.formName.textContent = f ? f.name : 'Eigene Grenzen';
   },
 };
@@ -12336,12 +12361,12 @@ function mpChkView(body, c, x, back) {
 }
 
 /* Tag wählen (Kursbuch, Sitzplan): Datum links, daneben ‹ Heute › wie in der Wochenansicht */
-function kbDayNav(date, inp, setDate) {
+function kbDayNav(date, inp, setDate, kurz) {
   const today = date === isoToday();
   inp.addEventListener('click', () => { try { inp.showPicker(); } catch (e) { /* öffnet sich von selbst */ } });
   const b = (ic, l, k) => h('button', { type: 'button', class: 'kb-navb', 'aria-label': l, title: l, onclick: () => setDate(kbShift(date, k)) }, icon(ic, 18));
   return h('div', { class: 'kb-nav' },
-    h('label', { class: 'km-dline' }, h('b', new Date(date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), icon('down', 15), inp),
+    h('label', { class: 'km-dline' }, h('b', new Date(date + 'T12:00:00').toLocaleDateString('de-DE', kurz ? { weekday: 'short', day: 'numeric', month: 'long' } : { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), icon('down', 15), inp),
     h('div', { class: 'wk-today' }, b('back', 'Schultag davor', -1),
       h('button', { type: 'button', class: 'kb-navb wk-heute' + (today ? ' on' : ''), onclick: () => setDate(isoToday()) }, 'Heute'),
       b('right', 'Nächster Schultag', 1)));
@@ -12656,7 +12681,7 @@ function kmPageTitle(name, c, extra) {
   return h('div', { class: 'km-ptitle' }, h('div', { class: 'km-title' }, h('h1', name), c ? h('span', mpClassLabel(c)) : null), extra ? h('div', { class: 'km-ptools' }, extra) : null);
 }
 function kmEnsureTitle(body, c) {
-  if (body.querySelector('.km-ptitle')) return;
+  if (body.querySelector('.km-ptitle, .spl-bar')) return;
   const first = body.firstElementChild, t = kmPageTitle(kmMoreName(Mappe.tab), c);
   if (first && (first.classList.contains('mp-scroll') || first.classList.contains('mp-col'))) first.prepend(t); else body.prepend(t);
 }
@@ -14271,11 +14296,11 @@ function kmSection(s, o) {
 function kmDetail(s, o) {
   const I = sInfo(s.id);
   if (o.det === 'adr') return kmAdr(I);
-  if (o.det === 'tel') return I.tel || I.mob ? 'Telefon: ' + [I.tel, I.mob].filter(Boolean).join(', ') : '';
+  if (o.det === 'tel') return I.tel || I.mob ? [I.tel, I.mob].filter(Boolean).join(', ') : '';
   if (o.det === 'mail') return I.mail || '';
-  if (o.det === 'ort') return I.ort ? 'Wohnort: ' + I.ort : '';
-  if (o.det === 'grp') return I.grp ? 'Gruppe: ' + I.grp : '';
-  return I.geb ? 'Geburtstag: ' + kmDate(I.geb) : '';
+  if (o.det === 'ort') return I.ort ? I.ort : '';
+  if (o.det === 'grp') return I.grp ? I.grp : '';
+  return I.geb ? kmDate(I.geb) : '';
 }
 function kmSoptMenu(anchor, redraw) {
   const o = KM_SOPT(), set = (k, v) => { const x = KM_SOPT(); x[k] = v; Store.set('km.sopt', x); redraw(); };
@@ -14309,7 +14334,8 @@ function kmSchueler(body, c) {
   const list = kmSorted(c, o), groups = [], seen = {};
   list.forEach((s, i) => { const L = kmSection(s, o); if (!seen[L]) { seen[L] = { L, rows: [] }; groups.push(seen[L]); } seen[L].rows.push([s, i]); });
   const idOf = (L) => 'kmL-' + L.replace(/[^A-Za-zÄÖÜäöü0-9]/g, '_');
-  const scroll = h('div', { class: 'mp-scroll km-scroll km-studs' },
+  const abc = groups.every((g) => g.L.length === 1);
+  const scroll = h('div', { class: 'mp-scroll km-scroll km-studs' + (abc ? ' abc' : '') },
     showSt ? h('p', { class: 'mp-dim mp-note' }, 'Einschätzung für ausgeglichene Teams. ' + ST_HINT) : null,
     c.students.length ? groups.map((g) => h('section', { class: 'km-letter', id: idOf(g.L) }, h('div', { class: 'km-lh' }, g.L), g.rows.map(([s, i]) => {
       const det = kmDetail(s, o), flag = due.some((x) => x.s.id === s.id) || rem.some((r) => r.sid === s.id);
@@ -14317,7 +14343,7 @@ function kmSchueler(body, c) {
         showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Sport'), dots(stGet(c.id, s.id, 'sp'), (v) => stSet(c.id, s.id, 'sp', v), 'Einschätzung Sport')) : null,
         showSt ? h('div', { class: 'mp-st' }, h('span', { class: 'mp-stl' }, 'Allgemein'), dots(stGet(c.id, s.id, 'al'), (v) => stSet(c.id, s.id, 'al', v), 'Einschätzung allgemein')) : null));
     }))) : h('div', { class: 'km-calm' }, h('p', 'Hier stehen noch keine Namen.'), grp ? null : h('div', { class: 'row wrap', style: 'justify-content:center' }, h('button', { type: 'button', class: 'btn', onclick: () => kmStudentNew(c) }, icon('person', 18), 'Schüler:in erstellen'), h('button', { type: 'button', class: 'btn', onclick: () => kmCsv(c) }, icon('upload', 18), 'Aus CSV-Datei'))));
-  const az = groups.length > 4 && groups.every((g) => g.L.length === 1) ? h('nav', { class: 'km-az', 'aria-label': 'Buchstaben' }, groups.map((g) => h('button', { type: 'button', onclick: () => { const el = document.getElementById(idOf(g.L)); if (el) el.scrollIntoView({ block: 'start' }); } }, g.L))) : null;
+  const az = groups.length > 4 && abc ? h('nav', { class: 'km-az', 'aria-label': 'Buchstaben' }, groups.map((g) => h('button', { type: 'button', onclick: () => { const el = document.getElementById(idOf(g.L)); if (el) el.scrollIntoView({ block: 'start' }); } }, g.L))) : null;
   body.append(scroll); if (az) body.append(az);
 }
 function kmPrintList(c) {
@@ -14891,7 +14917,7 @@ function sdbView(box) {
   const cnt = h('p', { class: 'sdb-n' }, 'enthält ' + P.length + (P.length === 1 ? ' Schüler:in' : ' Schüler:innen'));
   const inp = h('input', { class: 'inp sdb-q', id: 'sdbQ', type: 'search', value: q, placeholder: 'Suche nach Name oder Klasse', 'aria-label': 'Suche nach Name oder Klasse', autocomplete: 'off',
     oninput: (e) => { q = e.target.value; Store.set('sdb.q', q); draw(); } });
-  const area = h('div', { class: 'km-studs sdb-list' });
+  const area = h('div', { class: 'km-studs abc sdb-list' });
   const scroll = h('div', { class: 'mp-scroll km-scroll sdb' }, h('div', { class: 'sdb-head' }, cnt, h('label', { class: 'sdb-search' }, icon('search', 18), inp)), area);
   const open = (p) => {
     const r = p.refs.find((x) => !x.arch) || p.refs[0];
@@ -15531,6 +15557,17 @@ function mpSitzplan(body, c) {
   Mappe.hr.prepend(...Undo.buttons(true));
 }
 
+/* Raum ohne Leerraum: Gänge und Lücken zwischen den Reihen werden gestaucht, die Anordnung bleibt */
+function spEng(P) {
+  if (!P.length) return { x: (v) => v, y: (v) => v, w: SP_W, h: SP_H };
+  const achse = (V, size, max) => {
+    const m = new Map(); let at = 0, vor = null;
+    [...new Set(V)].sort((a, b) => a - b).forEach((v) => { if (vor !== null) at += v - vor < size ? v - vor : size + Math.min(max, v - vor - size); m.set(v, at); vor = v; });
+    return [(v) => m.get(v), at + size];
+  };
+  const [x, w] = achse(P.map((p) => p[0]), SP_CW, 34), [y, hh] = achse(P.map((p) => p[1]), SP_CH + 6, 26);
+  return { x, y, w, h: hh + 44 };
+}
 function spLive(body, c, m) {
   const z = spSitz(m), pos = z.pos, C = Vault.cls(c.id);
   const ui = Object.assign({ mode: 'fz', fach: {}, bew: {}, chk: {} }, Store.get('sp.live', {}));
@@ -15549,7 +15586,7 @@ function spLive(body, c, m) {
   /* Gewählte Bewertung gilt bis zum Ende des Tages, sonst steht »Mündlich« für diesen Tag bereit */
   const wahl = (b) => { ui.bew[c.id] = { id: b.id, am: isoToday() }; }, gew = ui.bew[c.id] && ui.bew[c.id].am === isoToday() ? ui.bew[c.id].id : null;
 
-  /* Kopf: Auswahl in der Mitte, Schloss rechts */
+  /* Kopf: Klasse und Tag in der oberen Leiste, darunter eine Zeile mit der Auswahl */
   const cur = SPL_MODES.find((x) => x[0] === mode);
   const titleBtn = h('button', { type: 'button', class: 'spl-title', 'aria-label': 'Was eintragen? Jetzt: ' + cur[1], onclick: (e) => kmMenu(e.currentTarget, SPL_MODES.flatMap(([k, l, ic]) => [k === 'bew' ? { sep: true } : null, { label: l, icon: ic, check: k === mode, fn: () => { ui.mode = k; redo(); } }]).filter(Boolean)) }, icon(cur[2], 18), h('span', cur[1]), icon('down', 16));
   Mappe.hr.append(kmIco('lock', 'Sitzplan bearbeiten', () => { Mappe.spEdit = true; Mappe.drawMain(); }, 'sp-lock'));
@@ -15639,10 +15676,14 @@ function spLive(body, c, m) {
   };
 
   /* Raum */
+  const eng = spEng(c.students.filter((s) => pos[s.id]).map((s) => pos[s.id]).concat(z.seats));
+  /* Lange Namen werden kleiner geschrieben statt abgeschnitten */
+  const enger = (e, px, n) => { if (e && e.textContent.length > n) e.style.fontSize = Math.max(7.5, px * n / e.textContent.length).toFixed(1) + 'px'; };
   const col = spColors(c, m), room = h('div', { class: 'sp-room live' }), wrap = h('div', { class: 'sp-wrap spl-wrap' }, room);
-  room.append(h('div', { class: 'sp-board' }, 'Tafel'), ...z.seats.map((p) => h('i', { class: 'sp-seat', style: `left:${p[0]}px;top:${p[1]}px` })),
+  room.append(h('div', { class: 'sp-board' }, 'Tafel'), ...z.seats.map((p) => h('i', { class: 'sp-seat', style: `left:${eng.x(p[0])}px;--y:${eng.y(p[1])}` })),
     ...c.students.filter((s) => pos[s.id]).map((s) => {
-      const el = spCardEl(s, col[s.id]); el.style.left = pos[s.id][0] + 'px'; el.style.top = pos[s.id][1] + 'px';
+      const el = spCardEl(s, col[s.id]); el.style.left = eng.x(pos[s.id][0]) + 'px'; el.style.setProperty('--y', eng.y(pos[s.id][1]));
+      enger(el.querySelector('i'), 15.5, 9); enger(el.querySelector('em'), 11, 14);
       const bd = badge(s);
       if (bd) { el.classList.add('spl-has'); if (bd.dim) el.classList.add('spl-dim'); if (bd.txt || bd.ic) el.append(h('em', { class: 'spl-badge ' + bd.cls }, bd.txt || icon(bd.ic, 18))); }
       el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', s.name);
@@ -15650,21 +15691,23 @@ function spLive(body, c, m) {
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(s, el); } });
       return el;
     }));
-  let scale = 1;
-  const fit = () => { const w = wrap.clientWidth - 2, hh = wrap.clientHeight - 2; if (!w || !hh) return; scale = Math.min(w / SP_W, hh / SP_H); room.style.transform = `scale(${scale})`; room.style.left = Math.max(0, (w - SP_W * scale) / 2) + 'px'; };
+  const fit = () => {
+    const w = wrap.clientWidth, hh = wrap.clientHeight; if (!w || !hh) return;
+    const k = Math.min((w - 24) / eng.w, (hh - 24) / eng.h, 2.2), f = Math.min(1.2, (hh - 24) / k / eng.h), H = eng.h * f;
+    room.style.setProperty('--f', f.toFixed(3)); Object.assign(room.style, { width: eng.w + 'px', height: H + 'px', transform: `translate(${(w - eng.w * k) / 2}px,${(hh - H * k) / 2}px) scale(${k})` });
+  };
 
-  /* Leiste über dem Raum */
-  let bar = null;
-  if (needF) bar = C.faecher.length ? h('div', { class: 'kb-ftabs' }, C.faecher.map((G) => h('button', { type: 'button', class: 'kb-ftab' + (F === G ? ' on' : '') + (lesF.includes(G) ? ' les' : ''), onclick: () => chooseF(G) }, G.name))) : h('div', { class: 'km-fline' }, h('button', { type: 'button', class: 'kb-fnew', onclick: async () => { const G = await kmAddFach(c); if (G) chooseF(G); else redo(); } }, icon('plus', 14), 'Fach anlegen'));
+  /* Eine Zeile über dem Raum: was, welches Fach, welche Bewertung */
+  const fach = !needF ? null : C.faecher.length > 1 ? h('button', { type: 'button', class: 'spl-title spl-fach', 'aria-label': 'Fach wählen. Jetzt: ' + F.name, onclick: (e) => kmMenu(e.currentTarget, C.faecher.map((G) => ({ label: G.name, check: F === G, fn: () => chooseF(G) }))) }, h('span', F.name), icon('down', 16))
+    : C.faecher.length ? null : h('button', { type: 'button', class: 'kb-fnew', onclick: async () => { const G = await kmAddFach(c); if (G) chooseF(G); else redo(); } }, icon('plus', 14), 'Fach anlegen');
   let sel = null;
-  if (mode === 'bew' && F) sel = h('button', { type: 'button', class: 'spl-sel on', onclick: (e) => bewMenu(e.currentTarget) }, h('b', mdl ? mdlL() : (B.t || nbKat(F, B.kat).name) + ' vom ' + kmDate(B.d)), h('small', (mdl ? '' : nbKat(F, B.kat).name + ' · ') + Object.keys(B.n).length + ' von ' + c.students.length + ' benotet'), icon('down', 16));
+  if (mode === 'bew' && F) sel = h('button', { type: 'button', class: 'spl-title spl-sel', onclick: (e) => bewMenu(e.currentTarget) }, h('b', mdl ? mdlL() : (B.t || nbKat(F, B.kat).name) + ', ' + fmtD(B.d)), icon('down', 16));
   if (mode === 'fz') sel = Anw.knopf(c, date, redo);
-  if (mode === 'chk') sel = h('button', { type: 'button', class: 'spl-sel' + (X ? ' on' : ''), onclick: (e) => chkMenu(e.currentTarget) }, X ? [h('b', X.t), h('small', mpChkDone(c, X) + ' von ' + c.students.length + ' erledigt')] : h('b', 'Checkliste auswählen oder anlegen'), icon('down', 16));
+  if (mode === 'chk') sel = h('button', { type: 'button', class: 'spl-title spl-sel', onclick: (e) => chkMenu(e.currentTarget) }, X ? [h('b', X.t), h('small', mpChkDone(c, X) + ' von ' + c.students.length)] : h('b', 'Checkliste wählen'), icon('down', 16));
   const unplaced = c.students.filter((s) => !pos[s.id]).length;
 
-  body.append(h('div', { class: 'mp-col spl' }, kmPageTitle('Sitzplan', c, titleBtn),
-    kbDayNav(date, h('input', { class: 'km-dhidden', type: 'date', value: date, 'aria-label': 'Datum wählen', onchange: (e) => setDate(e.target.value || isoToday()) }), setDate),
-    h('div', { class: 'spl-slot' }, bar, sel), wrap,
+  Mappe.hl.append(h('b', { class: 'spl-h1' }, 'Sitzplan ' + c.name), kbDayNav(date, h('input', { class: 'km-dhidden', type: 'date', value: date, 'aria-label': 'Datum wählen', onchange: (e) => setDate(e.target.value || isoToday()) }), setDate, true));
+  body.append(h('div', { class: 'mp-col spl' }, h('div', { class: 'spl-bar' }, titleBtn, fach, sel), wrap,
     !Object.keys(pos).length ? h('p', { class: 'spl-hint' }, 'Noch niemand sitzt.') : unplaced ? h('p', { class: 'spl-hint' }, unplaced === 1 ? 'Ein Kind hat noch keinen Platz.' : unplaced + ' Kinder haben noch keinen Platz.') : null));
   save();
   requestAnimationFrame(fit); new ResizeObserver(fit).observe(wrap);
@@ -17337,8 +17380,9 @@ const Sync = {
       if (!rec) { this.meta[u] = this.idx[k]; continue; }
       this.idx[k] = rec.t; if (rec.t === this.meta[u]) continue;
       let dort; if (!rec.del) { try { dort = await this.open(rec); } catch (e) { this.err = 'Ein Eintrag ließ sich nicht entschlüsseln.'; continue; } }
-      /* Letzter gemeinsamer Stand: der jüngste hier gemerkte, der im neuen enthalten ist. Stände früherer Fassungen zählen nicht mit. */
-      const alt = neu || !this.meta[u] ? [] : await SyncAlt.get(u), mein = alt.find((x) => x.t === this.meta[u]), g = rec.vv ? alt.filter((x) => syncIn(x.vv, rec.vv)).pop() : mein;
+      /* Letzter gemeinsamer Stand: der jüngste hier gemerkte, der im neuen enthalten ist. Stände früherer Fassungen zählen nicht mit,
+         ebenso wenig ein Stand, der beim Schließen der App schon gemerkt, aber noch nicht im Notenbuch gespeichert war. */
+      const alt = neu || !this.meta[u] ? [] : (await SyncAlt.get(u)).filter((x) => x.t <= this.meta[u]), mein = alt.find((x) => x.t === this.meta[u]), g = rec.vv ? alt.filter((x) => syncIn(x.vv, rec.vv)).pop() : mein;
       const getrennt = !!rec.vv && !!this.vv[u] && !syncIn(this.vv[u], rec.vv);
       let basis; if (g && !g.del && g.ct) { try { basis = await this.open(g); } catch (e) { /* dann ohne gemeinsamen Stand */ } }
       const doc = u.startsWith('d.'), dj = doc ? await this.json(u) : null;

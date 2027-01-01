@@ -61,9 +61,7 @@ const Mappe = {
       { icon: 'trash', label: 'Papierkorb', fn: () => this.open('papierkorb') },
       { sep: true }, { head: 'Schuljahr' },
       { icon: 'grade', label: 'Halbjahr abschließen', fn: () => this.open('abschluss') },
-      { icon: 'calweek', label: 'Neues Schuljahr beginnen', fn: neuesSchuljahr },
-      { sep: true },
-      { icon: 'trash', label: 'Alle Klassen löschen', danger: true, fn: kmDeleteAll }]);
+      { icon: 'calweek', label: 'Neues Schuljahr beginnen', fn: neuesSchuljahr }]);
   },
   nextLesson(c) {
     const now = new Date(), d = now.getDay() - 1, mins = now.getHours() * 60 + now.getMinutes();
@@ -182,7 +180,7 @@ const Mappe = {
   drawHead() {
     const main = this.ui && this.ui.main, head = main && main.querySelector(':scope > .km-head'); if (!head) return;
     const c = curClass(), full = !!this.extra || MP_MORE.includes(this.tab);
-    head.classList.toggle('km-full', full);
+    head.classList.toggle('km-full', full); head.classList.toggle('sp-voll', !this.extra && this.tab === 'sitzplan' && !!c);
     const hl = head.querySelector('.km-hl'), hr = head.querySelector('.km-hr');
     if (full) {
       const back = hl.querySelector('.km-ico[aria-label="Zurück"], .km-ico[aria-label="Zur Übersicht"]');

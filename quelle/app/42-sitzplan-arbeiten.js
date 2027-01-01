@@ -18,6 +18,17 @@ function mpSitzplan(body, c) {
   Mappe.hr.prepend(...Undo.buttons(true));
 }
 
+/* Raum ohne Leerraum: Gänge und Lücken zwischen den Reihen werden gestaucht, die Anordnung bleibt */
+function spEng(P) {
+  if (!P.length) return { x: (v) => v, y: (v) => v, w: SP_W, h: SP_H };
+  const achse = (V, size, max) => {
+    const m = new Map(); let at = 0, vor = null;
+    [...new Set(V)].sort((a, b) => a - b).forEach((v) => { if (vor !== null) at += v - vor < size ? v - vor : size + Math.min(max, v - vor - size); m.set(v, at); vor = v; });
+    return [(v) => m.get(v), at + size];
+  };
+  const [x, w] = achse(P.map((p) => p[0]), SP_CW, 34), [y, hh] = achse(P.map((p) => p[1]), SP_CH + 6, 26);
+  return { x, y, w, h: hh + 44 };
+}
 function spLive(body, c, m) {
   const z = spSitz(m), pos = z.pos, C = Vault.cls(c.id);
   const ui = Object.assign({ mode: 'fz', fach: {}, bew: {}, chk: {} }, Store.get('sp.live', {}));
@@ -36,7 +47,7 @@ function spLive(body, c, m) {
   /* Gewählte Bewertung gilt bis zum Ende des Tages, sonst steht »Mündlich« für diesen Tag bereit */
   const wahl = (b) => { ui.bew[c.id] = { id: b.id, am: isoToday() }; }, gew = ui.bew[c.id] && ui.bew[c.id].am === isoToday() ? ui.bew[c.id].id : null;
 
-  /* Kopf: Auswahl in der Mitte, Schloss rechts */
+  /* Kopf: Klasse und Tag in der oberen Leiste, darunter eine Zeile mit der Auswahl */
   const cur = SPL_MODES.find((x) => x[0] === mode);
   const titleBtn = h('button', { type: 'button', class: 'spl-title', 'aria-label': 'Was eintragen? Jetzt: ' + cur[1], onclick: (e) => kmMenu(e.currentTarget, SPL_MODES.flatMap(([k, l, ic]) => [k === 'bew' ? { sep: true } : null, { label: l, icon: ic, check: k === mode, fn: () => { ui.mode = k; redo(); } }]).filter(Boolean)) }, icon(cur[2], 18), h('span', cur[1]), icon('down', 16));
   Mappe.hr.append(kmIco('lock', 'Sitzplan bearbeiten', () => { Mappe.spEdit = true; Mappe.drawMain(); }, 'sp-lock'));
@@ -126,10 +137,14 @@ function spLive(body, c, m) {
   };
 
   /* Raum */
+  const eng = spEng(c.students.filter((s) => pos[s.id]).map((s) => pos[s.id]).concat(z.seats));
+  /* Lange Namen werden kleiner geschrieben statt abgeschnitten */
+  const enger = (e, px, n) => { if (e && e.textContent.length > n) e.style.fontSize = Math.max(7.5, px * n / e.textContent.length).toFixed(1) + 'px'; };
   const col = spColors(c, m), room = h('div', { class: 'sp-room live' }), wrap = h('div', { class: 'sp-wrap spl-wrap' }, room);
-  room.append(h('div', { class: 'sp-board' }, 'Tafel'), ...z.seats.map((p) => h('i', { class: 'sp-seat', style: `left:${p[0]}px;top:${p[1]}px` })),
+  room.append(h('div', { class: 'sp-board' }, 'Tafel'), ...z.seats.map((p) => h('i', { class: 'sp-seat', style: `left:${eng.x(p[0])}px;--y:${eng.y(p[1])}` })),
     ...c.students.filter((s) => pos[s.id]).map((s) => {
-      const el = spCardEl(s, col[s.id]); el.style.left = pos[s.id][0] + 'px'; el.style.top = pos[s.id][1] + 'px';
+      const el = spCardEl(s, col[s.id]); el.style.left = eng.x(pos[s.id][0]) + 'px'; el.style.setProperty('--y', eng.y(pos[s.id][1]));
+      enger(el.querySelector('i'), 15.5, 9); enger(el.querySelector('em'), 11, 14);
       const bd = badge(s);
       if (bd) { el.classList.add('spl-has'); if (bd.dim) el.classList.add('spl-dim'); if (bd.txt || bd.ic) el.append(h('em', { class: 'spl-badge ' + bd.cls }, bd.txt || icon(bd.ic, 18))); }
       el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', s.name);
@@ -137,21 +152,23 @@ function spLive(body, c, m) {
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(s, el); } });
       return el;
     }));
-  let scale = 1;
-  const fit = () => { const w = wrap.clientWidth - 2, hh = wrap.clientHeight - 2; if (!w || !hh) return; scale = Math.min(w / SP_W, hh / SP_H); room.style.transform = `scale(${scale})`; room.style.left = Math.max(0, (w - SP_W * scale) / 2) + 'px'; };
+  const fit = () => {
+    const w = wrap.clientWidth, hh = wrap.clientHeight; if (!w || !hh) return;
+    const k = Math.min((w - 24) / eng.w, (hh - 24) / eng.h, 2.2), f = Math.min(1.2, (hh - 24) / k / eng.h), H = eng.h * f;
+    room.style.setProperty('--f', f.toFixed(3)); Object.assign(room.style, { width: eng.w + 'px', height: H + 'px', transform: `translate(${(w - eng.w * k) / 2}px,${(hh - H * k) / 2}px) scale(${k})` });
+  };
 
-  /* Leiste über dem Raum */
-  let bar = null;
-  if (needF) bar = C.faecher.length ? h('div', { class: 'kb-ftabs' }, C.faecher.map((G) => h('button', { type: 'button', class: 'kb-ftab' + (F === G ? ' on' : '') + (lesF.includes(G) ? ' les' : ''), onclick: () => chooseF(G) }, G.name))) : h('div', { class: 'km-fline' }, h('button', { type: 'button', class: 'kb-fnew', onclick: async () => { const G = await kmAddFach(c); if (G) chooseF(G); else redo(); } }, icon('plus', 14), 'Fach anlegen'));
+  /* Eine Zeile über dem Raum: was, welches Fach, welche Bewertung */
+  const fach = !needF ? null : C.faecher.length > 1 ? h('button', { type: 'button', class: 'spl-title spl-fach', 'aria-label': 'Fach wählen. Jetzt: ' + F.name, onclick: (e) => kmMenu(e.currentTarget, C.faecher.map((G) => ({ label: G.name, check: F === G, fn: () => chooseF(G) }))) }, h('span', F.name), icon('down', 16))
+    : C.faecher.length ? null : h('button', { type: 'button', class: 'kb-fnew', onclick: async () => { const G = await kmAddFach(c); if (G) chooseF(G); else redo(); } }, icon('plus', 14), 'Fach anlegen');
   let sel = null;
-  if (mode === 'bew' && F) sel = h('button', { type: 'button', class: 'spl-sel on', onclick: (e) => bewMenu(e.currentTarget) }, h('b', mdl ? mdlL() : (B.t || nbKat(F, B.kat).name) + ' vom ' + kmDate(B.d)), h('small', (mdl ? '' : nbKat(F, B.kat).name + ' · ') + Object.keys(B.n).length + ' von ' + c.students.length + ' benotet'), icon('down', 16));
+  if (mode === 'bew' && F) sel = h('button', { type: 'button', class: 'spl-title spl-sel', onclick: (e) => bewMenu(e.currentTarget) }, h('b', mdl ? mdlL() : (B.t || nbKat(F, B.kat).name) + ', ' + fmtD(B.d)), icon('down', 16));
   if (mode === 'fz') sel = Anw.knopf(c, date, redo);
-  if (mode === 'chk') sel = h('button', { type: 'button', class: 'spl-sel' + (X ? ' on' : ''), onclick: (e) => chkMenu(e.currentTarget) }, X ? [h('b', X.t), h('small', mpChkDone(c, X) + ' von ' + c.students.length + ' erledigt')] : h('b', 'Checkliste auswählen oder anlegen'), icon('down', 16));
+  if (mode === 'chk') sel = h('button', { type: 'button', class: 'spl-title spl-sel', onclick: (e) => chkMenu(e.currentTarget) }, X ? [h('b', X.t), h('small', mpChkDone(c, X) + ' von ' + c.students.length)] : h('b', 'Checkliste wählen'), icon('down', 16));
   const unplaced = c.students.filter((s) => !pos[s.id]).length;
 
-  body.append(h('div', { class: 'mp-col spl' }, kmPageTitle('Sitzplan', c, titleBtn),
-    kbDayNav(date, h('input', { class: 'km-dhidden', type: 'date', value: date, 'aria-label': 'Datum wählen', onchange: (e) => setDate(e.target.value || isoToday()) }), setDate),
-    h('div', { class: 'spl-slot' }, bar, sel), wrap,
+  Mappe.hl.append(h('b', { class: 'spl-h1' }, 'Sitzplan ' + c.name), kbDayNav(date, h('input', { class: 'km-dhidden', type: 'date', value: date, 'aria-label': 'Datum wählen', onchange: (e) => setDate(e.target.value || isoToday()) }), setDate, true));
+  body.append(h('div', { class: 'mp-col spl' }, h('div', { class: 'spl-bar' }, titleBtn, fach, sel), wrap,
     !Object.keys(pos).length ? h('p', { class: 'spl-hint' }, 'Noch niemand sitzt.') : unplaced ? h('p', { class: 'spl-hint' }, unplaced === 1 ? 'Ein Kind hat noch keinen Platz.' : unplaced + ' Kinder haben noch keinen Platz.') : null));
   save();
   requestAnimationFrame(fit); new ResizeObserver(fit).observe(wrap);

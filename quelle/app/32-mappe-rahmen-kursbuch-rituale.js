@@ -38,7 +38,7 @@ function kmPageTitle(name, c, extra) {
   return h('div', { class: 'km-ptitle' }, h('div', { class: 'km-title' }, h('h1', name), c ? h('span', mpClassLabel(c)) : null), extra ? h('div', { class: 'km-ptools' }, extra) : null);
 }
 function kmEnsureTitle(body, c) {
-  if (body.querySelector('.km-ptitle')) return;
+  if (body.querySelector('.km-ptitle, .spl-bar')) return;
   const first = body.firstElementChild, t = kmPageTitle(kmMoreName(Mappe.tab), c);
   if (first && (first.classList.contains('mp-scroll') || first.classList.contains('mp-col'))) first.prepend(t); else body.prepend(t);
 }
