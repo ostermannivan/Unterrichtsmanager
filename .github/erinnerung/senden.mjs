@@ -46,7 +46,9 @@ async function schicken(x, K) {
   const u = new URL(x.sub); if (u.protocol !== 'https:' || !HOSTS.some((h) => h.test(u.hostname))) return 410;
   const kopf = b64(JSON.stringify({ typ: 'JWT', alg: 'ES256' })) + '.' + b64(JSON.stringify({ aud: u.origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://ostermannivan.github.io/Unterrichtsmanager/' }));
   const jwt = kopf + '.' + b64(sign('sha256', Buffer.from(kopf), { key: K.vapid, dsaEncoding: 'ieee-p1363' }));
-  const r = await netz(u.href, { method: 'POST', redirect: 'error', headers: { TTL: '10800', Urgency: 'high', Topic: 'eintragen', Authorization: 'vapid t=' + jwt + ', k=' + K.pub } });
+  const r = await netz(u.href, { method: 'POST', redirect: 'error', headers: { TTL: '10800', Urgency: 'high', Topic: 'eintragenUM1', Authorization: 'vapid t=' + jwt + ', k=' + K.pub } });
+  /* Nur den Grund des Dienstes nennen, nie die Adresse des Geräts */
+  if (r.status >= 400) { const t = await r.text().catch(() => ''); let g = ''; try { g = JSON.parse(t).reason; } catch (e) { /* kein JSON */ } console.log('Grund: ' + String(g || '?').replace(/[^A-Za-z0-9 ]/g, '').slice(0, 60) + ' (' + u.hostname.split('.').slice(-2).join('.') + ')'); }
   return r.status;
 }
 async function lesen(K) {
