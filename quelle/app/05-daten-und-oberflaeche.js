@@ -164,11 +164,14 @@ const Shell = {
     if (over.length && this.cfgMore.length) items.push(h('div', { class: 'rail-pop-sep' }));
     this.cfgMore.forEach((id) => items.push(this.btnFn(id, 'rail-pop-btn')));
     if (items.length) items.push(h('div', { class: 'rail-pop-sep' }));
-    if (F.length) items.push(h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-fach', 'aria-haspopup': 'true', onclick: () => seite(true) }, icon('faecher', 19), h('span', 'Fächer'), icon('right', 16)));
+    /* »Fächer« klappt im selben Menü auf: das Menü bleibt stehen, die Werkzeuge kommen weich dazu, nach Fach geordnet */
+    if (F.length) {
+      const auf = h('div', { class: 'rail-auf', id: 'railFach' }, h('div', F.flatMap(([n, L]) => L.map((t) => { const b = this.btnFn(t.id, 'rail-pop-btn'); if (n !== (t.short || t.name)) b.append(h('small', n)); return b; }))));
+      const kopf = h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-fach', 'aria-controls': 'railFach', onclick: () => this.fachAuf(!auf.classList.contains('auf')) }, icon('faecher', 19), h('span', 'Fächer'), icon('right', 16));
+      this.fachAuf = (an) => { auf.classList.toggle('auf', an); auf.inert = !an; kopf.setAttribute('aria-expanded', String(an)); }; this.fachAuf(false); items.push(kopf, auf);
+    } else this.fachAuf = () => {};
     items.push(h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-edit', onclick: () => { this.closeMore(); railDialog(); } }, icon('grip', 19), h('span', 'Leiste anpassen')));
-    /* »Fächer« tauscht den Inhalt des Menüs gegen die Werkzeuge, nach Fach geordnet */
-    const seite = (fach) => { this.moreBox.replaceChildren(...(fach ? [h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-zur', 'aria-label': 'Zurück zu allen Werkzeugen', onclick: () => seite(false) }, icon('left', 18), h('span', 'Fächer')), ...F.flatMap(([n, L]) => [h('div', { class: 'rail-kopf' }, n), ...L.map((t) => this.btnFn(t.id, 'rail-pop-btn'))])] : items)); this.refresh(); };
-    this.moreSeite = seite; this.moreBox.replaceChildren(...items);
+    this.moreBox.replaceChildren(...items);
     if (this.panes.length && this.panes[0].tool) this.refresh();
   },
   closeMore() { if (this.moreBox && !this.moreBox.hidden) this.setMore(false); },
@@ -183,11 +186,10 @@ const Shell = {
     bus.emit('theme');
   },
   setMore(open) {
-    this.moreBox.hidden = !open;
+    this.moreBox.hidden = !open; if (!open && this.fachAuf) this.fachAuf(false);
     if (open) {
-      if (this.moreSeite) this.moreSeite(false);
       const r = this.moreBtn.getBoundingClientRect();
-      this.moreBox.style.top = Math.round(r.bottom + 6) + 'px';
+      this.moreBox.style.top = Math.round(r.bottom + 6) + 'px'; this.moreBox.style.maxHeight = Math.round(window.innerHeight - r.bottom - 18) + 'px';
       const left = Math.min(Math.round(r.left), window.innerWidth - 250);
       this.moreBox.style.left = Math.max(8, left) + 'px';
       if (!this._moreOut) {

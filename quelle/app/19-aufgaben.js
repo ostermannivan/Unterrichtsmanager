@@ -16,7 +16,7 @@ function orgUpcoming() {
   ORG.todos.forEach((x) => { if (x.done || !x.due) return; const n = dayDiff(x.due); if (n <= 2) out.push({ d: x.due, kind: 'To-do', t: x.t, sub: n < 0 ? 'überfällig, ' + relDay(x.due) : 'fällig ' + relDay(x.due), hot: n <= 0 }); });
   ORG.abgaben.forEach((x) => { const c = S.classes.find((k) => k.id === x.cid); if (!c || !x.due) return; const miss = c.students.filter((s) => !x.got[s.id]).length; const n = dayDiff(x.due); if (miss && n <= 7) out.push({ d: x.due, kind: 'Abgabe', t: x.t + ' (' + c.name + ')', sub: miss + ' fehlen noch, ' + (n < 0 ? 'war fällig ' : 'fällig ') + relDay(x.due), hot: n <= 1 }); });
   let locked = 0;
-  if (Vault.open()) Vault.data.rem.forEach((r) => { if (r.done || !r.d) return; const n = dayDiff(r.d); if (n <= 1) { const c = S.classes.find((k) => k.id === r.cid), s = c && c.students.find((x) => x.id === r.sid); out.push({ d: r.d, kind: 'Schüler', t: (s ? s.name + ': ' : '') + r.t, sub: (c ? c.name + ', ' : '') + relDay(r.d), hot: n <= 0 }); } });
+  if (Vault.open()) Vault.data.rem.forEach((r) => { if (r.done || !r.d) return; const n = dayDiff(r.d); if (n <= 1) { const c = S.classes.find((k) => k.id === r.cid), s = c && c.students.find((x) => x.id === r.sid); if (r.cid && !c) return; out.push({ d: r.d, kind: 'Schüler', t: (s ? s.name + ': ' : '') + r.t, sub: (c ? c.name + ', ' : '') + relDay(r.d), hot: n <= 0 }); } });
   else if (Vault.isEnc()) locked = 1;
   out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
   return { items: out, locked };

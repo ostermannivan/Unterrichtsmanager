@@ -6,7 +6,7 @@
 const b64e = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 const b64d = (str) => { const s = atob(str), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
 const Vault = {
-  rec: null, key: null, data: null, loaded: false, notfall: false, /* notfall: kein echter Gerätespeicher, Daten nur vorübergehend */ saveT: 0, chain: Promise.resolve(), lastAct: Date.now(), hiddenAt: 0, ITER: 400000,
+  rec: null, key: null, data: null, loaded: false, notfall: false, /* notfall: kein echter Gerätespeicher, Daten nur vorübergehend */ saveT: 0, chain: Promise.resolve(), offen: false, /* offen: Änderungen, die noch nicht im Gerätespeicher stehen */ lastAct: Date.now(), hiddenAt: 0, ITER: 400000,
   blank() { return { v: 1, classes: {}, entries: [], rem: [], mappe: {}, briefe: [] }; },
   ok() { return !!(window.crypto && crypto.subtle && window.TextEncoder); },
   /* Standard: ohne Passwort, gespeichert nur auf diesem Gerät. Ein Passwort lässt sich in den Einstellungen zuschalten. */
@@ -41,21 +41,21 @@ const Vault = {
     const key = await this.derive(pw, new Uint8Array(r.salt), r.iter);
     let plain;
     try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(r.iv) }, key, r.ct); } catch (e) { throw new Error('passwort'); }
-    this.key = key; this.data = Object.assign(this.blank(), JSON.parse(new TextDecoder().decode(plain))); this.touch();
+    this.key = key; this.offen = false; this.data = Object.assign(this.blank(), JSON.parse(new TextDecoder().decode(plain))); this.touch();
     if (S.settings.pwMode !== 'an') { await this.disablePw(); toast('Der Passwortschutz ist jetzt ausgeschaltet.'); return; }
     bus.emit('vault');
   },
   lock(silent) { if (!this.data || !this.isEnc()) return; clearTimeout(this.saveT); this.flush(); this.data = null; this.key = null; if (!silent) toast('Notenbuch gesperrt'); bus.emit('vault'); },
-  save() { if (!this.data) return; clearTimeout(this.saveT); this.saveT = setTimeout(() => this.flush(), 500); Undo.record(); },
+  save() { if (!this.data) return; this.offen = true; clearTimeout(this.saveT); this.saveT = setTimeout(() => this.flush(), 500); Undo.record(); },
   flush() {
     if (!this.data) return this.chain;
-    const data = JSON.parse(JSON.stringify(this.data)), key = this.key, r = this.rec;
+    const data = JSON.parse(JSON.stringify(this.data)), key = this.key, r = this.rec; this.offen = false;
     this.chain = this.chain.then(async () => {
       let rec;
       if (!r || r.plain || !key) rec = { id: 'main', v: 1, plain: true, data, updated: Date.now() };
       else rec = await this.seal(data, key, new Uint8Array(r.salt), r.iter);
       await DB.put('vault', rec); this.rec = rec; if (syncKick) syncKick();
-    }).catch(() => toast('Speichern nicht möglich: Der Gerätespeicher ist voll oder gesperrt.'));
+    }).catch(() => { this.offen = true; toast('Speichern nicht möglich: Der Gerätespeicher ist voll oder gesperrt.'); });
     return this.chain;
   },
   async changePw(oldPw, newPw) {
@@ -70,7 +70,7 @@ const Vault = {
   exportRec() { const r = this.rec; if (!r) return null; if (r.plain) return this.data ? { v: 1, plain: true, data: this.data } : null; return { v: 1, salt: b64e(r.salt), iter: r.iter, iv: b64e(r.iv), ct: b64e(r.ct), updated: r.updated }; },
   async importRec(x) {
     if (!x) return;
-    clearTimeout(this.saveT); this.key = null;
+    clearTimeout(this.saveT); this.key = null; this.offen = false;
     if (x.plain) { this.data = Object.assign(this.blank(), x.data || {}); this.rec = { id: 'main', v: 1, plain: true }; await this.flush(); bus.emit('vault'); return; }
     if (!x.ct) return;
     const rec = { id: 'main', v: 1, salt: b64d(x.salt), iter: x.iter, iv: b64d(x.iv), ct: b64d(x.ct).buffer, updated: x.updated || Date.now() };

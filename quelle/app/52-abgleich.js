@@ -5,8 +5,10 @@
    Tafelbilder/Mindmaps (d.*).
    Haben zwei Geräte dieselbe Einheit geändert, wird Eintrag für Eintrag zusammengeführt (syncMerge): verglichen wird mit
    dem letzten gemeinsamen Stand (SyncAlt). Nur wenn auf beiden Geräten genau derselbe Wert geändert wurde, gilt der spätere.
-   Jeder Stand zählt mit, wie viele Änderungen welches Geräts er enthält (vv = {Gerät: Anzahl}); daran ist zu erkennen,
-   ob ein Stand auf dem eigenen aufbaut und welcher der letzte gemeinsame war. */
+   Jeder Stand merkt sich, bis zu welcher Änderung welches Geräts er reicht (vv = {Gerät: steigende Zahl}); daran ist zu
+   erkennen, ob ein Stand auf dem eigenen aufbaut und welcher der letzte gemeinsame war.
+   Gemerkt wird ein Stand erst, wenn das Notenbuch wirklich im Gerätespeicher steht (fest), sonst sähe nach einem
+   Abbruch alles noch nicht Gespeicherte so aus, als wäre es hier gelöscht worden. */
 const SYNC_SKIP_SETTINGS = ['pwMode', 'lockMin'];
 const syncObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 function syncSame(a, b) {
@@ -81,10 +83,12 @@ const SyncAlt = (() => {
   };
   return {
     async get(u) { const r = await run('readonly', (s) => (s ? s.get(u) : mem.get(u))); return (r && r.L) || []; },
-    async add(u, x) { const L = (await this.get(u)).filter((y) => y.t !== x.t).concat(x).slice(-4), r = { id: u, L }; await run('readwrite', (s) => (s ? s.put(r) : (mem.set(u, r), null))); },
+    async add(u, x) { const L = (await this.get(u)).filter((y) => y.t !== x.t).concat(x).slice(-6), r = { id: u, L }; await run('readwrite', (s) => (s ? s.put(r) : (mem.set(u, r), null))); },
     clear: () => run('readwrite', (s) => (s ? s.clear() : (mem.clear(), null))),
   };
 })();
+/* Was die App im Arbeitsspeicher hält, muss den geholten Stand sofort kennen, sonst schreibt die nächste Eingabe den alten zurück */
+const SYNC_LEBT = { org: () => ORG, turniere: () => TU, rituale: () => Rituale.list, eintr: () => Listen.all };
 const Sync = {
   ITER: 310000, MAX: 8000000,
   dev: Store.get('sync.dev', '') || (() => { const d = 'g' + uid(); Store.set('sync.dev', d); return d; })(),
@@ -130,6 +134,22 @@ const Sync = {
   /* Abgleich-Schritte laufen nacheinander, nie gleichzeitig */
   run(fn) { const p = this.lock.then(fn); this.lock = p.catch(() => {}); return p; },
   kick(ms = 1500) { if (!this.on) return; clearTimeout(this.kickT); this.kickT = setTimeout(() => this.scan(), ms); },
+  /* Erst das Notenbuch sichern, dann den Stand merken */
+  async fest() { if (Vault.offen) await Vault.flush(); else await Vault.chain; if (!Vault.offen) this.saveMeta(); },
+  /* Zeitmarke eines neuen Standes: steigend und auf jedem Gerät anders, auch in derselben Millisekunde */
+  marke(vor) { const n = 97, platz = parseInt(this.h32(this.dev), 36) % n, t = Math.max(Date.now(), (vor || 0) + 1); return t + ((platz - t % n) + n) % n; },
+  /* Verzeichnis neu laden; was die ständige Verbindung inzwischen meldet, gilt */
+  async index() {
+    const L = this.strom = [];
+    try {
+      const r = await fetch(this.url('/i')); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'regeln' : 'http ' + r.status);
+      this.idx = (await r.json()) || {}; L.forEach((x) => this.melde(...x));
+    } finally { if (this.strom === L) this.strom = null; }
+  },
+  melde(ganz, p, d) {
+    if (!p) { if (ganz) this.idx = Object.assign({}, d || {}); else Object.assign(this.idx, d || {}); }
+    else if (!p.includes('/')) { if (d == null) delete this.idx[p]; else this.idx[p] = d; }
+  },
   saveMeta() { Store.set('sync.meta', this.meta); Store.set('sync.h', this.hash); Store.set('sync.chg', this.chg); Store.set('sync.vv', this.vv); },
   /* nicht mitten ins Tippen hinein ändern */
   tippt() { return !!(document.querySelector('.modal-back') || (document.activeElement && document.activeElement.matches('input,textarea,[contenteditable]'))); },
@@ -157,29 +177,32 @@ const Sync = {
     if (!this.on) return;
     try {
       let L = await this.dirty();
-      if (!L.length) { this.saveMeta(); if (this.es && this.es.readyState === 1) this.ok(); return; }
+      if (!L.length) { await this.fest(); if (this.es && this.es.readyState === 1) this.ok(); return; }
       /* Erst nachsehen, ob ein anderes Gerät inzwischen etwas geändert hat, und das hier einarbeiten */
-      const r0 = await fetch(this.url('/i')); if (!r0.ok) throw new Error(r0.status === 401 || r0.status === 403 ? 'regeln' : 'http ' + r0.status);
-      this.idx = (await r0.json()) || {};
+      await this.index();
       const want = this.want(); if (want.length) { if (this.tippt()) this.later(); else { await this.pullNow(want); L = await this.dirty(); } }
       const up = {}, P = [];
       for (const [u, j, hh] of L) {
         const k = this.fk(u); if (this.idx[k] && this.idx[k] !== this.meta[u]) continue;
         if (j && j.length > this.MAX) { this.err = 'Ein Eintrag ist zu groß für den Abgleich.'; continue; }
-        const t = Math.max(Date.now(), (this.idx[k] || 0) + 1), vv = Object.assign({}, this.vv[u]); vv[this.dev] = (vv[this.dev] || 0) + 1;
+        const t = this.marke(this.idx[k]), vv = Object.assign({}, this.vv[u]); vv[this.dev] = Math.max((vv[this.dev] || 0) + 1, Date.now());
         const rec = Object.assign({ t, by: this.dev, e: (this.chg[u] || [])[1] || t, vv }, j === undefined ? { del: 1 } : await this.seal(j));
         up['u/' + k] = rec; up['i/' + k] = t; P.push([u, rec, hh]);
       }
       if (P.length) {
-        const r = await fetch(this.url(), { method: 'PATCH', body: JSON.stringify(up) });
-        if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'regeln' : 'http ' + r.status);
+        /* Das Verzeichnis gilt schon vor dem Senden: Kommt gleich danach ein anderes Gerät, darf dessen Meldung nicht verloren gehen */
+        const vor = P.map(([u, rec]) => { const k = this.fk(u), a = this.idx[k]; this.idx[k] = rec.t; return [k, a, rec.t]; });
+        try {
+          const r = await fetch(this.url(), { method: 'PATCH', body: JSON.stringify(up) });
+          if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'regeln' : 'http ' + r.status);
+        } catch (e) { vor.forEach(([k, a, t]) => { if (this.idx[k] !== t) return; if (a === undefined) delete this.idx[k]; else this.idx[k] = a; }); throw e; }
         for (const [u, rec, hh] of P) {
-          this.idx[this.fk(u)] = this.meta[u] = rec.t; if (rec.del) delete this.hash[u]; else this.hash[u] = hh;
+          this.meta[u] = rec.t; if (rec.del) delete this.hash[u]; else this.hash[u] = hh;
           if (this.chg[u] && this.chg[u][0] === hh) delete this.chg[u];
           await this.merken(u, rec, rec.vv);
         }
       }
-      this.saveMeta(); this.ok();
+      await this.fest(); this.ok();
     } catch (e) { this.fail(e); }
   },
   /* Einen abgeglichenen Stand festhalten (Tafelbilder ohne Inhalt, dort gilt immer der spätere Stand) */
@@ -196,7 +219,11 @@ const Sync = {
     await this.run(async () => { const W = this.want(); if (!W.length) return; try { await this.pullNow(W, neu); } catch (e) { this.fail(e); } });
   },
   async pullNow(want, neu) {
-    let changed = false, docs = false, vaultCh = false, again = false; const done = [];
+    const Z = { changed: false, docs: false, vaultCh: false, again: false, done: [] };
+    /* Bricht die Verbindung mittendrin ab, gilt das schon Geholte trotzdem */
+    try { await this.hole(want, neu, Z); } finally { await this.geholt(Z); }
+  },
+  async hole(want, neu, Z) {
     for (const k of want) {
       const u = this.uk(k); if (this.inVault(u) && !this.vaultOk()) continue;
       const r = await fetch(this.url('/u/' + k)); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'regeln' : 'http ' + r.status);
@@ -206,7 +233,7 @@ const Sync = {
       let dort; if (!rec.del) { try { dort = await this.open(rec); } catch (e) { this.err = 'Ein Eintrag ließ sich nicht entschlüsseln.'; continue; } }
       /* Letzter gemeinsamer Stand: der jüngste hier gemerkte, der im neuen enthalten ist. Stände früherer Fassungen zählen nicht mit,
          ebenso wenig ein Stand, der beim Schließen der App schon gemerkt, aber noch nicht im Notenbuch gespeichert war. */
-      const alt = neu || !this.meta[u] ? [] : (await SyncAlt.get(u)).filter((x) => x.t <= this.meta[u]), mein = alt.find((x) => x.t === this.meta[u]), g = rec.vv ? alt.filter((x) => syncIn(x.vv, rec.vv)).pop() : mein;
+      const alle = neu || !this.meta[u] ? [] : await SyncAlt.get(u), bis = alle.map((x) => x.t).lastIndexOf(this.meta[u]), alt = bis < 0 ? alle.filter((x) => x.t <= this.meta[u]) : alle.slice(0, bis + 1), mein = alt.find((x) => x.t === this.meta[u]), g = rec.vv ? alt.filter((x) => syncIn(x.vv, rec.vv)).pop() : mein;
       const getrennt = !!rec.vv && !!this.vv[u] && !syncIn(this.vv[u], rec.vv);
       let basis; if (g && !g.del && g.ct) { try { basis = await this.open(g); } catch (e) { /* dann ohne gemeinsamen Stand */ } }
       const doc = u.startsWith('d.'), dj = doc ? await this.json(u) : null;
@@ -223,15 +250,17 @@ const Sync = {
       const gleich = syncSame(res, dort); res = res === undefined ? undefined : JSON.parse(JSON.stringify(res));
       const p = this.apply(u, res, res === undefined); if (doc) await p;
       const nj = doc ? await this.json(u) : this.val(u) === undefined ? undefined : JSON.stringify(this.val(u)), nh = nj === undefined ? 'weg' : this.h32(nj);
-      this.meta[u] = rec.t; 
+      this.meta[u] = rec.t;
       const vv = Object.assign({}, rec.vv); for (const d in this.vv[u]) vv[d] = Math.max(vv[d] || 0, this.vv[u][d]);
       await this.merken(u, rec, vv);
       if (gleich) { if (nj === undefined) delete this.hash[u]; else this.hash[u] = nh; delete this.chg[u]; }
-      else { this.hash[u] = ''; this.chg[u] = [nh, e]; again = true; }
-      done.push(u); changed = true; if (doc) docs = true; if (this.inVault(u)) vaultCh = true;
+      else { this.hash[u] = ''; this.chg[u] = [nh, e]; Z.again = true; }
+      Z.done.push(u); Z.changed = true; if (doc) Z.docs = true; if (this.inVault(u)) { Z.vaultCh = true; Vault.offen = true; }
     }
-    if (vaultCh) await Vault.flush();
-    this.saveMeta(); this.ok(); if (again) this.kick(300);
+    this.ok();
+  },
+  async geholt({ changed, docs, vaultCh, again, done }) {
+    await this.fest(); if (again) this.kick(300);
     if (changed) {
       if (vaultCh || done.includes('k.org')) Undo.neu();
       bus.emit('classes'); bus.emit('class'); bus.emit('data'); bus.emit('vault'); if (docs) bus.emit('docs'); if (done.includes('k.lp')) bus.emit('lp');
@@ -244,7 +273,7 @@ const Sync = {
       if (name === 'settings') { const keep = {}; SYNC_SKIP_SETTINGS.forEach((k) => { if (k in S.settings) keep[k] = S.settings[k]; }); S.settings = Object.assign({}, v || {}, keep); }
       else if (!del) S[name] = syncInto(S[name], v);
       if (!del) Store.set(name, S[name]);
-    } else if (kind === 'k') { if (del) localStorage.removeItem('um.' + name); else Store.set(name, v); }
+    } else if (kind === 'k') { if (del) localStorage.removeItem('um.' + name); else { Store.set(name, v); if (SYNC_LEBT[name]) syncInto(SYNC_LEBT[name](), JSON.parse(JSON.stringify(v))); } }
     else if (kind === 'v') { if (del) delete Vault.data[name]; else Vault.data[name] = syncInto(Vault.data[name], v); }
     else if (kind === 'vc') { if (del) delete Vault.data.classes[name]; else Vault.data.classes[name] = syncInto(Vault.data.classes[name], v); }
     else if (kind === 'd') return this.applyDoc(name, v, del);
@@ -258,15 +287,15 @@ const Sync = {
   listen() {
     if (this.es) { this.es.close(); this.es = null; }
     if (!this.on || typeof EventSource === 'undefined') return;
-    const es = new EventSource(this.url('/i')); this.es = es;
+    const es = new EventSource(this.url('/i')); this.es = es; this.lebt = Date.now();
     const take = (ev) => {
+      if (this.es !== es) return; this.lebt = Date.now();
       let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (!m) return;
-      const p = (m.path || '/').replace(/^\/+/, '');
-      if (!p) { if (ev.type === 'put') this.idx = Object.assign({}, m.data || {}); else Object.assign(this.idx, m.data || {}); }
-      else if (!p.includes('/')) { if (m.data == null) delete this.idx[p]; else this.idx[p] = m.data; }
-      this.pull();
+      const x = [ev.type === 'put', (m.path || '/').replace(/^\/+/, ''), m.data]; if (this.strom) this.strom.push(x);
+      this.melde(...x); this.pull();
     };
     es.addEventListener('put', take); es.addEventListener('patch', take);
+    es.addEventListener('keep-alive', () => { this.lebt = Date.now(); });
     es.addEventListener('auth_revoked', () => this.listen()); es.addEventListener('cancel', () => { this.fail(new Error('regeln')); });
     es.onerror = () => { if (es.readyState === 2) setTimeout(() => { if (this.es === es) this.listen(); }, 10000); };
   },
@@ -289,7 +318,9 @@ const Sync = {
   off() { if (this.es) this.es.close(); this.es = null; this.space = ''; this.key = null; ['sync.space', 'sync.k', 'sync.meta', 'sync.h', 'sync.chg', 'sync.vv', 'sync.last'].forEach((k) => localStorage.removeItem('um.' + k)); this.meta = {}; this.hash = {}; this.chg = {}; this.vv = {}; this.idx = {}; SyncAlt.clear(); bus.emit('sync'); },
   start() {
     window.addEventListener('online', () => { if (this.on) { this.listen(); this.kick(500); } });
-    document.addEventListener('visibilitychange', () => { if (!this.on) return; if (document.hidden) { clearTimeout(this.kickT); Vault.flush().then(() => this.scan()); } else { if (!this.es || this.es.readyState === 2) this.listen(); this.kick(800); } });
+    document.addEventListener('visibilitychange', () => { if (!this.on) return; if (document.hidden) { clearTimeout(this.kickT); Vault.flush().then(() => this.scan()); } else { this.listen(); this.kick(800); } });
+    /* Im Ruhezustand stirbt die Verbindung oft unbemerkt: kommt länger kein Lebenszeichen (sonst alle 30 s), neu verbinden */
+    setInterval(() => { if (this.on && !document.hidden && navigator.onLine !== false && Date.now() - this.lebt > 100000) this.listen(); }, 30000);
     bus.on('vault', () => { if (this.on && Vault.open()) { this.pull(); this.kick(); } });
     if (this.on) { this.listen(); this.kick(4000); }
   },

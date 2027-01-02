@@ -2995,7 +2995,10 @@ body.m-mappe.mp-light{--g-bg:var(--mp-bg);--g-card:var(--mp-card)}
 .vb-v{grid-column:1/-1}
 .mt-zoom.leer{visibility:hidden} .fk-wert.sl-paar{display:grid;grid-template-columns:auto auto;gap:4px 14px}
 .ra-satz{flex:none;min-height:34px;padding:4px 20px 0;font-size:1.2rem;font-weight:600;text-align:center} .ra-paar{fill:none;stroke:var(--ink2);stroke-width:2.5;stroke-dasharray:7 6;opacity:.7} .ra-ziel{fill:none;stroke:#E8890C;stroke-width:5;stroke-dasharray:9 6} .mt-gl .aus{visibility:hidden} .ra-go{min-width:200px}
-.rail-fach .ic:last-child{margin-left:auto;color:var(--ink2)} .rail-more .rail-zur{font-weight:700;color:var(--ink)} .rail-kopf{padding:10px 14px 3px;font-size:.86rem;font-weight:650;color:var(--ink2)}
+.rail-fach .ic:last-child{margin-left:auto;color:var(--ink2);transition:transform .3s cubic-bezier(.32,.72,0,1)} .rail-fach[aria-expanded=true] .ic:last-child{transform:rotate(90deg)}
+.rail-auf{display:grid;grid-template-rows:0fr;opacity:0;flex:none;margin-top:-2px;transition:grid-template-rows .32s cubic-bezier(.32,.72,0,1),opacity .22s ease} .rail-auf.auf{grid-template-rows:1fr;opacity:1}
+.rail-auf>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:2px} .rail-auf .rail-btn{flex:none;padding-left:26px} .rail-auf .rail-btn:first-child{margin-top:2px} .rail-auf small{margin-left:auto;font-size:13px;font-weight:500;color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){.rail-auf,.rail-fach .ic:last-child{transition:none}}
 /* Heute eintragen */
 .er-row{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 14px;min-height:58px} .er-row+.er-row{border-top:1px solid var(--mp-card2)} .er-row small{display:block;font-size:13px;color:var(--ink2)}
 .er-bar{flex:none;width:4px;align-self:stretch;border-radius:2px;background:oklch(from var(--fc) .66 calc(c * 3.2) h)} .er-k{flex:none;width:44px;height:44px}
@@ -3003,7 +3006,7 @@ body.m-mappe.mp-light{--g-bg:var(--mp-bg);--g-card:var(--mp-card)}
 
 /* ---- v84: Mappe verdeckt, Alle da ---- */
 :root{--warnt:#A85400} :root[data-theme="dark"]{--warnt:#FF9F0A}
-.mp-decke{position:fixed;inset:58px 0 0;z-index:150;border:0;background:var(--mp-bg);color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;cursor:pointer;transition:opacity .24s ease}
+.mp-decke{position:fixed;inset:58px 0 0;z-index:320;border:0;background:var(--mp-bg);color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;cursor:pointer;transition:opacity .24s ease}
 .mp-decke.auf{opacity:0;pointer-events:none}
 .mp-decke-i{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:var(--mp-card);color:var(--mp-blue)}
 .mp-decke b{font-size:1.0625rem;font-weight:600;color:var(--mp-blue)}
@@ -6596,11 +6599,14 @@ const Shell = {
     if (over.length && this.cfgMore.length) items.push(h('div', { class: 'rail-pop-sep' }));
     this.cfgMore.forEach((id) => items.push(this.btnFn(id, 'rail-pop-btn')));
     if (items.length) items.push(h('div', { class: 'rail-pop-sep' }));
-    if (F.length) items.push(h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-fach', 'aria-haspopup': 'true', onclick: () => seite(true) }, icon('faecher', 19), h('span', 'Fächer'), icon('right', 16)));
+    /* »Fächer« klappt im selben Menü auf: das Menü bleibt stehen, die Werkzeuge kommen weich dazu, nach Fach geordnet */
+    if (F.length) {
+      const auf = h('div', { class: 'rail-auf', id: 'railFach' }, h('div', F.flatMap(([n, L]) => L.map((t) => { const b = this.btnFn(t.id, 'rail-pop-btn'); if (n !== (t.short || t.name)) b.append(h('small', n)); return b; }))));
+      const kopf = h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-fach', 'aria-controls': 'railFach', onclick: () => this.fachAuf(!auf.classList.contains('auf')) }, icon('faecher', 19), h('span', 'Fächer'), icon('right', 16));
+      this.fachAuf = (an) => { auf.classList.toggle('auf', an); auf.inert = !an; kopf.setAttribute('aria-expanded', String(an)); }; this.fachAuf(false); items.push(kopf, auf);
+    } else this.fachAuf = () => {};
     items.push(h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-edit', onclick: () => { this.closeMore(); railDialog(); } }, icon('grip', 19), h('span', 'Leiste anpassen')));
-    /* »Fächer« tauscht den Inhalt des Menüs gegen die Werkzeuge, nach Fach geordnet */
-    const seite = (fach) => { this.moreBox.replaceChildren(...(fach ? [h('button', { type: 'button', class: 'rail-btn rail-pop-btn rail-zur', 'aria-label': 'Zurück zu allen Werkzeugen', onclick: () => seite(false) }, icon('left', 18), h('span', 'Fächer')), ...F.flatMap(([n, L]) => [h('div', { class: 'rail-kopf' }, n), ...L.map((t) => this.btnFn(t.id, 'rail-pop-btn'))])] : items)); this.refresh(); };
-    this.moreSeite = seite; this.moreBox.replaceChildren(...items);
+    this.moreBox.replaceChildren(...items);
     if (this.panes.length && this.panes[0].tool) this.refresh();
   },
   closeMore() { if (this.moreBox && !this.moreBox.hidden) this.setMore(false); },
@@ -6615,11 +6621,10 @@ const Shell = {
     bus.emit('theme');
   },
   setMore(open) {
-    this.moreBox.hidden = !open;
+    this.moreBox.hidden = !open; if (!open && this.fachAuf) this.fachAuf(false);
     if (open) {
-      if (this.moreSeite) this.moreSeite(false);
       const r = this.moreBtn.getBoundingClientRect();
-      this.moreBox.style.top = Math.round(r.bottom + 6) + 'px';
+      this.moreBox.style.top = Math.round(r.bottom + 6) + 'px'; this.moreBox.style.maxHeight = Math.round(window.innerHeight - r.bottom - 18) + 'px';
       const left = Math.min(Math.round(r.left), window.innerWidth - 250);
       this.moreBox.style.left = Math.max(8, left) + 'px';
       if (!this._moreOut) {
@@ -9028,7 +9033,7 @@ bus.on('data', () => { Rituale.list = Store.get('rituale', null) || Rituale.list
 const b64e = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 const b64d = (str) => { const s = atob(str), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
 const Vault = {
-  rec: null, key: null, data: null, loaded: false, notfall: false, /* notfall: kein echter Gerätespeicher, Daten nur vorübergehend */ saveT: 0, chain: Promise.resolve(), lastAct: Date.now(), hiddenAt: 0, ITER: 400000,
+  rec: null, key: null, data: null, loaded: false, notfall: false, /* notfall: kein echter Gerätespeicher, Daten nur vorübergehend */ saveT: 0, chain: Promise.resolve(), offen: false, /* offen: Änderungen, die noch nicht im Gerätespeicher stehen */ lastAct: Date.now(), hiddenAt: 0, ITER: 400000,
   blank() { return { v: 1, classes: {}, entries: [], rem: [], mappe: {}, briefe: [] }; },
   ok() { return !!(window.crypto && crypto.subtle && window.TextEncoder); },
   /* Standard: ohne Passwort, gespeichert nur auf diesem Gerät. Ein Passwort lässt sich in den Einstellungen zuschalten. */
@@ -9063,21 +9068,21 @@ const Vault = {
     const key = await this.derive(pw, new Uint8Array(r.salt), r.iter);
     let plain;
     try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(r.iv) }, key, r.ct); } catch (e) { throw new Error('passwort'); }
-    this.key = key; this.data = Object.assign(this.blank(), JSON.parse(new TextDecoder().decode(plain))); this.touch();
+    this.key = key; this.offen = false; this.data = Object.assign(this.blank(), JSON.parse(new TextDecoder().decode(plain))); this.touch();
     if (S.settings.pwMode !== 'an') { await this.disablePw(); toast('Der Passwortschutz ist jetzt ausgeschaltet.'); return; }
     bus.emit('vault');
   },
   lock(silent) { if (!this.data || !this.isEnc()) return; clearTimeout(this.saveT); this.flush(); this.data = null; this.key = null; if (!silent) toast('Notenbuch gesperrt'); bus.emit('vault'); },
-  save() { if (!this.data) return; clearTimeout(this.saveT); this.saveT = setTimeout(() => this.flush(), 500); Undo.record(); },
+  save() { if (!this.data) return; this.offen = true; clearTimeout(this.saveT); this.saveT = setTimeout(() => this.flush(), 500); Undo.record(); },
   flush() {
     if (!this.data) return this.chain;
-    const data = JSON.parse(JSON.stringify(this.data)), key = this.key, r = this.rec;
+    const data = JSON.parse(JSON.stringify(this.data)), key = this.key, r = this.rec; this.offen = false;
     this.chain = this.chain.then(async () => {
       let rec;
       if (!r || r.plain || !key) rec = { id: 'main', v: 1, plain: true, data, updated: Date.now() };
       else rec = await this.seal(data, key, new Uint8Array(r.salt), r.iter);
       await DB.put('vault', rec); this.rec = rec; if (syncKick) syncKick();
-    }).catch(() => toast('Speichern nicht möglich: Der Gerätespeicher ist voll oder gesperrt.'));
+    }).catch(() => { this.offen = true; toast('Speichern nicht möglich: Der Gerätespeicher ist voll oder gesperrt.'); });
     return this.chain;
   },
   async changePw(oldPw, newPw) {
@@ -9092,7 +9097,7 @@ const Vault = {
   exportRec() { const r = this.rec; if (!r) return null; if (r.plain) return this.data ? { v: 1, plain: true, data: this.data } : null; return { v: 1, salt: b64e(r.salt), iter: r.iter, iv: b64e(r.iv), ct: b64e(r.ct), updated: r.updated }; },
   async importRec(x) {
     if (!x) return;
-    clearTimeout(this.saveT); this.key = null;
+    clearTimeout(this.saveT); this.key = null; this.offen = false;
     if (x.plain) { this.data = Object.assign(this.blank(), x.data || {}); this.rec = { id: 'main', v: 1, plain: true }; await this.flush(); bus.emit('vault'); return; }
     if (!x.ct) return;
     const rec = { id: 'main', v: 1, salt: b64d(x.salt), iter: x.iter, iv: b64d(x.iv), ct: b64d(x.ct).buffer, updated: x.updated || Date.now() };
@@ -9595,7 +9600,7 @@ function orgUpcoming() {
   ORG.todos.forEach((x) => { if (x.done || !x.due) return; const n = dayDiff(x.due); if (n <= 2) out.push({ d: x.due, kind: 'To-do', t: x.t, sub: n < 0 ? 'überfällig, ' + relDay(x.due) : 'fällig ' + relDay(x.due), hot: n <= 0 }); });
   ORG.abgaben.forEach((x) => { const c = S.classes.find((k) => k.id === x.cid); if (!c || !x.due) return; const miss = c.students.filter((s) => !x.got[s.id]).length; const n = dayDiff(x.due); if (miss && n <= 7) out.push({ d: x.due, kind: 'Abgabe', t: x.t + ' (' + c.name + ')', sub: miss + ' fehlen noch, ' + (n < 0 ? 'war fällig ' : 'fällig ') + relDay(x.due), hot: n <= 1 }); });
   let locked = 0;
-  if (Vault.open()) Vault.data.rem.forEach((r) => { if (r.done || !r.d) return; const n = dayDiff(r.d); if (n <= 1) { const c = S.classes.find((k) => k.id === r.cid), s = c && c.students.find((x) => x.id === r.sid); out.push({ d: r.d, kind: 'Schüler', t: (s ? s.name + ': ' : '') + r.t, sub: (c ? c.name + ', ' : '') + relDay(r.d), hot: n <= 0 }); } });
+  if (Vault.open()) Vault.data.rem.forEach((r) => { if (r.done || !r.d) return; const n = dayDiff(r.d); if (n <= 1) { const c = S.classes.find((k) => k.id === r.cid), s = c && c.students.find((x) => x.id === r.sid); if (r.cid && !c) return; out.push({ d: r.d, kind: 'Schüler', t: (s ? s.name + ': ' : '') + r.t, sub: (c ? c.name + ', ' : '') + relDay(r.d), hot: n <= 0 }); } });
   else if (Vault.isEnc()) locked = 1;
   out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
   return { items: out, locked };
@@ -11659,7 +11664,7 @@ Shell.railLock = function (free) {
     const r = (c.last && !open ? Shell.moreBtn : c.slot).getBoundingClientRect(), g = c.ghost.getBoundingClientRect(); if (reduceMotion() || !r.width) return done();
     d = { busy: true }; c.ghost.style.transition = 'transform .16s ease-out'; c.ghost.style.transform = `translate(${r.left}px,${r.top}px)`; if (Math.hypot(r.left - g.left, r.top - g.top) < 2) done(); else setTimeout(done, 170);
   };
-  document.addEventListener('pointerdown', (e) => { const b = Shell.railFree && !d && e.button === 0 && e.target.closest && e.target.closest('#rail .rail-btn[data-tool],#railMore .rail-btn[data-tool]'); if (b) d = { src: b, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; }, true);
+  document.addEventListener('pointerdown', (e) => { const b = Shell.railFree && !d && e.button === 0 && e.target.closest && e.target.closest('#rail .rail-btn[data-tool],#railMore>.rail-btn[data-tool]'); if (b) d = { src: b, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; }, true);
   document.addEventListener('pointermove', (e) => { if (!d || d.busy || e.pointerId !== d.id) return; d.x = e.clientX; d.y = e.clientY; if (!d.on) { if (Math.hypot(d.x - d.x0, d.y - d.y0) < 6) return; start(); } e.preventDefault(); d.ghost.style.transform = `translate(${d.x - d.dx}px,${d.y - d.dy}px) scale(1.06)`; hit(); }, true);
   document.addEventListener('pointerup', (e) => { if (d && !d.busy && e.pointerId === d.id) finish(true); }, true);
   document.addEventListener('pointercancel', (e) => { if (d && !d.busy && e.pointerId === d.id) finish(false); }, true);
@@ -14334,7 +14339,7 @@ function kmSchueler(body, c) {
   const list = kmSorted(c, o), groups = [], seen = {};
   list.forEach((s, i) => { const L = kmSection(s, o); if (!seen[L]) { seen[L] = { L, rows: [] }; groups.push(seen[L]); } seen[L].rows.push([s, i]); });
   const idOf = (L) => 'kmL-' + L.replace(/[^A-Za-zÄÖÜäöü0-9]/g, '_');
-  const abc = groups.every((g) => g.L.length === 1);
+  const abc = !['jm', 'mj', 'grp', 'ort'].includes(o.p);
   const scroll = h('div', { class: 'mp-scroll km-scroll km-studs' + (abc ? ' abc' : '') },
     showSt ? h('p', { class: 'mp-dim mp-note' }, 'Einschätzung für ausgeglichene Teams. ' + ST_HINT) : null,
     c.students.length ? groups.map((g) => h('section', { class: 'km-letter', id: idOf(g.L) }, h('div', { class: 'km-lh' }, g.L), g.rows.map(([s, i]) => {
@@ -17181,8 +17186,10 @@ function kmAufgWidget(c) {
    Tafelbilder/Mindmaps (d.*).
    Haben zwei Geräte dieselbe Einheit geändert, wird Eintrag für Eintrag zusammengeführt (syncMerge): verglichen wird mit
    dem letzten gemeinsamen Stand (SyncAlt). Nur wenn auf beiden Geräten genau derselbe Wert geändert wurde, gilt der spätere.
-   Jeder Stand zählt mit, wie viele Änderungen welches Geräts er enthält (vv = {Gerät: Anzahl}); daran ist zu erkennen,
-   ob ein Stand auf dem eigenen aufbaut und welcher der letzte gemeinsame war. */
+   Jeder Stand merkt sich, bis zu welcher Änderung welches Geräts er reicht (vv = {Gerät: steigende Zahl}); daran ist zu
+   erkennen, ob ein Stand auf dem eigenen aufbaut und welcher der letzte gemeinsame war.
+   Gemerkt wird ein Stand erst, wenn das Notenbuch wirklich im Gerätespeicher steht (fest), sonst sähe nach einem
+   Abbruch alles noch nicht Gespeicherte so aus, als wäre es hier gelöscht worden. */
 const SYNC_SKIP_SETTINGS = ['pwMode', 'lockMin'];
 const syncObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 function syncSame(a, b) {
@@ -17257,10 +17264,12 @@ const SyncAlt = (() => {
   };
   return {
     async get(u) { const r = await run('readonly', (s) => (s ? s.get(u) : mem.get(u))); return (r && r.L) || []; },
-    async add(u, x) { const L = (await this.get(u)).filter((y) => y.t !== x.t).concat(x).slice(-4), r = { id: u, L }; await run('readwrite', (s) => (s ? s.put(r) : (mem.set(u, r), null))); },
+    async add(u, x) { const L = (await this.get(u)).filter((y) => y.t !== x.t).concat(x).slice(-6), r = { id: u, L }; await run('readwrite', (s) => (s ? s.put(r) : (mem.set(u, r), null))); },
     clear: () => run('readwrite', (s) => (s ? s.clear() : (mem.clear(), null))),
   };
 })();
+/* Was die App im Arbeitsspeicher hält, muss den geholten Stand sofort kennen, sonst schreibt die nächste Eingabe den alten zurück */
+const SYNC_LEBT = { org: () => ORG, turniere: () => TU, rituale: () => Rituale.list, eintr: () => Listen.all };
 const Sync = {
   ITER: 310000, MAX: 8000000,
   dev: Store.get('sync.dev', '') || (() => { const d = 'g' + uid(); Store.set('sync.dev', d); return d; })(),
@@ -17306,6 +17315,22 @@ const Sync = {
   /* Abgleich-Schritte laufen nacheinander, nie gleichzeitig */
   run(fn) { const p = this.lock.then(fn); this.lock = p.catch(() => {}); return p; },
   kick(ms = 1500) { if (!this.on) return; clearTimeout(this.kickT); this.kickT = setTimeout(() => this.scan(), ms); },
+  /* Erst das Notenbuch sichern, dann den Stand merken */
+  async fest() { if (Vault.offen) await Vault.flush(); else await Vault.chain; if (!Vault.offen) this.saveMeta(); },
+  /* Zeitmarke eines neuen Standes: steigend und auf jedem Gerät anders, auch in derselben Millisekunde */
+  marke(vor) { const n = 97, platz = parseInt(this.h32(this.dev), 36) % n, t = Math.max(Date.now(), (vor || 0) + 1); return t + ((platz - t % n) + n) % n; },
+  /* Verzeichnis neu laden; was die ständige Verbindung inzwischen meldet, gilt */
+  async index() {
+    const L = this.strom = [];
+    try {
+      const r = await fetch(this.url('/i')); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'regeln' : 'http ' + r.status);
+      this.idx = (await r.json()) || {}; L.forEach((x) => this.melde(...x));
+    } finally { if (this.strom === L) this.strom = null; }
+  },
+  melde(ganz, p, d) {
+    if (!p) { if (ganz) this.idx = Object.assign({}, d || {}); else Object.assign(this.idx, d || {}); }
+    else if (!p.includes('/')) { if (d == null) delete this.idx[p]; else this.idx[p] = d; }
+  },
   saveMeta() { Store.set('sync.meta', this.meta); Store.set('sync.h', this.hash); Store.set('sync.chg', this.chg); Store.set('sync.vv', this.vv); },
   /* nicht mitten ins Tippen hinein ändern */
   tippt() { return !!(document.querySelector('.modal-back') || (document.activeElement && document.activeElement.matches('input,textarea,[contenteditable]'))); },
@@ -17333,29 +17358,32 @@ const Sync = {
     if (!this.on) return;
     try {
       let L = await this.dirty();
-      if (!L.length) { this.saveMeta(); if (this.es && this.es.readyState === 1) this.ok(); return; }
+      if (!L.length) { await this.fest(); if (this.es && this.es.readyState === 1) this.ok(); return; }
       /* Erst nachsehen, ob ein anderes Gerät inzwischen etwas geändert hat, und das hier einarbeiten */
-      const r0 = await fetch(this.url('/i')); if (!r0.ok) throw new Error(r0.status === 401 || r0.status === 403 ? 'regeln' : 'http ' + r0.status);
-      this.idx = (await r0.json()) || {};
+      await this.index();
       const want = this.want(); if (want.length) { if (this.tippt()) this.later(); else { await this.pullNow(want); L = await this.dirty(); } }
       const up = {}, P = [];
       for (const [u, j, hh] of L) {
         const k = this.fk(u); if (this.idx[k] && this.idx[k] !== this.meta[u]) continue;
         if (j && j.length > this.MAX) { this.err = 'Ein Eintrag ist zu groß für den Abgleich.'; continue; }
-        const t = Math.max(Date.now(), (this.idx[k] || 0) + 1), vv = Object.assign({}, this.vv[u]); vv[this.dev] = (vv[this.dev] || 0) + 1;
+        const t = this.marke(this.idx[k]), vv = Object.assign({}, this.vv[u]); vv[this.dev] = Math.max((vv[this.dev] || 0) + 1, Date.now());
         const rec = Object.assign({ t, by: this.dev, e: (this.chg[u] || [])[1] || t, vv }, j === undefined ? { del: 1 } : await this.seal(j));
         up['u/' + k] = rec; up['i/' + k] = t; P.push([u, rec, hh]);
       }
       if (P.length) {
-        const r = await fetch(this.url(), { method: 'PATCH', body: JSON.stringify(up) });
-        if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'regeln' : 'http ' + r.status);
+        /* Das Verzeichnis gilt schon vor dem Senden: Kommt gleich danach ein anderes Gerät, darf dessen Meldung nicht verloren gehen */
+        const vor = P.map(([u, rec]) => { const k = this.fk(u), a = this.idx[k]; this.idx[k] = rec.t; return [k, a, rec.t]; });
+        try {
+          const r = await fetch(this.url(), { method: 'PATCH', body: JSON.stringify(up) });
+          if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'regeln' : 'http ' + r.status);
+        } catch (e) { vor.forEach(([k, a, t]) => { if (this.idx[k] !== t) return; if (a === undefined) delete this.idx[k]; else this.idx[k] = a; }); throw e; }
         for (const [u, rec, hh] of P) {
-          this.idx[this.fk(u)] = this.meta[u] = rec.t; if (rec.del) delete this.hash[u]; else this.hash[u] = hh;
+          this.meta[u] = rec.t; if (rec.del) delete this.hash[u]; else this.hash[u] = hh;
           if (this.chg[u] && this.chg[u][0] === hh) delete this.chg[u];
           await this.merken(u, rec, rec.vv);
         }
       }
-      this.saveMeta(); this.ok();
+      await this.fest(); this.ok();
     } catch (e) { this.fail(e); }
   },
   /* Einen abgeglichenen Stand festhalten (Tafelbilder ohne Inhalt, dort gilt immer der spätere Stand) */
@@ -17372,7 +17400,11 @@ const Sync = {
     await this.run(async () => { const W = this.want(); if (!W.length) return; try { await this.pullNow(W, neu); } catch (e) { this.fail(e); } });
   },
   async pullNow(want, neu) {
-    let changed = false, docs = false, vaultCh = false, again = false; const done = [];
+    const Z = { changed: false, docs: false, vaultCh: false, again: false, done: [] };
+    /* Bricht die Verbindung mittendrin ab, gilt das schon Geholte trotzdem */
+    try { await this.hole(want, neu, Z); } finally { await this.geholt(Z); }
+  },
+  async hole(want, neu, Z) {
     for (const k of want) {
       const u = this.uk(k); if (this.inVault(u) && !this.vaultOk()) continue;
       const r = await fetch(this.url('/u/' + k)); if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'regeln' : 'http ' + r.status);
@@ -17382,7 +17414,7 @@ const Sync = {
       let dort; if (!rec.del) { try { dort = await this.open(rec); } catch (e) { this.err = 'Ein Eintrag ließ sich nicht entschlüsseln.'; continue; } }
       /* Letzter gemeinsamer Stand: der jüngste hier gemerkte, der im neuen enthalten ist. Stände früherer Fassungen zählen nicht mit,
          ebenso wenig ein Stand, der beim Schließen der App schon gemerkt, aber noch nicht im Notenbuch gespeichert war. */
-      const alt = neu || !this.meta[u] ? [] : (await SyncAlt.get(u)).filter((x) => x.t <= this.meta[u]), mein = alt.find((x) => x.t === this.meta[u]), g = rec.vv ? alt.filter((x) => syncIn(x.vv, rec.vv)).pop() : mein;
+      const alle = neu || !this.meta[u] ? [] : await SyncAlt.get(u), bis = alle.map((x) => x.t).lastIndexOf(this.meta[u]), alt = bis < 0 ? alle.filter((x) => x.t <= this.meta[u]) : alle.slice(0, bis + 1), mein = alt.find((x) => x.t === this.meta[u]), g = rec.vv ? alt.filter((x) => syncIn(x.vv, rec.vv)).pop() : mein;
       const getrennt = !!rec.vv && !!this.vv[u] && !syncIn(this.vv[u], rec.vv);
       let basis; if (g && !g.del && g.ct) { try { basis = await this.open(g); } catch (e) { /* dann ohne gemeinsamen Stand */ } }
       const doc = u.startsWith('d.'), dj = doc ? await this.json(u) : null;
@@ -17399,15 +17431,17 @@ const Sync = {
       const gleich = syncSame(res, dort); res = res === undefined ? undefined : JSON.parse(JSON.stringify(res));
       const p = this.apply(u, res, res === undefined); if (doc) await p;
       const nj = doc ? await this.json(u) : this.val(u) === undefined ? undefined : JSON.stringify(this.val(u)), nh = nj === undefined ? 'weg' : this.h32(nj);
-      this.meta[u] = rec.t; 
+      this.meta[u] = rec.t;
       const vv = Object.assign({}, rec.vv); for (const d in this.vv[u]) vv[d] = Math.max(vv[d] || 0, this.vv[u][d]);
       await this.merken(u, rec, vv);
       if (gleich) { if (nj === undefined) delete this.hash[u]; else this.hash[u] = nh; delete this.chg[u]; }
-      else { this.hash[u] = ''; this.chg[u] = [nh, e]; again = true; }
-      done.push(u); changed = true; if (doc) docs = true; if (this.inVault(u)) vaultCh = true;
+      else { this.hash[u] = ''; this.chg[u] = [nh, e]; Z.again = true; }
+      Z.done.push(u); Z.changed = true; if (doc) Z.docs = true; if (this.inVault(u)) { Z.vaultCh = true; Vault.offen = true; }
     }
-    if (vaultCh) await Vault.flush();
-    this.saveMeta(); this.ok(); if (again) this.kick(300);
+    this.ok();
+  },
+  async geholt({ changed, docs, vaultCh, again, done }) {
+    await this.fest(); if (again) this.kick(300);
     if (changed) {
       if (vaultCh || done.includes('k.org')) Undo.neu();
       bus.emit('classes'); bus.emit('class'); bus.emit('data'); bus.emit('vault'); if (docs) bus.emit('docs'); if (done.includes('k.lp')) bus.emit('lp');
@@ -17420,7 +17454,7 @@ const Sync = {
       if (name === 'settings') { const keep = {}; SYNC_SKIP_SETTINGS.forEach((k) => { if (k in S.settings) keep[k] = S.settings[k]; }); S.settings = Object.assign({}, v || {}, keep); }
       else if (!del) S[name] = syncInto(S[name], v);
       if (!del) Store.set(name, S[name]);
-    } else if (kind === 'k') { if (del) localStorage.removeItem('um.' + name); else Store.set(name, v); }
+    } else if (kind === 'k') { if (del) localStorage.removeItem('um.' + name); else { Store.set(name, v); if (SYNC_LEBT[name]) syncInto(SYNC_LEBT[name](), JSON.parse(JSON.stringify(v))); } }
     else if (kind === 'v') { if (del) delete Vault.data[name]; else Vault.data[name] = syncInto(Vault.data[name], v); }
     else if (kind === 'vc') { if (del) delete Vault.data.classes[name]; else Vault.data.classes[name] = syncInto(Vault.data.classes[name], v); }
     else if (kind === 'd') return this.applyDoc(name, v, del);
@@ -17434,15 +17468,15 @@ const Sync = {
   listen() {
     if (this.es) { this.es.close(); this.es = null; }
     if (!this.on || typeof EventSource === 'undefined') return;
-    const es = new EventSource(this.url('/i')); this.es = es;
+    const es = new EventSource(this.url('/i')); this.es = es; this.lebt = Date.now();
     const take = (ev) => {
+      if (this.es !== es) return; this.lebt = Date.now();
       let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (!m) return;
-      const p = (m.path || '/').replace(/^\/+/, '');
-      if (!p) { if (ev.type === 'put') this.idx = Object.assign({}, m.data || {}); else Object.assign(this.idx, m.data || {}); }
-      else if (!p.includes('/')) { if (m.data == null) delete this.idx[p]; else this.idx[p] = m.data; }
-      this.pull();
+      const x = [ev.type === 'put', (m.path || '/').replace(/^\/+/, ''), m.data]; if (this.strom) this.strom.push(x);
+      this.melde(...x); this.pull();
     };
     es.addEventListener('put', take); es.addEventListener('patch', take);
+    es.addEventListener('keep-alive', () => { this.lebt = Date.now(); });
     es.addEventListener('auth_revoked', () => this.listen()); es.addEventListener('cancel', () => { this.fail(new Error('regeln')); });
     es.onerror = () => { if (es.readyState === 2) setTimeout(() => { if (this.es === es) this.listen(); }, 10000); };
   },
@@ -17465,7 +17499,9 @@ const Sync = {
   off() { if (this.es) this.es.close(); this.es = null; this.space = ''; this.key = null; ['sync.space', 'sync.k', 'sync.meta', 'sync.h', 'sync.chg', 'sync.vv', 'sync.last'].forEach((k) => localStorage.removeItem('um.' + k)); this.meta = {}; this.hash = {}; this.chg = {}; this.vv = {}; this.idx = {}; SyncAlt.clear(); bus.emit('sync'); },
   start() {
     window.addEventListener('online', () => { if (this.on) { this.listen(); this.kick(500); } });
-    document.addEventListener('visibilitychange', () => { if (!this.on) return; if (document.hidden) { clearTimeout(this.kickT); Vault.flush().then(() => this.scan()); } else { if (!this.es || this.es.readyState === 2) this.listen(); this.kick(800); } });
+    document.addEventListener('visibilitychange', () => { if (!this.on) return; if (document.hidden) { clearTimeout(this.kickT); Vault.flush().then(() => this.scan()); } else { this.listen(); this.kick(800); } });
+    /* Im Ruhezustand stirbt die Verbindung oft unbemerkt: kommt länger kein Lebenszeichen (sonst alle 30 s), neu verbinden */
+    setInterval(() => { if (this.on && !document.hidden && navigator.onLine !== false && Date.now() - this.lebt > 100000) this.listen(); }, 30000);
     bus.on('vault', () => { if (this.on && Vault.open()) { this.pull(); this.kick(); } });
     if (this.on) { this.listen(); this.kick(4000); }
   },
@@ -20061,9 +20097,10 @@ function nbTag(C, F, kat, d, g = 1) {
   const id = 'q-' + F.id + '-' + kat + '-' + d + (g === 1 ? '' : '-' + g);
   return { id: C.bew.some((x) => x.id === id) ? uid() : id, fid: F.id, kat, d, t: nbKat(F, kat).name, g, n: {}, quick: 1 };
 }
-function nbTagSet(C, b, sid, g) {
-  if (g) b.n[sid] = g; else delete b.n[sid];
-  if (!Object.keys(b.n).length) C.bew = C.bew.filter((x) => x !== b); else if (!C.bew.includes(b)) C.bew.push(b);
+function nbTagSet(C, b0, sid, g) {
+  /* Inzwischen kann dieselbe Spalte vom anderen Gerät gekommen sein, dann gilt die vorhandene */
+  const b = C.bew.find((x) => x.id === b0.id) || b0; if (g) b.n[sid] = g; else delete b.n[sid];
+  if (b.quick && !Object.keys(b.n).length) C.bew = C.bew.filter((x) => x !== b); else if (!C.bew.includes(b)) C.bew.push(b);
 }
 /* ---------- Fachwerkzeuge: stehen im Menü »Mehr« unter »Fächer«, wenn die gewählte Klasse das Fach hat ---------- */
 Object.assign(ICONS, { faecher: '<path d="M5 4.500h3.500v15H5zM8.500 7H12v12.500H8.500z"/><path d="M13.200 7.600l3.400-.9 3.200 12-3.400.9z"/>' });
@@ -21279,7 +21316,7 @@ function nachSet(b, sid, v) { b.nach = b.nach || {}; if (v) b.nach[sid] = Object
 async function nachTermin(x, neu) {
   const d = h('input', { class: 'inp', type: 'date', id: 'nachD', value: x.d || '', min: isoToday(), 'data-focus': '' });
   const r = await Dialog.open({ title: 'Nachschreibtermin für ' + natName(x.s.name), body: [d], buttons: [x.d ? { label: 'Entfernen', value: 'del', danger: true } : null, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
-  if (!r) return; nachSet(x.b, x.s.id, { d: r === 'ok' ? d.value : '' }); neu();
+  if (!r) return; const von = x.b.nach && x.b.nach[x.s.id]; nachSet(x.b, x.s.id, r === 'ok' && d.value ? { d: d.value } : von && von.v ? { d: '' } : null); neu();
 }
 /* Zeile mit Kind und Arbeit; Antippen bietet die drei Möglichkeiten */
 function nachRow(x, neu, mitKlasse) {
@@ -21528,7 +21565,7 @@ function bioRow(neu, pwDialog) {
     try {
       if (enc) { const r = Vault.rec; await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(r.iv) }, await Vault.derive(a.value, new Uint8Array(r.salt), r.iter), r.ct).catch(() => { throw new Error('passwort'); }); }
       else if (a.value.length < 8) throw new Error('kurz'); else if (a.value !== b.value) throw new Error('ungleich');
-      await Bio.an(a.value); if (!enc) await Vault.enablePw(a.value); toast(BIO_NAME + ' ist eingeschaltet');
+      await Bio.an(a.value); if (!enc) try { await Vault.enablePw(a.value); } catch (e) { Bio.aus(); throw e; } toast(BIO_NAME + ' ist eingeschaltet');
     } catch (e) { const m = { passwort: 'Das Passwort stimmt nicht.', kurz: 'Bitte mindestens 8 Zeichen verwenden.', ungleich: 'Die beiden Eingaben stimmen nicht überein.', prf: 'Dafür braucht das iPad mindestens iPadOS 18 und der Mac macOS 15.' }[e.message]; if (m) Dialog.alert(m, 'Nicht eingeschaltet'); else toast('Nicht eingeschaltet'); }
     neu();
   }, 'set-bio');

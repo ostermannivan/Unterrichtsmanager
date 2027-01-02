@@ -55,7 +55,7 @@ Shell.railLock = function (free) {
     const r = (c.last && !open ? Shell.moreBtn : c.slot).getBoundingClientRect(), g = c.ghost.getBoundingClientRect(); if (reduceMotion() || !r.width) return done();
     d = { busy: true }; c.ghost.style.transition = 'transform .16s ease-out'; c.ghost.style.transform = `translate(${r.left}px,${r.top}px)`; if (Math.hypot(r.left - g.left, r.top - g.top) < 2) done(); else setTimeout(done, 170);
   };
-  document.addEventListener('pointerdown', (e) => { const b = Shell.railFree && !d && e.button === 0 && e.target.closest && e.target.closest('#rail .rail-btn[data-tool],#railMore .rail-btn[data-tool]'); if (b) d = { src: b, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; }, true);
+  document.addEventListener('pointerdown', (e) => { const b = Shell.railFree && !d && e.button === 0 && e.target.closest && e.target.closest('#rail .rail-btn[data-tool],#railMore>.rail-btn[data-tool]'); if (b) d = { src: b, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; }, true);
   document.addEventListener('pointermove', (e) => { if (!d || d.busy || e.pointerId !== d.id) return; d.x = e.clientX; d.y = e.clientY; if (!d.on) { if (Math.hypot(d.x - d.x0, d.y - d.y0) < 6) return; start(); } e.preventDefault(); d.ghost.style.transform = `translate(${d.x - d.dx}px,${d.y - d.dy}px) scale(1.06)`; hit(); }, true);
   document.addEventListener('pointerup', (e) => { if (d && !d.busy && e.pointerId === d.id) finish(true); }, true);
   document.addEventListener('pointercancel', (e) => { if (d && !d.busy && e.pointerId === d.id) finish(false); }, true);

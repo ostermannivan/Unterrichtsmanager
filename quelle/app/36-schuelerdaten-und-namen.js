@@ -123,7 +123,7 @@ function kmSchueler(body, c) {
   const list = kmSorted(c, o), groups = [], seen = {};
   list.forEach((s, i) => { const L = kmSection(s, o); if (!seen[L]) { seen[L] = { L, rows: [] }; groups.push(seen[L]); } seen[L].rows.push([s, i]); });
   const idOf = (L) => 'kmL-' + L.replace(/[^A-Za-zÄÖÜäöü0-9]/g, '_');
-  const abc = groups.every((g) => g.L.length === 1);
+  const abc = !['jm', 'mj', 'grp', 'ort'].includes(o.p);
   const scroll = h('div', { class: 'mp-scroll km-scroll km-studs' + (abc ? ' abc' : '') },
     showSt ? h('p', { class: 'mp-dim mp-note' }, 'Einschätzung für ausgeglichene Teams. ' + ST_HINT) : null,
     c.students.length ? groups.map((g) => h('section', { class: 'km-letter', id: idOf(g.L) }, h('div', { class: 'km-lh' }, g.L), g.rows.map(([s, i]) => {

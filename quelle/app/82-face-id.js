@@ -47,7 +47,7 @@ function bioRow(neu, pwDialog) {
     try {
       if (enc) { const r = Vault.rec; await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(r.iv) }, await Vault.derive(a.value, new Uint8Array(r.salt), r.iter), r.ct).catch(() => { throw new Error('passwort'); }); }
       else if (a.value.length < 8) throw new Error('kurz'); else if (a.value !== b.value) throw new Error('ungleich');
-      await Bio.an(a.value); if (!enc) await Vault.enablePw(a.value); toast(BIO_NAME + ' ist eingeschaltet');
+      await Bio.an(a.value); if (!enc) try { await Vault.enablePw(a.value); } catch (e) { Bio.aus(); throw e; } toast(BIO_NAME + ' ist eingeschaltet');
     } catch (e) { const m = { passwort: 'Das Passwort stimmt nicht.', kurz: 'Bitte mindestens 8 Zeichen verwenden.', ungleich: 'Die beiden Eingaben stimmen nicht überein.', prf: 'Dafür braucht das iPad mindestens iPadOS 18 und der Mac macOS 15.' }[e.message]; if (m) Dialog.alert(m, 'Nicht eingeschaltet'); else toast('Nicht eingeschaltet'); }
     neu();
   }, 'set-bio');

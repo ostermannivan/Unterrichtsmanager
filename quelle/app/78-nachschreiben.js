@@ -18,7 +18,7 @@ function nachSet(b, sid, v) { b.nach = b.nach || {}; if (v) b.nach[sid] = Object
 async function nachTermin(x, neu) {
   const d = h('input', { class: 'inp', type: 'date', id: 'nachD', value: x.d || '', min: isoToday(), 'data-focus': '' });
   const r = await Dialog.open({ title: 'Nachschreibtermin für ' + natName(x.s.name), body: [d], buttons: [x.d ? { label: 'Entfernen', value: 'del', danger: true } : null, { label: 'Abbrechen', value: null }, { label: 'Speichern', value: 'ok', primary: true }].filter(Boolean) });
-  if (!r) return; nachSet(x.b, x.s.id, { d: r === 'ok' ? d.value : '' }); neu();
+  if (!r) return; const von = x.b.nach && x.b.nach[x.s.id]; nachSet(x.b, x.s.id, r === 'ok' && d.value ? { d: d.value } : von && von.v ? { d: '' } : null); neu();
 }
 /* Zeile mit Kind und Arbeit; Antippen bietet die drei Möglichkeiten */
 function nachRow(x, neu, mitKlasse) {

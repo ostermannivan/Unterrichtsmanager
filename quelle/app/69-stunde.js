@@ -51,7 +51,8 @@ function nbTag(C, F, kat, d, g = 1) {
   const id = 'q-' + F.id + '-' + kat + '-' + d + (g === 1 ? '' : '-' + g);
   return { id: C.bew.some((x) => x.id === id) ? uid() : id, fid: F.id, kat, d, t: nbKat(F, kat).name, g, n: {}, quick: 1 };
 }
-function nbTagSet(C, b, sid, g) {
-  if (g) b.n[sid] = g; else delete b.n[sid];
-  if (!Object.keys(b.n).length) C.bew = C.bew.filter((x) => x !== b); else if (!C.bew.includes(b)) C.bew.push(b);
+function nbTagSet(C, b0, sid, g) {
+  /* Inzwischen kann dieselbe Spalte vom anderen Gerät gekommen sein, dann gilt die vorhandene */
+  const b = C.bew.find((x) => x.id === b0.id) || b0; if (g) b.n[sid] = g; else delete b.n[sid];
+  if (b.quick && !Object.keys(b.n).length) C.bew = C.bew.filter((x) => x !== b); else if (!C.bew.includes(b)) C.bew.push(b);
 }
